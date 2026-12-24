@@ -215,3 +215,24 @@ test('un tome ajouté au téléphone part vers le PC (BIB-17)', async () => {
     assert.equal(ML.repondre('PUT', '/me/tomes/m1', { oter: [1, 2] }).tomes.length, 0);
     assert.equal(ML.repondre('GET', '/me/tomes').length, 0);
 });
+
+test('au premier appairage, catégories, étiquettes, signets et listes du téléphone partent aussi', async () => {
+    const { S, pc } = telephone({ donneesLocales: { version: 1,
+        favorites: [{ mangaId: 'a', title: 'A', source: 'mangadex', category: 'Voyage', etiquettes: ['prêté'] }, { mangaId: 'b', title: 'B', source: 'mangadex', category: 'Voyage' }],
+        bookmarks: [{ id: 'l1', at: '2026-12-01T10:00:00Z', mangaId: 'a', chapterId: 'c1', page: 3 }],
+        lists: [{ id: 'labc', name: 'Été', items: [{ mangaId: 'a', title: 'A' }] }] } });
+    await S.synchroniser();
+    const recu = (c) => pc.recus.filter((o) => o.chemin === c).map((o) => o.corps);
+    assert.deepEqual(recu('/me/favorites/category-bulk'), [{ mangaIds: ['a', 'b'], category: 'Voyage' }]);
+    assert.deepEqual(recu('/me/favorites/etiquettes'), [{ mangaIds: ['a'], ajouter: ['prêté'], retirer: [] }]);
+    assert.deepEqual(recu('/me/bookmarks'), [{ mangaId: 'a', chapterId: 'c1', page: 3 }]);
+    assert.deepEqual(recu('/me/lists'), [{ name: 'Été' }]);
+    assert.ok(pc.recus.some((o) => /^\/me\/lists\/[^/]+\/items$/.test(o.chemin) && o.corps.mangaId === 'a'));
+});
+
+test('un téléphone déjà appairé envoie ses signets une fois, avant de recevoir ceux du PC', async () => {
+    const { w, S, pc } = telephone({ donneesLocales: { version: 1, bookmarks: [{ id: 'l1', at: '2026-12-01T10:00:00Z', mangaId: 'a', chapterId: 'c1', page: 3 }] } });
+    w.localStorage.setItem('inko_sync_etat', JSON.stringify({ premiere: true }));
+    await S.synchroniser(); await S.synchroniser();
+    assert.equal(pc.recus.filter((o) => o.chemin === '/me/bookmarks').length, 1);
+});

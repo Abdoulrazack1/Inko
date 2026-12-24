@@ -55,28 +55,36 @@
         @media (max-width:560px){.migr-ligne{grid-template-columns:22px 1fr}.migr-ligne select,.migr-rien{grid-column:2}}`);
     }
 
+    const accord = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+    const nomDe = (id) => window.MH?.sourceName?.(id) || id || '';
+    // Le score sert à trier. Écrit tel quel (« 79 »), il ne disait rien : on dit
+    // ce qu'il mesure. 79 est le plus haut quand le titre est exactement le même.
+    const MEME_TITRE = 79;
+    const rapproche = (s) => (s >= MEME_TITRE ? ['Même titre', 'bon'] : s >= 60 ? ['Titre proche', 'moyen'] : ['Autre titre', '']);
+
     function styles() {
         stylesMasse();
         window.MH.poserStyle('mh-migr-css', `
         .migr-modal{width:min(560px,95vw);max-height:88vh;overflow:auto}
         .migr-sub{font-size:var(--t-s);color:var(--text3);margin:-2px 0 14px}
-        .migr-liste{display:flex;flex-direction:column;gap:7px;margin:6px 0 4px}
-        .migr-cand{display:flex;gap:11px;align-items:center;padding:9px 11px;border-radius:11px;cursor:pointer;
-            border:1px solid var(--border);background:var(--bg3);text-align:left;width:100%}
-        .migr-cand:hover{border-color:var(--accent)}
-        .migr-cand[aria-pressed="true"]{border-color:var(--accent);background:var(--bg2)}
-        .migr-cand img{width:34px;height:48px;object-fit:cover;border-radius:5px;flex:0 0 auto;background:var(--bg2)}
+        .migr-liste{display:flex;flex-direction:column;gap:var(--sp-1);margin:6px 0 4px}
+        .migr-cand{display:flex;gap:var(--sp-3);align-items:center;padding:var(--sp-2);border-radius:var(--r-controle);cursor:pointer;
+            border:0;background:none;text-align:left;width:100%}
+        .migr-cand:hover{background:var(--bg3)}
+        .migr-cand[aria-pressed="true"]{background:var(--bg3);box-shadow:inset 0 0 0 2px var(--accent)}
+        .migr-cand img{width:44px;height:62px;object-fit:cover;border-radius:var(--carte-rayon-mini);flex:0 0 auto;background:var(--bg4)}
         .migr-cand-txt{flex:1 1 auto;min-width:0}
-        .migr-cand-titre{font-size:var(--t-s);font-weight:600;color:var(--text);
-            overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .migr-cand-meta{font-size:var(--t-xs);color:var(--text3);margin-top:2px}
-        .migr-score{flex:0 0 auto;font-size:var(--t-xs);font-weight:700;padding:3px 8px;border-radius:20px;
-            background:var(--bg2);color:var(--text2)}
+        .migr-cand-txt{display:grid;gap:2px}
+        .migr-cand-titre{font-size:var(--t-m);font-weight:600;color:var(--text);line-height:1.3;overflow-wrap:anywhere}
+        .migr-cand-meta{font-size:var(--t-s);color:var(--text2)}
+        .migr-score{flex:0 0 auto;font-size:var(--t-xs);font-weight:600;padding:4px 10px;border-radius:var(--r-pastille);
+            background:var(--bg4);color:var(--text2)}
         .migr-score.bon{background:var(--fond-vert);color:var(--green-text)}
         .migr-score.moyen{background:var(--fond-ambre);color:var(--amber-text)}
         .migr-garder{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0 4px}
         .migr-garder label{display:flex;align-items:center;gap:6px;font-size:var(--t-s);color:var(--text2);cursor:pointer}
-        .migr-sect{font-size:var(--t-xs);text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin:16px 0 6px}
+        .migr-sect{font-size:var(--t-m);font-weight:700;color:var(--text);margin:16px 0 6px}
+        @media (hover:none){.migr-garder{gap:0 var(--sp-4)} .migr-garder.migr-garder label{min-height:44px}}
         .migr-avert{font-size:var(--t-s);line-height:1.5;color:var(--amber-text);background:var(--fond-ambre);
             border-radius:9px;padding:9px 11px;margin-top:12px}
         .migr-vide{font-size:var(--t-s);color:var(--text2);line-height:1.55;padding:6px 0}`);
@@ -85,7 +93,7 @@
     function veiler() {
         styles();
         // DS-04 : la fenêtre commune — nom tenu à jour, focus, Échap, retour.
-        return window.MH.fenetre('', { classe: 'migr-modal', titre: 'Migrer vers une autre source' });
+        return window.MH.fenetre('', { classe: 'migr-modal', titre: 'Changer de source' });
     }
 
     /**
@@ -96,18 +104,18 @@
      */
     async function ouvrirMigration(source, mangaId, titre) {
         if (!window.API?.isLoggedIn?.()) {
-            window.MH?.toast?.('Connecte-toi pour migrer une série');
+            window.MH?.toast?.('Connecte-toi pour changer une série de source');
             return;
         }
         const { boite, fermer } = veiler();
-        boite.innerHTML = `<div class="mh-modal-title">Migrer vers une autre source</div>
-            <div class="migr-sub">Recherche en cours sur les autres sources…</div>`;
+        boite.innerHTML = `<div class="mh-modal-title">Changer de source</div>
+            <div class="migr-sub" role="status">Recherche sur les autres sources…</div>`;
 
         let data;
         try {
             data = await window.API.migrate.candidats(source, mangaId, titre);
         } catch (e) {
-            boite.innerHTML = `<div class="mh-modal-title">Migration impossible</div>
+            boite.innerHTML = `<div class="mh-modal-title">Recherche impossible</div>
                 <div class="migr-vide">${esc(e.message || 'Recherche impossible.')}</div>
                 <div class="mh-modal-actions"><button class="mh-modal-btn primary" data-act="close">Fermer</button></div>`;
             boite.querySelector('[data-act="close"]').addEventListener('click', fermer);
@@ -118,45 +126,42 @@
         if (!candidats.length) {
             // Dire QUE rien n'a été trouvé, et sur combien de sources : sans le
             // second chiffre, l'utilisateur ne sait pas si la recherche a eu lieu.
-            boite.innerHTML = `<div class="mh-modal-title">Aucune correspondance</div>
-                <div class="migr-vide">« ${esc(data.reference?.titre || mangaId)} » n'a été trouvée sur
-                    aucune des ${data.sourcesInterrogees || 0} autres sources installées.<br>
-                    Tu peux réessayer plus tard : une source injoignable au moment de la recherche
-                    n'apparaît pas ici.</div>
+            boite.innerHTML = `<div class="mh-modal-title">Introuvable ailleurs</div>
+                <div class="migr-vide">« ${esc(data.reference?.titre || mangaId)} » n’est sur aucune des autres sources qui ont répondu.<br>
+                    Réessaie plus tard : une source en panne n’apparaît pas ici.</div>
                 <div class="mh-modal-actions"><button class="mh-modal-btn primary" data-act="close">Fermer</button></div>`;
             boite.querySelector('[data-act="close"]').addEventListener('click', fermer);
             return;
         }
 
         const ref = data.reference || {};
-        const classeScore = (s) => s >= 80 ? 'bon' : s >= 55 ? 'moyen' : '';
         boite.innerHTML = `
-            <div class="mh-modal-title">Migrer « ${esc(ref.titre || mangaId)} »</div>
-            <div class="migr-sub">Depuis ${esc(ref.source || source || 'source inconnue')}
-                · ${ref.chapitresLus || 0} chapitre(s) lu(s)</div>
+            <div class="mh-modal-title">Changer de source</div>
+            <div class="migr-sub">${esc(ref.titre || mangaId)}${ref.source || source ? ` · ${esc(nomDe(ref.source || source))}` : ''} · ${
+    ref.chapitresLus ? accord(ref.chapitresLus, 'chapitre lu', 'chapitres lus') : 'aucun chapitre lu'}</div>
 
-            <div class="migr-sect">Trouvé sur</div>
+            <div class="migr-sect">Où continuer ?</div>
             <div class="migr-liste" role="group" aria-label="Sources candidates">
                 ${candidats.map((c, i) => `
                     <button type="button" class="migr-cand" data-i="${i}" aria-pressed="false">
-                        ${c.cover ? `<img src="${esc(window.MH?.cover?.(c.cover) || c.cover)}" alt="" loading="lazy">` : '<img alt="">'}
+                        <img src="${esc(window.MH.cover(c.cover, window.MH.placeholderCover(c.id)))}" alt="" loading="lazy">
                         <span class="migr-cand-txt">
                             <span class="migr-cand-titre">${esc(c.titre)}</span>
                             <span class="migr-cand-meta">${esc(c.sourceNom || c.source)}${
     c.chapitres ? ` · ${esc(c.chapitres)} ch.` : ''}${c.annee ? ` · ${esc(c.annee)}` : ''}</span>
                         </span>
-                        <span class="migr-score ${classeScore(c.score)}">${c.score}</span>
+                        <span class="migr-score ${rapproche(c.score)[1]}">${rapproche(c.score)[0]}</span>
                     </button>`).join('')}
             </div>
 
-            <div class="migr-sect">À conserver</div>
+            <div class="migr-sect">Ce que tu emportes</div>
             <div class="migr-garder">
                 ${ELEMENTS.map(e => `<label><input type="checkbox" value="${e.cle}" checked> ${esc(e.label)}</label>`).join('')}
             </div>
 
             <div class="mh-modal-actions">
                 <button class="mh-modal-btn ghost" data-act="cancel">Annuler</button>
-                <button class="mh-modal-btn primary" data-act="ok" disabled>Migrer</button>
+                <button class="mh-modal-btn primary" data-act="ok" disabled>Changer</button>
             </div>`;
 
         // Aucun candidat n'est présélectionné : le bouton reste inerte tant
@@ -179,7 +184,7 @@
             if (!conserver.length) { window.MH?.toast?.('Coche au moins un élément à conserver'); return; }
 
             btnOk.disabled = true;
-            btnOk.textContent = 'Migration…';
+            btnOk.textContent = 'Un instant…';
             try {
                 const r = await window.API.migrate.lancer({
                     de: { source: ref.source || source, mangaId },
@@ -190,10 +195,10 @@
                 annoncerSucces(r, choisi);
             } catch (e) {
                 btnOk.disabled = false;
-                btnOk.textContent = 'Migrer';
+                btnOk.textContent = 'Changer';
                 const av = boite.querySelector('.migr-avert') || document.createElement('div');
                 av.className = 'migr-avert';
-                av.textContent = e.message || 'La migration a échoué.';
+                av.textContent = e.message || 'Le changement n’a pas pu se faire.';
                 boite.querySelector('.mh-modal-actions').before(av);
             }
         });
@@ -205,20 +210,17 @@
         const { boite, fermer } = veiler();
         const absents = r.chapitresAbsents || [];
         boite.innerHTML = `
-            <div class="mh-modal-title">Migration effectuée</div>
+            <div class="mh-modal-title">C’est fait</div>
             <div class="migr-vide">
-                « ${esc(choisi.titre)} » est désormais suivie sur ${esc(choisi.sourceNom || choisi.source)}.<br>
-                ${r.chapitresReportes} chapitre(s) lu(s) reporté(s).
+                « ${esc(choisi.titre)} » se lit maintenant sur ${esc(choisi.sourceNom || choisi.source)}.<br>
+                ${r.chapitresReportes ? accord(r.chapitresReportes, 'chapitre lu retrouvé.', 'chapitres lus retrouvés.') : 'Aucun chapitre lu à retrouver.'}
             </div>
             ${absents.length ? `<div class="migr-avert">
-                ${absents.length} chapitre(s) lu(s) n'existent pas sur cette source
-                (${esc(absents.slice(0, 8).join(', '))}${absents.length > 8 ? '…' : ''}).
-                Ils n'ont pas été reportés — les rapprocher d'un chapitre voisin
-                aurait faussé ta progression.</div>` : ''}
-            ${r.signetsPerdus ? `<div class="migr-avert">${r.signetsPerdus} signet(s) laissé(s) de côté :
-                leur chapitre est absent de la nouvelle source.</div>` : ''}
+                ${accord(absents.length, 'chapitre lu n’existe pas ici', 'chapitres lus n’existent pas ici')} :
+                ${esc(absents.slice(0, 8).join(', '))}${absents.length > 8 ? '…' : ''}.</div>` : ''}
+            ${r.signetsPerdus ? `<div class="migr-avert">${accord(r.signetsPerdus, 'signet n’a pas pu suivre', 'signets n’ont pas pu suivre')} : leur chapitre n’est pas sur la nouvelle source.</div>` : ''}
             <div class="mh-modal-actions">
-                <button class="mh-modal-btn ghost" data-act="annuler">Annuler la migration</button>
+                <button class="mh-modal-btn ghost" data-act="annuler">Revenir en arrière</button>
                 <button class="mh-modal-btn primary" data-act="close">Terminé</button>
             </div>`;
 
@@ -230,7 +232,7 @@
             e.target.disabled = true;
             try {
                 await window.API.migrate.annuler(r.id);
-                window.MH?.toast?.('Migration annulée — tout est revenu à sa place');
+                window.MH?.toast?.('Tout est revenu à sa place');
                 fermer();
                 setTimeout(() => window.location.reload(), 180);
             } catch (err) {
@@ -245,9 +247,11 @@
     // faire une par une n'est pas une option. On cherche la correspondance de
     // chacune, on présente TOUT dans une liste relue par l'utilisateur, puis on
     // migre. Fidèle au parti pris n°1 : seules les correspondances quasi
-    // certaines (score ≥ 85, même titre) arrivent cochées ; les autres
+    // certaines (même titre) arrivent cochées ; les autres
     // attendent un choix explicite dans leur liste déroulante.
-    const SEUIL_AUTO = 85;
+    // Le seuil valait 85, que le score n'atteint jamais sans année ni nombre de
+    // chapitres de référence : rien n'arrivait coché.
+    const SEUIL_AUTO = MEME_TITRE;
 
     async function migrerEnMasse(series, { sourceCible = '' } = {}) {
         if (!series?.length) return;
@@ -255,11 +259,11 @@
         boite.classList.add('migr-masse');
         const sources = await window.API.sources.list().catch(() => []);
         boite.innerHTML = `
-            <div class="mh-modal-title">Migrer ${series.length} série${series.length > 1 ? 's' : ''}</div>
+            <div class="mh-modal-title">Changer ${accord(series.length, 'série', 'séries')} de source</div>
             <div class="migr-sub">Choisis où les chercher, puis relis les correspondances avant de lancer.</div>
             <label class="migr-cible">Vers
                 <select id="migrCible">
-                    <option value="">la meilleure correspondance, toutes sources</option>
+                    <option value="">la source où le titre correspond le mieux</option>
                     ${sources.map(x => `<option value="${esc(x.id)}" ${x.id === sourceCible ? 'selected' : ''}>${esc(x.name || x.id)}</option>`).join('')}
                 </select>
             </label>
@@ -299,28 +303,28 @@
         function relire(lignes) {
             const auto = (l) => l.candidats[0] && l.candidats[0].score >= SEUIL_AUTO;
             boite.innerHTML = `
-                <div class="mh-modal-title">Relis avant de migrer</div>
-                <div class="migr-sub">${lignes.filter(auto).length} correspondance(s) sûre(s) cochée(s).
-                    Les autres sont à choisir ou à laisser de côté.</div>
+                <div class="mh-modal-title">Relis avant de changer</div>
+                <div class="migr-sub">${lignes.filter(auto).length ? accord(lignes.filter(auto).length, 'série a le même titre ailleurs, elle est cochée.', 'séries ont le même titre ailleurs, elles sont cochées.') : 'Aucun titre identique ailleurs.'}
+                    Choisis pour les autres, ou laisse-les.</div>
                 <div class="migr-revue">${lignes.map((l, k) => `
                     <div class="migr-ligne${l.candidats.length ? '' : ' vide'}">
-                        <input type="checkbox" data-k="${k}" ${auto(l) ? 'checked' : ''} ${l.candidats.length ? '' : 'disabled'} aria-label="Migrer ${esc(l.x.titre)}">
+                        <input type="checkbox" data-k="${k}" ${auto(l) ? 'checked' : ''} ${l.candidats.length ? '' : 'disabled'} aria-label="Changer ${esc(l.x.titre)} de source">
                         <span class="migr-ligne-titre" title="${esc(l.x.titre)}">${esc(l.x.titre)}<small>${esc(window.MH?.sourceName?.(l.x.source) || l.x.source || '')}</small></span>
                         ${l.candidats.length ? `<select data-sel="${k}" aria-label="Correspondance pour ${esc(l.x.titre)}">
                             ${auto(l) ? '' : '<option value="">— choisir —</option>'}
-                            ${l.candidats.map((c, j) => `<option value="${j}">${esc(c.sourceNom || c.source)} · ${esc(c.titre)} (${c.score})</option>`).join('')}
+                            ${l.candidats.map((c, j) => `<option value="${j}">${esc(c.sourceNom || c.source)} · ${esc(c.titre)}</option>`).join('')}
                         </select>` : `<span class="migr-rien">${esc(l.erreur || 'Introuvable ailleurs')}</span>`}
                     </div>`).join('')}</div>
                 <div class="migr-garder">${ELEMENTS.map(e => `<label><input type="checkbox" value="${e.cle}" checked> ${esc(e.label)}</label>`).join('')}</div>
                 <div class="mh-modal-actions">
                     <button class="mh-modal-btn ghost" data-act="cancel">Annuler</button>
-                    <button class="mh-modal-btn primary" data-act="ok">Migrer</button>
+                    <button class="mh-modal-btn primary" data-act="ok">Changer</button>
                 </div>`;
             const btnOk = boite.querySelector('[data-act="ok"]');
             const compter = () => {
                 const n = [...boite.querySelectorAll('.migr-ligne input[data-k]:checked')]
                     .filter(cb => boite.querySelector(`[data-sel="${cb.dataset.k}"]`)?.value !== '').length;
-                btnOk.textContent = n ? `Migrer ${n} série${n > 1 ? 's' : ''}` : 'Migrer';
+                btnOk.textContent = n ? `Changer ${accord(n, 'série', 'séries')}` : 'Changer';
                 btnOk.disabled = !n;
             };
             boite.querySelectorAll('[data-sel]').forEach(sel => sel.addEventListener('change', () => {
@@ -341,7 +345,7 @@
                 const k = +cb.dataset.k, v = boite.querySelector(`[data-sel="${k}"]`)?.value;
                 return v === '' || v == null ? null : { l: lignes[k], c: lignes[k].candidats[+v] };
             }).filter(Boolean);
-            boite.innerHTML = `<div class="mh-modal-title">Migration en cours</div>
+            boite.innerHTML = `<div class="mh-modal-title">Changement en cours</div>
                 <div class="migr-sub" id="migrAvance">0 / ${aFaire.length}</div>
                 <div class="migr-barre"><span id="migrBarre"></span></div>`;
             const ok = [], ko = [];
@@ -357,9 +361,9 @@
                 const av = boite.querySelector('#migrAvance'); if (av) av.textContent = `${n + 1} / ${aFaire.length}`;
                 const b = boite.querySelector('#migrBarre'); if (b) b.style.width = ((n + 1) / aFaire.length * 100) + '%';
             }
-            boite.innerHTML = `<div class="mh-modal-title">${ok.length} série${ok.length > 1 ? 's' : ''} migrée${ok.length > 1 ? 's' : ''}</div>
-                ${ko.length ? `<div class="migr-avert">${ko.length} échec(s) :<br>${ko.slice(0, 8).map(esc).join('<br>')}</div>` : ''}
-                <div class="migr-vide">Chaque migration reste annulable pendant sept jours depuis la fiche de la série.</div>
+            boite.innerHTML = `<div class="mh-modal-title">${ok.length ? accord(ok.length, 'série a changé de source', 'séries ont changé de source') : 'Les séries gardent leur source'}</div>
+                ${ko.length ? `<div class="migr-avert">${accord(ko.length, 'série n’a pas pu changer', 'séries n’ont pas pu changer')} :<br>${ko.slice(0, 8).map(esc).join('<br>')}</div>` : ''}
+                <div class="migr-vide">Pendant sept jours, tu peux revenir en arrière depuis ta bibliothèque.</div>
                 <div class="mh-modal-actions"><button class="mh-modal-btn primary" data-act="close">Terminé</button></div>`;
             boite.querySelector('[data-act="close"]').addEventListener('click', () => { fermer(); setTimeout(() => window.location.reload(), 150); });
         }

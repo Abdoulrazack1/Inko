@@ -62,6 +62,7 @@
             datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
             tomes: {},            // mangaId → { source, title, cover, total, tomes[] }  (BIB-17)
             mots: [],             // [{ langue, mot, definition, phrase, etape, du, … }]  (STA-10)
+            migrations: [],       // changements de source encore annulables (migration-seul.js)
         };
     }
 
@@ -158,6 +159,10 @@
     // des statistiques aux noms différents — et les pages lisaient du vide.
     // On traduit à la SORTIE : le magasin garde son format, dont la
     // synchronisation dépend. `contrat-telephone.db.test.js` compare les deux.
+    const nomCategorie = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, 60) || null;
+    /** Même forme que le PC (server/lib/etiquettes.js). */
+    const etiquettesPropres = (l) => [...new Set((Array.isArray(l) ? l : []).map((x) => String(x ?? '').normalize('NFC').trim().replace(/^#+/, '').replace(/\s+/g, '-').toLowerCase()
+        .replace(/[^\p{L}\p{N}_-]/gu, '').replace(/-{2,}/g, '-').replace(/^-|-$/g, '').slice(0, 24)).filter(Boolean))];
     const numero = (v) => (v == null || v === '' ? null : (Number.isFinite(+v) ? +v : v));
     const nul = (v) => (v === undefined || v === '' ? null : v);
     const fuseau = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } };
@@ -460,7 +465,7 @@
                 ecrire();
                 return { ok: true, retires, nonTrouves: ids.length - retires, lot: retires ? lot : null };
             }
-            if (method === 'POST') {
+            if (method === 'POST' && !arg) {
                 const f = corps || {};
                 if (!f.mangaId) return { ok: false };
                 const dejaLa = s.favorites.find((x) => String(x.mangaId) === String(f.mangaId));
@@ -504,8 +509,49 @@
                 if (f) { f.category = (corps || {}).category || null; ecrire(); }
                 return { ok: true };
             }
+            if (method === 'PUT' && sous === 'archive') {   // BIB-20
+                const f = s.favorites.find((x) => String(x.mangaId) === String(arg));
+                if (f) { f.archivedAt = (corps || {}).archive === true ? f.archivedAt || maintenant() : null; ecrire(); }
+                return { ok: true, archivedAt: f ? f.archivedAt : null };
+            }
+            if (method === 'POST' && (arg === 'category-bulk' || arg === 'etiquettes')) {
+                const d = corps || {}, vises = new Set((d.mangaIds || []).map(String));
+                const series = s.favorites.filter((x) => vises.has(String(x.mangaId)));
+                if (arg === 'category-bulk') {
+                    const category = nomCategorie(d.category);
+                    for (const f of series) f.category = category;
+                    ecrire();
+                    return { ok: true, count: series.length, category };
+                }
+                const ajouter = etiquettesPropres(d.ajouter), retirer = etiquettesPropres(d.retirer);
+                let modifiees = 0;
+                for (const f of series) {
+                    const avant = f.etiquettes || [], apres = [...new Set([...avant.filter((e) => !retirer.includes(e)), ...ajouter])].slice(0, 12);
+                    if (apres.join() !== avant.join()) { f.etiquettes = apres; modifiees++; }
+                }
+                ecrire();
+                return { ok: true, modifiees };
+            }
             return ABSENT;
         }
+
+        // ── Catégories : renommer ou vider, sur toute la bibliothèque ──
+        case 'categories': {
+            const d = corps || {}, de = nomCategorie(arg === 'delete' ? d.name : d.from), vers = arg === 'delete' ? null : nomCategorie(d.to);
+            if (method !== 'POST' || (arg !== 'rename' && arg !== 'delete')) return ABSENT;
+            if (!de || (arg === 'rename' && !vers)) return { ok: false, count: 0 };
+            const series = s.favorites.filter((f) => f.category === de);
+            for (const f of series) f.category = vers;
+            ecrire();
+            return { ok: true, count: series.length };
+        }
+
+        // ── Changer une série de source ────────────────────
+        // Avec un PC, c'est lui qui déménage : il connaît toutes les sources et
+        // rien de ce qu'il range ne doit diverger ici.
+        case 'migrate':
+            if (window.INKO_HUB || !window.INKO_SOURCES_EMBARQUEES) return ABSENT;
+            return window.MH.charger('assets/js/migration-seul.js').then(() => window.InkoMigrationSeul.repondre(method, arg, sous, q, corps, lire(), ecrire));
 
         // ── Sagas (BIB-15) : un nom et un rang sur des séries suivies ──
         case 'sagas': {
