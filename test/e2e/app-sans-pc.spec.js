@@ -210,6 +210,32 @@ test('une page qui demande un PC le dit, et mène à l’écran qui le connecte'
     await ctx.close();
 });
 
+test('les Paramètres ne montrent que ce qui marche sans PC, et disent ce qu’il apporterait', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(base + '/parametres.html#compte');
+    await expect(page.locator('#pcCompte')).toBeVisible();
+    await expect(page.locator('#cardFoyer, #sessionsCard').filter({ visible: true })).toHaveCount(0);
+    await expect(page.locator('#suiviServicesBloc')).toBeHidden();
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/m6.png', fullPage: true });
+    await page.goto(base + '/parametres.html#donnees');
+    await expect(page.locator('#pcDonnees')).toBeVisible();
+    if (process.env.PHOTO) await page.locator('#pcDonnees').screenshot({ path: '/tmp/m7.png' });
+    await page.goto(base + '/parametres.html#contenu');
+    await expect(page.locator('#masquageCard')).toBeVisible();
+    await expect(page.locator('#strictCard')).toBeHidden();
+    // Déjà activé, le mode strict doit pouvoir se retirer.
+    await page.evaluate(() => localStorage.setItem('inko_mode_strict', '1'));
+    await page.reload();
+    await expect(page.locator('#strictCard')).toBeVisible();
+    await page.evaluate(() => localStorage.removeItem('inko_mode_strict'));
+    await page.goto(base + '/parametres.html#appareils');
+    await expect(page.locator('#cardAppareils h2')).toHaveText('Ce téléphone');
+    await page.goto(base + '/parametres.html#compte');
+    await page.locator('#pcCompte').getByRole('link', { name: 'Connecter un PC' }).click();
+    await expect(page.locator('#cardTonPc')).toBeInViewport();
+    await ctx.close();
+});
+
 test('le verrou s’ouvre avec l’empreinte, et un code oublié demande celui du téléphone', async ({ browser }) => {
     const ctx = await ouvrir(browser), page = await ctx.newPage();
     // La fenêtre du système : `doigt` et `telephone` disent ce qu'elle répond.

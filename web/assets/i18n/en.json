@@ -20,6 +20,12 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Avec un PC": "With a PC",
+    "Relie ton PC pour avoir aussi des profils séparés à la maison, des limites pour les enfants, le partage avec le foyer et le suivi sur MyAnimeList, Kitsu ou MangaUpdates.": "Connect your PC to also get separate profiles at home, limits for children, sharing with the household and tracking on MyAnimeList, Kitsu or MangaUpdates.",
+    "L'app fonctionne seule. Appairée à ton PC, elle échange bibliothèque, progression, chapitres lus et notes dès qu'il est joignable. Il apporte aussi la lecture sur liseuse et les flux RSS.": "The app works on its own. Paired with your PC, it exchanges your library, progress, read chapters and notes whenever the PC is reachable. The PC also brings e-reader access and RSS feeds.",
+    "Relie ton PC pour ranger des copies à un autre endroit, lire les dossiers de fichiers qu’il surveille et garder ta bibliothèque sur les deux appareils.": "Connect your PC to store copies in another place, read the file folders it watches and keep your library on both devices.",
+    "Ce téléphone": "This phone",
+    "Gestes, vibrations et alertes, sur cet appareil seulement.": "Gestures, vibration and alerts, on this device only.",
     "Ouvrir Inko avec l’empreinte ou le visage enregistrés sur ce téléphone. Le code reste possible.": "Open Inko with the fingerprint or face saved on this phone. The code still works.",
     "Ouvrir Inko": "Open Inko",
     "Utiliser le code": "Use the code",

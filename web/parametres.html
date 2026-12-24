@@ -209,6 +209,13 @@
       </div>
     </div>
 
+    <!-- MOB-26 : dans l'application sans PC, ce qu'il apporterait à la rubrique (parametres-telephone.js). -->
+    <div class="set-card set-card--pc" data-groupe="compte" id="pcCompte" data-avec-pc hidden>
+      <h2>Avec un PC</h2>
+      <div class="sub">Relie ton PC pour avoir aussi des profils séparés à la maison, des limites pour les enfants, le partage avec le foyer et le suivi sur MyAnimeList, Kitsu ou MangaUpdates.</div>
+      <a class="btn btn-secondary btn-sm" href="#cardTonPc">Connecter un PC</a>
+    </div>
+
     <!-- LECTEUR -->
     <div class="set-card" data-groupe="lecture">
       <h2>Lecture</h2>
@@ -583,7 +590,7 @@
          (synchro.js), comme Spotify entre ses appareils. -->
     <div class="set-card" data-groupe="appareils" id="cardTonPc" hidden>
       <h2>Ton PC</h2>
-      <div class="sub">L'app fonctionne seule. Appairée à ton PC, elle échange bibliothèque, progression, chapitres lus et notes dès qu'il est joignable.</div>
+      <div class="sub">L'app fonctionne seule. Appairée à ton PC, elle échange bibliothèque, progression, chapitres lus et notes dès qu'il est joignable. Il apporte aussi la lecture sur liseuse et les flux RSS.</div>
       <div class="set-row">
         <div>
           <div class="set-row-label" id="pcEtat">—</div>
@@ -934,6 +941,12 @@
     </div>
 
     <!-- SANTE DE L'INSTANCE (audit AMEL-116) -->
+    <div class="set-card set-card--pc" data-groupe="donnees" id="pcDonnees" data-avec-pc hidden>
+      <h2>Avec un PC</h2>
+      <div class="sub">Relie ton PC pour ranger des copies à un autre endroit, lire les dossiers de fichiers qu’il surveille et garder ta bibliothèque sur les deux appareils.</div>
+      <a class="btn btn-secondary btn-sm" href="#cardTonPc">Connecter un PC</a>
+    </div>
+
     <!-- /api/health repond par oui/non : il sert de sonde Docker. Il ne dit ni
          depuis quand, ni si les sauvegardes tournent, ni s'il reste de la
          place — donc rien de ce qu'on veut savoir AVANT que ca casse. -->

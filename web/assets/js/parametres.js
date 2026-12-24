@@ -1641,6 +1641,7 @@
         const carte = document.getElementById('cardTonPc');
         if (!carte || !window.INKO_MOI_LOCAL) return;
         carte.hidden = false;
+        MH.charger('assets/js/parametres-telephone.js');
         // « Connecter un appareil » n'a pas de sens SUR le téléphone.
         const appareils = document.getElementById('cardAppareils');
         appareils?.querySelector('[data-appairer]')?.closest('.set-row')?.setAttribute('hidden', '');
