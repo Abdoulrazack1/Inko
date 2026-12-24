@@ -96,6 +96,20 @@ test('les barres suivent le thème de l’application, et son changement', async
     assert.equal(appels[appels.length - 1].sombre, false);
 });
 
+test('les barres prolongent l’en-tête, et le lecteur sombre reste sombre en thème clair (MOB-15)', async () => {
+    const peindre = async (fondDuCorps) => {
+        const appels = [];
+        const w = new JSDOM('<html data-theme="light"><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' }).window;
+        w.getComputedStyle = (e) => ({ getPropertyValue: (n) => (n === '--cadre' ? '#edeae3' : e === w.document.body ? fondDuCorps : '#f7f5f0') });
+        w.Capacitor = { isNativePlatform: () => true, Plugins: { InkoBarres: { peindre: (o) => { appels.push({ ...o }); return Promise.resolve(); } } } };
+        w.eval(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'natif.js'), 'utf8'));
+        await new Promise((r) => setTimeout(r, 20));
+        return appels[0];
+    };
+    assert.deepEqual(await peindre('#f7f5f0'), { fond: '#f7f5f0', barres: '#edeae3', sombre: false });
+    assert.deepEqual(await peindre('#08080a'), { fond: '#08080a', barres: '#08080a', sombre: true });
+});
+
 test('`inset` devient quatre bords, quelles que soient ses valeurs', () => {
     const bords = (v) => { const css = replier(`.a { inset: ${v}; }`); return ['top', 'right', 'bottom', 'left'].map((b) => css.match(new RegExp(`${b}: ([^;]+);`))?.[1]); };
     assert.deepEqual(bords('0'), ['0', '0', '0', '0']);

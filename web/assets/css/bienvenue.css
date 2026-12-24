@@ -52,3 +52,5 @@
 }
 html[data-theme="contrast"] .bv-langues label, html[data-encre] .bv-langues label { border: 1px solid var(--text); background: var(--bg); }
 html[data-encre] .bv-langues label:has(input:checked), html[data-encre] .bv-themes label:has(input:checked) > :nth-child(2) { box-shadow: none; outline: 3px solid var(--text); }
+/* « Bonjour » passait sur son bouton rond, en grand texte sur un petit écran. */
+@media (max-width: 360px) { .bv-langues { grid-template-columns: minmax(0, 1fr); } .bv-langues label { min-height: 76px; } }

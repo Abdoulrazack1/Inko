@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "série suivie": "series followed",
+    "Le décodeur d’archives n’a pas pu se charger. Recharge la page, puis réessaie.": "The archive decoder could not load. Reload the page, then try again.",
+    "Fichier abîmé ou incomplet": "Damaged or incomplete file",
     "Ambiance": "Ambience",
     "Un son de fond pendant la lecture": "A background sound while you read",
     "Pour cette série": "For this series",

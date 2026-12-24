@@ -15,6 +15,8 @@ const { execFileSync } = require('child_process');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const JSZip = require('../../web/assets/vendor/jszip.min.js');
+const { tar, planches } = require('../helpers/archives');
 
 const RACINE = path.join(__dirname, '..', '..');
 const PAQUET = path.join(RACINE, 'mobile', 'www');
@@ -99,6 +101,32 @@ test('aucune page ne parle d’un serveur en panne, ne réclame un fichier absen
         }
     }));
     expect(constats).toEqual([]);
+    await ctx.close();
+});
+
+test('un livre, un CBT et un CB7 importés se retrouvent dans « Mes fichiers », et un fichier abîmé est refusé', async ({ browser }) => {
+    test.setTimeout(60000);
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(`${base}/import.html`);
+    const zip = new JSZip();
+    zip.file('mimetype', 'application/epub+zip');
+    zip.file('META-INF/container.xml', '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="c.opf"/></rootfiles></container>');
+    zip.file('c.opf', '<package xmlns="http://www.idpf.org/2007/opf"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Carnet du phare</dc:title></metadata><manifest><item id="a" href="a.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="a"/></spine></package>');
+    zip.file('a.xhtml', '<html xmlns="http://www.w3.org/1999/xhtml"><body><p>La mer était haute.</p></body></html>');
+    const epub = await zip.generateAsync({ type: 'nodebuffer' });
+    await page.locator('#imFile').setInputFiles([
+        { name: 'phare.epub', mimeType: 'application/epub+zip', buffer: epub },
+        { name: 'voilier.cbt', mimeType: 'application/x-cbt', buffer: tar(planches()) },
+        { name: 'essai.cb7', mimeType: 'application/x-cb7', buffer: fs.readFileSync(path.join(RACINE, 'test', 'fixtures', 'archives', 'essai.cb7')) },
+        { name: 'coupe.epub', mimeType: 'application/epub+zip', buffer: epub.subarray(0, 200) },
+    ]);
+    await expect(page.locator('.im-q-item.encours, .im-q-item.attente')).toHaveCount(0, { timeout: 30000 });
+    await expect(page.locator('.im-q-item.echec')).toHaveCount(1);
+    await expect(page.locator('.im-q-item.echec')).toContainText('Fichier abîmé ou incomplet');
+    await page.reload();
+    await expect(page.locator('#main')).toContainText('Carnet du phare');
+    await expect(page.locator('#main')).toContainText('2 tomes');   // rangés sous leur série
+    expect(await page.evaluate(async () => (await window.API.local.list()).items.map((f) => f.type).sort())).toEqual(['cbz', 'cbz', 'epub']);
     await ctx.close();
 });
 

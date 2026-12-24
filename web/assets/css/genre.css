@@ -7,8 +7,11 @@
 .ge-page h1 { margin: 0; font-size: var(--t-4xl); line-height: 1.02; overflow-wrap: anywhere; }
 .ge-source { min-height: 1.5em; margin: var(--sp-2) 0 var(--sp-5); color: var(--text2); font-size: var(--t-m); }
 .ge-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }
+.ge-gestes .btn { background: var(--bg); }   /* posés sur le grand signe */
 .ge-vues { margin-bottom: var(--sp-4); }
 .ge-carte .se-cover { display: block; position: relative; }
 @media (max-width: 640px) {
   .ge-affiche { --signe-taille: 170px; padding: var(--sp-4); }
 }
+/* Au téléphone, le bandeau du haut le dit déjà. */
+@media (max-width: 768px) { .ge-sur { display: none; } }

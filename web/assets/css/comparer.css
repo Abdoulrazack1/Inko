@@ -45,7 +45,9 @@ body.cmp-corps { padding-bottom: 0; }
   .cmp-bar { position: relative; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
   .cmp-sous { min-height: 34px; margin: 0; padding-right: 160px; overflow: hidden; line-height: 34px; white-space: nowrap; text-overflow: ellipsis; }
   html[data-encre] .cmp-sous { min-height: 48px; line-height: 48px; }
-  .cmp--vide .cmp-bar { display: none; }
+  .cmp-sous:empty { display: block; }   /* « Retour au lecteur » se pose sur cette ligne */
+  .cmp--vide .cmp-bar { padding: 0; }
+  .cmp--vide .cmp-sous, .cmp--vide .cmp-reglages { display: none; }
   .cmp--vide .cmp-colonnes { padding-top: var(--sp-4); }
   #cmpRetour { position: absolute; top: var(--sp-3); right: var(--sp-4); }
   .cmp-choix { flex: 1 1 120px; min-width: 0; }

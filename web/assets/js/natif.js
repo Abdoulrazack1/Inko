@@ -558,16 +558,24 @@
     // ── Barres du système à la couleur du thème ─────────────
     // Capacitor les accorde au thème du téléphone ; celui d'Inko se choisit
     // dans l'application. La couleur est LUE dans la page plutôt que recopiée
-    // ici : un sixième thème suivra tout seul.
+    // ici : un sixième thème suivra tout seul. Lue sur <body> : le lecteur
+    // redéfinit la sienne, et ses barres restaient blanches autour du noir.
+    const clarte = (c) => {
+        const m = /^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(c);
+        return m ? (parseInt(m[1], 16) * 299 + parseInt(m[2], 16) * 587 + parseInt(m[3], 16) * 114) / 1000 : null;
+    };
     N.peindreBarres = function () {
         const B = P().InkoBarres;
         if (!B) return Promise.resolve(false);
         return sûr(async () => {
-            const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-            const m = /^#([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(bg);
-            if (!m) return false;
-            const [r, v, b] = [1, 2, 3].map((i) => parseInt(m[i], 16));
-            await B.peindre({ fond: bg, sombre: (r * 299 + v * 587 + b * 114) / 1000 < 128 });
+            const lu = (e, nom) => getComputedStyle(e).getPropertyValue(nom).trim();
+            const fond = lu(document.body || document.documentElement, '--bg');
+            if (clarte(fond) == null) return false;
+            // L'en-tête et les onglets ont leur propre teinte : les barres la
+            // prolongent. Un lecteur n'a ni l'un ni l'autre.
+            const cadre = lu(document.documentElement, '--cadre');
+            const barres = fond === lu(document.documentElement, '--bg') && clarte(cadre) != null && !document.getElementById('novelWrap') ? cadre : fond;
+            await B.peindre({ fond, barres, sombre: clarte(barres) < 128 });
             return true;
         }, false);
     };
@@ -611,7 +619,7 @@
         // Les jetons viennent de la feuille de style : on attend qu'elle soit lue.
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', N.peindreBarres);
         else N.peindreBarres();
-        new MutationObserver(N.peindreBarres).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        new MutationObserver(N.peindreBarres).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-papier'] });
         // Après le chargement : avant, `location.href` serait écrasé par la
         // navigation en cours.
         if (document.readyState === 'complete') suivreRaccourci();

@@ -142,9 +142,9 @@ html[data-encre] .im-r-couv { box-shadow: none; }
 @media (max-width: 860px) {
   .im-drop { grid-template-columns: minmax(0, 1fr); }
   .im-drop-ico { display: none; }
-  .im-drop-gestes, .im-drop.vide .im-drop-gestes { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
-  .im-drop-gestes > * { justify-content: center; }
-  .im-drop-gestes > :first-child { grid-column: 1 / -1; }
+  .im-drop-gestes, .im-drop.vide .im-drop-gestes { width: 100%; }
+  .im-drop-gestes > * { flex: 1 1 40%; justify-content: center; }
+  .im-drop-gestes > :first-child { flex-basis: 100%; }
   /* Des fichiers à lire dessous : il ne reste que les gestes. */
   .im-drop:not(.vide) { padding: 0; border: 0; }
   .im-drop:not(.vide) .im-drop-texte, .im-wrap:has(.im-drop:not(.vide)) .im-head p { display: none; }

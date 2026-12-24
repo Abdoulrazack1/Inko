@@ -488,13 +488,10 @@
     if (!window.INKO_HUB) {
         window.INKO_AUTONOME = true;
         const ouvrir = () => chapitresHorsLigne().then((n) => {
-            if (n) {
-                // Appareil deja appaire, configuration effacee (nettoyage du
-                // navigateur), chapitres restes : on le dit, sans bloquer.
-                window.INKO_HORS_LIGNE = true;
-                bandeauHorsLigne(n, 'aucun ordinateur connecté');
-                return;
-            }
+            // Des chapitres deja la : la personne connait l'app, rien a presenter.
+            // Sans PC n'est pas « hors ligne » (MOB-15) : ses sources repondent.
+            // La vraie perte de reseau, global.js la dit.
+            if (n) return;
             // Premiere ouverture : on presente le choix UNE fois, et on le
             // retient. Reposer la question a chaque lancement transformerait
             // l'option en mur deguise.
@@ -636,19 +633,6 @@
         setTimeout(() => el?.remove(), 9000);
     }
 
-    /** Mode hors ligne : il informe sans rien bloquer. L'adresse se change dans Paramètres. */
-    function bandeauHorsLigne(nb, raison) {
-        annoncer({
-            id: 'inko-hors-ligne',
-            texte: 'Hors ligne (' + raison + '). ' + (nb > 1 ? nb + ' chapitres téléchargés restent lisibles.' : 'Ton chapitre téléchargé reste lisible.'),
-            actions: [
-                { texte: 'Téléchargements', faire: () => { window.location.href = 'downloads.html'; } },
-                { texte: 'Changer d’adresse', faire: () => ecran('') },
-            ],
-            croix: () => {},
-        });
-    }
-
     function esc(t) {
         return String(t == null ? '' : t)
             .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -674,10 +658,8 @@
 
             if (!etat.connecte) {
                 // Plus de reseau du tout : inutile de tester quoi que ce soit.
-                if (!window.INKO_HORS_LIGNE) {
-                    const n = await chapitresHorsLigne();
-                    if (n) { window.INKO_HORS_LIGNE = true; bandeauHorsLigne(n, 'aucun réseau'); }
-                }
+                // La personne, elle, l'apprend de global.js : un seul bandeau.
+                if (!window.INKO_HORS_LIGNE && await chapitresHorsLigne()) window.INKO_HORS_LIGNE = true;
                 return;
             }
 
@@ -687,7 +669,6 @@
                 // lève simplement le drapeau et on lance une synchronisation.
                 window.INKO_HORS_LIGNE = false;
                 document.getElementById('inko-pc-absent')?.remove();
-                document.getElementById('inko-hors-ligne')?.remove();
                 window.INKO_SYNCHRO?.synchroniser?.();
                 return;
             }

@@ -241,6 +241,8 @@ html[data-theme="contrast"] .source-icon, html[data-encre] .source-icon { backgr
    ::before, pas ::after : celui-ci agrandit la cible des liens (global.css). */
 .signe-genre { position: relative; display: block; overflow: hidden; isolation: isolate; border-radius: var(--r-carte); background: var(--bg3); color: var(--text); }
 .signe-genre::before { position: absolute; z-index: -1; right: -.06em; bottom: -.16em; color: var(--bg4); font: 400 var(--signe-taille, 88px)/1 'Yuji Boku', serif; pointer-events: none; content: attr(data-signe); content: attr(data-signe) / ""; }
+/* Écran bas (téléphone couché) ou étroit en grand texte : le signe reste derrière la marge, pas derrière les phrases. */
+@media (max-height: 480px), (max-width: 340px) { .signe-genre::before { font-size: min(var(--signe-taille, 88px), 168px); } }
 @supports (color: oklch(.5 .1 20)) {
   .signe-genre[data-signe] { background: oklch(.915 .05 var(--genre-h)); }
   .signe-genre[data-signe]::before { color: oklch(.62 .15 var(--genre-h)); }

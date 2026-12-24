@@ -45,7 +45,8 @@
 
 @media (max-width: 860px) {
   .as-page { display: flex; flex-direction: column; min-height: calc(100vh - var(--haut-h) - var(--mh-barre-onglets, 64px)); padding-block: var(--sp-4) 0; }
-  .as-tete { display: none; }
+  .as-tete { margin: 0; }
+  .as-tete p { display: none; }
   .as-fil { min-height: 4px; gap: var(--sp-1); margin-bottom: var(--sp-4); }
   .as-fil button, .as-fil li > span { padding: 0; }
   .as-fil button::before, .as-fil li > span::before { margin-bottom: 0; }

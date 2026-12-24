@@ -683,6 +683,7 @@
         if (!el) return;
         try {
             const favs = await API.me.favorites();
+            el.classList.toggle('favs-grid--vide', !favs.length);
             if (!favs.length) {
                 // L'ancien balisage portait un `onclick=` en attribut, que la CSP de
                 // l'application installée bloque (DESK-01) : le bouton « + » ne faisait

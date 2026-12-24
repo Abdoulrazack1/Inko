@@ -98,6 +98,7 @@
         const etat = document.getElementById('auEtat');
         if (!nom) {
             titre.textContent = 'Auteur';
+            titre.classList.add('titre-page');
             zone.replaceChildren(MH.etatVide({ signe: ['筆', 326], titre: 'Aucun auteur choisi', texte: 'Ouvre une série, puis « Du même auteur ».', actions: [{ libelle: 'Chercher une œuvre', href: 'recherche.html' }] }));
             zone.removeAttribute('aria-busy');
             etat.remove();

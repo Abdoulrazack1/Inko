@@ -69,13 +69,12 @@ test('PC injoignable : jamais de mur, l’app reste autonome', () => {
     assert.ok(!HUB.includes("ne répond plus : ' + r.raison"), 'plus d’écran bloquant « le serveur ne répond plus »');
 });
 
-test('le bandeau propose une sortie, il n’informe pas seulement', () => {
-    // Un bandeau qui constate sans rien proposer est un cul-de-sac décoré.
-    const i = HUB.indexOf('function bandeauHorsLigne');
-    const bloc = HUB.slice(i, i + 2200);
-    assert.match(bloc, /downloads\.html/, 'accès aux téléchargements');
-    assert.match(bloc, /ecran\(''\)/, 'possibilité de corriger l’adresse');
-    assert.match(bloc, /croix:/, 'et de le refermer — il informe, il n’interrompt pas');
+test('sans ordinateur n’est pas « hors ligne » : aucun bandeau à chaque page (MOB-15)', () => {
+    // Un seul chapitre téléchargé suffisait à annoncer « Hors ligne (aucun
+    // ordinateur connecté) » sur toutes les pages, Wi-Fi allumé. La vraie perte
+    // de réseau se dit une fois, dans global.js.
+    assert.doesNotMatch(HUB, /Hors ligne \(/);
+    assert.match(fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'global.js'), 'utf8'), /Réseau perdu/);
 });
 
 test('aucun gestionnaire en ligne dans hub.js (DESK-01)', () => {

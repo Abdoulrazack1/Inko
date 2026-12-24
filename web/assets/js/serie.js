@@ -248,6 +248,9 @@
     let relais = null;   // BIB-09 : la source qui répond à la place de celle de la série
     const noteRelais = () => (relais ? MH.html`<p class="chap-relais" role="status">${`${MH.sourceName(API.sources.current)} ne répond pas : chapitres de ${MH.sourceName(relais)} en attendant.`}</p>` : '');
 
+    // Rien à lire : « Commencer la lecture » n'aurait mené nulle part (MOB-15).
+    const montrerDebut = () => { const b = document.getElementById('btnReadStart'); if (b) b.hidden = !chapters.length; };
+
     async function loadChapters() {
         try {
             // Pas de limite : la liste complète, même pour les très longues séries
@@ -255,6 +258,7 @@
             chapitresBruts = window.MH.equipes.regrouper(data.results || []);
             chapters = appliquerEquipe();
             chapitresRecus = true;
+            montrerDebut();
             // Combien de chapitres la source REFERENCE sans les heberger.
             // MangaDex pointe vers le lecteur officiel pour les series des
             // gros editeurs : mesure du 9 novembre, One Piece rend UN
@@ -282,6 +286,7 @@
         } catch(e) {
             chapters = [];
             chapitresRecus = true;
+            montrerDebut();
             window.MHCommentaires?.redessiner();
             if (activeTab === 'chapitres') renderTab('chapitres');
             document.getElementById('apercuChapsList')?.replaceChildren(videChapitres());
@@ -435,7 +440,7 @@
                                <span class="reprise-label">${resumeLabel}</span>
                                <span class="reprise-sub">Reprendre où tu t'es arrêté·e</span>
                            </button>`
-                        : `<button class="btn btn-primary btn-reprise" id="btnReadStart">
+                        : `<button class="btn btn-primary btn-reprise" id="btnReadStart"${chapitresRecus && !chapters.length ? ' hidden' : ''}>
                                <span class="reprise-rond" aria-hidden="true">${MH.icon('play', 16)}</span>
                                <span class="reprise-label">Commencer la lecture</span>
                                <span class="reprise-sub">Premier chapitre disponible</span>

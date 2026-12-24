@@ -303,6 +303,8 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   outline-offset: -2px;   /* la barre rogne ce qui dépasse, l'anneau de focus compris */
 }
+/* Au doigt, la barre défile : aucun nom n'a de raison d'être coupé. */
+@media (max-width: 1024px) { .cat-sourcebar > .quick-filter-btn { flex: none; min-width: 0; } }
 @media (max-width: 560px) {
   .cat-sourcebar {
     scrollbar-width: none;

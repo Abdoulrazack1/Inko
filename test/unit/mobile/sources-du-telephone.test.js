@@ -93,6 +93,22 @@ test('la source choisie est gardée pendant que le paquet se charge', async () =
     assert.equal(w.API.sources.current, 'mangadex');
 });
 
+test('la source écrite dans l’adresse d’une série n’est jamais remplacée (MOB-15)', () => {
+    // Série de la bibliothèque, venue d'une source que ce téléphone n'a pas :
+    // elle s'ouvrait chez MangaDex, « 0 chapitre ».
+    const w = telephone({ api: true });
+    w.history.replaceState(null, '', '/serie.html?id=7&source=autre');
+    w.API.sources.current = 'autre';
+    assert.equal(w.API.sources.current, 'autre');
+});
+
+test('les fichiers du téléphone ont la forme que « Mes fichiers » sait lire (MOB-15)', async () => {
+    const w = telephone({ api: true });
+    w.INKO_FICHIERS_LOCAUX = { lister: async () => [{ id: 'l1', title: 'Un livre' }] };
+    const r = simple(await w.API.local.list());
+    assert.deepEqual(r, { items: [{ id: 'l1', title: 'Un livre' }], quota: null });
+});
+
 test('les filtres et les genres exclus arrivent à la source, comme sur le hub', async () => {
     const r = simple(await telephone().INKO_SOURCES_EMBARQUEES.repondre('/sources/romans/mangas/search?q=pluie&limit=10&status=fini&excludedTags=horreur'));
     assert.deepEqual(r.results.map((m) => m.title), ['Gardé']);

@@ -170,7 +170,7 @@
         const supp = fl && method === 'DELETE' && /^\/library\/local\/([^/]+)$/.exec(chemin);
         if (supp) return fl.supprimer(decodeURIComponent(supp[1]));
         if (!moteur || method !== 'GET') return ABSENT;
-        if (fl && chemin === '/library/local') return { files: await fl.lister() };
+        if (fl && chemin === '/library/local') return { items: await fl.lister(), quota: null };   // la forme du hub
         const r = await moteur.repondre(path);
         return r === undefined ? ABSENT : r;
     }
@@ -1062,7 +1062,11 @@
                 // d'un AUTRE catalogue sous l'identifiant demandé — le défaut
                 // exact que l'audit a relevé sous BUG-01.
                 const moteur = window.INKO_SOURCES_EMBARQUEES;
-                if (window.INKO_AUTONOME && moteur && !(choisie && moteur.connait(choisie))) {
+                // MOB-15 : la source d'une série ouverte ne change pas en route, et
+                // une source que seul le PC a reste la sienne tant qu'il répond.
+                // La remplacer cherchait la série sur MangaDex.
+                if (window.INKO_AUTONOME && moteur && !(choisie && (moteur.connait(choisie) || choisie === new URLSearchParams(location.search).get('source')
+                    || (window.INKO_HUB && !window.INKO_HORS_LIGNE)))) {
                     return moteur.defaut.id;
                 }
                 return choisie || 'weebcentral';

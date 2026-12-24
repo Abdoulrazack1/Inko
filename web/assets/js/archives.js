@@ -44,10 +44,15 @@
     function decodeur() {
         if (!charge) {
             const base = new URL('assets/vendor/libarchive/', document.baseURI).href;
-            charge = import(base + 'libarchive.js').then((m) => {
-                m.Archive.init({ workerUrl: base + 'worker-bundle.js' });
-                return m.Archive;
-            }).catch((e) => { charge = null; throw e; });
+            charge = new Promise((ok, non) => {
+                const s = document.createElement('script');
+                s.type = 'module';
+                s.src = base + 'charger.js';
+                s.onload = () => (window.INKO_LIBARCHIVE ? ok(window.INKO_LIBARCHIVE) : non(new Error('libarchive')));
+                s.onerror = () => { s.remove(); non(new Error('libarchive')); };
+                document.head.append(s);
+            }).then((A) => { A.init({ workerUrl: base + 'worker-bundle.js' }); return A; })
+                .catch((e) => { charge = null; throw e; });
         }
         return charge;
     }
@@ -64,7 +69,7 @@
         if (typeof JSZip === 'undefined') throw erreur('Le compresseur (JSZip) n’est pas chargé.');
         let Archive;
         try { Archive = await decodeur(); }
-        catch (e) { throw erreur('Le décodeur d’archives n’a pas pu se charger. Vérifie la connexion au hub, puis réessaie.'); }
+        catch (e) { throw erreur('Le décodeur d’archives n’a pas pu se charger. Recharge la page, puis réessaie.'); }
 
         let archive;
         try { archive = await Archive.open(fichier); }
