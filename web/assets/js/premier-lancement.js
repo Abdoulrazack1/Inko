@@ -82,7 +82,7 @@
         let liberer = () => {};
         return {
             voile, carte,
-            /** @param {{ scene: 'passage' | 'librairie' | 'veillee', titre: string, sous: string, haut?: any, corps: any, bas: any, premier?: string }} e */
+            /** @param {{ scene: 'vague' | 'oies' | 'pont' | 'prunier', titre: string, sous: string, haut?: any, corps: any, bas: any, premier?: string }} e */
             remplir(e) {
                 carte.innerHTML = MH.html`<header class="pl-affiche scene-${e.scene}"><h2>${e.titre}</h2><p>${e.sous}</p></header>
                     ${e.haut || ''}<div class="pl-corps"><div>${e.corps}</div></div><footer class="pl-bas">${e.bas}</footer>`.toString();
@@ -105,7 +105,7 @@
         const c = cadre({ id: 'mh-eula', etiquette: 'Conditions d’utilisation' });
         c.voile.style.zIndex = '99999';
         c.remplir({
-            scene: 'passage', titre: 'Bienvenue dans Inko', sous: 'Quatre choses à savoir avant de commencer.',
+            scene: 'vague', titre: 'Bienvenue dans Inko', sous: 'Quatre choses à savoir avant de commencer.',
             corps: MH.html`${faits([
                 { ico: 'book', titre: 'Le projet n’héberge aucune œuvre',
                     texte: MH.html`Ni planche, ni chapitre, et aucune image de contenu côté serveur. Les extensions que tu choisis d’installer accèdent à des sites tiers : elles sont <strong>entièrement sous ta responsabilité</strong>.` },
@@ -132,7 +132,7 @@
         const c = cadre({ id: 'mh-eula-refus', etiquette: 'Conditions refusées' });
         c.voile.style.zIndex = '99999';
         c.remplir({
-            scene: 'passage', titre: 'Conditions refusées', sous: 'Inko reste fermé tant que ce choix n’a pas changé.',
+            scene: 'pont', titre: 'Conditions refusées', sous: 'Inko reste fermé tant que ce choix n’a pas changé.',
             corps: faits([
                 { ico: 'archive', titre: 'Rien n’a été supprimé', texte: 'Ta bibliothèque, ta progression et tes réglages sont intacts. Ils t’attendent si tu changes d’avis.' },
                 { ico: 'refresh', titre: 'Tu peux revenir quand tu veux', texte: 'Les conditions s’affichent de nouveau, et tu choisis.' },

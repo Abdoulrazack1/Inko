@@ -9,14 +9,15 @@ const lire = (...p) => fs.readFileSync(path.join(RACINE, ...p), 'utf8');
 const RES = ['android', 'app', 'src', 'main', 'res', 'values'];
 const JAVA = ['android', 'app', 'src', 'main', 'java', 'app', 'inko', 'mobile'];
 
-test('le fond de démarrage est le ciel de la scène qui suit, la même que sur le web', () => {
+test('le fond de démarrage est celui de l’estampe qui suit, le même que sur le web', () => {
     const css = lire('web', 'assets', 'css', 'blocs.css');
     const java = lire(...JAVA, 'SceneDemarrage.java');
     const xml = lire(...RES, 'scenes.xml');
-    for (const [couleur, jeton] of [['scene_nuit', 'nuit'], ['scene_jour', 'ciel']]) {
+    for (const [couleur, jeton] of [['scene_nuit', 'nuit'], ['scene_jour', 'jour']]) {
         const hex = new RegExp(`name="${couleur}">#([0-9a-f]{6})<`).exec(xml)[1];
         assert.match(css, new RegExp(`--scene-${jeton}: #${hex};`), couleur);
-        assert.ok(java.toLowerCase().includes('0xff' + hex), `${couleur} : la scène commence par une autre couleur`);
+        assert.ok(java.includes(`R.drawable.${couleur.replace('scene', 'estampe')}`), couleur);
+        assert.ok(fs.existsSync(path.join(RACINE, ...RES, '..', 'drawable-nodpi', `${couleur.replace('scene', 'estampe')}.webp`)), couleur);
     }
 });
 

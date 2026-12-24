@@ -15,6 +15,15 @@ window.MHLecteur.barres = function (L) {
             <div class="reader-loading-info">${MH.esc(msg)}</div>
         </div>`;
     }
+    /** La vraie couverture remplace la planche, si les pages se font encore attendre. */
+    function couvrirAttente(m) {
+        const src = MH.cover(m.coverThumb || m.cover, null);
+        if (!src) return;
+        const img = new Image();
+        img.alt = '';
+        img.onload = () => document.querySelector('.reader-loading .scene-attente')?.replaceChildren(img);
+        img.src = src;
+    }
     /**
      * L'écran d'échec du lecteur.
      *
@@ -172,5 +181,5 @@ window.MHLecteur.barres = function (L) {
         document.getElementById('btnNextChap')?.addEventListener('click', () => { if (nextChap) window.location.href = L.urlChapitre(nextChap, 1); });
     }
 
-    return { renderToolbar, showError, showLoader };
+    return { renderToolbar, showError, showLoader, couvrirAttente };
 };

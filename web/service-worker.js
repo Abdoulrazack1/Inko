@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-06cd79';
+const CACHE_VERSION = 'inko-2.9.0-683b42';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -100,12 +100,10 @@ const STATIC_ASSETS = [
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',
     '/assets/img/icon.svg',
-    '/assets/img/scenes/barque-jour.svg',
-    '/assets/img/scenes/barque-nuit.svg',
-    '/assets/img/scenes/librairie.svg',
-    '/assets/img/scenes/passage-jour.svg',
-    '/assets/img/scenes/passage-nuit.svg',
-    '/assets/img/scenes/veillee.svg',
+    '/assets/img/scenes/oies.webp',
+    '/assets/img/scenes/planche-guerrier.webp',
+    '/assets/img/scenes/planche-lecteurs.webp',
+    '/assets/img/scenes/vague.webp',
     '/assets/js/accueil-blocs.js',
     '/assets/js/accueil-clubs.js',
     '/assets/js/accueil-debut.js',

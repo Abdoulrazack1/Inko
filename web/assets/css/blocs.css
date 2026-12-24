@@ -60,56 +60,46 @@ html[data-theme="contrast"] .affiche, html[data-encre] .affiche { border: 1px so
 html[data-theme="contrast"] .decor > img, html[data-theme="contrast"] .decor::after,
 html[data-encre] .decor > img, html[data-encre] .decor::after { display: none; }
 
-/* UXD-131 : les scènes. Un premier écran ou une attente montre un lieu d'Inko,
-   plus le sceau de la marque sur un aplat. Quatre dessins (img/scenes) :
-   le passage, de nuit ou de jour selon le thème, la librairie et la veillée.
-   Le haut de chaque dessin est d'une seule couleur, celle du fond : le bloc
-   peut être plus haut que l'image sans que la couture se voie. */
+/* UXD-131 : de vraies œuvres. Un premier écran ou une attente montre une estampe
+   ou une planche ancienne, plus le sceau de la marque sur un aplat. Toutes sont
+   dans le domaine public ; leurs titres et leur provenance sont dans NOTICE.md. */
 :root {
-  --scene-passage: url("/assets/img/scenes/passage-jour.svg"); --scene-barque: url("/assets/img/scenes/barque-jour.svg");
-  --scene-librairie: url("/assets/img/scenes/librairie.svg"); --scene-veillee: url("/assets/img/scenes/veillee.svg");
-  --scene-ciel: #f6ecd6; --scene-soir: #151433; --scene-sol: #120c1c; --scene-mur: #2a1a26; --scene-nuit: #0d1b3e;
+  --scene-guerrier: url("/assets/img/scenes/planche-guerrier.webp"); --scene-lecteurs: url("/assets/img/scenes/planche-lecteurs.webp");
+  --scene-vague: url("/assets/img/scenes/vague.webp"); --scene-oies: url("/assets/img/scenes/oies.webp");
+  --scene-pont: url("/assets/img/scenes/pont.webp"); --scene-prunier: url("/assets/img/scenes/prunier.webp");
+  --scene-papier: #e6d8bd; --scene-nuit: #273b4f; --scene-jour: #f3e2be; --scene-encre: #1b1a1c;
 }
-html[data-theme="dark"], html[data-theme="amoled"] { --scene-passage: url("/assets/img/scenes/passage-nuit.svg"); --scene-barque: url("/assets/img/scenes/barque-nuit.svg"); --scene-ciel: var(--scene-nuit); }
 
-/* L'attente d'un lecteur : une case, et la barque qui traverse. Elle n'apparaît
-   qu'après un instant : une page déjà prête ne fait pas clignoter l'image. */
+/* L'attente d'un lecteur : une planche de Hokusai, que le regard parcourt. Elle
+   n'apparaît qu'après un instant : une page déjà prête ne la fait pas clignoter. */
 .scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline {
-  position: relative; display: block; box-sizing: border-box; flex: none; width: 272px; height: 340px; margin: 0 auto; overflow: hidden; border: 0; border-radius: var(--r-carte);
-  background: var(--scene-ciel) var(--scene-passage) 50% 58% / auto 420px no-repeat; animation: scene-entre var(--transition2) .15s backwards;
+  position: relative; display: block; box-sizing: border-box; flex: none; width: 264px; height: 372px; margin: 0 auto; overflow: hidden; border: 0; border-radius: var(--r-carte);
+  background: var(--scene-papier) var(--scene-lecteurs) 50% 50% / 112% auto no-repeat; animation: scene-entre var(--transition2) .15s backwards, scene-parcourt 12s ease-in-out infinite alternate;
 }
-.scene-attente::after, .novel-loading > .spinner-inline::after, .lr-msg > .spinner-inline::after, .cont-skel:not(.cont-skel--suite)::after, .scene-passage::after {
-  position: absolute; left: 50%; top: 70%; width: 104px; height: 75px; margin-left: -52px; background: var(--scene-barque) center / contain no-repeat; animation: scene-traverse 9s ease-in-out infinite alternate; content: "";
-}
-/* Le lecteur d'images est noir dans tous les thèmes : il garde la nuit. */
-.reader-loading { --scene-passage: url("/assets/img/scenes/passage-nuit.svg"); --scene-barque: url("/assets/img/scenes/barque-nuit.svg"); --scene-ciel: var(--scene-nuit); }
+.reader-loading .scene-attente { background-image: var(--scene-guerrier); }
+/* La couverture de la série, dès qu'on la connaît (lecteur-barres.js). */
+.scene-attente > img { display: block; width: 100%; height: 100%; object-fit: cover; animation: scene-entre var(--transition2); }
 @keyframes scene-entre { from { opacity: 0; } }
-@keyframes scene-traverse { from { transform: translateX(-34px) rotate(-1.6deg); } 50% { transform: translate(0, 3px) rotate(1.2deg); } to { transform: translateX(34px) rotate(-1deg); } }
-@media (max-height: 520px) {
-  .scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline { width: 232px; height: 190px; background-size: auto 270px; background-position: 50% 74%; }
-  .scene-attente::after, .novel-loading > .spinner-inline::after, .lr-msg > .spinner-inline::after { top: 62%; width: 72px; height: 52px; margin-left: -36px; }
-}
+@keyframes scene-parcourt { from { background-position: 0 0; } to { background-position: 100% 100%; } }
+@media (max-height: 520px) { .scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline { width: 148px; height: 208px; } }
 
-/* Les affiches : le titre en blanc, sur la part calme du dessin. */
-.scene-passage, .scene-librairie, .scene-veillee { color: var(--sur-couleur); }
-.scene-passage { background: var(--scene-nuit) url("/assets/img/scenes/passage-nuit.svg") 50% 100px / auto 100% no-repeat; --scene-barque: url("/assets/img/scenes/barque-nuit.svg"); }
-.scene-passage::after { z-index: -1; top: auto; bottom: 6%; }
-.scene-librairie { background: var(--scene-soir) var(--scene-librairie) 86% 100% / auto 78% no-repeat; }
-.scene-veillee { background: var(--scene-mur) var(--scene-veillee) 100% 100% / auto 70% no-repeat; }
+/* Les affiches : le titre en blanc, sur la partie de l'estampe passée à l'encre. */
+.scene-vague, .scene-oies, .scene-pont, .scene-prunier { --scene-voile: linear-gradient(180deg, rgba(var(--ombre), .86) 0, rgba(var(--ombre), .72) 34%, rgba(var(--ombre), 0) 62%); color: var(--sur-couleur); }
+.scene-vague { background: var(--scene-voile), var(--scene-encre) var(--scene-vague) 34% 50% / cover no-repeat; }
+.scene-oies { background: var(--scene-voile), var(--scene-encre) var(--scene-oies) 62% 50% / cover no-repeat; }
+.scene-pont { background: var(--scene-voile), var(--scene-encre) var(--scene-pont) 70% 100% / cover no-repeat; }
+.scene-prunier { background: var(--scene-voile), var(--scene-encre) var(--scene-prunier) 50% 100% / cover no-repeat; }
+/* Au téléphone le titre est à gauche, sur l'encre, et l'œuvre à droite. */
 @media (max-width: 860px) {
-  .scene-passage { background-position: 50% 62%; background-size: cover; }
-  .scene-passage::after { left: 78%; bottom: 0; width: 74px; height: 53px; }
-  .scene-librairie, .scene-veillee { background-size: cover; background-position: 100% 46%; }
-}
-/* Au téléphone le titre est à gauche : le dessin glisse à droite du texte. */
-@media (max-width: 440px) {
-  .scene-passage { background-position: 0 -262px; background-size: 600px; }
-  .scene-veillee { background-position: 0 -110px; background-size: 472px; }
+  .scene-vague, .scene-oies, .scene-pont, .scene-prunier { --scene-voile: linear-gradient(90deg, var(--scene-encre) 30%, rgba(var(--ombre), .76) 56%, rgba(var(--ombre), 0) 80%); }
+  .scene-vague { background-position: 0 0, 100% 30%; background-size: auto, max(76%, 320px) auto; }
+  .scene-oies { background-position: 0 0, 100% 0; background-size: auto, max(92%, 380px) auto; }
+  .scene-pont { background-position: 0 0, 100% 84%; background-size: auto, 58% auto; --scene-voile: linear-gradient(90deg, var(--scene-encre) 42%, rgba(var(--ombre), 0) 74%); }
+  .scene-prunier { background-position: 0 0, 100% 48%; background-size: auto, 50% auto; --scene-voile: linear-gradient(90deg, var(--scene-encre) 50%, rgba(var(--ombre), 0) 68%); }
 }
 html[data-theme="contrast"] :is(.scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline), html[data-encre] :is(.scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline) { border: 1px solid var(--text); }
-html[data-theme="contrast"] :is(.scene-passage, .scene-librairie, .scene-veillee), html[data-encre] :is(.scene-passage, .scene-librairie, .scene-veillee) { background: var(--bg); color: var(--text); }
-html[data-theme="contrast"] .scene-passage::after, html[data-encre] .scene-passage::after { display: none; }
-@media (prefers-reduced-motion: reduce) { .scene-attente, .scene-attente::after, .novel-loading > .spinner-inline, .novel-loading > .spinner-inline::after, .lr-msg > .spinner-inline, .lr-msg > .spinner-inline::after, .cont-skel::after, .scene-passage::after { animation: none; } }
+html[data-theme="contrast"] :is(.scene-vague, .scene-oies, .scene-pont, .scene-prunier), html[data-encre] :is(.scene-vague, .scene-oies, .scene-pont, .scene-prunier) { background: var(--bg); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline { animation: none; } }
 
 /* Un dessin posé par la feuille : la coche d'un choix, l'étoile d'une note. */
 :root {

@@ -38,7 +38,7 @@
     // cadre que les conditions (premier-lancement.js).
     const SLIDES = [
         {
-            scene: 'librairie', titre: 'Tout ce que tu lis, au même endroit', sous: 'Mangas, webtoons, romans et classiques.',
+            scene: 'oies', titre: 'Tout ce que tu lis, au même endroit', sous: 'Mangas, webtoons, romans et classiques.',
             faits: [
                 { ico: 'home', titre: 'Chez toi', texte: 'Ta bibliothèque et ta progression restent sur ton installation.' },
                 { ico: 'lock', titre: 'Sans pub ni abonnement', texte: 'Pas de compte à créer, rien à payer.' },
@@ -46,7 +46,7 @@
             ],
         },
         {
-            scene: 'passage', titre: 'Trouve, range, suis', sous: 'Ta bibliothèque se remplit au fil de tes envies.',
+            scene: 'pont', titre: 'Trouve, range, suis', sous: 'Ta bibliothèque se remplit au fil de tes envies.',
             faits: [
                 { ico: 'search', titre: 'Cherche partout à la fois', texte: 'Un titre, et toutes tes sources répondent.' },
                 { ico: 'folder', titre: 'Range à ta façon', texte: 'Par statut, par catégorie, dans tes propres listes.' },
@@ -54,7 +54,7 @@
             ],
         },
         {
-            scene: 'veillee', titre: 'Lis à ta façon', sous: 'Un lecteur pour les pages, un autre pour les mots.',
+            scene: 'prunier', titre: 'Lis à ta façon', sous: 'Un lecteur pour les pages, un autre pour les mots.',
             faits: [
                 { ico: 'book', titre: 'Page par page ou en continu', texte: 'Double page, sens manga, défilement webtoon, plein écran.' },
                 { ico: 'moon', titre: 'Les romans à ton goût', texte: 'Police, papier, taille du texte, et lecture à voix haute.' },

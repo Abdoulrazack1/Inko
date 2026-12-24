@@ -19,9 +19,9 @@
     </style>
 
 
-    <!-- UXD-131 : l'écran de démarrage montre l'astre de la scène qui suit
-         (SceneDemarrage), sur la couleur de son ciel : la lune dans les thèmes
-         sombres, le soleil dans les clairs. Celui du manifeste sert au tout
+    <!-- UXD-131 : l'écran de démarrage montre un médaillon de l'estampe qui
+         suit (SceneDemarrage) : le batelier de Hiroshige dans les thèmes
+         sombres, la vague de Hokusai dans les clairs. Celui du manifeste sert au tout
          premier lancement ; ensuite, BarresPlugin dit au système lequel montrer
          (Android 12 et plus). -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">

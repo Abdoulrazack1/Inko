@@ -449,7 +449,7 @@
         // devant une page vide sans issue.
         console.log('[inko-hub] accueil-autonome-affiche');
         const v = plein('inko-accueil-autonome', 'iaTitre', `
-        <div class="hub-affiche scene-librairie"><h1 id="iaTitre">Bienvenue dans Inko</h1></div>
+        <div class="hub-affiche scene-vague"><h1 id="iaTitre">Bienvenue dans Inko</h1></div>
         <div class="hub-corps">
           <p>Lis dès maintenant sur ce téléphone. Tes lectures, tes fichiers et tes notes y restent.</p>
           <button type="button" class="btn btn-primary" id="iaSeul">Commencer</button>

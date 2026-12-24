@@ -102,7 +102,7 @@
     const { afficherEchec, imageDePage, installer: installerMenuPlanche, reagir } = window.MHLecteur.planche(L);
     const bandes = window.MHLecteur.bandes(L);
     const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
-    const { renderToolbar, showError, showLoader } = window.MHLecteur.barres(L);
+    const { renderToolbar, showError, showLoader, couvrirAttente } = window.MHLecteur.barres(L);
     const { basculerTiroir } = window.MHLecteur.tiroir(L);
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
     const { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderThumbnails } = window.MHLecteur.reperes(L);
@@ -279,8 +279,10 @@
             // Récupère manga + chapitres + pages en parallèle (repli hors-ligne si échec)
             let m, chapsData, pagesData;
             try {
+                const serie = API.mangas.get(mangaId);
+                serie.then(couvrirAttente).catch(() => {});   // UXD-131
                 [m, chapsData, pagesData] = await Promise.all([
-                    API.mangas.get(mangaId),
+                    serie,
                     API.mangas.chapters(mangaId, { lang: window.Storage?.getPref('readingLang') || 'fr,en' }),
                     API.mangas.pages(chapterId),
                 ]);

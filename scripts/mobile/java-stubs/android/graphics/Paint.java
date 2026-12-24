@@ -1,7 +1,7 @@
 package android.graphics;
 public class Paint {
     public static final int ANTI_ALIAS_FLAG = 1, FILTER_BITMAP_FLAG = 2;
-    public enum Style { FILL, STROKE }
+    public enum Style { STROKE }
     public enum Cap { ROUND }
     public enum Align { CENTER }
     public Paint(int flags) {}

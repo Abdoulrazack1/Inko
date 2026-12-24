@@ -3,7 +3,7 @@
    ============================================================ */
 /* Une seule feuille : la marque d'un côté, le formulaire de l'autre. */
 .cx { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); max-width: 980px; min-height: 600px; margin: var(--sp-6) auto; overflow: hidden; border-radius: var(--r-feuille); background: var(--bg2); }
-/* UXD-131 : la veillée (blocs.css), le livre resté ouvert. */
+/* UXD-131 : le prunier la nuit, de Harunobu (blocs.css). */
 .cx-cote { position: relative; isolation: isolate; overflow: hidden; padding: var(--sp-6); }
 .cx-cote p { max-width: 26ch; margin: var(--sp-3) 0 0; font-size: var(--t-l); line-height: 1.5; }
 .cx-cote .cx-slogan { max-width: 12ch; margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; }

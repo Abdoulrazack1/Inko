@@ -104,7 +104,7 @@ test('l’écran de démarrage ne porte plus le gabarit Capacitor', () => {
         .filter((d) => fs.existsSync(path.join(RES, d, 'splash.png')));
     assert.deepEqual(restants, [], `splash.png du gabarit : ${restants.join(', ')}`);
     // UXD-19 : le système dessine l'écran lui-même, d'après le thème de lancement.
-    assert.ok(fs.existsSync(path.join(RES, 'drawable', 'demarrage_icone.xml')));
+    assert.ok(fs.existsSync(path.join(RES, 'drawable-xxhdpi', 'demarrage_icone.webp')));
 });
 
 test('le code de version interne ne peut pas redescendre', () => {

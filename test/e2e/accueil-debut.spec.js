@@ -64,7 +64,7 @@ test('sans aucune couverture à montrer, la librairie tient la place, pas le sce
     await ouvrir(page, { populaires: [] });
     await expect(page.locator('.ev-carte')).toHaveCount(0);
     expect(await page.locator('.eventail').evaluate((e) => getComputedStyle(e, '::before').content)).toBe('none');
-    expect(await page.locator('.db-une').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('scenes/librairie.svg');
+    expect(await page.locator('.db-une').evaluate((e) => getComputedStyle(e).backgroundImage)).toContain('scenes/vague.webp');
 });
 
 for (const theme of ['light', 'dark', 'contrast']) test(`rien de bloquant pour l’accessibilité, thème ${theme}`, async ({ page }) => {
