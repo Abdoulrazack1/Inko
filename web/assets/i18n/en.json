@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Dernière mise à jour :": "Last updated:",
     "Chapitre hors de la liste": "Chapter not in the list",
     "Commandes vocales": "Voice commands",
     "Dis « page suivante », « chapitre suivant » ou « reprendre ». Ta voix reste sur cet appareil.": "Say “next page”, “next chapter” or “resume”. Your voice stays on this device.",

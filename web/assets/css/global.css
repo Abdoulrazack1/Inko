@@ -2187,13 +2187,20 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* ROB-03 : attente écrite en dur dans les pages qui dépendent d'un seul
    appel. Le rendu la remplace ; sans réponse, elle dit au moins ce qui se
    passe au lieu d'une page blanche. */
-/* HL-SILENCE / DAT-20 : état hors ligne, persistant tant qu'il dure, sous
-   l'en-tête. Discret : il informe, il ne bloque rien. */
+/* HL-SILENCE / DAT-20 : état hors ligne, persistant tant qu'il dure. En bas,
+   au-dessus des onglets : sous l'en-tête, il couvrait les titres et les
+   premiers boutons pendant toute la panne (DL-10). */
 .mh-hors-ligne { position: fixed; z-index: 1001; left: 50%; transform: translateX(-50%);
-  top: calc(var(--haut-h) + 8px); max-width: calc(100vw - 32px);
-  padding: var(--sp-1) var(--sp-3); border-radius: var(--r-controle);
-  background: var(--bg3); color: var(--amber-text); border: 1px solid var(--border2);
-  font-size: var(--t-s); text-align: center; box-shadow: var(--shadow-1); }
+  bottom: calc(var(--sp-3) + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--zone-bas));
+  width: max-content; max-width: min(560px, 100vw - 32px); box-sizing: border-box;
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) var(--sp-6); border-radius: var(--r-feuille);
+  background: var(--bg2); color: var(--text);
+  font-size: var(--t-s); line-height: 1.45; box-shadow: var(--e-flottant); }
+.mh-hors-ligne::before { content: ''; position: absolute; left: var(--sp-4); top: calc(var(--sp-2) + .4em); width: 9px; height: 9px; border-radius: 50%; background: var(--amber-text); }
+.mh-hors-ligne div { color: var(--text2); }
+html[data-theme="contrast"] .mh-hors-ligne, html[data-encre] .mh-hors-ligne { border: 1px solid var(--text); box-shadow: none; }
+/* Un message passager se pose au-dessus. */
+body:has(> .mh-hors-ligne) #mh-toasts { bottom: calc(112px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--zone-bas)); }
 
 .mh-attente { display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
   padding: var(--sp-7) var(--sp-4); color: var(--text2); font-size: var(--t-s); margin: 0; }

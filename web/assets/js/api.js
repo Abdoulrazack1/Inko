@@ -86,6 +86,7 @@
     // Les profils de l'appareil (CPT-08) ne sont à aucun compte : ils restent.
     // Changer de profil garde aussi le verrou et l'identifiant de l'appareil.
     function clearLocalUserData({ garder = [] } = {}) {
+        oublierBase('inko-derniers');   // DL-10
         const reste = new Set([...GARDES_TOUJOURS, ...garder]);
         try {
             for (let i = localStorage.length - 1; i >= 0; i--) {
@@ -98,9 +99,12 @@
         } catch (e) { window.MH?.err?.('api.js', e); }
     }
 
+    function oublierBase(nom) {
+        try { window.indexedDB?.deleteDatabase(nom); } catch (e) { /* stockage refusé : rien n'y a été écrit */ }
+    }
     // DEC-12 : les vignettes des planches vues disent ce qu'on a lu.
     function oublierImagesVues() {
-        try { window.indexedDB?.deleteDatabase('inko-images'); } catch (e) { /* stockage refusé : rien n'y a été écrit */ }
+        oublierBase('inko-images');
     }
 
     // ── CPT-08 : les profils de l'appareil ───────────────────
@@ -602,7 +606,38 @@
         return promise.then(copy);
     }
 
-    const get  = (p)       => (SHARED_GET.some(re => re.test(p.split('?')[0])) ? getShared(p) : getWithRetry(p));
+    // ── DL-10 : serveur éteint, montrer ce qu'on savait ──────
+    // Les lectures personnelles laissent une copie sur l'appareil, reprise
+    // quand le serveur ne répond pas (derniers.js). Pas en mode autonome : là,
+    // les données vivent déjà sur le téléphone. Aucune route de compte
+    // (sessions, jetons, clés, réglages) n'est dans cette liste.
+    const A_GARDER = /^\/me\/(favorites|library|progress|history|read-chapters|lists|notes|notes\/stats|bookmarks|mots|tomes|events|ratings|temps-lecture|stats|stats\/[a-z-]+)$/;
+    const derniers = () => window.MH.charger('assets/js/derniers.js').then(() => window.MHDerniers);
+    let _rangees = false;
+    async function avecCopie(p, demande) {
+        const compte = _user?.id;
+        if (window.INKO_AUTONOME || !window.indexedDB || !A_GARDER.test(p.split('?')[0])) return demande;
+        let r;
+        try { r = await demande; }
+        catch (e) {
+            if (!e.network || compte == null || !window.MH?.charger) throw e;
+            const c = await derniers().then((d) => d.reprendre(compte, p, readQueue())).catch(() => null);
+            if (!c) throw e;
+            try { window.dispatchEvent(new CustomEvent('api:copie', { detail: { le: c.le } })); } catch (_) { /* noop */ }
+            return c.d;
+        }
+        if (_user && window.MH?.auRepos) {
+            const d = copy(r), id = _user.id;   // les pages retouchent leur réponse
+            window.MH.auRepos(() => derniers().then(async (m) => {
+                if (_user?.id !== id) return;   // déconnecté entre-temps
+                await m.garder(id, p, d);
+                if (!_rangees) { _rangees = true; await m.ranger(); }
+            }).catch(() => { /* stockage plein ou refusé : rien à reprendre, c'est tout */ }));
+        }
+        return r;
+    }
+
+    const get  = (p)       => avecCopie(p, SHARED_GET.some(re => re.test(p.split('?')[0])) ? getShared(p) : getWithRetry(p));
     const post = (p, body) => request('POST', p, body);
     const put  = (p, body) => request('PUT', p, body);
     const del  = (p)       => request('DELETE', p);
@@ -637,6 +672,9 @@
         { method: 'PUT',    re: /^\/me\/notes\/[^/]+$/, resout: true },
         { method: 'DELETE', re: /^\/me\/notes\/[^/]+$/, resout: true },
         { method: 'POST',   re: /^\/me\/mots$/, resout: true },
+        // DL-10 : ranger une série dans une liste, ou l'en sortir.
+        { method: 'POST',   re: /^\/me\/lists\/\d+\/items$/, resout: true },
+        { method: 'DELETE', re: /^\/me\/lists\/\d+\/items\/[^/]+$/, resout: true },
     ];
     function readQueue() {
         try { return JSON.parse(localStorage.getItem(OFFLINE_KEY) || '[]'); }
@@ -646,24 +684,35 @@
         try { localStorage.setItem(OFFLINE_KEY, JSON.stringify(q.slice(-200))); }
         catch (e) { window.MH?.err?.('api.js', e); }
     }
-    // Œuvre visée par un ajout / retrait de favori : le retrait la porte dans
-    // l'adresse, l'ajout dans le corps.
-    const favoriVise = (e) => e.method === 'POST' && e.path === '/me/favorites'
-        ? String(e.body?.mangaId ?? '')
-        : (e.method === 'DELETE' && /^\/me\/favorites\/[^/]+$/.test(e.path) ? decodeURIComponent(e.path.split('/')[3]) : null);
+    // Œuvre visée par un ajout ou un retrait, d'un favori ou d'une liste : le
+    // retrait la porte dans l'adresse, l'ajout dans le corps. Les deux gestes
+    // contraires rendent la même clé.
+    const viseParAjout = (e) => {
+        const m = /^(\/me\/(?:favorites|lists\/\d+\/items))(?:\/([^/]+))?$/.exec(e.path);
+        if (!m || !(m[2] ? e.method === 'DELETE' : e.method === 'POST')) return null;
+        return m[1] + '|' + (m[2] ? decodeURIComponent(m[2]) : String(e.body?.mangaId ?? ''));
+    };
     /** @returns {null|{resout:boolean}} la règle appliquée, ou null si rien n'est gardé */
     function queueOffline(method, path, body) {
         const regle = OFFLINE_OK.find(r => r.method === method && r.re.test(path));
         if (!regle) return null;
         const q = readQueue();
+        // DL-10 : une note écrite hors ligne n'a pas encore de numéro. La
+        // corriger ou l'effacer change ce qui attend de partir, rien d'autre.
+        const enFile = /^\/me\/notes\/attente-(\d+)$/.exec(path);
+        if (enFile) {
+            writeQueue(q.filter(e => method !== 'DELETE' || String(e.at) !== enFile[1])
+                .map(e => (String(e.at) === enFile[1] ? { ...e, body: { ...e.body, ...body } } : e)));
+            return { resout: true };
+        }
         const entree = { method, path, body, at: Date.now() };
-        const cible = favoriVise(entree);
+        const cible = viseParAjout(entree);
         // Une seule entrée par adresse écrasée (PUT, DELETE : la dernière
         // gagne) ; pour un favori, le geste contraire encore en attente
         // s'efface — suivre puis retirer hors ligne ne rejoue que le retrait.
         const filtered = q.filter(e => {
             if ((method === 'PUT' || method === 'DELETE') && e.method === method && e.path === path) return false;
-            if (cible != null && favoriVise(e) === cible) return false;
+            if (cible != null && viseParAjout(e) === cible) return false;
             return true;
         });
         filtered.push(entree);

@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-cc19c3';
+const CACHE_VERSION = 'inko-2.9.0-552321';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -152,6 +152,7 @@ const STATIC_ASSETS = [
     '/assets/js/csv.js',
     '/assets/js/demenager.js',
     '/assets/js/depuis-navigateur.js',
+    '/assets/js/derniers.js',
     '/assets/js/diagnostic.js',
     '/assets/js/dictionnaires.js',
     '/assets/js/dl-dossier.js',
@@ -505,7 +506,10 @@ async function networkFirst(req, cacheName, event) {
         }
         return res;
     } catch (e) {
-        const cached = await caches.match(req);
+        // DL-10 : « liste.html?id=3 » est la page « liste.html ». Sans cela, une
+        // liste ou une recherche ouverte hors ligne tombait sur la page de repli.
+        const cached = await caches.match(req)
+            || (req.mode === 'navigate' && await caches.match(req, { ignoreSearch: true }));
         if (cached) return cached;
         // Navigation hors-ligne sans cache → page de repli offline.html (audit SW1)
         if (req.mode === 'navigate') {
