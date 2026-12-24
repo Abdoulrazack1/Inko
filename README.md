@@ -1006,6 +1006,7 @@ automatisés (front et serveur) tournent à chaque changement.
 | Tests du serveur (`cd server && npm test`) | idem côté API, proxy, migrations, extensions |
 | `gen-precache --check` | une page qui s'ouvre hors-ligne en coquille vide |
 | `check-i18n` | un texte affiché sans traduction anglaise |
+| `npm run types` | un nom mal écrit ou un argument ignoré : TypeScript relit tout le JavaScript, et le nombre d'erreurs restantes ne peut que baisser |
 | `gen-openapi --check` | une référence d'API qui diverge du routeur |
 | `gen-meta --check` | des aperçus de partage absents ou périmés |
 | `gen-repli-aspect-ratio --check` | des couvertures à 0 px de haut sur Android 8 |

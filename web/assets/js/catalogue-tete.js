@@ -37,7 +37,7 @@
 
     const faits = (m) => [m.author, m.year, STATUTS[m.status]].filter(Boolean).join(' · ');
 
-    function dire({ m, rang }, { src, nom, suivies }) {
+    function dire({ m, rang }, /** @type {any} */ { src, nom, suivies }) {
         const resume = (m.description || '').trim();
         const genres = (m.tags || []).filter(Boolean).slice(0, 3);
         return MH.html`<p class="ct-rang">${`N° ${rang} sur ${nom}`}</p>

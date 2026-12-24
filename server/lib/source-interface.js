@@ -67,7 +67,7 @@ const REQUIRED_METHODS = ['popular', 'latest', 'search', 'getManga', 'getChapter
 
 /**
  * Valide qu'un objet source respecte le contrat.
- * @returns { ok: boolean, errors: string[] }
+ * @returns {{ ok: boolean, errors: string[] }}
  */
 function validateSource(src) {
     const errors = [];

@@ -33,7 +33,7 @@
         return t.secondes != null ? `Pour tout rattraper : environ ${duree(t.secondes)} (${chap}).` : `${chap[0].toUpperCase()}${chap.slice(1)}.`;
     }
 
-    async function monter(el, vignette = () => '') {
+    async function monter(el, /** @type {any} */ vignette = () => '') {
         if (!el) return;
         let r;
         try { r = await window.API.me.vitesse(); } catch (e) { el.hidden = true; return; }

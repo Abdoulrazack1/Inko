@@ -61,7 +61,7 @@ function motif(e, octets) {
     return erreur('Le serveur de courriel a refusé l’envoi.', 502);
 }
 
-async function poster(compte, { adresse, titre, donnees, type }) {
+async function poster(compte, /** @type {any} */ { adresse, titre, donnees, type }) {
     if (!mailer.isConfigured()) throw erreur('Ce hub ne sait pas encore envoyer de courriels.', 409, 'COURRIEL_ABSENT');
     const to = lireAdresse(adresse, compte);
     const f = donnees.length > 60 && format(donnees, type);

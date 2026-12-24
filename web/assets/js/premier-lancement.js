@@ -79,7 +79,7 @@
         <span class="pl-ico">${MH.brut(MH.icon(f.ico, 20))}</span><div><b>${f.titre}</b><small>${f.texte}</small></div></li>`)}</ul>`;
 
     /** Ouvre le cadre, vide. `remplir` y pose une étape ; `surEchap` seulement si l'on peut remettre à plus tard. */
-    function cadre({ id, classe = '', surEchap, etiquette = '' }) {
+    function cadre(/** @type {any} */ { id, classe = '', surEchap, etiquette = '' }) {
         const voile = document.createElement('div');
         voile.className = 'pl-voile ' + classe;
         if (id) voile.id = id;

@@ -6,7 +6,7 @@
 // réglage. Ne dépend pas de global.js, que le lecteur de fichiers ne charge pas.
 (function () {
     'use strict';
-    const MH = window.MH = window.MH || {};
+    const MH = window.MH = window.MH || /** @type {any} */ ({});
     const polices = async () => { if (!window.MHPolices) await MH.charger('assets/js/polices-perso.js'); };
 
     /**

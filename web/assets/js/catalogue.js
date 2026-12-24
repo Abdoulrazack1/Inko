@@ -29,6 +29,7 @@
     // Prévenu à chaque changement d'état de la recherche (départ, résultat,
     // échec). La feuille de filtres mobile s'y abonne pour dire, sur son
     // bouton, ce que donnent les filtres AVANT qu'on la referme.
+    /** @type {any} */
     let surEtatRecherche = () => {};
     let sourceInfo    = null;         // { id, name, lang } de la source active
     let allSources    = false;        // mode « Toutes les sources » (agrégé)

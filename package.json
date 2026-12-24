@@ -18,7 +18,7 @@
     "test:a11y": "playwright test -c test/e2e test/e2e/a11y.spec.js",
     "lint": "eslint web/assets/js web/service-worker.js",
     "lint:fix": "eslint web/assets/js web/service-worker.js --fix",
-    "types": "tsc -p scripts/qualite/types",
+    "types": "node scripts/qualite/types/verifier.js",
     "lint:serveur": "eslint server scripts extensions-community",
     "release": "node scripts/release/release.js",
     "version:verifier": "node scripts/release/release.js --verifier",

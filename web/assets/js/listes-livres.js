@@ -11,7 +11,7 @@
 // ou « Le Procès » sont des titres que plusieurs œuvres portent.
 (function () {
     'use strict';
-    const MH = window.MH = window.MH || {};
+    const MH = window.MH = window.MH || /** @type {any} */ ({});
 
     const plat = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const norm = (t) => plat(t).replace(/[^a-z0-9]+/g, '');

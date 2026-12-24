@@ -320,7 +320,7 @@
          * les notifications que le hub a déjà décidé de créer — donc jamais de
          * doublon de décision, seulement deux façons de l'apprendre.
          */
-        async activerVeille({ wifi } = {}) {
+        async activerVeille(/** @type {any} */ { wifi } = {}) {
             const V = P().InkoVeille;
             if (!V) return { ok: false, raison: 'veille indisponible' };
             const url = window.INKO_HUB;

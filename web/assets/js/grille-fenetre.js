@@ -25,7 +25,7 @@
 // ============================================================
 (function () {
     'use strict';
-    const MH = window.MH = window.MH || {};
+    const MH = window.MH = window.MH || /** @type {any} */ ({});
     if (MH.grilleFenetre) return;
 
     const RESERVE = 1.25;    // écrans posés d'avance, de chaque côté

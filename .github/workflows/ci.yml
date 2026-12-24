@@ -279,8 +279,9 @@ jobs:
       - name: Dépendances du frontend
         run: npm ci --no-audit --no-fund
 
-      # ARC-05 : ici plutôt qu'avec le lint, parce que ce job a les dépendances
-      # du serveur ET du frontend, que TypeScript doit toutes deux lire.
+      # ARC-05, ING-08 : tous les fichiers JavaScript, pages, hub et sources.
+      # Les erreurs qui restent sont comptées dans scripts/qualite/types/reste.json :
+      # leur nombre ne peut que baisser.
       - name: Types (JSDoc relu par TypeScript)
         if: ${{ matrix.partie == 1 }}
         run: npm run types

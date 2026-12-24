@@ -101,7 +101,7 @@ function versSql(v) {
  * Ne remplace jamais un favori déjà revenu entre-temps. À appeler en transaction.
  * @returns {Promise<{restaures: number, dejaPresents: number}>}
  */
-async function restaurer(cx, userId, { lot, mangaIds } = {}) {
+async function restaurer(cx, userId, /** @type {any} */ { lot, mangaIds } = {}) {
     const ou = ['user_id = ?']; const args = [userId];
     if (lot) { ou.push('lot = ?'); args.push(String(lot)); }
     if (Array.isArray(mangaIds) && mangaIds.length) { ou.push('manga_id IN (?)'); args.push(mangaIds.map(String)); }

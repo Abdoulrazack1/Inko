@@ -19,7 +19,7 @@
     // Les commandes de l'en-tête et de la barre qui ont une touche.
     const TOUCHES = { btnMusic: 'musique', navRandom: 'aleatoire', btnContinue: 'reprendre' };
 
-    let bulle = null, cible = null, mis = null, minuteur = 0, fermeeA = 0;
+    let bulle = null, cible = null, mis = null, /** @type {any} */ minuteur = 0, fermeeA = 0;
 
     function creer() {
         window.MH.poserStyle('mh-bulle-css', `

@@ -11,7 +11,7 @@
 // suite. Cette partie vaut aussi pour les moteurs sans transition.
 (function () {
     'use strict';
-    const MH = window.MH = window.MH || {};
+    const MH = window.MH = window.MH || /** @type {any} */ ({});
     const CLE = 'inko_passage';
     const NOM = 'couverture';
     const DUREE = 15000;   // au-delà, ce n'est plus la suite du même geste

@@ -112,7 +112,7 @@
     }
 
     /** Exporte les fichiers un par un ; rend { faits, rates: [titre] }. */
-    async function exporter(lignes, { surAvance, dossier } = {}) {
+    async function exporter(lignes, /** @type {any} */ { surAvance, dossier } = {}) {
         const rates = [];
         let faits = 0;
         for (const [i, l] of lignes.entries()) {
@@ -128,7 +128,7 @@
     }
 
     // ── La feuille ───────────────────────────────────────────
-    function ouvrir(items, { surChangement } = {}) {
+    function ouvrir(items, /** @type {any} */ { surChangement } = {}) {
         const MH = window.MH;
         let gabarit = window.Storage?.getPref?.('gabaritFichiers') || GABARITS[0][0];
         const choisis = new Set(items.map((it) => String(it.id)));

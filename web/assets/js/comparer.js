@@ -73,7 +73,7 @@
         accorder();
     }
 
-    function colonne(el, { nom, pages, vide }) {
+    function colonne(el, /** @type {any} */ { nom, pages, vide }) {
         chez[el.id] = vide ? null : { nom, pages: pages.length };
         if (!vide && !pages.length) vide = { icone: 'fileText', titre: `${nom} ne donne aucune page pour ce chapitre.` };
         if (vide) MH.poserEtatVide(el, { densite: 'compact', ...vide });

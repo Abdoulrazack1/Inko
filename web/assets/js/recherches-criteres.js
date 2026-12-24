@@ -36,7 +36,7 @@
      * Résultats bruts de /search-all, à plat : une entrée par œuvre et par source.
      * `estRoman(source)` dit si une source ouvre un lecteur de texte.
      */
-    function aplatir(groupes, estRoman = () => false) {
+    function aplatir(groupes, /** @type {any} */ estRoman = () => false) {
         const out = [];
         for (const g of Array.isArray(groupes) ? groupes : []) {
             if (!g || g.error || !Array.isArray(g.items)) continue;
@@ -57,7 +57,7 @@
      * Applique type, statut et filtres avancés, comme la page de recherche.
      * `F` est recherche-filtres.js, `A` noms-auteurs.js.
      */
-    function filtrer(oeuvres, r, { F, A } = {}) {
+    function filtrer(oeuvres, r, /** @type {any} */ { F, A } = {}) {
         let w = oeuvres || [];
         if (r.type === 'novel') w = w.filter((x) => x.sources.some((s) => s.isNovel));
         else if (r.type === 'manga') w = w.filter((x) => x.sources.some((s) => !s.isNovel));

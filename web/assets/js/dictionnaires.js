@@ -245,7 +245,7 @@
 
     function taille(o) { return o > 1048576 ? (o / 1048576).toFixed(1).replace('.', ',') + ' Mo' : Math.max(1, Math.round(o / 1024)) + ' Ko'; }
 
-    function ouvrir({ langue } = {}) {
+    function ouvrir(/** @type {any} */ { langue } = {}) {
         const corps = document.createElement('div');
         corps.className = 'dico-gestion';
         const options = Object.entries(LANGUES).map(([k, v]) => MH.html`<option value="${k}"${k === (langue || '') ? MH.brut(' selected') : ''}>${v}</option>`);

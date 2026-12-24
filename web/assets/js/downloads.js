@@ -567,7 +567,7 @@
             const b = await r.blob();
             return b.type ? b : b.slice(0, b.size, r.headers.get('content-type') || '');
         },
-        async exporterCbz(mangaId, { onProgress } = {}) {
+        async exporterCbz(mangaId, /** @type {any} */ { onProgress } = {}) {
             if (typeof window.JSZip === 'undefined') throw new Error('Archivage indisponible sur cette page');
             const chapitres = (await this.list())
                 .filter(c => c.mangaId === mangaId && c.kind !== 'novel' && (c.pages || []).length)
@@ -595,7 +595,7 @@
         // plusieurs, une archive qui contient un CBZ par série (les navigateurs
         // bloquent une rafale de téléchargements). Une série sans image est
         // comptée à part, sans arrêter les autres.
-        async exporterCbzLot(mangaIds, { onProgress } = {}) {
+        async exporterCbzLot(mangaIds, /** @type {any} */ { onProgress } = {}) {
             const ids = [...new Set(mangaIds)];
             const faits = [], ratees = [];
             for (let i = 0; i < ids.length; i++) {
@@ -635,7 +635,7 @@
         //   · ensuite, seulement si on demande plus de place : les chapitres
         //     de séries jamais commencées, du plus ancien au plus récent.
         // `contexte` : { lus: Set(chapterId), position: { mangaId: numéro } }.
-        planPurge(chapitres, contexte, { octets = Infinity, poidsDe = () => 0, inclureNonCommencees = false } = {}) {
+        planPurge(chapitres, contexte, /** @type {any} */ { octets = Infinity, poidsDe = () => 0, inclureNonCommencees = false } = {}) {
             const lus = contexte?.lus || new Set();
             const position = contexte?.position || {};
             const num = (c) => { const n = parseFloat(c.chapterNum); return Number.isFinite(n) ? n : null; };

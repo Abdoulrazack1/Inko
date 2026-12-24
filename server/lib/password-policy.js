@@ -37,7 +37,7 @@ function normaliser(s) {
  * @returns {{ok: boolean, error?: string, score: number}}
  *   `score` 0-4 : sert aussi à l'indicateur visuel côté client.
  */
-function verifier(motDePasse, { username, email } = {}) {
+function verifier(motDePasse, /** @type {any} */ { username, email } = {}) {
     const mdp = String(motDePasse || '');
     if (mdp.length < MIN) {
         return { ok: false, score: 0, error: `Mot de passe trop court (${MIN} caractères minimum)` };

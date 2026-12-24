@@ -207,7 +207,7 @@
             return { total: d.total, results: (d.data || []).map(versManga) };
         },
 
-        async search({ q, title, limit = 20, offset = 0 } = {}) {
+        async search(/** @type {any} */ { q, title, limit = 20, offset = 0 } = {}) {
             const recherche = q || title || '';
             const d = await appel('/manga', {
                 title: recherche,

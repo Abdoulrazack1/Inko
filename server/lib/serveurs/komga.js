@@ -31,7 +31,7 @@ function sources(c) {
             lastChapter: x.booksCount ? String(x.booksCount) : null, langs: m.language ? [m.language.slice(0, 2)] : [],
         };
     };
-    const page = ({ limit, offset } = {}) => {
+    const page = (/** @type {any} */ { limit, offset } = {}) => {
         const size = Math.min(100, Math.max(1, +limit || 24));
         return { page: Math.floor(Math.max(0, +offset || 0) / size), size };
     };
@@ -53,7 +53,7 @@ function sources(c) {
         id: s.id, name: s.nom, lang: 'multi', description: 'Ton serveur Komga.', sorts: ['alpha', 'latest'],
         async popular(o = {}) { return rendre(await lister(o), adulte(o.adult)); },
         async latest(o = {}) { return rendre(await c.json('/api/v1/series/latest', { params: page(o) }), adulte(o.adult)); },
-        async search({ q, filters = {}, ...o } = {}) {
+        async search(/** @type {any} */ { q, filters = {}, ...o } = {}) {
             if (!String(q || '').trim() && filters.sort === 'latest') return this.latest({ ...o, adult: filters.adult });
             return rendre(await lister(o, String(q || '').trim()), adulte(filters.adult));
         },

@@ -218,7 +218,7 @@ const nomChapitre = (src, c) => {
 };
 
 /** Un chapitre, prêt à lire : planches au fil de l'eau et CBZ, ou EPUB pour du texte. */
-function lectureDe({ src, serie, chapitre: c, position, lu }) {
+function lectureDe(/** @type {any} */ { src, serie, chapitre: c, position, lu }) {
     const ici = position && position.chapter_id === c.id, nb = Number(c.pages) || 0, nom = nomChapitre(src, c);
     const adresse = (genre) => `/${genre}/${e(src.id)}/${e(serie.id)}/${e(c.id)}`;
     return {
@@ -284,7 +284,7 @@ async function origine(user, src, chapitreId) {
     return m ? { src: (await sourcePermise(user, m[1])).src, id: m[2] } : { src, id: String(chapitreId) };
 }
 
-function dossierChapitre({ src, serie, chapitre: c, lu, rel, titre }) {
+function dossierChapitre(/** @type {any} */ { src, serie, chapitre: c, lu, rel, titre }) {
     const l = lectureDe({ src, serie, chapitre: c, lu });
     return { id: l.id, titre: titre || l.titre, resume: l.resume, maj: l.maj, image: l.image, rel, lectures: true, dossier: chemins.chapitre(src.id, serie.id, c.id) };
 }

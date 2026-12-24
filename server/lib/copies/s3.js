@@ -65,7 +65,7 @@ function signer({ method, url, corps, cle, secret, region, quand, headers = {} }
     return { ...reste, Authorization: `AWS4-HMAC-SHA256 Credential=${cle}/${portee}, SignedHeaders=${noms.join(';')}, Signature=${signature}` };
 }
 
-function requete(c, method, cle = '', { parametres = {}, data, responseType = 'arraybuffer', headers } = {}) {
+function requete(c, method, cle = '', /** @type {any} */ { parametres = {}, data, responseType = 'arraybuffer', headers } = {}) {
     const u = new URL(c.url);
     u.pathname = '/' + [c.compartiment, ...(cle ? cle.split('/') : [])].map(encoder).join('/');
     // Encodés comme ils sont signés : URLSearchParams écrirait « + » pour une espace.

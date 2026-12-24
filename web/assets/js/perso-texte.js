@@ -15,7 +15,7 @@
 // ============================================================
 (function () {
     'use strict';
-    const MH = window.MH = window.MH || {};
+    const MH = window.MH = window.MH || /** @type {any} */ ({});
     const CLE = 'romansPerso';
     const DELAI = 2000;              // au-delà, le script est coupé
     const MAX = 50000;               // signes, pour le CSS comme pour le script

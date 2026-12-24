@@ -134,7 +134,7 @@ function sortie(type, url, admin) {
         }),
     };
 }
-async function appeler(type, { url, headers, data }, admin, method = 'POST') {
+async function appeler(type, /** @type {any} */ { url, headers, data }, admin, method = 'POST') {
     let r;
     try {
         r = await axios.request({ method, url, headers: { 'User-Agent': 'Inko', ...headers }, data, maxRedirects: 0, timeout: 10_000, maxContentLength: 512 * 1024, validateStatus: () => true, ...sortie(type, url, admin) });

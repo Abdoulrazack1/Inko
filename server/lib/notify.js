@@ -76,7 +76,7 @@ function parseMentions(text) {
 }
 
 // Notifie chaque utilisateur mentionné (sauf l'auteur lui-même)
-async function notifyMentions(text, { actor, link } = {}) {
+async function notifyMentions(text, /** @type {any} */ { actor, link } = {}) {
     const names = parseMentions(text).filter(n => n !== actor);
     if (!names.length) return;
     try {
