@@ -23,7 +23,7 @@ const loader = require('../../server/extensions/loader');
 
 const { DEPOT_MIHON: depot, EXTENSION_MIHON: extension, RECHERCHE: recherche = 'one' } = process.env;
 const debut = Date.now();
-const dire = (t) => console.log(`[${((Date.now() - debut) / 1000).toFixed(0).padStart(4)} s] ${t}`);
+const dire = (t) => console.log(`[${((Date.now() - debut) / 1000).toFixed(0).padStart(4)} s] ${String(t).replace(/[\r\n]+/g, ' ')}`);
 async function appeler(route, params, corps, query = {}) {
     let statut = 200, r;
     await route({ params, body: corps, query }, { status(n) { statut = n; return this; }, json(x) { r = x; return this; } }, (e) => { throw e; });
@@ -66,8 +66,9 @@ async function appeler(route, params, corps, query = {}) {
     if (gardien.exitCode === null && gardien.signalCode === null) throw new Error('le moteur tourne encore');
     dire('moteur arrêté');
 })().catch((e) => {
-    console.error(`::error::${e.message}`);
-    try { console.error(fs.readFileSync(path.join(process.env.INKO_MOTEUR_MIHON_DIR, 'moteur.log'), 'utf8').slice(-8000)); } catch (x) { /* jamais lancé */ }
+    // Ces textes viennent du moteur : une ligne « ::commande:: » ne doit pas être obéie par GitHub.
+    console.error('::error::' + String(e.message).replace(/[\r\n]+/g, ' '));
+    try { console.error(fs.readFileSync(path.join(process.env.INKO_MOTEUR_MIHON_DIR, 'moteur.log'), 'utf8').slice(-8000).replace(/^\s*::/gm, ' : :')); } catch (x) { /* jamais lancé */ }
     process.exitCode = 1;
 }).finally(async () => {
     await M.arreter();
