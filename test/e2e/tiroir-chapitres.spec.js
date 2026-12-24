@@ -45,3 +45,14 @@ for (const [nom, width, height] of [['téléphone', 390, 844], ['bureau', 1280, 
     await page.locator('#rtFiltre').press('Enter');
     await expect(page).toHaveURL(/chapter=tc12/);
 });
+
+test('un chapitre absent de la liste ne prend pas le nom du dernier', async ({ page }) => {
+    await page.route(/\/api\/.*\/chapters\/[^/]+\/pages/, (r) => r.fulfill({ json: { pages: [{ url: 'https://tc.invalid/1.jpg' }] } }));
+    await page.route(/\/api\/.*\/mangas\/[^/]+\/chapters/, (r) => r.fulfill({ json: { results: CHAPITRES } }));
+    await page.route(/\/api\/.*\/mangas\/m-tc(\?|$)/, (r) => r.fulfill({ json: { id: 'm-tc', title: 'Série tiroir', tags: [], langs: [], cover: '' } }));
+    await page.route(/\.invalid/, (r) => r.fulfill({ body: planche, contentType: 'image/svg+xml' }));
+    await page.addInitScript(() => { localStorage.setItem('inko_tour_done', '1'); localStorage.setItem('mh_eula_v2', '1'); });
+    await page.goto('/chapitre.html?manga=m-tc&chapter=retire&source=weebcentral', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#chapSelect option:checked')).toHaveText('Chapitre hors de la liste');
+    await expect(page.locator('#chapSelect')).toHaveValue('retire');
+});

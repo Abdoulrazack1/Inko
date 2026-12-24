@@ -96,7 +96,8 @@
             const unit = window.MH?.unitLabel ? MH.unitLabel(ctx.source, { short: true }) : 'Chap.';
             parts.push(`${unit} ${ctx.chapterNum}`);
         }
-        if (ctx.page != null) parts.push(`page ${ctx.page}`);
+        // Dans un roman, la position est un pourcentage : « 40 % », pas « page 40 ».
+        if (ctx.page != null) parts.push(MH.notePosLabel(ctx.source, ctx.page));
         return parts.join(' · ');
     }
 
@@ -263,6 +264,7 @@
             root.querySelector('#notesCharCount').textContent = String(ta.value.length);
             setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 60);
         }
+        document.getElementById('mh-bandeau')?.remove();   // il couvrait les boutons du bas
         root.classList.add('open');
         document.body.classList.add('notes-open');
         // Le panneau n'existe que dans le DOM : sans entree d'historique, le
