@@ -9,6 +9,8 @@
 .intro-boite p { margin: var(--sp-3) 0 var(--sp-5); font-size: var(--t-l); line-height: 1.5; }
 .intro-recherche { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
 .intro-recherche .champ { --champ-fond: var(--bg); --champ-bordure: transparent; flex: 1; min-width: 0; height: 50px; font-size: var(--t-l); }
+/* Sur une affiche, claire ou sombre selon l’œuvre et non selon le thème : le champ aussi. */
+.affiche .intro-recherche .champ { --champ-fond: var(--affiche-plein); color: var(--affiche-encre); }
 .intro-recherche .btn { min-height: 50px; }
 .intro-liens { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .intro-boite .btn { min-height: 46px; padding-inline: 20px; }

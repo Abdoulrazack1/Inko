@@ -53,10 +53,12 @@
     }
     /** Android répond avec les images qu'il n'a pas : on les lui fait chercher, une par une. */
     async function completer(r) {
+        let toutes = true;
         for (const cle of r?.manquent || []) {
             const url = adresses.get(cle);
-            if (url) await W.couverture({ cle, url, agent: navigator.userAgent });
+            if (url && (await W.couverture({ cle, url, agent: navigator.userAgent }))?.ok === false) toutes = false;
         }
+        return toutes;
     }
 
     const montrable = (id, f, source) => !window.MH?.cachees?.discrete?.(f)
@@ -79,6 +81,7 @@
         lu: (mangaId) => doucement(() => W.lu({ serie: String(mangaId) })),
         /** La déconnexion, un autre profil : l'écran d'accueil ne dit plus rien. */
         oublier() {
+            enCours = '';
             try { localStorage.removeItem(FILE); } catch (e) { /* stockage refusé */ }
             return doucement(() => W.oublier());
         },
@@ -100,15 +103,20 @@
     }
 
     /** La file change depuis n'importe quelle fiche : on la relit, sans rien pousser si elle n'a pas bougé. */
-    function file() {
+    let enCours = '';
+    async function file() {
         const l = (window.UserData?.file?.() || []).filter((e) => montrable(e.id, null, e.source));
         const donnees = { total: l.length, entrees: l.slice(0, MAX).map((e) => ({ t: e.title || '', l: versSerie(e.id, e.source), c: couverture(e.cover) })) };
         const texte = JSON.stringify(donnees);
-        try {
-            if (localStorage.getItem(FILE) === texte) return null;
-            localStorage.setItem(FILE, texte);
-        } catch (e) { /* stockage refusé : on pousse à chaque fois */ }
-        return pousser('file', donnees);
+        if (enCours === texte) return;
+        try { if (localStorage.getItem(FILE) === texte) return; } catch (e) { /* stockage refusé : on pousse à chaque fois */ }
+        enCours = texte;
+        const complet = await pousser('file', donnees);
+        if (enCours !== texte) return;
+        enCours = '';
+        // Retenue une fois les couvertures là : page quittée ou réseau coupé
+        // avant, la prochaine page reprend où l'on en était.
+        if (complet) try { localStorage.setItem(FILE, texte); } catch (e) { /* idem */ }
     }
 
     /** Un compte par jour, pas un total : le widget refait la somme quand le jour change. */
@@ -125,6 +133,10 @@
 
     document.addEventListener('accueil:nouveautes', (e) => { nouveautes(/** @type {CustomEvent} */ (e).detail); });
     document.addEventListener('accueil:stats', (e) => { objectif(/** @type {CustomEvent} */ (e).detail); });
+    // Les widgets parlent la langue d'Inko, pas celle du téléphone.
+    const parler = () => doucement(() => W.langue?.({ code: window.MH?.lang || 'fr' }));
+    window.addEventListener('load', parler);
+    window.addEventListener('i18n:change', parler);
     const siConnecte = () => { if (window.API?.isLoggedIn?.()) file(); };
     window.addEventListener('load', () => setTimeout(siConnecte, 1500));
     document.addEventListener('visibilitychange', () => { if (document.hidden) siConnecte(); });

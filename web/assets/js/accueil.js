@@ -164,7 +164,7 @@
             }
         }));
         const visibles = entrees.filter(e => e.title);
-        if (!visibles.length) { await rendreAccueilVide(zone); return; }
+        if (!visibles.length) { await rendreAccueilVide(zone); accueilPret(); return; }
 
         const [une] = visibles;
         const pct = (e) => MH.isNovelSource(e.source)

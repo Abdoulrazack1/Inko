@@ -6,7 +6,7 @@
         MH.initPage('');
         const body = document.getElementById('upBody');
         const username = new URLSearchParams(location.search).get('u');
-        if (!username) { body.innerHTML = vide('Profil introuvable', 'L’adresse ne dit pas de qui montrer le profil.'); return; }
+        if (!username) { vide(body, 'Profil introuvable', 'L’adresse ne dit pas de qui montrer le profil.'); return; }
 
         // ?preview=1 : voir son propre profil comme un inconnu (audit AMEL-62)
         const apercu = new URLSearchParams(location.search).get('preview') === '1';
@@ -22,11 +22,11 @@
             // Seul un 404 dit que le profil n'existe pas. Réseau coupé ou
             // serveur en panne : le dire, avec « Réessayer ».
             if (e && e.status === 404) {
-                body.innerHTML = vide('Profil introuvable', `Aucun utilisateur nommé « ${username} ».`);
+                vide(body, 'Profil introuvable', `Aucun utilisateur nommé « ${username} ».`);
             } else if (MH.poserEtatErreur) {
-                MH.poserEtatErreur(body, e, { onRetry: () => location.reload() });
+                MH.poserEtatErreur(body, e, { onRetry: () => location.reload(), niveau: 1 });
             } else {
-                body.innerHTML = vide('Profil indisponible', (e && e.message) || 'Le serveur ne répond pas.');
+                vide(body, 'Profil indisponible', (e && e.message) || 'Le serveur ne répond pas.');
             }
             return;
         }
@@ -44,8 +44,7 @@
         render(body, p);
     });
 
-    const vide = (titre, m) => MH.html`<div class="up-msg"><h2>${titre}</h2><p>${m}</p>
-        <a class="btn btn-secondary" href="accueil.html">Revenir à l’accueil</a></div>`.toString();
+    const vide = (zone, titre, texte) => MH.poserEtatVide(zone, { niveau: 1, titre, texte, actions: [{ libelle: 'Revenir à l’accueil', href: 'accueil.html' }] });
 
     const fiche = (m) => `serie.html?id=${encodeURIComponent(m.mangaId)}&source=${encodeURIComponent(m.source)}`;
     const couverture = (m) => MH.html`<img src="${MH.brut(MH.cover(m.cover, MH.placeholderCover(m.mangaId)))}" alt="" loading="lazy" decoding="async" data-repli="${MH.placeholderCover(m.mangaId)}">`;
