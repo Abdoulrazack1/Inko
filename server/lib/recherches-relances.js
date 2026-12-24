@@ -16,9 +16,10 @@
 // ============================================================
 'use strict';
 
-const C = require('../../web/assets/js/recherches-criteres.js');
-const F = require('../../web/assets/js/recherche-filtres.js');
-const A = require('../../web/assets/js/noms-auteurs.js');
+const duSite = require('./du-site');
+const C = duSite('assets/js/recherches-criteres.js');
+const F = duSite('assets/js/recherche-filtres.js');
+const A = duSite('assets/js/noms-auteurs.js');
 
 const UNE_HEURE = 60 * 60 * 1000;
 const PAR_RECHERCHE = 36;     // œuvres par source, comme la page Recherche

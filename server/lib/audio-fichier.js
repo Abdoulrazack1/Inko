@@ -11,7 +11,8 @@
 const fs = require('fs');
 const jwt = require('jsonwebtoken');
 const SECRET = require('./secret');
-const { analyser, fiche, genreDe } = require('../../web/assets/js/audio-livre.js');
+const duSite = require('./du-site');
+const { analyser, fiche, genreDe } = duSite('assets/js/audio-livre.js');
 
 const TYPES = { '.m4b': 'm4b', '.m4a': 'm4b', '.mp3': 'mp3' };
 const MIME = { m4b: 'audio/mp4', mp3: 'audio/mpeg' };
