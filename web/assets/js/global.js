@@ -3578,6 +3578,7 @@
      * lui avoir fait perdre.
      */
     const CLE_DEFIL = 'inko_defilement';
+    window.MH.placeTenue = window.MH.placeTenue || false;   // une page qui retrouve sa place elle-même le dit ici
     function memoriserDefilement() {
         if (window.MH._defilementPose) return;
         window.MH._defilementPose = true;
@@ -3610,7 +3611,7 @@
 
         const t0 = Date.now();
         (function essayer() {
-            if (abandonne) return;
+            if (abandonne || window.MH.placeTenue) return;   // la bibliothèque a retrouvé sa série
             const max = document.documentElement.scrollHeight - window.innerHeight;
             if (max >= vise) { window.scrollTo(0, vise); return; }
             // Deux secondes : au-delà, la liste ne grandira plus, et insister

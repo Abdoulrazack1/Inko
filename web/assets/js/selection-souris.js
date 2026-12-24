@@ -18,6 +18,8 @@
     const BORD = 60;       // px du bord où la page se met à défiler
 
     const cartes = () => [...grille.querySelectorAll('.lib2-card')];
+    // Une grande bibliothèque ne pose que ce qui se voit : l'ordre vient de la liste.
+    const ordre = () => S.affichees?.() || cartes().map((c) => c.dataset.mangaId);
     let ancre = null;
 
     grille.addEventListener('click', (e) => {
@@ -25,7 +27,7 @@
         if (!carte || e.target.closest('button') || e.altKey) return;
         const id = carte.dataset.mangaId;
         if (e.shiftKey && (S.actif() || ancre)) {
-            const ids = cartes().map((c) => c.dataset.mangaId), a = ids.indexOf(ancre), b = ids.indexOf(id);
+            const ids = ordre(), a = ids.indexOf(ancre), b = ids.indexOf(id);
             e.preventDefault(); e.stopImmediatePropagation();
             S.choisir(a < 0 ? [id] : ids.slice(Math.min(a, b), Math.max(a, b) + 1), carte);
             if (a < 0) ancre = id;
@@ -64,18 +66,22 @@
         defiler();
     }
     const mesurer = () => {
-        t.boites = cartes().map((carte) => {
+        // Une carte passée dans le rectangle compte encore une fois retirée de la page.
+        t.boites = t.boites || new Map();
+        t.vues = cartes();
+        t.vues.forEach((carte) => {
             const r = carte.getBoundingClientRect();
-            return { carte, g: r.left + window.scrollX, d: r.right + window.scrollX, h: r.top + window.scrollY, b: r.bottom + window.scrollY };
+            t.boites.set(carte.dataset.mangaId, { carte, g: r.left + window.scrollX, d: r.right + window.scrollX, h: r.top + window.scrollY, b: r.bottom + window.scrollY });
         });
     };
     function tracer() {
-        // La bibliothèque se peint par tranches : le défilement en ajoute.
-        if (grille.querySelectorAll('.lib2-card').length !== t.boites.length) mesurer();
+        // Le défilement pose des cartes et en retire.
+        const vues = cartes();
+        if (vues.length !== t.vues.length || vues[0] !== t.vues[0] || vues[vues.length - 1] !== t.vues[t.vues.length - 1]) mesurer();
         const x = t.cx + window.scrollX, y = t.cy + window.scrollY;
         const g = Math.min(x, t.x), d = Math.max(x, t.x), h = Math.min(y, t.y), b = Math.max(y, t.y);
         Object.assign(t.el.style, { left: g + 'px', top: h + 'px', width: d - g + 'px', height: b - h + 'px' });
-        for (const k of t.boites) k.carte.classList.toggle('pris', k.g < d && k.d > g && k.h < b && k.b > h);
+        for (const k of t.boites.values()) { k.pris = k.g < d && k.d > g && k.h < b && k.b > h; k.carte.classList.toggle('pris', k.pris); }
     }
     function defiler() {
         if (!t?.el) return;
@@ -91,15 +97,16 @@
         cancelAnimationFrame(fin.defile);
         fin.el.remove();
         document.documentElement.classList.remove('mh-trace');
-        const pris = fin.boites.filter((k) => k.carte.classList.contains('pris'));
+        const pris = [...fin.boites.values()].filter((k) => k.pris);
         pris.forEach((k) => k.carte.classList.remove('pris'));
         // Le clic qui suit le relâchement ouvrirait la série sous la souris.
         const bloquer = (e) => { e.preventDefault(); e.stopPropagation(); };
         window.addEventListener('click', bloquer, { capture: true, once: true });
         setTimeout(() => window.removeEventListener('click', bloquer, true), 50);
         if (!garder || !pris.length) return;
-        S.choisir(pris.map((k) => k.carte.dataset.mangaId), pris[0].carte);
-        ancre = pris[0].carte.dataset.mangaId;
+        const premiere = (pris.find((k) => k.carte.isConnected) || pris[0]).carte;
+        S.choisir(pris.map((k) => k.carte.dataset.mangaId), premiere);
+        ancre = premiere.dataset.mangaId;
     }
     window.addEventListener('pointermove', (e) => {
         if (!t) return;

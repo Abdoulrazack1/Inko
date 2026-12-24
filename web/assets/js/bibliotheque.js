@@ -1403,6 +1403,8 @@
             // rien dire. Vu en cherchant « zzzqqq » : la grille se vidait et
             // la region live gardait « 496 series ».
             annoncerResultats(0, q);
+            fenetre?.quitter();
+            derniereSuite = '';
             window.MHVues.index({ liste: [], actif: false });
             // Une bibliothèque vide et un filtre trop étroit ne se soignent
             // pas pareil : le premier s'emplit depuis le catalogue, le second
@@ -1441,21 +1443,64 @@
         const suite = aPeindre.map(f => (f.__groupe ? '#' + f.cle + (f.replie ? '-' : '+') : f.mangaId)).join('\n');
         const garder = suite === derniereSuite ? { n: renderedCount, ou: window.MHVues.ancre() } : null;
         derniereSuite = suite;
+        const ancienne = renderList;
         renderList = aPeindre;
         renderBmSet = bmSet;
         renderedCount = 0;
         window.MHVues.index({ liste: list, actif: sort === 'title' && !groupe, estEpingle: (f) => !pinned(f), aller: allerA });
         annoncerResultats(list.length, q);
-        // Le rendu repart de zéro : l'observateur pointe sur une sentinelle qui
-        // va disparaître, et des tranches du rendu précédent peuvent encore être
-        // en attente dans la file d'inactivité. Le jeton les neutralise, sans
-        // quoi un tri rapidement suivi d'un autre mélangerait les deux listes.
-        chunkObserver?.disconnect();
+        // Des tranches du rendu précédent peuvent encore attendre un temps mort :
+        // le jeton les neutralise, sans quoi un tri rapidement suivi d'un autre
+        // mélangerait les deux listes.
         const token = ++renderToken;
-        grid.innerHTML = viewMode === 'table' ? window.MHTableau.entete(tri, triInverse) : '';
+        const entete = viewMode === 'table' ? window.MHTableau.entete(tri, triInverse) : '';
+        // BIB-01 : au-delà, la grille ne pose que les rangées proches de l'écran.
+        if (aPeindre.length > SEUIL && window.MH.grilleFenetre) { poserFenetre(grid, aPeindre, { entete, garder, ancienne }); return; }
+        fenetre?.quitter();
+        grid.innerHTML = entete;
         appendChunk(token);
         while (garder && renderedCount < garder.n && renderedCount < renderList.length) appendChunk(token);
         if (garder) window.MHVues.reprendre(garder.ou);
+    }
+
+    /** Une bibliothèque longue : le module arrive à la première, puis tout passe par lui. */
+    function poserFenetre(grid, liste, { entete, garder, ancienne }) {
+        const ou = garder ? garder.ou : window.MHVues.ancre();
+        fenetre = fenetre || window.MH.grilleFenetre(grid, { rendre: elementHTML, pleine: (f) => !!f.__groupe,
+            largeur: (f) => window.MHTableau.epaisseur(totalDe(f)) });
+        renderedCount = liste.length;
+        fenetre.poser(liste, { entete, memes: !!garder, inegales: viewMode === 'dos' });
+        // On revient d'une série : la même série au même endroit. Un nombre de
+        // pixels ne suffit pas, les rangées jamais vues ont une hauteur estimée.
+        if (!placeRendue) {
+            placeRendue = true;
+            const p = lirePlace(), k = p ? liste.findIndex((f) => f.mangaId === p.id) : -1;
+            if (k >= 0) { window.MH.placeTenue = true; fenetre.allerA(k, p.haut); return; }
+        }
+        if (garder) { window.MHVues.reprendre(ou); return; }
+        // Une série de moins (ou de plus) : on reste où on était. Une autre liste : on repart du début.
+        const i = ou.id && voisines(ancienne, liste) ? liste.findIndex((f) => f.mangaId === ou.id) : -1;
+        if (i >= 0) fenetre.allerA(i, ou.haut);
+        else if (ou.id) window.scrollTo({ top: Math.max(0, grid.getBoundingClientRect().top + window.scrollY - window.innerHeight / 4), behavior: 'instant' });
+    }
+    let placeRendue = false;
+    const CLE_PLACE = 'inko_biblio_place';
+    function lirePlace() {
+        try { const p = JSON.parse(sessionStorage.getItem(CLE_PLACE) || 'null'); return p?.ou === location.search ? p : null; } catch (e) { return null; }
+    }
+    window.addEventListener('pagehide', () => {
+        const a = fenetre?.vivante ? window.MHVues.ancre() : {};
+        try {
+            if (a.id) sessionStorage.setItem(CLE_PLACE, JSON.stringify({ ou: location.search, id: a.id, haut: Math.round(a.haut) }));
+            else sessionStorage.removeItem(CLE_PLACE);
+        } catch (e) { /* stockage refusé : on repartira du haut */ }
+    });
+    /** Les deux listes sont-elles les mêmes à une série près ? */
+    function voisines(a, b) {
+        const [courte, longue] = a.length < b.length ? [a, b] : [b, a];
+        if (longue.length - courte.length > 1) return false;
+        let saut = 0;
+        return courte.every((f, i) => f.mangaId === longue[i + saut].mangaId || (!saut && f.mangaId === longue[i + ++saut]?.mangaId));
     }
 
     // ── Dire combien il reste (audit : annoncer les changements de liste) ──
@@ -1500,17 +1545,18 @@
     // deviendrait un défaut de contenu — bien pire.
     //
     // On peint donc une première tranche tout de suite, et les suivantes se
-    // posent d'elles-mêmes pendant les temps morts du navigateur. L'observateur
-    // ne fait qu'accélérer les choses quand l'utilisateur descend vite : rien
-    // ne dépend de lui. Tout finit rendu, mais réparti au lieu d'être bloquant.
+    // posent d'elles-mêmes pendant les temps morts du navigateur. Tout finit
+    // rendu, mais réparti au lieu d'être bloquant.
     //
-    // Aucun appel réseau supplémentaire : la liste est déjà entièrement en
-    // mémoire, seul le travail DOM est étalé.
+    // BIB-01 : au-delà de SEUIL cartes, tout poser coûterait trop (26 000
+    // éléments pour 2 000 séries, 16 s mesurées) : grille-fenetre.js prend la
+    // suite et ne garde que ce qui est près de l'écran. S'il ne peut pas être
+    // chargé, on revient aux tranches : lent, mais complet.
     // Au téléphone, six cartes tiennent à l'écran : des tranches de 60 gelaient
     // l'affichage 200 ms chacune sur Android 8 (PER-12).
     const PETIT = window.matchMedia('(max-width: 640px)').matches;
     const CHUNK = PETIT ? 18 : 60;
-    const AUTO_MAX = PETIT ? 90 : 300;   // PER-13 : au-delà, on ajoute au défilement ou au bouton
+    const SEUIL = PETIT ? 90 : 300;
     const idle = window.requestIdleCallback
         ? (fn) => window.requestIdleCallback(fn, { timeout: 500 })
         : (fn) => setTimeout(fn, 32);
@@ -1519,7 +1565,12 @@
     let renderedCount = 0;
     let derniereSuite = '';       // identités affichées, dans l'ordre
     let renderToken = 0;          // invalide les tranches d'un rendu abandonné
-    let chunkObserver = null;
+    let fenetre = null;           // la grille des grandes bibliothèques, une fois chargée
+    let sansFenetre = false;      // son script n'a pas pu être chargé
+
+    const elementHTML = (f) => (f.__groupe ? window.MHGroupes.entete(f)
+        : viewMode === 'table' ? window.MHTableau.rangee(donneesDe(f))
+            : viewMode === 'dos' ? window.MHTableau.dos(donneesDe(f)) : cardHTML(f, renderBmSet));
 
     function appendChunk(token) {
         if (token !== renderToken) return;         // un nouveau tri a eu lieu
@@ -1527,48 +1578,21 @@
         if (!grid) return;
         const slice = renderList.slice(renderedCount, renderedCount + CHUNK);
         if (!slice.length) return;
-
-        document.getElementById('libGridSentinel')?.remove();
-        grid.insertAdjacentHTML('beforeend', slice.map(f => (f.__groupe ? window.MHGroupes.entete(f) : viewMode === 'table' ? window.MHTableau.rangee(donneesDe(f)) : viewMode === 'dos' ? window.MHTableau.dos(donneesDe(f)) : cardHTML(f, renderBmSet))).join(''));
+        grid.insertAdjacentHTML('beforeend', slice.map(elementHTML).join(''));
         renderedCount += slice.length;
         if (renderedCount >= renderList.length) return;
-
-        // PER-13 : poser TOUTES les tranches pendant les temps morts menait,
-        // pour 2 000 séries, à 26 000 éléments (16 s de rendu mesurés) — et
-        // à tout reconstruire à chaque lettre tapée dans le filtre. Le rendu
-        // automatique s'arrête donc à AUTO_MAX cartes ; au-delà, le défilement
-        // en ajoute, et un BOUTON visible garantit l'accès au contenu même si
-        // l'observateur ne se déclenche pas (la raison d'être, plus haut, de
-        // ne pas dépendre de lui).
-        const reste = renderList.length - renderedCount;
-        // La sentinelle vit DANS la grille : la sortir la placerait hors du
-        // flux observé et l'observateur ne se déclencherait jamais.
-        grid.insertAdjacentHTML('beforeend',
-            `<div id="libGridSentinel" class="lib-plus">`
-            + (renderedCount >= AUTO_MAX
-                ? `<button type="button" class="btn btn-secondary btn-sm" id="libPlus">Afficher ${Math.min(CHUNK, reste)} de plus · ${reste} restante${reste > 1 ? 's' : ''}</button>`
-                : '')
-            + `</div>`);
-        const sentinel = document.getElementById('libGridSentinel');
-        if (!chunkObserver) {
-            chunkObserver = new IntersectionObserver((entries) => {
-                if (entries.some(e => e.isIntersecting)) appendChunk(renderToken);
-            }, { rootMargin: '600px' });
-        }
-        chunkObserver.observe(sentinel);
-        if (renderedCount < AUTO_MAX) idle(() => appendChunk(token));
+        if (renderList.length <= SEUIL || sansFenetre) { idle(() => appendChunk(token)); return; }
+        MH.charger('assets/js/grille-fenetre.js').then(() => { if (token === renderToken) render(); }, (e) => {
+            sansFenetre = true;
+            MH.err?.('bibliotheque.js', e);
+            appendChunk(token);
+        });
     }
-    document.addEventListener('click', (e) => {
-        if (!e.target.closest('#libPlus')) return;
-        appendChunk(renderToken);
-        // Le focus suit : il resterait sinon sur un bouton qui vient d'être retiré.
-        document.getElementById('libPlus')?.focus({ preventScroll: true });
-    });
 
     // Le rendu est par tranches : la carte visée n'existe peut-être pas encore.
     function allerA(i) {
-        while (renderedCount <= i && renderedCount < renderList.length) appendChunk(renderToken);
-        const carte = document.querySelectorAll('#libGrid .lib2-card')[i];
+        if (!fenetre?.vivante) while (renderedCount <= i && renderedCount < renderList.length) appendChunk(renderToken);
+        const carte = /** @type {HTMLElement|null} */ (fenetre?.vivante ? fenetre.allerA(i) : document.querySelectorAll('#libGrid .lib2-card')[i]);
         if (!carte) return;
         window.MHVues.viserCarte(carte.dataset.mangaId);
         carte.focus({ preventScroll: true });
@@ -1645,6 +1669,9 @@
         };
     }
 
+    /** Chapitres connus d'une série : lus et à lire, ou le dernier numéro annoncé. */
+    const totalDe = (f) => Math.max((readByManga[f.mangaId] || []).length + unreadCount(f), Math.round(f.lastChapter || 0));
+
     /** UXD-22 : ce que le panneau de détail montre avant même d'interroger la source. */
     function detailDe(f) {
         const prog = progressByManga[f.mangaId];
@@ -1653,7 +1680,7 @@
         return {
             id: f.mangaId, source: f.source || prog?.source || '', titre: titreLisible(f), cover: f.cover,
             statut: STATUS[f.status]?.[0], nomSource: MH.sourceName?.(f.source),
-            lus, total: Math.max(lus + unreadCount(f), Math.round(f.lastChapter || 0)), fiche,
+            lus, total: totalDe(f), fiche,
             lire: prog?.chapterId ? MH.readerHref(f.mangaId, prog.chapterId, f.source || prog.source) : '',
             libelle: prog?.chapterId ? `Reprendre ${MH.unitLabel(f.source, { short: true })} ${MH.chapNum(prog.chapter)}` : '',
         };
@@ -1851,13 +1878,15 @@
         barre.addEventListener('click', (e) => { const b = e.target.closest('[data-lot]'); if (b) agirSurLot(b.dataset.lot, b); });
         document.getElementById('bulkAll')?.addEventListener('click', () => {
             // Tout ce qui est affiché (filtres + onglet), pas toute la bibliothèque.
-            const tous = renderList.map(f => f.mangaId);
+            const tous = affichees();
             const dejaTout = tous.length && tous.every(id => selected.has(id));
             if (dejaTout) tous.forEach(id => selected.delete(id)); else tous.forEach(id => selected.add(id));
             render(); renderBulkBar();
         });
         btn?.addEventListener('click', () => setSelectMode(!selectMode));
     }
+    /** Les séries affichées, dans l'ordre, sans les titres de section. */
+    const affichees = () => renderList.filter((f) => !f.__groupe).map((f) => f.mangaId);
     function setSelectMode(on) {
         selectMode = on;
         if (!on) selected.clear();
@@ -1883,7 +1912,8 @@
         choisis: () => [...selected],
         basculer: (id, carte) => changerSelection(() => { if (!selected.delete(id)) selected.add(id); }, carte),
         choisir: (ids, carte) => changerSelection(() => ids.forEach((id) => selected.add(id)), carte),
-        tous: () => changerSelection(() => renderList.forEach((f) => selected.add(f.mangaId))),
+        tous: () => changerSelection(() => affichees().forEach((id) => selected.add(id))),
+        affichees: () => affichees(),
         quitter: () => setSelectMode(false),
         faire: (id, el) => agirSurLot(id, el),
         lister: (ids) => ajouterAUneListe(ids.map((id) => favs.find((f) => f.mangaId === id)).filter(Boolean)),
@@ -1905,7 +1935,7 @@
         if (c) c.textContent = n ? `${n} série${n > 1 ? 's' : ''}` : 'Choisis des séries';
         document.querySelectorAll('#bulkActions [data-lot]').forEach((b) => b.setAttribute('aria-disabled', String(!n)));
         const all = document.getElementById('bulkAll');
-        if (all) all.textContent = renderList.length && renderList.every(f => selected.has(f.mangaId)) ? 'Aucune' : `Tout (${renderList.length})`;
+        if (all) { const ids = affichees(); all.textContent = ids.length && ids.every(id => selected.has(id)) ? 'Aucune' : `Tout (${ids.length})`; }
     }
     // Progression des actions groupées (audit N50) — réutilise le compteur de la barre
     function bulkProgress(done, total) {

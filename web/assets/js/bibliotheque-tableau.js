@@ -58,9 +58,11 @@
         for (const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
         return ((h >>> 8) * 137) % 360;
     }
+    // Plus la série est longue, plus le livre est épais ; au doigt, jamais moins de 44 px.
+    const auDoigt = window.matchMedia?.('(hover: none)').matches;
+    const epaisseurDe = (total) => Math.max(auDoigt ? 44 : 0, Math.round(34 + Math.min(30, Math.sqrt(total || 0) * 1.8)));
     function dos(d) {
-        // Plus la série est longue, plus le livre est épais.
-        const epaisseur = Math.round(34 + Math.min(30, Math.sqrt(d.total || 0) * 1.8));
+        const epaisseur = epaisseurDe(d.total);
         const haut = 86 + (teinte(d.id + 'h') % 15);   // des livres de tailles un peu différentes
         const etat = d.nonLus ? `${d.nonLus} à lire` : d.lus ? 'à jour' : 'pas commencé';
         return MH.html`<a class="lib2-card lt-dos${d.classes}" href="${d.href}" data-manga-id="${d.id}" data-src="${d.src}" style="--teinte:${teinte(d.id)};--epaisseur:${epaisseur}px;--taille:${haut / 100}" title="${d.titre} · ${etat}" aria-label="${d.titre}, ${etat}">
@@ -90,5 +92,5 @@
         MH.feuille({ titre: 'Colonnes du tableau', contenu: corps, actions: [{ libelle: 'Terminé', principal: true, onClick: (f) => f.fermer() }] });
     }
 
-    window.MHTableau = { VUES, COLONNES, valider, colonnes, gabarit, rangee, dos, entete, choisirColonnes, teinte };
+    window.MHTableau = { VUES, COLONNES, valider, colonnes, gabarit, rangee, dos, epaisseur: epaisseurDe, entete, choisirColonnes, teinte };
 })();
