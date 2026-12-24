@@ -48,7 +48,8 @@ public class WidgetPlugin extends Plugin {
         String detail = pages > 0 ? ctx.getString(R.string.widget_page, page, pages) : pct > 0 ? pct + " %" : "";
         try {
             JSONObject e = new JSONObject().put("t", call.getString("titre", "")).put("s", ou + (ou.isEmpty() || detail.isEmpty() ? "" : " · ") + detail)
-                    .put("l", call.getString("lien", "")).put("c", call.getString("cle", ""));
+                    .put("l", call.getString("lien", "")).put("c", call.getString("cle", ""))
+                    .put("p", pages > 0 ? Math.round(100f * page / pages) : pct);
             range(call, Widgets.REPRISE, new JSONObject().put("entrees", new JSONArray().put(e)));
         } catch (JSONException x) { call.reject("Données illisibles"); }
     }

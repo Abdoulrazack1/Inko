@@ -103,7 +103,7 @@ const RES = path.join(RACINE, 'android', 'app', 'src', 'main', 'res');
  * NOMS comptent ici, et ce sont eux qu'on se trompe a ecrire.
  */
 function genererR(dossier) {
-    const noms = { id: new Set(), layout: new Set(), drawable: new Set(), string: new Set(), xml: new Set(), mipmap: new Set(), color: new Set(), style: new Set() };
+    const noms = { id: new Set(), layout: new Set(), drawable: new Set(), string: new Set(), xml: new Set(), mipmap: new Set(), color: new Set(), style: new Set(), dimen: new Set() };
     if (!fs.existsSync(RES)) return null;
 
     for (const sousDossier of fs.readdirSync(RES)) {
