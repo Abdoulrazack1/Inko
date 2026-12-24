@@ -47,6 +47,7 @@ test('sans moteur : la page le sait, et traduire le dit', async () => {
 });
 
 test('rien n’est gardé avant que le moteur ait répondu, clé comprise', async () => {
+    assert.equal((await appeler(M.regler, { url }, { type: '__proto__' })).statut, 404);
     assert.match((await regler({ url: 'pas une adresse' })).error, /Exemple : http:\/\/192\.168\.1\.20:5000/);
     assert.match((await regler({ url: 'http://exemple.org' })).error, /https/);
     assert.match((await regler({ url: url + '/vide' })).error, /LibreTranslate/);
