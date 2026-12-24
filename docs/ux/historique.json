@@ -100,5 +100,22 @@
    "rendu": 99
   },
   "familles": 112
+ },
+ {
+  "date": "2026-12-24T06:33:58.804Z",
+  "globale": 85,
+  "notes": {
+   "efficacite": 90,
+   "retour": 65,
+   "navigation": 98,
+   "accessibilite": 94,
+   "adaptation": 77,
+   "hierarchie": 88,
+   "redaction": 89,
+   "coherence": 76,
+   "fluidite": 81,
+   "rendu": 97
+  },
+  "familles": 51
  }
 ]

@@ -60,6 +60,14 @@
   .as-nav { position: sticky; z-index: 5; bottom: var(--mh-barre-onglets, 64px); margin-top: auto; padding: var(--sp-3) 0; background: var(--bg); }
   .as-nav .btn { flex: 1 1 auto; min-width: 0; min-height: 50px; }
 }
+/* Téléphone couché : la question et ses réponses d'abord, les boutons sur une rangée basse. */
+@media (max-width: 860px) and (max-height: 480px) {
+  .as-affiche { --signe-taille: 112px; min-height: 0; padding: var(--sp-3) var(--sp-4); }
+  .as-affiche h2 { font-size: var(--t-2xl); }
+  .as-corps { padding: var(--sp-3) 0; }
+  .as-nav { padding: var(--sp-2) 0; }
+  .as-nav .btn { min-height: 44px; }
+}
 @media (max-width: 640px) {
   .as-ligne { grid-template-columns: auto minmax(0, 1fr); align-items: start; }
   .as-ligne > .btn { grid-column: 1 / -1; min-height: 46px; justify-content: center; }

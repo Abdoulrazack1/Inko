@@ -14,8 +14,10 @@ module.exports = {
             const css = [...t.matchAll(/<link[^>]*rel=["']stylesheet["'][^>]*href=["']([^"']+)/g)].map(m => m[1]);
             const jsKo = scripts.reduce((s, x) => s + taille(x.src || ''), 0), cssKo = css.reduce((s, x) => s + taille(x), 0);
             tableau.push({ page: r, scripts: scripts.length, js_ko: ctx.kb(jsKo), css_ko: ctx.kb(cssKo), bloquants: scripts.filter(x => !x.defer && !/^https?:/.test(x.src || '')).length });
-            const bloq = scripts.filter(x => !x.defer);
-            if (bloq.length > 3) ctx.trouver({ gravite: 'moyenne', id: 'PERF-SCRIPTS-BLOQUANTS', categorie: 'performance', titre: `${r} : ${bloq.length} scripts sans defer (parse bloquant)`, fichier: r, detail: bloq.map(x => x.src).join('\n'), correctif: 'defer sur tous les scripts non critiques ; conserve l\'ordre d\'exécution.', effort: 'S' });
+            // Seuls ceux de l'en-tête retardent le premier affichage : en fin de page, le contenu est déjà là.
+            const enTete = [...t.slice(0, t.search(/<\/head>/i)).matchAll(/<script\b([^>]*)>/gi)].map(m => (/src=["']([^"']+)/.exec(m[1]) || [])[1]);
+            const bloq = scripts.filter(x => !x.defer && enTete.includes(x.src));
+            if (bloq.length > 3) ctx.trouver({ gravite: 'moyenne', id: 'PERF-SCRIPTS-BLOQUANTS', categorie: 'performance', titre: `${r} : ${bloq.length} scripts de l’en-tête sans defer (l’affichage attend)`, fichier: r, detail: bloq.map(x => x.src).join('\n'), correctif: 'defer sur tous les scripts non critiques ; conserve l\'ordre d\'exécution.', effort: 'S' });
             if (jsKo > 700 * 1024) ctx.trouver({ gravite: 'moyenne', id: 'PERF-JS-LOURD', categorie: 'performance', titre: `${r} charge ${ctx.kb(jsKo)} Ko de JS`, fichier: r, correctif: 'Charger à la demande ce que la page n\'utilise pas au premier écran (hero3d/three, pdf.js, jszip, gsap).', effort: 'M' });
             const lourds = scripts.filter(x => taille(x.src || '') > 250 * 1024);
             lourds.forEach(x => ctx.trouver({ gravite: 'basse', id: 'PERF-VENDOR-LOURD', categorie: 'performance', titre: `${r} charge ${x.src} (${ctx.kb(taille(x.src))} Ko)`, fichier: r, correctif: 'import dynamique à l\'ouverture de la fonctionnalité concernée.', effort: 'M' }));
