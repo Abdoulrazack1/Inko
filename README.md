@@ -281,6 +281,10 @@ Les mises à jour sont proposées dans l'application ([détails](#mises-à-jour-
 Les versions mobiles sont publiées sous le tag `mobile-v*` ; la dernière se trouve
 sur la [page des releases](https://github.com/Abdoulrazack1/Inko/releases).
 
+**Mises à jour automatiques** : avec [Obtainium](https://github.com/ImranR98/Obtainium),
+[ajoute Inko depuis ton téléphone](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22app.inko.mobile%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FAbdoulrazack1%2FInko%22%2C%22author%22%3A%22Abdoulrazack1%22%2C%22name%22%3A%22Inko%22%2C%22additionalSettings%22%3A%22%7B%5C%22filterReleaseTitlesByRegEx%5C%22%3A%5C%22%5EInko%20Mobile%20%5C%22%2C%5C%22apkFilterRegEx%5C%22%3A%5C%22%5EInko-%5B0-9.%5D*%5C%5C%5C%5C.apk%24%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22%5B0-9%5D*%5C%5C%5C%5C.%5B0-9%5D*%5C%5C%5C%5C.%5B0-9%5D*%5C%22%2C%5C%22matchGroupToUse%5C%22%3A%5C%220%5C%22%2C%5C%22includePrereleases%5C%22%3Afalse%2C%5C%22fallbackToOlderReleases%5C%22%3Atrue%7D%22%7D).
+F-Droid et IzzyOnDroid : [où on en est](docs/guides/magasins-android.md).
+
 ### Sans installer : la PWA
 
 Ouvre une instance d'Inko dans le navigateur (ordinateur ou téléphone) puis
