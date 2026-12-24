@@ -124,7 +124,8 @@
     }
 
     const maintenant = () => new Date().toISOString();
-    const id = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const tirage = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => n.toString(36)).join('');
+    const id = () => 'l' + Date.now().toString(36) + tirage();
 
     // Journal local : c'est lui qui alimente l'historique et les statistiques.
     // Borné, parce qu'un journal sans plafond finit par occuper toute la place
@@ -457,7 +458,7 @@
         case 'favorites': {
             // La corbeille vit aussi sur le téléphone (audit DAT-01) : mêmes
             // routes, mêmes réponses que le PC.
-            const nouveauLot = () => 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+            const nouveauLot = () => 'local-' + Date.now().toString(36) + '-' + tirage();
             const jeter = (ids, lot) => {
                 const cibles = new Set(ids.map(String));
                 const partis = s.favorites.filter((x) => cibles.has(String(x.mangaId)));

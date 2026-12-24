@@ -199,7 +199,7 @@
             for (const k of ['tomes', 'datesLecture', 'anilistLinks']) if (s[k]?.[A] !== undefined) s[k] = poser(poser(s[k], B, s[k][B] ?? s[k][A]), A);
         }
 
-        const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), quand = Date.now();
+        const id = 'm' + Date.now().toString(36) + crypto.getRandomValues(new Uint32Array(1))[0].toString(36), quand = Date.now();
         s.migrations = [{ id, at: quand, de: { source: de.source || fav?.source || null, mangaId: A }, vers: { source: vers.source, mangaId: B }, avant, reportes: reportes.length, absents: absents.length },
             ...(s.migrations || [])].filter((m) => quand - m.at < FENETRE_JOURS * JOUR).slice(0, MAX_PHOTOS);
         ecrire();
