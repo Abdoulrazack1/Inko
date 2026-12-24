@@ -258,10 +258,11 @@ router.get   ('/instance/serveurs',       auth.authRequired, adminRequired, MesS
 router.post  ('/instance/serveurs/essai', auth.authRequired, adminRequired, relayLimiter, schema(formeServeur), MesServeurs.essayer);
 router.post  ('/instance/serveurs',       auth.authRequired, adminRequired, relayLimiter, schema(formeServeur), MesServeurs.enregistrer);
 router.delete('/instance/serveurs/:id',   auth.authRequired, adminRequired, MesServeurs.oublier);
-// ROM-16 : les moteurs du hub. Chacun s'en sert ; l'administrateur les règle.
+// ROM-15, ROM-16 : les moteurs du hub. Chacun s'en sert ; l'administrateur les règle.
 const Moteurs = require('../lib/moteurs');
 router.get   ('/moteurs',                auth.authRequired, Moteurs.ouverts);
 router.post  ('/traduire',               auth.authRequired, relayLimiter, schema({ de: T.texte(10).requis(), vers: T.texte(10).requis(), textes: T.liste(T.texte(8000), 40).requis() }), Moteurs.traduire);
+router.post  ('/voix',                   auth.authRequired, relayLimiter, schema({ texte: T.texte(1000).requis(), voix: T.texte(80).requis() }), Moteurs.parler);
 router.get   ('/instance/moteurs',       auth.authRequired, adminRequired, Moteurs.lister);
 router.put   ('/instance/moteurs/:type', auth.authRequired, adminRequired, relayLimiter, schema({ url: T.texte(2048).requis(), cle: T.texte(1024) }), Moteurs.regler);
 router.delete('/instance/moteurs/:type', auth.authRequired, adminRequired, Moteurs.oublier);

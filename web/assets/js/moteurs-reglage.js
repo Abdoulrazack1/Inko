@@ -17,7 +17,16 @@
             quoi: 'LibreTranslate est un traducteur libre qui tourne chez toi. Une fois lancé, donne son adresse.',
             commande: 'docker run -d -p 5000:5000 -e LT_LOAD_ONLY=fr,en,ja libretranslate/libretranslate',
             exemple: 'http://192.168.1.20:5000', cle: 'Clé, si ton serveur en demande une',
+            relie: 'Moteur relié',
             detail: (m) => { const l = m.langues.map(nomLangue); return `${l.length} langues : ${l.slice(0, 6).join(', ')}${l.length > 6 ? '…' : ''}`; },
+        },
+        voix: {
+            nom: 'Voix naturelles', sans: 'Pas de moteur. Les romans se lisent avec les voix de chaque appareil.',
+            quoi: 'Kokoro est un moteur de voix libre qui tourne chez toi. Une fois lancé, donne son adresse.',
+            commande: 'docker run -d -p 8880:8880 ghcr.io/remsky/kokoro-fastapi-cpu',
+            exemple: 'http://192.168.1.20:8880', cle: 'Clé, si ton serveur en demande une',
+            relie: 'Moteur relié. Les voix se choisissent pendant l’écoute d’un roman.',
+            detail: (m) => `${m.voix} voix : ${m.langues.map(nomLangue).slice(0, 8).join(', ')}`,
         },
     };
     let regles = {};
@@ -56,7 +65,7 @@
                 regles[type] = await API.moteurs.regler(type, { url: champ('url').value.trim(), cle: champ('cle').value });
                 feuille.fermer();
                 peindre();
-                MH.toast('Moteur relié');
+                MH.toast(t.relie);
             } catch (e) { erreur.textContent = e.data?.error || MH.messageErreur(e, { onRetry: null }).titre; }
             finally { enCours = false; b.disabled = false; b.textContent = 'Relier'; }
         };
