@@ -40,6 +40,7 @@ function remplir(r, M) {
     r('POST', '/me/read-chapters/bulk', { mangaId: 'a1', chapters: [1, 2, 3, 99].map((n) => ({ chapterId: 'a1-' + n, chapter: n })) });
     r('PUT', '/me/progress/a1', { chapterId: 'a1-3', chapter: 3, page: 7, source: 'morte' });
     r('POST', '/me/notes', { mangaId: 'a1', text: 'Une note', source: 'morte' });
+    r('PUT', '/ratings/a1', { rating: 9, review: 'Belle.' });
     r('POST', '/me/bookmarks', { mangaId: 'a1', chapterId: 'a1-2', chapterNum: 2, page: 4, source: 'morte' });
     r('POST', '/me/bookmarks', { mangaId: 'a1', chapterId: 'a1-99', chapterNum: 99, page: 1, source: 'morte' });
     const l = r('POST', '/me/lists', { name: 'Été' });
@@ -78,6 +79,7 @@ test('la série déménage avec tout ce qui la suit, et ce qui manque est dit', 
     const p = r('GET', '/me/progress').v1; assert.equal(p.chapterId, 'v1-3'); assert.equal(p.page, 1);
     assert.equal(r('GET', '/me/bookmarks').length, 1); assert.equal(r('GET', '/me/bookmarks')[0].chapterId, 'v1-2');
     assert.equal(M._etat().notes[0].mangaId, 'v1');
+    assert.deepEqual([r('GET', '/ratings/v1').mine.rating, r('GET', '/ratings/a1').mine], [9, null]);
     assert.equal(r('GET', '/me/lists')[0].items[0].id, 'v1');
     const l = await r('GET', '/me/migrate'); assert.equal(l.migrations[0].id_apres, 'v1');
 });

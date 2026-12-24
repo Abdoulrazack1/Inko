@@ -2,6 +2,8 @@
 (function () {
     'use strict';
 
+    // Sans PC, on est seul à lire : ni moyenne des membres, ni commentaires.
+    const SEUL = !!window.INKO_AUTONOME && !window.INKO_HUB;
     let manga       = null;
     let chapters    = [];
     // FIC-03 : la liste telle que la source la rend ; `chapters` est la
@@ -1133,6 +1135,7 @@
     function approcherCommentaires() {
         const bloc = document.getElementById('commentsBlock');
         if (!bloc) return;
+        if (SEUL) { bloc.remove(); return; }
         const amener = () => MH.charger('assets/js/serie-commentaires.js').then(() => window.MHCommentaires.monter({
             manga, chapitreParId, lus: readChapsSet,
             get chapitres() { return chapters; }, get progression() { return progress; }, get chapitresRecus() { return chapitresRecus; },
@@ -2020,7 +2023,7 @@
 
         const myReview = data.mine?.review || '';
         body.innerHTML = `
-            <div class="note-moyenne">${avgTxt}</div>
+            ${SEUL ? '' : `<div class="note-moyenne">${avgTxt}</div>`}
             <!-- Audit AMEL-49 : sans point de comparaison, une note personnelle
                  ne dit rien — « 4/5 » ne prend son sens qu'à côté de la
                  moyenne du public. -->

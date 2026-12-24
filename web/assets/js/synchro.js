@@ -66,6 +66,7 @@
         [/^\w+ \/me\/read-chapters\/bulk/, 'Chapitres marqués lus'],
         [/^\w+ \/me\/read-chapters/, 'Chapitre lu'],
         [/^\w+ \/me\/notes/, 'Note'],
+        [/^\w+ \/ratings\//, 'Avis'],
         [/^\w+ \/me\/mots/, 'Mot'],
         [/^\w+ \/me\/bookmarks/, 'Signet'],
         [/^\w+ \/me\/library\//, 'Statut de lecture'],
@@ -86,7 +87,7 @@
 
     // Ce qui voyage. Les réglages de l'appareil (thème, lecteur), les
     // notifications locales et AniList restent propres au téléphone.
-    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|categories|notes|lists|library|history|sagas|tomes|mots|bookmarks)(\/|$|\?)/;
+    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|categories|notes|lists|library|history|sagas|tomes|mots|bookmarks)(\/|$|\?)|^\/ratings\//;
 
     // ── 1. La boîte d'envoi ────────────────────────────────
     const repondreOrigine = ML.repondre;
@@ -168,6 +169,7 @@
             ops.push({ m: 'POST', c: '/me/lists', b: plein({ name: l.name, description: l.description, rules: l.rules }), idLocal: l.id });
             for (const x of l.items || []) ops.push({ m: 'POST', c: `/me/lists/${l.id}/items`, b: plein({ mangaId: String(x.mangaId ?? x.id), source: x.source, title: x.title, cover: x.cover }) });
         }
+        for (const [m, n] of Object.entries(s.ratings || {})) ops.push({ m: 'PUT', c: '/ratings/' + encodeURIComponent(m), b: { rating: n.rating, review: n.review ?? undefined } });
         for (const m of s.mots || []) ops.push({ m: 'POST', c: '/me/mots', b: m });
         for (const [m, t] of Object.entries(s.tomes || {})) ops.push({ m: 'PUT', c: '/me/tomes/' + encodeURIComponent(m), b: { source: t.source, title: t.title, cover: t.cover, total: t.total, poser: t.tomes } });
         return ops;
@@ -272,10 +274,11 @@
 
     // ── 3. Rapatrier ───────────────────────────────────────
     async function rapatrier() {
-        const [favoris, progres, lus, notes, listes, biblio, tomes, mots, signets] = await Promise.all([
+        const [favoris, progres, lus, notes, listes, biblio, tomes, mots, signets, avis] = await Promise.all([
             appel('GET', '/me/favorites'), appel('GET', '/me/progress'), appel('GET', '/me/read-chapters'),
             appel('GET', '/me/notes?limit=1000'), appel('GET', '/me/lists').catch(() => null), appel('GET', '/me/library').catch(() => null),
             appel('GET', '/me/tomes').catch(() => null), appel('GET', '/me/mots').catch(() => null), appel('GET', '/me/bookmarks').catch(() => null),
+            appel('GET', '/me/ratings').catch(() => null),
         ]);
         // Une modification faite PENDANT le rapatriement est dans la boîte :
         // on n'écrase alors rien, le prochain cycle la poussera d'abord.
@@ -292,6 +295,7 @@
         if (listes) s.lists = liste(listes);
         if (Array.isArray(mots?.mots)) s.mots = mots.mots.map(({ attente, ...m }) => m);
         if (Array.isArray(signets)) s.bookmarks = signets;
+        if (Array.isArray(avis)) s.ratings = Object.fromEntries(avis.map(({ mangaId, ...n }) => [mangaId, n]));
         if (Array.isArray(tomes)) s.tomes = Object.fromEntries(tomes.map((t) => [t.mangaId, t]));
         if (biblio) {
             s.library = {};

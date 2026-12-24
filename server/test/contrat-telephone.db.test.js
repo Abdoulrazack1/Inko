@@ -86,6 +86,7 @@ const GESTES = [
     ['PUT', '/me/progress/m1', { chapterId: 'c1', chapter: '1', page: 3, totalPages: 10, source: 'mangadex' }],
     ['POST', '/me/read-chapters', { mangaId: 'm1', chapterId: 'c1', chapter: '1', source: 'mangadex' }],
     ['PUT', '/me/library/m1', { status: 'reading' }],
+    ['PUT', '/ratings/m1', { rating: 7, review: 'Bien.' }],
     ['POST', '/me/notes', { mangaId: 'm1', chapterId: 'c1', chapterNum: '1', page: 1, body: 'note', mood: 'wow', couleur: 'vert' }],
     ['POST', '/me/lists', { name: 'L' }],
     ['PUT', '/me/settings', { theme: 'dark' }],
@@ -101,7 +102,7 @@ const LECTURES = ['/me/favorites', '/me/progress', '/me/read-chapters', '/me/not
     '/me/bookmarks', '/me/settings', '/me/anilist-links', '/me/events?limit=5', '/me/temps-lecture', '/me/stats',
     '/me/stats/distribution', '/me/ratings', '/me/notifications', '/me/notifications/unread', '/me/notif-prefs',
     '/me/journal/activite?jours=60', '/me/history', '/me/stats/periode?du=2020-01-01&au=2100-01-01',
-    '/me/dates-lecture/m1', '/me/stats/vitesse', '/me/tomes', '/me/tomes/m1', '/me/mots'];
+    '/me/dates-lecture/m1', '/me/stats/vitesse', '/me/tomes', '/me/tomes/m1', '/me/mots', '/ratings/m1'];
 
 /**
  * Ce que le PC donne et que le téléphone ne donne pas, ou donne autrement.

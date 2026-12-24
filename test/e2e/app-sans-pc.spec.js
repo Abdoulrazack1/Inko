@@ -42,7 +42,7 @@ test.afterAll(() => new Promise((ok) => { serveur.close(() => ok()); }));
 
 /** Le pont Android et la fausse bibliothèque. Tout autre site est injoignable. */
 function pont() {
-    localStorage.setItem('inko_autonome_vu', '1');
+    for (const c of ['inko_autonome_vu', 'inko_tour_done', 'inko_consent']) localStorage.setItem(c, '1');
     localStorage.setItem('mh_eula_v2', JSON.stringify({ acceptedAt: Date.now(), version: 1 }));
     const candide = { pageid: 11, title: 'Candide', categories: [{ title: 'Catégorie:Bon pour export' }], terms: { description: ['conte de Voltaire'] } };
     const repondre = (u) => (u.searchParams.get('action') === 'parse'
@@ -203,5 +203,16 @@ test('tendances et séries proches viennent sans PC', async ({ browser }) => {
     await page.goto(base + '/serie.html?id=11&source=wikisource');
     await expect(page.locator('#similarBlock')).toContainText('Zadig');
     if (process.env.PHOTO) { await page.locator('#similarBlock').scrollIntoViewIfNeeded(); await page.screenshot({ path: '/tmp/m2.png' }); }
+    // MBM-06 : noter marche sans PC, et rien ne parle des autres membres.
+    await page.locator('.serie-tab[data-tab="carnet"]').click();
+    await page.getByRole('button', { name: '4 étoiles sur 5' }).click();
+    await page.locator('#reviewText').fill('Un conte qui pique.');
+    await page.locator('#btnSaveReview').click();
+    await expect(page.locator('#commentsBlock')).toHaveCount(0);
+    await page.reload();
+    await page.locator('.serie-tab[data-tab="carnet"]').click();
+    await expect(page.locator('#rateHint')).toContainText('Ta note : 4,0/5');
+    await expect(page.locator('#reviewText')).toHaveValue('Un conte qui pique.');
+    if (process.env.PHOTO) await page.locator('#ratingCard').screenshot({ path: '/tmp/m3.png' });
     await ctx.close();
 });

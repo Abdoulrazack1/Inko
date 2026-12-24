@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Note entre 1 et 10 requise (demi-étoiles)": "A rating from 1 to 10 is required (half stars)",
+    "Avis": "Review",
     "(titres, auteurs et édition, « Trouver la fiche » : le titre de l’œuvre),": "(titles, authors and publishing, “Find the details”: the work’s title),",
     "(« Trouver la fiche » d’un livre importé : son titre),": "(“Find the details” for an imported book: its title),",
     "Aucun des trois services ne répond pour le moment.": "None of the three services is responding right now.",
