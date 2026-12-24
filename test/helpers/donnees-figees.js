@@ -37,6 +37,8 @@ async function figer(page, theme) {
     const json = (motif, corps) => page.route(motif, (r) => (r.request().method() === 'GET' ? r.fulfill({ json: corps }) : r.fulfill({ json: {} })));
     // Du plus général au plus précis : la dernière route posée l'emporte.
     await json(/\/api\/.*mangas\/(popular|search|latest|random)/, { results: SERIES, total: SERIES.length });
+    // Sans elle, la recherche interrogeait les vrais sites : deux à trois secondes selon l'humeur du réseau.
+    await json(/\/api\/search-all\?/, { query: '', groups: [{ source: 'weebcentral', sourceName: 'Weeb Central', lang: 'en', items: SERIES }] });
     await json(/\/api\/.*mangas\/ref-\d+(\?|$)/, SERIES[0]);
     await json(/\/api\/.*mangas\/ref-\d+\/chapters/, { results: CHAPITRES, total: CHAPITRES.length });
     await json(/\/api\/.*chapters\/[^/]+\/pages/, { pages: [1, 2, 3, 4].map((n) => ({ url: `https://planches.invalid/${n}.jpg` })) });

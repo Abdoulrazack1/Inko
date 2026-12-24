@@ -1173,6 +1173,11 @@
         if (!c) return;
         // LEC-19 : sur une liseuse, la page saute d'un coup, avec l'éclair qui efface la précédente.
         const encre = !!window.MH?.encreActive?.();
+        // Après la dernière page : la suite, puis le chapitre suivant.
+        const auBout = c.scrollLeft + c.clientWidth >= c.scrollWidth - 2, descendu = window.scrollY > 8;
+        if (sens > 0 && descendu) { goChapter(1); return; }
+        if (sens > 0 && auBout) { document.getElementById('novelEnd')?.scrollIntoView({ block: 'end' }); return; }
+        if (sens < 0 && descendu) { window.scrollTo(0, 0); return; }
         c.scrollBy({ left: sens * c.clientWidth, behavior: encre ? 'auto' : 'smooth' });
         if (encre) window.MH.eclairEncre();
     }

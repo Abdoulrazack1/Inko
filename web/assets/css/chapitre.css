@@ -121,6 +121,7 @@
 }
 
 .page-zone {
+    transform: translateY(var(--defile, 0px));
     position: absolute;
     z-index: 10;
     cursor: pointer;
@@ -395,6 +396,10 @@
      mobile pensée puis tuée en silence par une édition ultérieure. */
   .page-zone-arrow { width: 32px; height: 32px; font-size: var(--t-m); }
 }
+
+/* Téléphone couché : une page de manga entière y ferait 270 px de large. Elle
+   prend la largeur, et « suite » descend avant de tourner (lecteur-paysage). */
+.lecteur-paysage #readerPagesArea.paged .reader-page-wrapper:not(.reader-spread) .reader-page-img { width: min(100%, 860px) !important; height: auto !important; max-height: none !important; }
 
 /* ── Lecteur pro : ajustement des images ── */
 .fit-width  .reader-page-img { width: 100% !important; height: auto !important; max-width: 100% !important; }

@@ -34,6 +34,14 @@ test('taper un numéro et Entrée mène au chapitre', async ({ page }) => {
     await expect(page.locator('#chapSautInfo')).toHaveText(/Pas de chapitre 640 : le plus proche est le 6(39|41)/);
     await expect(page.locator('.chapter-row--saut')).toBeInViewport();
 
+    // Un défilement encore en route emporte la page : elle revient au chapitre.
+    await champ.fill('300');
+    await page.evaluate(() => document.querySelector('#chapSearch')?.addEventListener('keydown', () => setTimeout(() => window.scrollTo({ top: 0, behavior: 'instant' }), 90), { once: true }));
+    await champ.press('Enter');
+    await expect(page.locator('#chapSautInfo')).toHaveText('Chapitre 300');
+    await page.waitForTimeout(700);
+    await expect(page.locator('.chapter-row--saut')).toBeInViewport();
+
     // Un texte filtre comme avant.
     await champ.fill('99');
     await expect(page.locator('#chapCount')).toHaveText('19');

@@ -37,7 +37,7 @@
         }, true);
     }
 
-    const DESCENTE = 24, REMONTEE = 48, HAUT = 120;
+    const DESCENTE = 24, REMONTEE = 48, HAUT = 120, COUCHE_MS = 3000;
 
     /**
      * Les barres s'effacent quand on descend dans le texte ; elles reviennent
@@ -80,6 +80,9 @@
         document.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && e.clientY < 60) nu(false); }, { passive: true });
         barre.addEventListener('focusin', () => nu(false));
         window.addEventListener('pagehide', () => { if (auDoigt) window.INKO_NATIF?.immersion?.(false); });
+        // UXD-20 : téléphone couché, les barres couvrent un quart de la page.
+        // Elles se montrent, puis laissent la place d'elles-mêmes.
+        if (window.matchMedia?.('(hover: none) and (max-height: 500px)').matches) setTimeout(() => nu(true), COUCHE_MS);
     }
 
     const chevron = (trace) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20" aria-hidden="true"><path d="${trace}"/></svg>`;

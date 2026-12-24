@@ -66,5 +66,12 @@ window.MHLecteur.zones = function (L) {
         window.addEventListener('scroll', retirer, { passive: true });
     }
 
+    // Une page plus haute que l'écran défile dans la zone de lecture : sans ce
+    // suivi, les zones partaient avec elle et le bas ne répondait plus.
+    document.addEventListener('scroll', (e) => {
+        const zone = /** @type {HTMLElement} */ (e.target);
+        if (zone?.id === 'readerPagesArea') zone.style.setProperty('--defile', zone.scrollTop + 'px');
+    }, { capture: true, passive: true });
+
     return { planHtml, presenterZones: presenter, rectangles, zonesHtml };
 };
