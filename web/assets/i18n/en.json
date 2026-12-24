@@ -7837,6 +7837,10 @@
     [
       "^(\\d+) vues au plus : supprimes-en une d’abord$",
       "$1 views at most: delete one first"
+    ],
+    [
+      "^Inko ne sait pas ouvrir « (.+) »\\. Un dossier entier s’ajoute depuis la page Importer\\.$",
+      "Inko can’t open “$1”. Add a whole folder from the Import page."
     ]
   ]
 }

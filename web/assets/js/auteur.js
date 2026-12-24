@@ -43,9 +43,9 @@
         const essais = [];
         if (mots.length === 2) essais.push([`${mots[1]} ${mots[0]}`, 'auteur.html?nom=' + encodeURIComponent(`${mots[1]} ${mots[0]}`)]);
         if (mots.length > 1) for (const m of mots.filter((x) => x.length > 2).slice(0, 3)) essais.push([m, 'recherche.html?q=' + encodeURIComponent(m)]);
-        return MH.html`<div class="au-rien"><h2 class="mh-vide-titre">Aucune œuvre trouvée</h2>
-            <p>Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.</p>
-            ${essais.length ? MH.html`<p class="au-essais"><span>Essaie aussi</span>${essais.map(([mot, vers]) => MH.html`<a class="puce" href="${vers}" data-no-i18n>${mot}</a>`)}</p>` : ''}</div>`;
+        const v = MH.etatVide({ signe: '探', titre: 'Aucune œuvre trouvée', texte: 'Tes sources ne connaissent pas d’œuvre signée de ce nom. Certaines ne cherchent que dans les titres.' });
+        if (essais.length) v.insertAdjacentHTML('beforeend', MH.html`<p class="au-essais"><span>Essaie aussi</span>${essais.map(([mot, vers]) => MH.html`<a class="puce" href="${vers}" data-no-i18n>${mot}</a>`)}</p>`.toString());
+        return v;
     }
 
     const suivie = (w, fav) => w.sources.some((s) => fav.has(String(s.id)));
@@ -139,7 +139,7 @@
             const avec = oeuvres.filter((w) => w.cover);
             if (!eventail && (fini || avec.length > 4)) eventail = MH.eventail(une, avec.map((w) => ({ cover: w.cover, id: w.sources[0].id })), 1);
             if (oeuvres.length) zone.innerHTML = MH.html`<div class="se-grid">${ranger(oeuvres, fav).map((w) => carte(w, fav))}</div>`;
-            else if (fini) zone.innerHTML = String(autresFacons());
+            else if (fini) zone.replaceChildren(autresFacons());
             if (fini) zone.removeAttribute('aria-busy');
         };
         // Changer de tri ou de choix ne redemande rien aux sources.

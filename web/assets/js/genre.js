@@ -81,7 +81,7 @@
         try { liste = await lots[id](); } catch (e) {
             if (vue !== id) return;
             delete cache.populaires; delete cache.recents;
-            zone.replaceChildren(MH.etatVide({ titre: 'La source n’a pas répondu', texte: e.message || 'Réessaie dans un instant.', actions: [{ libelle: 'Réessayer' }] }));
+            zone.replaceChildren(MH.etatVide({ signe: '黙', titre: 'La source n’a pas répondu', texte: e.message || 'Réessaie dans un instant.', actions: [{ libelle: 'Réessayer' }] }));
             zone.querySelector('[data-vide-act]')?.addEventListener('click', () => montrer(id));
             zone.removeAttribute('aria-busy');
             return;
@@ -92,8 +92,8 @@
         if (MH.masquage) liste = MH.masquage.filtrer(liste, null, { sauf: [nom] });
         if (!liste.length) {
             zone.replaceChildren(MH.etatVide(id === 'nonlus'
-                ? { titre: 'Tout est déjà commencé', texte: 'Les séries populaires et récentes de ce genre sont toutes dans ta lecture.', actions: [{ libelle: 'Voir dans le catalogue', href: 'catalogue.html?tags=' + encodeURIComponent(nom) }] }
-                : { titre: 'Rien dans ce genre', texte: 'La source active ne range aucune série sous ce nom.', actions: [{ libelle: 'Changer de source', href: 'sources.html' }] }));
+                ? { signe: '済', titre: 'Tout est déjà commencé', texte: 'Les séries populaires et récentes de ce genre sont toutes dans ta lecture.', actions: [{ libelle: 'Voir dans le catalogue', href: 'catalogue.html?tags=' + encodeURIComponent(nom) }] }
+                : { signe: '探', titre: 'Rien dans ce genre', texte: 'La source active ne range aucune série sous ce nom.', actions: [{ libelle: 'Changer de source', href: 'sources.html' }] }));
             return;
         }
         zone.innerHTML = MH.html`<div class="se-grid">${liste.map(carte)}</div>`;
@@ -127,7 +127,7 @@
             titre.textContent = 'Genre';
             document.getElementById('geVues').hidden = true;
             const zone = document.getElementById('geListe');
-            zone.replaceChildren(MH.etatVide({ titre: 'Aucun genre choisi', texte: 'Ouvre une série, puis un de ses genres.', actions: [{ libelle: 'Parcourir le catalogue', href: 'catalogue.html' }] }));
+            zone.replaceChildren(MH.etatVide({ signe: '栞', titre: 'Aucun genre choisi', texte: 'Ouvre une série, puis un de ses genres.', actions: [{ libelle: 'Parcourir le catalogue', href: 'catalogue.html' }] }));
             zone.removeAttribute('aria-busy');
             return;
         }
