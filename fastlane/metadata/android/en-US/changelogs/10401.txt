@@ -1,0 +1,1 @@
+Fixes the opening screen on Android 8 phones whose web engine was never updated: Home crashed. Install it if you have 1.4.0.

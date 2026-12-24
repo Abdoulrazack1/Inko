@@ -1,0 +1,1 @@
+Corrige l'ouverture sur les téléphones Android 8 dont le moteur web n'a jamais été mis à jour : l'accueil plantait. À installer si tu as la 1.4.0.
