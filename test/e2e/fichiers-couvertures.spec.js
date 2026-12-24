@@ -53,7 +53,7 @@ test('un fichier déposé n’importe où sur la page est pris, et la file se ma
     await expect(page.locator('.im-drop.vide')).toBeVisible();
     await expect(page.locator('.im-tete')).toHaveCount(0);
     const annule = await page.evaluate(() => {
-        const d = new DataTransfer(); d.items.add(new File(['%PDF-1.4'], 'essai.pdf'));
+        const d = new DataTransfer(); d.items.add(new File(['%PDF-1.4\n1 0 obj << >> endobj'], 'essai.pdf'));
         const e = new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true });
         document.querySelector('footer').dispatchEvent(e);
         return e.defaultPrevented;
