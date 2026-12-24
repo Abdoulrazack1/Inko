@@ -110,3 +110,20 @@ for (const [largeur, theme] of /** @type {[number, 'light' | 'dark'][]} */ ([[12
     }
     expect(oeuvres.size, 'pas partout la même').toBeGreaterThan(3);
 });
+
+test('les lecteurs, un auteur inconnu et la page hors ligne ont aussi leur œuvre, lisible', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    for (const theme of /** @type {('light' | 'contrast')[]} */ (['light', 'contrast'])) {
+        await figer(page, theme);
+        await page.route(/\/api\/(manga|mangas|search)[^.]*zz/, (r) => r.fulfill({ json: { results: [], total: 0 } }));
+        for (const [adresse, zone] of [['/lecture.html', '.mh-etat-vide--oeuvre'], ['/chapitre.html', '.mh-etat-vide--oeuvre'], ['/auteur.html?nom=zz%20ab', '.mh-etat-vide--oeuvre'], ['/offline.html', '.box']]) {
+            await page.goto(adresse);
+            const vide = page.locator(zone);
+            await expect(vide, adresse).toBeVisible();
+            // Le lecteur ne chargeait pas la mise en page : le texte passait sur l'œuvre.
+            expect(await vide.evaluate((e) => [getComputedStyle(e).textAlign, e.getBoundingClientRect().bottom - Math.max(...[...e.children].map((c) => c.getBoundingClientRect().bottom)) > 180, /scenes\//.test(getComputedStyle(e).backgroundImage)]), adresse).toEqual([adresse === '/offline.html' ? 'start' : 'left', true, true]);
+            const { nombre, rapport } = await bloquantes(page);
+            expect(nombre, `${adresse} ${theme} ${rapport}`).toBe(0);
+        }
+    }
+});
