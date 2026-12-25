@@ -302,6 +302,17 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .jeton-expire .jeton-nom { color: var(--text3); text-decoration: line-through; }
 .jeton-vide { font-size: var(--t-s); color: var(--text3); }
 
+/* SAU-09 : un deuxième hub */
+.synchro-faits { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: var(--sp-4) 0 0; padding: 0; list-style: none; }
+.synchro-faits strong { display: block; font: 700 var(--t-l)/1.2 var(--font-head); font-variant-numeric: tabular-nums; }
+.synchro-faits span { font-size: var(--t-s); color: var(--text2); }
+.synchro-alerte { margin-top: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg); }
+.synchro-alerte p { margin: 0 0 var(--sp-3); }
+.synchro-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
+.synchro-conflits { margin-top: var(--sp-4); font-size: var(--t-s); }
+.synchro-conflits ul { margin: var(--sp-2) 0 0; padding: 0; list-style: none; color: var(--text2); }
+.synchro-conflits li { padding: var(--sp-1) 0; }
+
 /* INT-09 : trois morceaux à coller dans Home Assistant */
 .ha-blocs { list-style: none; counter-reset: ha; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-5); }
 .ha-blocs > li { min-width: 0; }

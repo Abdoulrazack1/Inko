@@ -1458,6 +1458,11 @@
             jetonsApi:        ()           => get('/me/api-tokens'),
             creerJetonApi:    (corps)      => request('POST', '/me/api-tokens', corps),
             revoquerJetonApi: (id)         => del('/me/api-tokens/' + encodeURIComponent(id)),
+            // SAU-09 : l'autre hub. Une première synchronisation peut durer.
+            synchroHubs:      ()           => get('/me/synchro/lien'),
+            synchroRelier:    (corps)      => request('POST', '/me/synchro/lien', corps, { sansFile: true, timeout: 600000 }),
+            synchroPasser:    (force)      => request('POST', '/me/synchro/lien/passage', { force: !!force }, { sansFile: true, timeout: 600000 }),
+            synchroOublier:   ()           => del('/me/synchro/lien'),
             // Répartition des lectures par source et par mois (audit AMEL-57)
             statsPeriode:     (du, au)     => get('/me/stats/periode?du=' + du + '&au=' + au),
             distribution:     (months = 12) => get('/me/stats/distribution?months=' + months),

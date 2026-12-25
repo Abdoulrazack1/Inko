@@ -188,6 +188,7 @@ app.use(errorHandler);
     require('./lib/rappels-series').demarrer();   // BIB-21
     require('./lib/recherches-relances').demarrer();   // DEC-08
     require('./lib/journal-ailleurs').demarrer();   // STA-07
+    require('./lib/synchro-hubs').demarrer();   // SAU-09
     require('./lib/controle-sources').demarrer();   // SRC-11
     require('./lib/suivi/envois').demarrer();   // SUI-06
 

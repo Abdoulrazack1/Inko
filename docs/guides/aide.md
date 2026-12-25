@@ -853,6 +853,31 @@ par l'adresse publique de ton serveur. Qui connaît une adresse peut lire ces
 deux flux, rien d'autre ; **Couper les adresses** les rend inutilisables
 aussitôt.
 
+## Garder la même bibliothèque sur deux hubs
+<!-- thème : Services et autres applications -->
+
+Inko peut tourner à deux endroits : l'ordinateur du salon et un NAS, la maison
+et un portable. Ton compte sur l'un et ton compte sur l'autre restent d'accord.
+
+1. Sur le premier hub, dans **Paramètres › Hub › Jetons d'API**, crée un jeton
+   « Lecture et écriture » sans échéance, et copie-le.
+2. Sur le second, dans **Paramètres › Hub**, carte **Un deuxième hub**, donne
+   l'adresse du premier et colle le jeton. Il faut un compte administrateur.
+
+Une sauvegarde est faite sur les deux, puis les deux bibliothèques sont
+réunies : rien n'est effacé la première fois. Ensuite tout se fait seul, toutes
+les demi-heures, tant que les deux sont allumés.
+
+**Ce qui voyage** : tes séries, leur statut et leur catégorie, ta progression et
+tes chapitres lus, tes notes, tes avis, tes marque-pages, tes dates de lecture
+et tes tomes. **Ce qui reste sur place** : les listes, les réglages, les
+fichiers importés et les comptes de services.
+
+Si la même série a changé des deux côtés, la modification la plus récente
+l'emporte quand Inko connaît son heure, sinon celle du hub où tu as fait le
+réglage ; la carte te dit lesquelles. Et si beaucoup de séries devaient
+disparaître d'un coup, rien ne se fait sans ton accord.
+
 ## Relier Inko à Home Assistant
 <!-- thème : Services et autres applications -->
 

@@ -11,3 +11,4 @@ js/request-forgery        server/lib/mes-serveurs.js            Serveur personne
 js/file-access-to-http    server/lib/mes-serveurs.js            La clé enregistrée par l'administrateur part vers le serveur qu'il a choisi, et nulle part ailleurs
 js/request-forgery        server/lib/moteurs.js                 Moteur (traduction, voix) choisi par l'administrateur, sans redirection suivie ; http refusé hors du réseau local
 js/file-access-to-http    server/lib/moteurs.js                 La clé et l'adresse enregistrées par l'administrateur ne servent qu'à ce moteur
+js/request-forgery        server/lib/synchro-hubs.js            Deuxième hub choisi par l'administrateur, sans redirection suivie ; http refusé hors du réseau local
