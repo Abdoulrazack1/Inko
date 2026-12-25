@@ -252,49 +252,66 @@ window.MHLecteur.annexes = function (L) {
             : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>';
         btn.title = done ? 'Téléchargé — cliquer pour supprimer' : 'Télécharger pour lire hors-ligne';
     }
+    // Le téléchargement passe par la file : quitter le lecteur ne le perd plus,
+    // la page suivante le reprend. Le bouton n'en montre que l'avancement.
+    let suivi = '', neSuitPlus = null;
+    function montrerFile(btn) {
+        const id = L.currentChap?.id, entree = window.DlFile.liste().find((it) => it.chapterId === id);
+        if (entree && !entree.bloque) {
+            suivi = id;
+            const c = window.DlFile.enCours(), part = c && c.chapterId === id && c.total ? c.fait / c.total : 0;
+            btn.innerHTML = `<span class="lecteur-pct">${Math.round(part * 100)}%</span>`;
+            const etat = window.Downloads.state?.(id);
+            btn.title = etat === 'paused' ? 'Reprendre le téléchargement' : etat ? 'Mettre en pause' : 'Dans la file de téléchargement';
+            return;
+        }
+        if (!suivi || suivi !== id) return;
+        suivi = '';
+        if (entree) { setDlIcon(false); MH.toast?.('Téléchargement impossible. Réessaie, ou regarde la page Téléchargements.', 4000); return; }
+        window.Downloads.has(id).then((fait) => {
+            if (L.currentChap?.id === id) setDlIcon(fait);
+            MH.toast?.(fait ? 'Chapitre téléchargé pour le hors-ligne' : 'Téléchargement annulé');
+        });
+    }
     async function wireDownloadBtn() {
         const btn = document.getElementById('btnDownload');
         if (!btn) return;
-        if (!window.Downloads) { btn.hidden = true; return; }
+        if (!window.Downloads || !window.DlFile) { btn.hidden = true; return; }
+        suivi = '';
         setDlIcon(await window.Downloads.has(L.currentChap.id));
-        const showPct = (d, n) => { btn.innerHTML = `<span class="lecteur-pct">${Math.round(d / n * 100)}%</span>`; };
+        montrerFile(btn);
+        neSuitPlus?.();
+        neSuitPlus = window.DlFile.surChangement(() => montrerFile(btn));
         btn.onclick = async () => {
             // Téléchargement en cours : le clic bascule pause ↔ reprise ;
-            // maintenir (contextmenu / appui long non géré ici) annule.
-            const st = window.Downloads.state?.(L.currentChap.id);
-            if (st === 'running') { window.Downloads.pause(L.currentChap.id); btn.title = 'Reprendre le téléchargement'; MH.toast?.('Téléchargement en pause'); return; }
-            if (st === 'paused')  { window.Downloads.resume(L.currentChap.id); btn.title = 'Mettre en pause'; MH.toast?.('Téléchargement repris'); return; }
-            if (await window.Downloads.has(L.currentChap.id)) {
+            // le clic droit annule.
+            const id = L.currentChap.id, st = window.Downloads.state?.(id);
+            if (st === 'running') { window.Downloads.pause(id); montrerFile(btn); MH.toast?.('Téléchargement en pause'); return; }
+            if (st === 'paused')  { window.Downloads.resume(id); montrerFile(btn); MH.toast?.('Téléchargement repris'); return; }
+            if (await window.Downloads.has(id)) {
                 // UX-08 : un appui effaçait le chapitre gardé, sans demander —
                 // alors que le bouton annonçait encore « Télécharger ».
                 if (!await MH.confirm('Retirer ce chapitre des téléchargements ? Il ne sera plus lisible sans réseau.', { danger: true, okText: 'Retirer' })) return;
-                await window.Downloads.remove(L.currentChap.id);
+                await window.Downloads.remove(id);
                 setDlIcon(false); MH.toast?.('Téléchargement supprimé');
                 return;
             }
             if (!L.pages.length) { MH.toast?.('Aucune page à télécharger'); return; }
-            btn.title = 'Mettre en pause';
-            try {
-                const r = await window.Downloads.download(
-                    { mangaId: L.manga.id, chapterId: L.currentChap.id, chapterNum: L.currentChap.chapter,
-                      mangaTitle: L.manga.title, cover: L.manga.cover || L.manga.coverThumb, source: API.sources.current },
-                    L.pages, showPct
-                );
-                setDlIcon(true);
-                MH.toast?.(r?.failed
-                    ? `Téléchargé avec ${r.failed} page(s) manquante(s) sur ${r.count}`
-                    : 'Chapitre téléchargé pour le hors-ligne');
-            } catch (e) {
-                setDlIcon(false);
-                if (e.message === '__cancelled__') MH.toast?.('Téléchargement annulé');
-                else MH.toastErreur(e, { quoi: 'Téléchargement impossible.' });
+            const entree = window.DlFile.liste().find((it) => it.chapterId === id);
+            if (entree?.bloque) { window.DlFile.relancer(id); return; }
+            if (!entree) {
+                window.DlFile.ajouter([{ mangaId: L.manga.id, chapterId: id, chapterNum: L.currentChap.chapter,
+                    mangaTitle: L.manga.title, cover: L.manga.cover || L.manga.coverThumb, source: API.sources.current }]);
+                window.DlFile.placer(id, 0);
             }
-            // UX-08 : le libellé revenait à « Télécharger » même après un succès.
-            finally { btn.title = await window.Downloads.has(L.currentChap.id) ? 'Téléchargé — retirer des téléchargements' : 'Télécharger pour lire hors-ligne'; }
+            if (window.DlFile.enPause()) MH.toast?.('Ajouté à la file de téléchargement, qui est en pause');
+            else if (window.DlFile.liste().length > 1) MH.toast?.('Dans la file : ce chapitre passe en premier');
         };
-        // Appui long / clic droit sur le bouton = annuler le téléchargement en cours
+        // Clic droit sur le bouton = annuler le téléchargement
         btn.oncontextmenu = (e) => {
-            if (window.Downloads.isDownloading?.(L.currentChap.id)) { e.preventDefault(); window.Downloads.cancel(L.currentChap.id); }
+            const id = L.currentChap.id;
+            if (window.Downloads.isDownloading?.(id)) { e.preventDefault(); window.Downloads.cancel(id); }
+            else if (window.DlFile.liste().some((it) => it.chapterId === id)) { e.preventDefault(); window.DlFile.retirer(id); }
         };
     }
 

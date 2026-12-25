@@ -109,7 +109,8 @@
 
 /* Fenêtre basse : la barre défile (ses étiquettes y restent dans le cadre). */
 @media screen and (min-width: 840px) and (min-height: 481px) and (max-height: 720px), screen and (min-width: 1025px) and (max-height: 720px) {
-  .header-nav { overflow: hidden auto; scrollbar-width: thin; }
+  .header-nav { overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--bg4) transparent; }
+  :root[data-rail="replie"] .header-nav { scrollbar-width: none; }
 }
 
 /* La pastille musicale et « remonter » flottent dans le coin bas droit : le

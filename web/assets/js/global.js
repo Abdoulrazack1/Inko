@@ -1957,7 +1957,7 @@
             };
         }
         // SOURCE_INDISPONIBLE — la panne est EN AMONT, pas chez nous
-        if (st === 502 || st === 503 || st === 504) {
+        if ([502, 503, 504].includes(st) && !/^(DB_UNAVAILABLE|BASE_INDISPONIBLE)$/.test(e.data?.code || '')) {   // la base de données du PC : cas suivant
             const enPause = e.data?.code === 'SOURCE_EN_PAUSE';
             return {
                 icone: 'globe', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE',
@@ -1996,9 +1996,8 @@
      * L'erreur en TOAST, sans code technique.
      *
      * La taxonomie P1.6 couvrait les états de page ; les toasts, eux, sont
-     * restés à « Erreur : » suivi du message technique — trente-neuf fois dans le dépôt.
-     * C'est le même défaut, en plus court et en plus fréquent : « Erreur :
-     * HTTP 504 » ou « Erreur : Failed to fetch » passent une seconde et demie
+     * restés à « Erreur : » suivi du message technique.
+     * « Erreur : HTTP 504 » ou « Erreur : Failed to fetch » passent une seconde et demie
      * à l'écran et n'apprennent rien à personne.
      *
      * On réutilise `messageErreur` : elle sait déjà distinguer le hub
@@ -2287,7 +2286,8 @@
         }
 
         window.addEventListener('offline', surPerte);
-        window.addEventListener('online', () => { if (bandeau) surRetour(); });
+        // Le Wi-Fi revenu ne dit pas que le PC répond : on le lui demande.
+        window.addEventListener('online', async () => { if (bandeau && (window.INKO_AUTONOME || await window.API.health().then(() => true, (e) => !e.network)) && bandeau) surRetour(); });
 
         // HL-SILENCE : deux cas restaient muets. Une page ouverte DÉJÀ hors
         // ligne (pas de transition, donc pas d'`offline`), et le hub seul
