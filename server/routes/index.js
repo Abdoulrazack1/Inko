@@ -610,6 +610,13 @@ router.post  ('/me/recherches/relancer',  auth.authRequired, writeLimiter, schem
 router.get   ('/me/foyer',                auth.authRequired, Reco.foyer);
 // SOC-07 : réagir à une planche ; le foyer ne le voit qu'après l'avoir lue.
 router.get   ('/me/reactions',            auth.authRequired, Reactions.lire);
+// SOC-08 : la même page sur deux écrans. En mémoire, rien en base.
+const ADeux = require('../controllers/lecture-a-deux.controller');
+router.post  ('/me/a-deux',                 auth.authRequired, writeLimiter, schema({ mangaId: T.id().requis(), source: T.texte(64), chapitre: T.ou(T.id(), T.texte(191)).requis(), page: T.entier(1, 5000) }), ADeux.ouvrir);
+router.post  ('/me/a-deux/:code/rejoindre', auth.authRequired, authLimiter, schema({}), ADeux.rejoindre);
+router.get   ('/me/a-deux/:code',           auth.authRequired, ADeux.attendre);
+router.put   ('/me/a-deux/:code',           auth.authRequired, schema({ moi: T.texte(64).requis(), chapitre: T.ou(T.id(), T.texte(191)).requis(), page: T.entier(1, 5000) }), ADeux.aller);
+router.delete('/me/a-deux/:code',           auth.authRequired, ADeux.quitter);
 router.put   ('/me/reactions',            auth.authRequired, writeLimiter, schema({ mangaId: T.id().requis(), source: T.texte(64), chapitre: T.ou(T.id(), T.texte(191)).requis(), numero: T.nombre(), page: T.entier(0, 5000), reaction: T.texte(16) }), Reactions.poser);
 // STA-10 : les mots gardés en lisant, revus à intervalles de plus en plus longs.
 // Pas de `writeLimiter` : une révision envoie une réponse par mot, en rafale.

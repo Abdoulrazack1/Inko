@@ -1115,6 +1115,23 @@ tes signets, dans l'ordre des chapitres. Les notes épinglées viennent en
 premier. Un clic sur « Chapitre 12, page 7 » rouvre la page où tu as pris la
 note. **Tout le journal** ouvre toutes tes notes, toutes séries confondues.
 
+## Lire à deux, la même page sur deux écrans
+<!-- thème : Lire -->
+
+Dans un chapitre, ouvre « ⋯ », **Lire à deux**, puis **Commencer ici** : un code
+de six signes s'affiche. Sur l'autre écran, le même menu et ce code suffisent ;
+**Montrer le lien** donne aussi un QR à scanner.
+
+Quand l'un tourne la page ou change de chapitre, l'autre suit. Chacun garde son
+compte, son mode de lecture et ses limites : si la série t'est fermée par le
+contrôle parental, le code ne l'ouvre pas.
+
+- Il faut un hub commun : cela marche entre deux comptes, ou entre ton
+  ordinateur et ton téléphone.
+- La pastille sous la barre dit qui est là. Touche-la, puis **Arrêter**, pour
+  partir : l'autre garde sa page.
+- Pour les mangas et les BD, pas pour les romans.
+
 ## Lire une série à plusieurs, au même rythme
 <!-- thème : Comptes et foyer -->
 

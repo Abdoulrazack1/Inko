@@ -75,7 +75,7 @@ window.MHLecteur.annexes = function (L) {
         let positions;
         try { positions = await API.me.progressAppareils(L.manga.id); } catch (e) { return; }
         const o = autreAppareilEnAvance(positions || [], { chapter: L.currentChap.chapter, chapterId: L.currentChap.id, page: L.currentPage });
-        if (!o || document.getElementById('autreAppareil')) return;
+        if (!o || document.getElementById('autreAppareil') || document.getElementById('aDeuxPastille')) return;
         const el = document.createElement('div');
         el.id = 'autreAppareil';
         el.className = 'autre-appareil';

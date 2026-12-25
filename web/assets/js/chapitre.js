@@ -92,6 +92,8 @@
         get wireDownloadBtn() { return wireDownloadBtn; },
         get zoom() { return zoom; },
         set zoom(v) { zoom = v; },
+        get duo() { return duo; },
+        get aDeux() { return aDeux; },
         get zoomCaseActif() { return zoomCaseActif; },
         get zoomerSurCase() { return zoomerSurCase; },
     };
@@ -151,6 +153,9 @@
         rs.continu = window.Storage?.getPref('reader_continu') === '0' ? '0' : '1';
         rs.nuitAuto = window.Storage?.getPref('reader_nuitAuto') === '1' ? '1' : '0';
     }
+    // SOC-08 : la même page sur deux écrans, chargé quand il sert.
+    let duo = null;
+    const aDeux = () => MH.charger('assets/js/lecteur-a-deux.js').then(() => (duo = duo || window.MHLecteur.aDeux(L)));
     let autoTimer = null;
     let autoDoubleDesarme = false;
     let sleepMins = 0;       // minuteur de lecture (0 = off)
@@ -402,6 +407,7 @@
             proposerAutreAppareil();   // AVANT d'écrire notre propre position
             saveProgress();
             preloadNextChapter();
+            if (params.has('avec') || sessionStorage.getItem('inko_a_deux')) aDeux().then((d) => d.reprendre()).catch((e) => MH.err?.('chapitre.js', e));
             requestWakeLock();
             armerMinuteur(lireMinuteur(), true);   // le minuteur survit au changement de chapitre
         } catch (e) {
@@ -1016,7 +1022,7 @@
 
     function updateUIPage(p) {
         currentPage = p;   // MAJ immédiate → l'affichage (numéro, barre) est toujours juste
-        MH.gesteDeLecture();
+        MH.gesteDeLecture(); duo?.page();
         // Audit AMEL-14 : fenêtre ajustée à la vitesse réellement mesurée.
         const fenetre = fenetrePrechargement();
         for (let i = 1; i <= fenetre; i++) preloadPage(p + i);
