@@ -68,6 +68,8 @@
 
     // ── Texte brut : paragraphes séparés par une ligne vide ──
     // « Chapitre 3 », « CHAPTER IV », « Prologue » seuls sur leur ligne font un titre.
+    // « Chapitre 1 », « Prologue » : une division, jamais le titre d'un livre (« Livre de la jungle » en est un).
+    const NUMERO_SEUL = /^(?:(?:chapitre|chapter|cap[ií]tulo|kapitel|partie|part)\s+(?:\d+|[IVXLC]+)\b|prologue\b|[ée]pilogue\b)/i;
     const TITRE_TEXTE = /^(chapitre|chapter|cap[ií]tulo|kapitel|partie|part|livre|book|prologue|[ée]pilogue|epilogue|interlude)\b[\s\dIVXLCDM.:–-]*.{0,60}$/i;
     function blocsTexte(texte) {
         const blocs = [];
@@ -227,7 +229,7 @@ ${images.map((im, i) => `<item id="${im.nom === couverture ? 'couverture' : `i${
             // Un seul titre de premier niveau tout en haut : c'est le titre du livre.
             const h1 = blocs.filter((b) => b.niveau === 1);
             // Sauf « Chapitre 1 » : le livre garde alors le nom du fichier.
-            if (h1.length === 1 && blocs[0] === h1[0] && !TITRE_TEXTE.test(h1[0].texte)) { titre = h1[0].texte; blocs.shift(); }
+            if (h1.length === 1 && blocs[0] === h1[0] && !NUMERO_SEUL.test(h1[0].texte)) { titre = h1[0].texte; blocs.shift(); }
         }
         const chap = chapitres(blocs, titre);
         if (!chap.length) throw new Error('Fichier vide : rien à importer');
