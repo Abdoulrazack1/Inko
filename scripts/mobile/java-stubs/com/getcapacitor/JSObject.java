@@ -10,4 +10,5 @@ public class JSObject extends JSONObject {
     @Override public JSObject put(String key, double value) { return this; }
     @Override public JSObject put(String key, Object value) { return this; }
     public JSObject put(String key, String value) { return this; }
+    public static JSObject fromJSONObject(JSONObject obj) throws org.json.JSONException { return null; }
 }

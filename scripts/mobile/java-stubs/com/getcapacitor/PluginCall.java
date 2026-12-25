@@ -9,4 +9,5 @@ public class PluginCall {
     public void reject(String msg, String code) {}
     public void resolve(JSObject data) {}
     public void resolve() {}
+    public JSObject getObject(String name, JSObject defaultValue) { return defaultValue; }
 }
