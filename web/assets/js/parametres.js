@@ -1163,7 +1163,9 @@
         const choixVoix = /** @type {HTMLInputElement|null} */ (document.getElementById('segCommandesVoix'));
         if (choixVoix && typeof window.SpeechRecognition?.available === 'function') {
             const aide = document.getElementById('segCommandesVoixAide'), phrase = aide.textContent;
-            document.getElementById('rowCommandesVoix').hidden = false;
+            // L'app Windows a l'API sans la reconnaissance. On ne le demande pas à `available()` au
+            // chargement : là où le service manque, l'appel peut fermer la page entière.
+            document.getElementById('rowCommandesVoix').hidden = !!window.__TAURI__;
             try { choixVoix.checked = localStorage.getItem('inko_commandes_voix') === '1'; } catch (e) { /* stockage bloqué */ }
             choixVoix.onchange = async () => {
                 const voulu = choixVoix.checked;
