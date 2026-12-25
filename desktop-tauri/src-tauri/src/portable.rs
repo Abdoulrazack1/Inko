@@ -7,6 +7,7 @@
 
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+use tauri::Manager;
 
 const MARQUE: &str = "portable.txt";
 const DONNEES: &str = "Donnees";
@@ -43,6 +44,16 @@ pub fn preparer() {
 pub fn places() -> String {
     let nom = tauri_plugin_window_state::DEFAULT_FILENAME;
     donnees().map(|d| d.join(nom).to_string_lossy().into_owned()).unwrap_or_else(|| nom.into())
+}
+
+/// Tauri et le greffon des fenêtres créent leurs dossiers chez l'utilisateur, même
+/// quand rien n'y va. `remove_dir` n'efface qu'un dossier vide : ceux d'un Inko
+/// installé sur le même ordinateur ne risquent rien.
+pub fn balayer(app: &tauri::AppHandle) {
+    if donnees().is_none() { return; }
+    for d in [app.path().app_config_dir(), app.path().app_local_data_dir()].into_iter().flatten() {
+        let _ = std::fs::remove_dir(d);
+    }
 }
 
 #[cfg(test)]
