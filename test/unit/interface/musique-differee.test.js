@@ -27,11 +27,14 @@ const SRC = fs.readFileSync(
  * `etat` est ce que `localStorage` contient avant le chargement — c'est par là
  * que passe la mémoire d'une page à l'autre.
  */
-async function charger(etat) {
+async function charger(etat, page = 'accueil.html') {
     const dom = new JSDOM('<!doctype html><html><body></body></html>',
-        { url: 'http://localhost/accueil.html', runScripts: 'outside-only' });
+        { url: `http://localhost/${page}`, runScripts: 'outside-only' });
     const w = dom.window;
     w.MH = { err() {}, toast() {} };
+    const joues = [];
+    w.HTMLMediaElement.prototype.play = function () { joues.push(this.src); this.dispatchEvent(new w.Event('play')); return Promise.resolve(); };
+    w.HTMLMediaElement.prototype.pause = function () { this.dispatchEvent(new w.Event('pause')); };
     if (etat) w.localStorage.setItem('inko_music_v2', JSON.stringify(etat));
     w.eval(SRC);
     // Sous jsdom, `document.readyState` vaut « loading » : le module attend
@@ -41,6 +44,7 @@ async function charger(etat) {
     await new Promise(r => setTimeout(r, 0));
     return {
         w,
+        joues,
         dock: () => w.document.getElementById('inko-music'),
         css: () => !!w.document.querySelector('link[href*="music.css"]'),
         etat: () => JSON.parse(w.localStorage.getItem('inko_music_v2') || '{}'),
@@ -145,4 +149,36 @@ test('l’arrêt automatique se choisit d’un appui et s’annule du même', as
     b.click();
     assert.equal(b.getAttribute('aria-pressed'), 'false');
     assert.equal(reste.hidden, true);
+});
+
+// LEC-22 : une station choisie pour une série (ambiance.js) suit la lecture.
+const LOFI = { mode: 'radio', visible: true, min: true, label: 'Lofi', radio: { stationId: 'lofi', name: 'Lofi', url_resolved: 'https://exemple.test/lofi' } };
+const titre = (m) => m.dock()?.querySelector('#im-t').textContent;
+
+test('la station d’une série démarre en pastille, et s’arrête à la série suivante', async () => {
+    const m = await charger(null, 'lecture.html');
+    m.w.Music.ambiance('jazz');
+    assert.equal(titre(m), 'Jazz Café');
+    assert.ok(m.dock().classList.contains('min'));
+    m.w.Music.ambiance('');
+    assert.equal(m.dock().hidden, true);
+});
+
+test('elle cède à ce qu’on écoute déjà, sauf si on vient de la choisir', async () => {
+    const m = await charger(LOFI, 'lecture.html');
+    m.w.Music.ambiance('jazz');
+    assert.equal(titre(m), 'Lofi');
+    m.w.Music.ambiance('');
+    assert.equal(m.dock().hidden, false, 'sa musique à lui ne s’arrête pas');
+    m.w.Music.ambiance('jazz', true);
+    assert.equal(titre(m), 'Jazz Café');
+});
+
+test('mise en pause, elle ne repart pas au chapitre suivant ; hors des lecteurs, elle ne revient pas', async () => {
+    const pause = await charger({ ...LOFI, lecture: true, enPause: true }, 'chapitre.html');
+    pause.w.Music.ambiance('lofi');
+    assert.deepEqual(pause.joues, []);
+    const ailleurs = await charger({ ...LOFI, lecture: true });
+    assert.equal(ailleurs.dock(), null);
+    assert.deepEqual(ailleurs.joues, []);
 });

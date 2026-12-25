@@ -362,6 +362,7 @@
         el.querySelector('#btnNextChap')?.addEventListener('click', () => goChapter(1));
         el.querySelector('#btnNovelSettings').addEventListener('click', toggleSettings);
         window.MHBarre.menu(el.querySelector('#btnNovelPlus'), el.querySelector('#novelPlusMenu'));
+        window.MHAmbiance.brancher(el.querySelector('#novelPlusMenu'), manga);
         el.querySelector('#btnMarkRead').addEventListener('click', markUpToHere);
         el.querySelector('#btnNovelPassages').addEventListener('click', () => passages.ouvrirListe());
         el.querySelector('#btnNovelTraduire').addEventListener('click', () => avecTraduction((t) => t.ouvrir()));

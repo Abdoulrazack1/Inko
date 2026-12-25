@@ -63,15 +63,45 @@ for (const [theme, nom, largeur] of EDITIONS) {
         await page.mouse.move(0, 0);
         // Ce qui flotte passerait devant les planches les plus hautes.
         await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, .mobile-nav, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
-        // Chaque planche commence sur un pixel entier : à cheval sur deux, « vides » (811,7 px)
-        // en occupait 812 ou 813 selon l'arrondi du défilement.
-        await page.evaluate(() => document.querySelectorAll('.sy-planche').forEach((e) => {
-            const haut = e.getBoundingClientRect().top + scrollY;
-            /** @type {HTMLElement} */ (e).style.marginTop = `${parseFloat(getComputedStyle(e).marginTop) + Math.ceil(haut) - haut}px`;
-        }));
+        // Le cadre de la fenêtre flotte aussi : il barrait la dernière planche, plus ou moins haut.
+        await page.addStyleTag({ content: '.capture-cachee, .page-body::after{display:none!important}' });
         const suffixe = largeur === 1440 ? '' : '-' + largeur;
         for (const c of COMPOSANTS) {
-            await expect(page.locator(`#${c} .sy-planche`)).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
+            const planche = page.locator(`#${c} .sy-planche`);
+            // Seule à l'écran : une couverture réessayée plus haut, deux secondes plus
+            // tard, la déplaçait d'une fraction de pixel pendant qu'on la comparait.
+            await planche.evaluate((e) => {
+                document.querySelectorAll('.capture-cachee').forEach((x) => x.classList.remove('capture-cachee'));
+                for (let n = e; n.parentElement && n !== document.body; n = n.parentElement) {
+                    // Une grille garde ses colonnes : le sommaire tient la largeur de la page.
+                    if (/grid/.test(getComputedStyle(n.parentElement).display)) continue;
+                    for (const x of n.parentElement.children) if (x !== n) x.classList.add('capture-cachee');
+                }
+            });
+            // Posée sur un pixel entier : une fraction de pixel au-dessus d'elle
+            // suffisait à lui donner une ligne de plus ou de moins.
+            const poser = async () => {
+                await planche.evaluate((e) => { e.style.position = 'relative'; e.style.top = '0px'; });
+                await planche.scrollIntoViewIfNeeded();
+                // Relu après chaque pas, au lieu d'être cru : le navigateur place au
+                // 64e de pixel et tronque, et la page bouge encore quand on y descend.
+                for (let i = 0; i < 12; i++) {
+                    const ecart = await planche.evaluate((e) => {
+                        const y = e.getBoundingClientRect().top + scrollY, manque = Math.round(y) - y;
+                        if (Math.abs(manque) < 0.001) return 0;
+                        e.style.top = `${parseFloat(e.style.top) + manque + 0.004}px`;
+                        return manque;
+                    });
+                    if (!ecart) return;
+                }
+            };
+            const comparer = (timeout) => expect(planche).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css', timeout });
+            // Sur une machine chargée, le haut de la page bouge parfois encore après
+            // la pose : on repose la planche avant de juger une dernière fois.
+            for (const attente of [3000, 5000, 10000]) {
+                await poser();
+                try { await comparer(attente); break; } catch (e) { if (attente === 10000) { e.message += `\nposition : ${JSON.stringify(await planche.boundingBox())}`; throw e; } }
+            }
         }
     });
 }

@@ -129,7 +129,7 @@
         root.querySelector('#im-exp').onclick = () => setExpanded(!root.classList.contains('open'));
         root.querySelector('#im-min').onclick = minimize;
         root.querySelector('#im-pill').onclick = restore;
-        root.querySelector('#im-close').onclick = close;
+        root.querySelector('#im-close').onclick = () => { if (S.lecture) window.MHAmbiance?.eteindre(); close(); };
         root.querySelector('#im-pp').onclick = togglePlay;
         root.querySelector('#im-prev').onclick = () => skip(-1);
         root.querySelector('#im-next').onclick = () => skip(1);
@@ -225,7 +225,7 @@
 
     function open()  { S.visible = true; S.min = false; root.classList.remove('min'); root.hidden = false; setExpanded(true); setBodyPad(true); save(); }
     function show()  { S.visible = true; root.hidden = false; setBodyPad(!S.min); save(); }
-    function close() { stopAll(); S.visible = false; S.min = false; root.classList.remove('min'); root.hidden = true; setBodyPad(false); save(); }
+    function close() { stopAll(); S.visible = S.lecture = false; S.min = false; root.classList.remove('min'); root.hidden = true; setBodyPad(false); save(); }
     function toggle() { if (root.hidden) open(); else if (root.classList.contains('min')) restore(); else setExpanded(!root.classList.contains('open')); }
     // Réduit en pastille (la musique continue) ↔ rouvre la barre
     function minimize() { root.classList.add('min'); root.classList.remove('open'); S.min = true; updatePill(); setBodyPad(false); save(); }
@@ -810,6 +810,7 @@
         window.addEventListener('pagehide', memoriserPosition);
         // Lecteur jamais ouvert, ou ferme : rien a construire. L'etat est
         // conserve, et la premiere ouverture batira le dock.
+        if (S.lecture && !dansUnLecteur()) { S.lecture = S.visible = false; S.mode = null; save(); }
         if (!S.visible) return;
         assurerConstruit();
         if (S.min) root.classList.add('min');
@@ -881,29 +882,20 @@
     }
     surveillerMediasTiers();
 
-    // ══════════════════════ Ambiance selon l'oeuvre (audit AMEL-96) ═════════
-    // Les tags sont deja cote client : on peut proposer une station qui colle
-    // a ce qu'on lit, au lieu de laisser choisir dans une liste de huit sans
-    // rapport avec la page.
-    //
-    // La correspondance est volontairement GROSSIERE et ne s'impose jamais :
-    // elle suggere. Deviner l'ambiance d'une oeuvre est subjectif — se tromper
-    // en imposant serait pire que ne rien proposer.
-    const AMBIANCES = [
-        { station: 'rain',  tags: ['horror', 'horreur', 'mystery', 'mystere', 'psychological', 'psychologique', 'thriller', 'drama', 'drame'] },
-        { station: 'synth', tags: ['sci-fi', 'science fiction', 'mecha', 'cyberpunk', 'action'] },
-        { station: 'jazz',  tags: ['romance', 'slice of life', 'tranche de vie', 'josei', 'seinen'] },
-        { station: 'anime', tags: ['shounen', 'shonen', 'adventure', 'aventure', 'fantasy', 'fantastique'] },
-        { station: 'focus', tags: ['historical', 'historique', 'philosophical', 'medical', 'mystery'] },
-        { station: 'piano', tags: ['music', 'musique', 'school life', 'shoujo'] },
-    ];
-    function stationPourTags(tags) {
-        const norm = (tags || []).map(t => String(t).toLowerCase());
-        if (!norm.length) return null;
-        for (const a of AMBIANCES) {
-            if (a.tags.some(t => norm.some(n => n.includes(t)))) return STATIONS.find(s => s.id === a.station) || null;
-        }
-        return null;
+    // ══════════════════════ La station d'une série (LEC-22) ═════════
+    // Une station choisie pour une série (ambiance.js) joue dans les lecteurs,
+    // en pastille, et s'arrête avec eux : `S.lecture` dit qu'elle vient de là.
+    const dansUnLecteur = () => /(?:chapitre|lecture)(?:\.html)?$/.test(location.pathname);
+    /** @param {string} id la station de la série ouverte, ou vide ; `voulu` : on vient de la choisir */
+    function ambiance(id, voulu = false) {
+        const st = STATIONS.find((x) => x.id === id);
+        if (!st) { if (S.lecture) { S.lecture = false; assurerConstruit(); close(); } return; }
+        // Elle joue déjà, ou il l'a mise en pause ; ou bien il écoute autre chose.
+        if (!voulu && S.visible && (S.radio?.stationId === id || (!S.lecture && !S.enPause))) return;
+        assurerConstruit();
+        S.lecture = true;
+        playStation(st);
+        minimize();
     }
 
     // Chaque entree publique qui touche le DOM le fait exister d'abord.
@@ -914,12 +906,8 @@
     window.Music = {
         open: avecDOM(open), close: avecDOM(close), toggle: avecDOM(toggle), show: avecDOM(show),
         playStationId: avecDOM(id => playStation(STATIONS.find(x => x.id === id))),
-        // Renvoie la station suggeree sans rien lancer : c'est a l'appelant de
-        // proposer, jamais a la musique de demarrer toute seule.
-        suggestionPourTags: (tags) => {
-            const st = stationPourTags(tags);
-            return st ? { id: st.id, name: st.name, sub: st.sub } : null;
-        },
+        stations: () => STATIONS.map(({ id, name, sub }) => ({ id, name, sub })),
+        ambiance,
         duck: baisserVolume,
         unduck: retablirVolume,
         isDucked: () => volAvantBaisse !== null,
