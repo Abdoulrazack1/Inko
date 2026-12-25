@@ -38,7 +38,9 @@ function errorHandler(err, req, res, _next) {
         console.error('[db] base injoignable :', err.code);
         journal.ecrire('erreur', 'base injoignable', { rid, code: err.code, statut: 503 });
         return res.status(503).json({
-            error: 'Base de données indisponible. Vérifie que MySQL (Laragon) est démarré.',
+            error: require('../lib/embedded-db').dossierActif()
+                ? 'La base de données s’est arrêtée. Inko la relance : réessaie dans un instant.'
+                : 'Base de données indisponible. Vérifie que MySQL (Laragon) est démarré.',
             code:  'DB_UNAVAILABLE',
             rid,
         });

@@ -29,3 +29,30 @@ for (const width of [1100, 1280, 1440, 1920]) test(`à ${width} px`, async ({ pa
     await page.evaluate(() => window.scrollTo(0, 1200));
     await expect.poll(async () => (await page.locator('#readerModebar [data-mode="page"]').boundingBox()).y).toBeLessThan(20);
 });
+
+test('application Windows : rien de vide entre la barre de titre et la planche', async ({ page }) => {
+    const haut = async () => (await page.locator('#readerToolbar').boundingBox()).y;
+    await figer(page, 'dark');
+    await page.addInitScript(() => { window.__TAURI__ = { window: { getCurrentWindow: () => ({}) } }; });
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/chapitre.html?manga=ref-0&chapter=c2&source=weebcentral', { waitUntil: 'load' });
+    await expect(page.locator('.reader-page-img').first()).toBeVisible();
+    await expect(page.locator('html')).toHaveClass(/tauri-app/);
+    expect(await haut()).toBe((await page.locator('#inko-titlebar').boundingBox()).height);
+});
+
+test('quitter le lecteur pendant un téléchargement ne le perd pas', async ({ page }) => {
+    await figer(page, 'dark');
+    await page.goto('/chapitre.html?manga=ref-0&chapter=c2&source=weebcentral', { waitUntil: 'load' });
+    await expect(page.locator('.reader-page-img').first()).toBeVisible();
+    await page.evaluate(() => {
+        const vrai = window.Downloads.download;
+        window.Downloads.download = (...a) => new Promise((ok) => setTimeout(ok, 60000)).then(() => vrai.apply(window.Downloads, a));
+    });
+    await page.locator('#btnDownload').click();
+    await expect(page.locator('#btnDownload .lecteur-pct')).toHaveText('0%');
+    expect(await page.evaluate(() => window.DlFile.liste().map((i) => i.chapterId))).toEqual(['c2']);
+    await page.goto('/downloads.html', { waitUntil: 'load' });
+    await expect.poll(() => page.evaluate(() => window.Downloads.has('c2')), { timeout: 40000 }).toBe(true);
+    expect(await page.evaluate(() => window.DlFile.liste().length)).toBe(0);
+});
