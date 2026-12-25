@@ -184,6 +184,7 @@ let fini = false;          // `done()` ne doit basculer qu'une fois
       document.body.classList.add('pret');
       txt.textContent = 'C’est prêt !';
       sub.textContent = '';
+      document.getElementById('err').style.display = 'none';
       fill.style.width = '100%';
       pct.textContent = '100 %';
     } catch (e) { /* l'ouverture est déjà programmée */ }
@@ -191,15 +192,20 @@ let fini = false;          // `done()` ne doit basculer qu'une fois
   function retry() {
     // Un intrus ne s'en va pas tout seul : inutile d'attendre 150 s.
     if (intrus >= 20) {
+      bascule = true;   // un fondu en attente n'écrase pas ce message
       clearInterval(clock);
+      txt.classList.remove('fondu');
       txt.textContent = 'Le port d’Inko est occupé';
       sub.textContent = '';
       pct.textContent = '';
       document.getElementById('err').style.display = 'block';
+      document.getElementById('errTitre').style.display = 'none';
       document.getElementById('diag').innerHTML = '';
       document.getElementById('errAide').innerHTML = 'L’adresse 127.0.0.1:8088 répond, mais c’est '
         + dernierIntrus.replace(/[<>&]/g, '') + ' et pas cette version d’Inko. '
-        + 'Ferme le programme qui utilise ce port (ou redémarre l’ordinateur), puis relance Inko.';
+        + 'Ferme le programme qui utilise ce port : Inko s’ouvrira tout seul.';
+      // L'app relance son serveur dès que le port est libre : on continue de guetter.
+      setTimeout(poll, 2000);
       return;
     }
     if (++tries > 300) {   // ~150 s : marge large pour les PC lents
@@ -224,12 +230,8 @@ async function diagnostiquer() {
   const aide = document.getElementById('errAide');
   document.getElementById('err').style.display = 'block';
   const ligne = (etat, quoi, detail) => {
-    const c = etat === 'ok' ? '#7ee2a0' : etat === 'warn' ? '#ffc766' : '#ff9d9d';
     const s = etat === 'ok' ? '✓' : etat === 'warn' ? '!' : '✕';
-    return `<div style="display:flex;gap:8px;padding:3px 0;font-size:12.5px">
-      <span style="color:${c};flex:0 0 12px">${s}</span>
-      <span style="color:#e9e7e0">${quoi}</span>
-      <span style="color:#8d8a80;margin-left:auto;text-align:right">${detail || ''}</span></div>`;
+    return `<div class="diag-l ${etat}"><b>${s}</b><span>${quoi}</span><i>${detail || ''}</i></div>`;
   };
 
   let sante = null, statut = 0;

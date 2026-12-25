@@ -161,11 +161,20 @@ test('survoler une carte de l’éventail : le texte et les boutons parlent d’
     await page.mouse.move(lire.x + 20, lire.y + 20, { steps: 4 });
     await page.waitForTimeout(300);
     await expect(titre).toHaveText('Deuxième');
+    // Même en y allant lentement, en passant sur la carte du bord.
+    const depart = await bord(1);
+    await page.mouse.move(...depart);
+    for (let i = 1; i <= 40; i++) { await page.mouse.move(depart[0] + (lire.x + 20 - depart[0]) * i / 40, depart[1] + (lire.y + 20 - depart[1]) * i / 40); await page.waitForTimeout(20); }
+    await expect(titre).toHaveText('Deuxième');
     // Une série jamais ouverte : sa fiche.
     await page.mouse.move(...await bord(4));
     await expect(titre).toHaveText('Autre');
     await expect(une.locator('.rep-lire')).toHaveText('Voir la fiche');
     expect((await boite(une)).height).toBe(haut);
+    // Montée devant, la carte est toujours sous la souris : le clic ouvre la bonne série.
+    const [px, py] = await bord(4);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(([a, b]) => document.elementFromPoint(a, b)?.closest('.ev-carte')?.classList.contains('devant'), [px, py])).toBe(true);
     // Hors du bloc : retour à la lecture en cours.
     await page.mouse.move(5, 5);
     await expect(titre).toHaveText('Premier');
@@ -187,4 +196,34 @@ test.describe('au doigt', () => {
         await toucher();
         await expect(page).toHaveURL(/ab1/);
     });
+});
+
+test('« Découvrir » : les flèches sont à la hauteur des couvertures et font défiler l’onglet ouvert', async ({ page }) => {
+    await reprises(page, ['Premier']);
+    const lot = (p) => ({ results: Array.from({ length: 20 }, (_, i) => ({ id: p + i, title: `${p} ${i}`, cover: IMG, source: 'mangadex' })) });
+    await page.route(/\/popular(\?|$)/, (r) => r.fulfill({ json: lot('pop') }));
+    await page.route(/\/latest(\?|$)/, (r) => r.fulfill({ json: lot('nou') }));
+    await page.goto('/accueil.html');
+    const rayon = page.locator('#shelfDecouvrir'), suivant = rayon.locator('.shelf-arrow--next');
+    for (const [onglet, rangee] of [['Populaire', '#shelfPopularTrack'], ['Dernières sorties', '#shelfLatestTrack']]) {
+        await page.getByRole('tab', { name: onglet }).click();
+        const piste = page.locator(rangee);
+        await expect(piste.locator('.shelf-cover').first()).toBeVisible();
+        await rayon.hover();
+        const couv = await boite(piste.locator('.shelf-cover').first());
+        await expect.poll(async () => Math.abs((await boite(suivant)).y - couv.y)).toBeLessThan(3);
+        await suivant.click();
+        await expect.poll(() => piste.evaluate((l) => l.scrollLeft)).toBeGreaterThan(200);
+    }
+});
+
+test('la base du PC revient : la page repart sans « Réessayer »', async ({ page }) => {
+    await reprises(page, ['Premier']);
+    let arretee = true;
+    await page.route(/\/me\/progress(\?|$)/, (r) => (arretee ? r.fulfill({ status: 503, json: { error: 'Le serveur ne joint pas sa base de données.', code: 'DB_UNAVAILABLE' } }) : r.fallback()));
+    await page.route(/\/api\/health/, (r) => r.fulfill(arretee ? { status: 503, json: { ok: false, db: 'down' } } : { json: { ok: true, db: 'up' } }));
+    await page.goto('/accueil.html');
+    await expect(page.locator('#homeContinue [role="alert"]')).toBeVisible();
+    arretee = false;
+    await expect(page.locator('.rep-une .rep-titre')).toHaveText('Premier', { timeout: 12000 });
 });

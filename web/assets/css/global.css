@@ -1788,7 +1788,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   .mnav-item.active { color: var(--accent-text); }
   .mnav-icon { position: relative; display: flex; }
   .mnav-icon svg { width: 21px; height: 21px; }
-  .mnav-icon .nav-badge { top: -5px; right: -10px; }
+  .mnav-icon .nav-badge { top: -6px; right: auto; left: 60%; }
   /* Laisse la place à la barre (contenu + dock musique).
      MOB-10 : 62 px, quand la barre en mesure 64 plus l'encoche, laissait les
      derniers contrôles d'une page (cartes, « Gérer », « Importer ») sous

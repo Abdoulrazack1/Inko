@@ -239,6 +239,12 @@ fn attente_relance(essais: u32) -> Option<Duration> {
     Some(Duration::from_secs(1u64 << essais.saturating_sub(1).min(5)).min(Duration::from_secs(30)))
 }
 
+/// Quelqu'un écoute-t-il déjà sur ce port ? On s'y connecte au lieu de le prendre :
+/// un essai de prise aurait gêné le serveur qu'on s'apprête à lancer.
+fn port_pris(port: u16) -> bool {
+    std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_millis(400)).is_ok()
+}
+
 /// Lance le serveur Node (sidecar) avec l'environnement de l'app.
 ///
 /// PLT-17 : s'il s'arrête sans qu'on l'ait demandé, il est relancé. L'app restait
@@ -298,6 +304,19 @@ fn lancer_serveur(app: &tauri::AppHandle, essais: u32) {
             }
         }
         if app.state::<Serveur>().arret.load(Ordering::SeqCst) { return; }
+        // Le port est pris par un autre programme : ce n'est pas le serveur qui ne
+        // tient pas. On attend qu'il se libère, sans user les relances.
+        if port_pris(PORT) {
+            log("[inko] port occupé par un autre programme : en attente");
+            std::thread::spawn(move || {
+                while port_pris(PORT) {
+                    std::thread::sleep(Duration::from_secs(2));
+                    if app.state::<Serveur>().arret.load(Ordering::SeqCst) { return; }
+                }
+                if !app.state::<Serveur>().arret.load(Ordering::SeqCst) { lancer_serveur(&app, 0); }
+            });
+            return;
+        }
         // Un serveur qui a tenu une minute repart de zéro.
         let essais = if debut.elapsed() > Duration::from_secs(60) { 1 } else { essais + 1 };
         let Some(attente) = attente_relance(essais) else { log("[inko] le serveur ne tient pas : relances abandonnées"); return };
@@ -495,7 +514,16 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{attente_relance, ouvertures_de, RELANCES_MAX};
+    use super::{attente_relance, ouvertures_de, port_pris, RELANCES_MAX};
+
+    #[test]
+    fn port_occupe_puis_libre() {
+        let prise = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = prise.local_addr().unwrap().port();
+        assert!(port_pris(port));
+        drop(prise);
+        assert!(!port_pris(port));
+    }
 
     #[test]
     fn relances_de_plus_en_plus_espacees() {

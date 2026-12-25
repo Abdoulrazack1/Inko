@@ -14,7 +14,7 @@
   .ct-attente .ct-scene { padding: 0; }
   .ct-dit { min-width: 0; }
   .ct-rang { margin: 0 0 var(--sp-2); color: var(--accent-text); font-size: var(--t-s); font-weight: 600; }
-  .ct-titre { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .ct-titre { margin: 0 0 -.09em; padding-bottom: .09em; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .ct-titre a { color: inherit; text-decoration: none; }
   .ct-titre a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .ct-faits { margin: var(--sp-2) 0 0; color: var(--text2); font-size: var(--t-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

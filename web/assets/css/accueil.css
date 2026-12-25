@@ -54,7 +54,7 @@
    est au milieu, devant, et chaque couverture ouvre sa série. */
 .rep-une > .eventail { grid-column: 2; grid-row: 1 / -1; margin: calc(-1 * var(--sp-6)) calc(-1 * var(--sp-6)) calc(-1 * var(--sp-6)) 0; }
 .rep-texte { min-width: 0; max-width: 640px; align-self: end; }   /* le voile du décor couvre le texte jusque-là */
-.rep-titre { margin: 0; font-family: var(--font-head); font-size: var(--t-4xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance;
+.rep-titre { margin: 0 0 -.09em; padding-bottom: .09em; font-family: var(--font-head); font-size: var(--t-4xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance;
     display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .rep-ou { margin: var(--sp-3) 0 0; color: var(--text); font-size: var(--t-m); font-variant-numeric: tabular-nums; }
 .rep-quand { margin: var(--sp-0) 0 0; color: var(--text2); font-size: var(--t-s); }
@@ -188,7 +188,7 @@ html[data-encre] .rep-une { border: 1px solid var(--text); }
 /* Deux ronds bordés et ombrés flottant sur la rangée : c’est du mobilier
    déguisé en objet. Un volet plat, de la hauteur des couvertures, pousse
    la rangée sans se faire remarquer. */
-.shelf-arrow { position: absolute; top: 0; z-index: 5; width: 44px; height: calc(100% - 46px);
+.shelf-arrow { position: absolute; top: var(--fleche-haut, 0); z-index: 5; width: 44px; height: var(--fleche-taille, 0);
     border: 0; background: linear-gradient(to right, transparent, rgba(0,0,0,.55));
     color: var(--sur-couleur); font-size: var(--t-xl); line-height: 1; cursor: pointer; opacity: 0;
     transition: opacity var(--transition); display: flex; align-items: center; justify-content: center; }

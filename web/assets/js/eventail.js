@@ -57,7 +57,9 @@
         /** @type {HTMLElement | null} */
         let montree = null;
         /** @type {any} */
-        let attente, retour;
+        let attente = 0;
+        /** @type {any} */
+        let retour = 0;
         const montrer = (carte) => {
             clearTimeout(attente); clearTimeout(retour);
             const liste = cartes(), milieu = liste[(liste.length - 1) / 2];
@@ -71,14 +73,19 @@
             if (decor && image) decor.replaceWith(image.cloneNode());   // une copie : l'image déjà là, sans la redemander
             window.MHCouleur?.teinter(bloc, image);
         };
-        // Un court délai : en allant vers les boutons, la souris traverse d'autres cartes.
-        main.addEventListener('pointerover', (ev) => {
+        // La souris se pose : on montre. Elle traverse en allant vers les boutons : on ne
+        // change rien, même lentement.
+        let x = 0, y = 0;
+        main.addEventListener('pointermove', (ev) => {
             const carte = ev.target.closest('.ev-carte');
             if (ev.pointerType !== 'mouse' || !carte) return;
+            const pas = Math.hypot(ev.clientX - x, ev.clientY - y);
+            x = ev.clientX; y = ev.clientY;
+            if (attente && pas < 3) return;
             clearTimeout(attente);
-            attente = setTimeout(() => montrer(carte), 110);
+            attente = setTimeout(() => { attente = 0; montrer(carte); }, 90);
         });
-        main.addEventListener('pointerleave', () => clearTimeout(attente));
+        main.addEventListener('pointerleave', () => { clearTimeout(attente); attente = 0; });
         bloc.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') { clearTimeout(attente); retour = setTimeout(() => montrer(null), 400); } });
         bloc.addEventListener('pointerenter', () => clearTimeout(retour));
         let doigt = false;

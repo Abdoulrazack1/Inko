@@ -674,25 +674,35 @@
     function brancherRayons() {
         brancherVerification();
         document.querySelectorAll('.shelf').forEach(sec => {
-            const track = sec.querySelector('.shelf-track');
-            if (!track || sec.querySelector('.shelf-arrow')) return;
+            const rangees = /** @type {HTMLElement[]} */ ([...sec.querySelectorAll('.shelf-track')]);
+            if (!rangees.length || sec.querySelector('.shelf-arrow')) return;
+            // « Découvrir » a trois rangées, une par onglet : les flèches servent celle qu'on voit.
+            const vue = () => rangees.find((r) => !r.hidden) || rangees[0];
             const fl = (sens) => {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = `shelf-arrow shelf-arrow--${sens < 0 ? 'prev' : 'next'}`;
                 b.setAttribute('aria-label', sens < 0 ? 'Précédents' : 'Suivants');
                 b.innerHTML = MH.icon(sens < 0 ? 'gauche' : 'droite', 26);
-                b.addEventListener('click', () => track.scrollBy({ left: sens * track.clientWidth * 0.85, behavior: 'smooth' }));
+                b.addEventListener('click', () => vue().scrollBy({ left: sens * vue().clientWidth * 0.85, behavior: 'smooth' }));
                 sec.appendChild(b);
                 return b;
             };
             const prev = fl(-1), next = fl(1);
             const maj = () => {
+                const track = vue();
                 prev.hidden = track.scrollLeft < 8;
                 next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+                // À la hauteur des couvertures, jamais sur le titre ni ses liens.
+                const couv = /** @type {HTMLElement | null} */ (track.querySelector('.shelf-cover'));
+                if (!couv || (prev.hidden && next.hidden)) return;
+                sec.style.setProperty('--fleche-haut', `${Math.round(couv.getBoundingClientRect().top - sec.getBoundingClientRect().top)}px`);
+                sec.style.setProperty('--fleche-taille', `${couv.offsetHeight}px`);
             };
-            track.addEventListener('scroll', maj, { passive: true });
-            new MutationObserver(maj).observe(track, { childList: true });
+            rangees.forEach((r) => {
+                r.addEventListener('scroll', maj, { passive: true });
+                new MutationObserver(maj).observe(r, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+            });
             window.addEventListener('resize', maj);
             maj();
         });

@@ -221,6 +221,8 @@
         // n'en font aucune.
         // Ni par-dessus une feuille, un menu ou une fenêtre qu'on vient d'ouvrir.
         if (veil || document.querySelector('dialog[open], .pl-voile, .mh-feuille, .mh-contexte, .novel-settings-pop, .reader-settings-pop')) return false;
+        // Ni sur une page d'erreur ou vide : elle en couvrait le bouton.
+        if ([...document.querySelectorAll('.mh-etat-vide--oeuvre, .mh-etat-vide[role="alert"]')].some((e) => /** @type {HTMLElement} */ (e).offsetParent)) return false;
         marquerAstuceVue(page);
         injecterStyles();
         const el = document.createElement('div');
