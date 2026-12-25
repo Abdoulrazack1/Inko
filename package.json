@@ -29,6 +29,7 @@
     "check-sources": "node scripts/extensions/check-sources.js",
     "gen-precache": "node scripts/build/gen-precache.js",
     "gen-repli-ar": "node scripts/build/gen-repli-aspect-ratio.js",
+    "gen-site": "node scripts/build/gen-site.js",
     "gen-jetons": "node scripts/build/gen-jetons.js",
     "verifier-installeur": "node scripts/release/verifier-installeur.js",
     "gen-openapi": "node scripts/build/gen-openapi.js",
