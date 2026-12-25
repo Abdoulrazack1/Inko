@@ -16459,7 +16459,7 @@
       "get": {
         "summary": "Les extensions Mihon que proposent les dépôts d’un Suwayomi",
         "x-summary-en": "The Mihon extensions offered by a Suwayomi’s repositories",
-        "description": "SRC-13 : les extensions Mihon, par Suwayomi. Le moteur est un programme que le hub télécharge et lance : administrateur seulement.",
+        "description": "SRC-13 : les extensions Mihon, par Suwayomi. Le moteur est un programme que le hub télécharge et lance : administrateur seulement, et pas d'un appareil relié (SEC-27).",
         "operationId": "MesServeurs_extensions",
         "tags": [
           "Diagnostic"
