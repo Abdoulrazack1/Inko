@@ -85,6 +85,7 @@
     "L’extension ne s’est pas installée.": "The extension did not install.",
     "Adresse invalide. Colle l’adresse complète du dépôt, qui commence par https://.": "Invalid address. Paste the repository’s full address, starting with https://.",
     "L’adresse d’un dépôt commence par https://.": "A repository address starts with https://.",
+    "Le site de ce dépôt ne répond pas pour l’instant. Réessaie dans quelques minutes.": "This repository’s site is not responding right now. Try again in a few minutes.",
     "Aucun dépôt d’extensions Mihon à cette adresse. Vérifie-la dans Mihon : Réglages, Parcourir, Dépôts d’extensions.": "No Mihon extension repository at this address. Check it in Mihon: Settings, Browse, Extension stores.",
     "série suivie": "series followed",
     "Le décodeur d’archives n’a pas pu se charger. Recharge la page, puis réessaie.": "The archive decoder could not load. Reload the page, then try again.",

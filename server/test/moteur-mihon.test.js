@@ -41,7 +41,7 @@ http.createServer((q, r) => {
     const vus = () => (depots.length ? paquets : []);
     let data, errors;
     if (/aboutServer/.test(query)) data = { aboutServer: { version: 'faux' } };
-    else if (/addExtensionStore/.test(query)) { if (!/depot\\.exemple/.test(x.i.indexUrl)) errors = [{ message: 'HTTP 404' }]; else { depots.push({ name: 'Dépôt d’essai', indexUrl: x.i.indexUrl, signingKey: 'ab12' }); data = { addExtensionStore: {} }; } }
+    else if (/addExtensionStore/.test(query)) { if (!/depot\\.exemple/.test(x.i.indexUrl)) errors = [{ message: /panne/.test(x.i.indexUrl) ? 'HTTP error 503' : 'HTTP error 404' }]; else { depots.push({ name: 'Dépôt d’essai', indexUrl: x.i.indexUrl, signingKey: 'ab12' }); data = { addExtensionStore: {} }; } }
     else if (/removeExtensionStore/.test(query)) { depots.length = 0; data = { removeExtensionStore: {} }; }
     else if (/fetchExtensions/.test(query)) data = { fetchExtensions: { extensions: vus(), extensionStores: depots } };
     else if (/updateExtensions/.test(query)) { const l = vus().filter((p) => x.i.ids.includes(p.pkgName)); for (const p of l) p.isInstalled = !!x.i.patch.install || (p.isInstalled && !x.i.patch.uninstall); data = { updateExtensions: { extensions: l } }; }
@@ -104,6 +104,7 @@ test('installé en un clic : téléchargé, lancé, branché', { skip: saute }, 
 test('un dépôt s’ajoute, et ses extensions se proposent', { skip: saute }, async () => {
     assert.match((await appeler(S.extensionsDepot, { url: 'http://depot.exemple/index.pb' }, { id })).error, /https/);
     assert.match((await appeler(S.extensionsDepot, { url: 'https://ailleurs.exemple/' }, { id })).error, /Aucun dépôt/);
+    assert.match((await appeler(S.extensionsDepot, { url: 'https://panne.exemple/index.pb' }, { id })).error, /ne répond pas/, 'un site en panne n’est pas une mauvaise adresse');
     const r = await appeler(S.extensionsDepot, { url: 'https://depot.exemple/index.pb' }, { id });
     assert.deepEqual(r.depots, [{ nom: 'Dépôt d’essai', url: 'https://depot.exemple/index.pb', cle: 'ab12' }]);
     assert.deepEqual(r.extensions.map((x) => [x.nom, x.lang, x.contenu, x.installee]), [['Site Deux', 'multi', 'mixte', false], ['Site Trois', 'de', 'adulte', false], ['Site Un', 'fr', 'sur', false]]);

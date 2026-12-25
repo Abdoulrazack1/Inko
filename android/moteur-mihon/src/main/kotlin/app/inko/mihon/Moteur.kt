@@ -108,7 +108,13 @@ class Moteur private constructor(
 
     suspend fun ajouterDepot(url: String) =
         hors {
-            val (depot, liste) = lecteur.lire(url.trim())
+            val (depot, liste) =
+                try {
+                    lecteur.lire(url.trim())
+                } catch (e: HttpException) {
+                    // L'adresse est peut-être bonne : c'est son site qui a flanché.
+                    error(if (e.code == 429 || e.code >= 500) "Le site de ce dépôt ne répond pas pour l’instant. Réessaie dans quelques minutes." else Depots.INCONNU)
+                }
             ecrire("depots.json", ListSerializer(Depot.serializer()), depots().filter { it.url != depot.url } + depot)
             propositions = propositions + (depot.url to liste)
         }

@@ -60,6 +60,8 @@ async function ajouterDepot(c, url) {
     try { await graphql(c, `mutation ($i: AddExtensionStoreInput!) { addExtensionStore(input: $i) { extensionStore { ${DEPOT} } } }`, { i: { indexUrl: u.href } }); }
     catch (e) {
         if (/trop ancien|injoignable|refuse/.test(e.message)) throw e;
+        // L'adresse est peut-être bonne : c'est son site qui a flanché.
+        if (/HTTP error (429|5\d\d)|timeout|timed out|resolve host|failed to connect/i.test(e.message)) throw c.erreur('Le site de ce dépôt ne répond pas pour l’instant. Réessaie dans quelques minutes.', 502);
         throw c.erreur('Aucun dépôt d’extensions Mihon à cette adresse. Vérifie-la dans Mihon : Réglages, Parcourir, Dépôts d’extensions.', 502);
     }
 }

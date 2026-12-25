@@ -38,7 +38,13 @@ async function appeler(route, params, corps, query = {}) {
     if (e.phase !== 'pret') throw new Error(`${e.phase} : ${e.erreur}`);
     dire(`moteur ${e.version} prêt`);
     if (depot) {
-        const d = await appeler(S.extensionsDepot, { id: e.serveur }, { url: depot });
+        // Le site du dépôt flanche parfois un instant : trois essais, espacés.
+        const ajouter = (reste) => appeler(S.extensionsDepot, { id: e.serveur }, { url: depot }).catch(async (x) => {
+            if (!reste || !/ne répond pas pour l’instant/.test(x.message)) throw x;
+            await new Promise((f) => { setTimeout(f, 20_000); });
+            return ajouter(reste - 1);
+        });
+        const d = await ajouter(2);
         dire(`dépôt « ${d.depots[0].nom} » : ${d.extensions.length} extensions, ${new Set(d.extensions.map((x) => x.lang)).size} langues, dont ${d.extensions.filter((x) => x.lang === 'fr').length} en français`);
         if (d.extensions.length < 10) throw new Error('dépôt presque vide');
     }
