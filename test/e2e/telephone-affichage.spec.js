@@ -65,6 +65,11 @@ test('en grand texte, le titre de l’écran reste entier et « Retour » garde 
         if (p !== 'catalogue') expect((await page.locator('.appbar-retour').boundingBox()).width).toBe(40);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(320);
     }
+    // Un bouton arrivé après coup (« ⋯ ») prend de la place : le titre se remesure.
+    await page.goto('/parametres.html');
+    await page.locator('.appbar').evaluate((b) => { const x = document.createElement('i'); x.style.cssText = 'flex:none;width:40px'; b.append(x); });
+    await expect.poll(() => page.locator('.appbar-titre').evaluate((t) => t.scrollWidth <= t.clientWidth && t.scrollHeight <= t.clientHeight + 2)).toBe(true);
+    await page.goto('/catalogue.html');
     // Le nombre de séries passe au-dessus des boutons au lieu de finir en « 8 sé… ».
     await expect(page.locator('#resultsCount')).toContainText('série');
     expect(await page.locator('#resultsCount').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
