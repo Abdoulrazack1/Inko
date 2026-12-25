@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -86,6 +87,11 @@ final class PageDeFond {
             r.setDomStorageEnabled(true);
             r.setAllowFileAccess(false);
             r.setAllowContentAccess(false);
+            // Sans fenêtre, Android tient ce moteur pour inutile : il le met en
+            // pause ou le ferme au milieu du travail. Tant que le travail tourne, il compte.
+            vue.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+            vue.onResume();
+            vue.resumeTimers();
             vue.setWebViewClient(new Fichiers());
             // Seul du code du paquet s'exécute ici : `Fichiers` refuse le reste.
             vue.addJavascriptInterface(new Pont(), "InkoPont");
@@ -131,6 +137,16 @@ final class PageDeFond {
                 } catch (IOException e) { /* absent du paquet : refusé juste après */ }
             }
             return new WebResourceResponse("text/plain", "UTF-8", 404, "Absent", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
+        }
+
+        /** Le moteur est mort. Sans réponse d'ici, Android fermerait l'application avec lui. */
+        @Override
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+            Log.w("Inko", "Page de fond : moteur perdu");
+            vue = null;
+            v.destroy();
+            fini.countDown();
+            return true;
         }
 
         @Override
