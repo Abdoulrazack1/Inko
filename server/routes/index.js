@@ -113,6 +113,7 @@ router.get('/health', async (req, res) => {
         ...(dbOk ? {} : { error: 'Base de données injoignable' }),
         ...(process.env.APP_VERSION ? { version: process.env.APP_VERSION } : {}),
         ...(process.env.INKO_DB_FALLBACK === '1' ? { dbFallback: true } : {}),
+        ...(process.env.INKO_PORTABLE === '1' ? { portable: true } : {}),   // PLT-09
         // DSK-12 : l'écran de démarrage prouve qu'il parle au serveur qu'il a
         // lancé. Le secret n'est jamais renvoyé, seulement « ok » ou « autre ».
         ...(process.env.INKO_LANCEMENT && req.query.lancement

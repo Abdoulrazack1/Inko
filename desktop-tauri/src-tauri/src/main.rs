@@ -9,6 +9,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod fenetres;
+mod portable;
 
 use tauri::{Emitter, Manager};
 use tauri::menu::{Menu, MenuItem};
@@ -43,12 +44,15 @@ fn log(msg: &str) {
 // Commandes exposees a l'interface : l'option vit dans les Parametres, pas
 // dans un menu cache — c'est un reglage de l'app, pas une manipulation systeme.
 #[tauri::command]
-fn autostart_actif(app: tauri::AppHandle) -> bool {
-    app.autolaunch().is_enabled().unwrap_or(false)
+fn autostart_actif(app: tauri::AppHandle) -> Result<bool, String> {
+    // PLT-09 : une clé retirée ne peut pas démarrer avec Windows. L'interface range l'option.
+    if portable::donnees().is_some() { return Err("version portable".into()); }
+    Ok(app.autolaunch().is_enabled().unwrap_or(false))
 }
 
 #[tauri::command]
 fn definir_autostart(app: tauri::AppHandle, actif: bool) -> Result<bool, String> {
+    if portable::donnees().is_some() { return Err("version portable".into()); }
     let m = app.autolaunch();
     let r = if actif { m.enable() } else { m.disable() };
     r.map_err(|e| e.to_string())?;
@@ -349,7 +353,17 @@ fn arreter_serveur(app: &tauri::AppHandle) {
     }
 }
 
+/// La sortie franche : la fenêtre disparaît tout de suite, la sauvegarde du jour
+/// (DAT-06) se fait avant que le serveur soit arrêté.
+fn sortir(app: &tauri::AppHandle) {
+    if let Some(w) = app.get_webview_window(fenetres::PRINCIPALE) { let _ = w.hide(); }
+    fenetres::enregistrer_lecture(app);
+    if let Some(j) = app.try_state::<JetonLancement>() { sauvegarder_avant_fermeture(&j.0); }
+    app.exit(0);
+}
+
 fn main() {
+    portable::preparer();
     tauri::Builder::default()
         // Doit etre enregistre EN PREMIER : c'est lui qui decide si ce
         // processus a le droit d'exister. Fermer la fenetre reduit Inko dans
@@ -369,6 +383,7 @@ fn main() {
         // une place gardée sur un écran débranché depuis.
         .plugin(tauri_plugin_window_state::Builder::default()
             .with_state_flags(fenetres::memoire())
+            .with_filename(portable::places())
             .with_filter(|etiquette| etiquette == fenetres::PRINCIPALE || etiquette == fenetres::LECTEUR)
             .build())
         .plugin(fenetres::greffon())
@@ -426,16 +441,7 @@ fn main() {
                     }
                     // Quitter par le menu doit VRAIMENT quitter : c'est le seul
                     // geste qui arrete le serveur volontairement.
-                    "quitter" => {
-                        // La fenêtre disparaît tout de suite ; la sauvegarde
-                        // du jour (DAT-06) se fait avant que le serveur soit tué.
-                        if let Some(w) = app.get_webview_window("main") { let _ = w.hide(); }
-                        fenetres::enregistrer_lecture(app);
-                        if let Some(j) = app.try_state::<JetonLancement>() {
-                            sauvegarder_avant_fermeture(&j.0);
-                        }
-                        app.exit(0);
-                    }
+                    "quitter" => sortir(app),
                     _ => {}
                 })
                 .on_tray_icon_event(|tray, event| {
@@ -472,7 +478,8 @@ fn main() {
                     fenetres::PRINCIPALE => {
                         api.prevent_close();
                         fenetres::garder_places(window.app_handle());
-                        let _ = window.hide();
+                        // PLT-09 : une clé se retire. Rien ne doit rester ouvert derrière.
+                        if portable::donnees().is_some() { sortir(window.app_handle()); } else { let _ = window.hide(); }
                     }
                     fenetres::LECTEUR => {
                         api.prevent_close();
@@ -490,7 +497,7 @@ fn main() {
         .expect("erreur au lancement d'Inko")
         // `app.exit` sort sans détruire la fenêtre : l'arrêt ne tient donc pas à
         // elle, sinon node gardait son port et l'app ne se rouvrait plus.
-        .run(|app, event| if let tauri::RunEvent::Exit = event { arreter_serveur(app); });
+        .run(|app, event| if let tauri::RunEvent::Exit = event { arreter_serveur(app); portable::balayer(app); });
 }
 
 #[cfg(test)]

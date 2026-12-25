@@ -54,7 +54,7 @@ async function versionPrecedente(actuelle) {
 
 // GET /api/app/version-precedente — de quoi poser la question avant d'agir.
 async function precedente(_req, res) {
-    if (!process.env.APP_VERSION || process.platform !== 'win32') return res.json({ version: null });
+    if (!process.env.APP_VERSION || process.platform !== 'win32' || process.env.INKO_PORTABLE === '1') return res.json({ version: null });
     try {
         const p = await versionPrecedente(process.env.APP_VERSION);
         res.json({ version: p ? p.tag.replace(/^v/, '') : null, date: p ? p.date : null });
@@ -246,6 +246,10 @@ async function runUpdate(req, res, next) {
     try {
         if (!process.env.APP_VERSION) {
             return res.status(400).json({ error: 'Mise à jour intégrée disponible uniquement dans l’app installée.' });
+        }
+        // PLT-09 : l'installeur poserait Inko sur l'ordinateur prêté.
+        if (process.env.INKO_PORTABLE === '1') {
+            return res.status(409).json({ error: 'Version portable : remplace le dossier d’Inko, sauf « Donnees ».', code: 'PORTABLE' });
         }
         if (process.platform !== 'win32') {
             return res.status(400).json({ error: 'Mise à jour automatique disponible sur Windows uniquement.' });

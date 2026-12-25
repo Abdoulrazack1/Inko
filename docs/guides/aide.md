@@ -1481,6 +1481,21 @@ son propre stockage et rattrape tout à la prochaine connexion. Si le PC change
 d'adresse sur le réseau (redémarrage de la box), le téléphone le retrouve
 tout seul. Un appareil se déconnecte depuis la même section.
 
+## Mettre Inko sur une clé USB
+<!-- thème : Appareils et sauvegardes -->
+
+La version portable s'ouvre sans installation, et ne laisse rien sur
+l'ordinateur. Télécharge `Inko-Portable.zip`, copie le dossier **Inko** sur la
+clé et ouvre `inko.exe`. Ta bibliothèque, tes fichiers et tes réglages vont dans
+le dossier **Donnees**, à côté.
+
+Fermer la fenêtre arrête vraiment Inko : attends quelques secondes avant de
+retirer la clé. Si Inko est aussi installé sur cet ordinateur et ouvert,
+quitte-le d'abord.
+
+Pour mettre à jour, remplace tout le dossier par le nouveau, **sauf Donnees**.
+Une clé se perd : garde une sauvegarde ailleurs (**Paramètres › Données**).
+
 ## Windows bloque l'installeur
 <!-- thème : Dépannage -->
 

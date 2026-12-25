@@ -165,7 +165,7 @@ pub fn greffon() -> TauriPlugin<Wry> {
 // ── Le choix « toujours lire à part » ───────────────────────
 // Un fichier vide dans le dossier de l'app : présent, c'est oui.
 fn fichier_choix(app: &AppHandle) -> Option<std::path::PathBuf> {
-    app.path().app_config_dir().ok().map(|d| d.join("lecteur-a-part"))
+    crate::portable::donnees().map(|d| d.to_path_buf()).or_else(|| app.path().app_config_dir().ok()).map(|d| d.join("lecteur-a-part"))
 }
 
 pub fn relire_choix(app: &AppHandle) {

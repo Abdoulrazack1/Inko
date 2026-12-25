@@ -21,6 +21,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `MIGRATE_SANS_SAUVEGARDE` | `1` applique une migration non réversible même si la sauvegarde préalable échoue (à éviter) |
 | `SEED_DEMO` | `1` : `npm run init-db` crée un compte de démonstration |
 | `INKO_EMBEDDED_DB_PORT` | port de la base embarquée de l'app de bureau (`3406`) |
+| `INKO_PORTABLE` | `1` : version portable, posée par l'application ; la base embarquée est toujours utilisée et aucune mise à jour ne s'installe |
 | `INKO_MARIADB_DIR` | dossier de MariaDB embarquée, s'il n'est pas à l'emplacement livré |
 | `INKO_DB_FALLBACK` | posée par le serveur lui-même quand il bascule sur la base embarquée ; à ne pas définir |
 

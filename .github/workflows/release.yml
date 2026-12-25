@@ -83,6 +83,9 @@ jobs:
           $setup = Get-ChildItem "desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
           Copy-Item $setup.FullName "Inko-Setup.exe"
           "Asset: $($setup.Name)"
+          # PLT-09 : le même contenu, à copier sur une clé USB.
+          node scripts/release/faire-portable.js $setup.FullName "Inko-Portable.zip"
+          if ($LASTEXITCODE) { exit 1 }
 
       # Audit SEC-03 : la mise à jour intégrée lançait l'installeur après un seul
       # contrôle — « le fichier pèse plus d'1 Mo ». Elle vérifie désormais une
@@ -93,7 +96,7 @@ jobs:
         shell: pwsh
         run: |
           $files = @(Get-ChildItem "desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe") +
-                   @(Get-ChildItem "Inko-Setup.exe")
+                   @(Get-ChildItem "Inko-Setup.exe", "Inko-Portable.zip")
           $lines = foreach ($f in $files) {
             "$((Get-FileHash $f.FullName -Algorithm SHA256).Hash.ToLower())  $($f.Name)"
           }
@@ -119,6 +122,7 @@ jobs:
           subject-path: |
             desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe
             Inko-Setup.exe
+            Inko-Portable.zip
 
       - name: Upload installers to the release
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
@@ -128,6 +132,7 @@ jobs:
           files: |
             desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe
             Inko-Setup.exe
+            Inko-Portable.zip
             SHA256SUMS
 
   # ── Image Docker versionnée (docs/guides/exploitation.md) ─────────
