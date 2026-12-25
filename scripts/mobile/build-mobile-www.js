@@ -456,7 +456,7 @@ function injecterHub(dir) {
     const fond = ['compat', 'storage', 'veille-retour', 'cheerio-navigateur', 'extensions-navigateur', 'sources-embarquees', 'nouveautes-regles', 'canaux-regles', 'canaux-seul', 'veille-seule', 'veille-fond'];
     fs.mkdirSync(path.join(dir, 'fond'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'fond', 'veille.html'), `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><title>Inko</title>
-<script>window.INKO_FOND_SEUL = true;</script>
+<script>window.INKO_FOND_SEUL = true; window.onerror = function (m) { InkoPont.fini(JSON.stringify({ erreur: String(m), annonces: [] })); };</script>
 ${fond.map((n) => `<script src="assets/js/${n}.js"${n === 'sources-embarquees' ? ` data-extensions="${embarquees.join(',')}"` : ''}></script>`).join('\n')}
 </head><body></body></html>\n`);
 }
