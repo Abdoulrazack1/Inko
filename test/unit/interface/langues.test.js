@@ -122,3 +122,19 @@ test('la liste des langues se remplit et change la page', async () => {
     assert.strictEqual(w.document.getElementById('a').textContent, 'Inicio');
     assert.strictEqual(w.localStorage.getItem('inko_lang'), 'es');
 });
+
+test('les dates sont dans la langue choisie, même avant que le dictionnaire soit lu', () => {
+    for (const [code, mois] of [['es', 'diciembre'], ['de', 'Dezember'], ['it', 'dicembre'], ['pt', 'dezembro'], ['en', 'December'], ['fr', 'décembre']]) {
+        const w = page('<p></p>', FICHIERS);
+        w.MH.lang = code;
+        assert.match(new Date(2026, 11, 25).toLocaleDateString(w.MH.locale(), { month: 'long' }), new RegExp(mois));
+    }
+});
+
+test('un morceau qui commence par « · » se traduit, un nom entre guillemets reste', async () => {
+    const f = { 'en.json': { keys: {}, strings: { 'à jour': 'up to date', Note: 'Rating' }, patterns: [['^Retirer « (.+) »$', 'Remove “$1”']] }, 'de.json': { langue: { nom: 'Deutsch', locale: 'de-DE', et: ' und ' }, keys: {}, strings: { 'à jour': 'aktuell', Note: 'Bewertung' }, patterns: [['^Retirer « (.+) »$', '„$1“ entfernen']] } };
+    const w = page('<p id="a"><b>2</b> · à jour</p><p id="b">Retirer « Note »</p>', f);
+    await w.MH.loadI18n('de');
+    assert.strictEqual(w.document.getElementById('a').textContent, '2 · aktuell');
+    assert.strictEqual(w.document.getElementById('b').textContent, '„Note“ entfernen');
+});

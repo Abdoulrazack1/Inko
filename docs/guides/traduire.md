@@ -1,12 +1,12 @@
 # Traduire Inko
 
-Inko est écrit en français. L'anglais est complet. L'espagnol, le portugais,
-l'allemand et l'italien sont commencés, à un texte sur huit environ. Une langue
-est proposée dans l'app à partir de 90 % ; ce qui lui manque s'affiche alors en
-anglais. Aucune connaissance du code n'est demandée
-pour les compléter.
+Inko est écrit en français. L'anglais, l'espagnol, le portugais, l'allemand et
+l'italien sont complets. Ces quatre derniers n'ont pas encore été relus par des
+personnes dont c'est la langue : une correction est toujours bienvenue. Une
+langue est proposée dans l'app à partir de 90 % ; ce qui lui manque s'affiche
+alors en anglais. Aucune connaissance du code n'est demandée.
 
-## Compléter une langue
+## Compléter ou corriger une langue
 
 Chaque langue est un seul fichier : `web/assets/i18n/es.json` pour l'espagnol,
 `pt.json`, `de.json`, `it.json`. Il contient :
@@ -31,7 +31,9 @@ qu'Inko cherche à l'écran.
 Dans `patterns`, `$1` et `$2` sont les trous : « `Page $1 of $2` » devient
 « `Página $1 de $2` ». Ils peuvent changer de place, mais il en faut autant.
 « `(s)` » après un mot s'accorde tout seul avec le nombre qui précède :
-« `$1 capítulo(s)` » donne « 1 capítulo » et « 3 capítulos ».
+« `$1 capítulo(s)` » donne « 1 capítulo » et « 3 capítulos ». L'allemand a aussi
+« `(n)` », « `(en)` », « `(e)` » et « `(se)` ». Quand le mot change autrement, écris
+les deux formes : « `$1 {capitolo letto|capitoli letti}` ».
 
 Quand c'est fait :
 

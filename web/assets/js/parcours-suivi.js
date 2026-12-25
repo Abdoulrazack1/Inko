@@ -24,7 +24,7 @@
 
     const memoire = () => window.UserData.getParcours();
     /** Dans la langue de l'interface, sans passer par le dictionnaire. */
-    const dans = (o, champ) => (MH.lang === 'en' && o[champ + '_en']) || o[champ];
+    const dans = (o, champ) => (MH.lang !== 'fr' && (o[`${champ}_${MH.lang}`] || o[champ + '_en'])) || o[champ];
 
     /**
      * Un parcours et la bibliothèque, réunis.

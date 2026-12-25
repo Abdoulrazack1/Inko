@@ -23,7 +23,17 @@ const lire = (nom) => JSON.parse(fs.readFileSync(path.join(DOSSIER, nom), 'utf8'
 const ecrire = (nom, v) => fs.writeFileSync(path.join(DOSSIER, nom), JSON.stringify(v, null, 2) + '\n');
 const codes = () => fs.readdirSync(DOSSIER).filter((f) => /^[a-z]{2}\.json$/.test(f) && f !== 'en.json').map((f) => f.slice(0, 2)).sort();
 
-const trous = (t) => [...new Set(t.match(/\$\d/g) || [])].sort().join();
+const trous = (t, sauf) => [...new Set(t.match(/\$\d/g) || [])].filter((x) => !sauf?.has(x)).sort().join();
+// Un trou « (s?) » ne porte que le pluriel français : une langue peut s'en passer.
+function pluriels(motif) {
+    const v = new Set();
+    let n = 0;
+    for (let i = 0; i < motif.length; i++) {
+        if (motif[i] === '\\') i++;
+        else if (motif[i] === '(' && motif[i + 1] !== '?') { n++; if (motif.startsWith('(s?)', i)) v.add(`$${n}`); }
+    }
+    return v;
+}
 const bords = (t) => `${/^\s/.test(t)}${/\s$/.test(t)}`;
 
 /** Les défauts d'une langue : une liste de phrases, vide quand tout va bien. */
@@ -36,6 +46,7 @@ function defauts(l, en) {
     const texte = (cle, v, modele) => {
         if (typeof v !== 'string' || !v.trim()) return d.push(`vide : ${cle}`);
         if (/<[a-z/]/i.test(v)) d.push(`une balise : ${cle}`);
+        if (/[{}|]/.test(v.replace(/\{[^{}|]+\|[^{}|]+\}/g, '')) && !/[{}|]/.test(modele)) d.push(`accolade mal fermée : ${cle}`);
         if (bords(v) !== bords(modele)) d.push(`espace en trop ou en moins au bord : ${cle}`);
         return null;
     };
@@ -50,7 +61,7 @@ function defauts(l, en) {
         vus.add(m);
         if (!motifs.has(m)) { d.push(`motif disparu de l’app : ${m}`); continue; }
         texte(m, v, motifs.get(m));
-        if (typeof v === 'string' && trous(v) !== trous(motifs.get(m))) d.push(`trous différents (${trous(motifs.get(m))}) : ${m}`);
+        if (typeof v === 'string' && trous(v, pluriels(m)) !== trous(motifs.get(m), pluriels(m))) d.push(`trous différents (${trous(motifs.get(m))}) : ${m}`);
     }
     return d;
 }
