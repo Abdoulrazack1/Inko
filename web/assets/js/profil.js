@@ -571,8 +571,7 @@
             const step = Math.max(1, Math.ceil(favs.length / SAMPLE));
             const sample = favs.filter((_, i) => i % step === 0).slice(0, SAMPLE);
             const byId = await loadMangasMap(sample.map(f => f.id || f.mangaId), { full: true });
-            const mangas = [...byId.values()];
-            const counts = {};
+            const mangas = [...byId.values()], counts = {};
             // Les sources nomment les genres en anglais : même table que le catalogue.
             await MH.charger('assets/js/genres.js');
             mangas.filter(Boolean).forEach(m => new Set((m.tags || []).slice(0, 6).map(window.MHGenres.nom)).forEach(t => {
