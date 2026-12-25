@@ -292,7 +292,7 @@
    la même hauteur quel que soit le nombre de sources. */
 /* Toujours UNE rangée : à neuf sources, la dernière puce passait à la ligne ou
    non selon la police chargée, et toute la page suivait. Les noms restent
-   entiers et la barre défile ; ses flèches et ses bords viennent de coquille.css
+   entiers et la barre défile ; ses flèches et ses bords viennent plus bas
    (`.defile-cadre`), sans l'ascenseur de Windows posé sur les puces. */
 .cat-sourcebar {
   display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center;
@@ -394,3 +394,24 @@
 
 #aggMore, #catLoadMore { display: flex; margin: var(--sp-4) auto 0; }
 .filtres-vides { padding: var(--sp-2); color: var(--text2); font-size: var(--t-s); }
+
+/* ── Une rangée qui défile (defile.js) ────────────────────────
+   Pas d'ascenseur : celui de Windows recouvrait les puces. Un bord fondu et
+   une flèche disent qu'il y a une suite ; au doigt, le bord suffit. */
+.defile-cadre { position: relative; min-width: 0; }
+.defile-cadre > :first-child { scrollbar-width: none; }
+.defile-cadre > :first-child::-webkit-scrollbar { display: none; }
+.defile-cadre { --fondu-avant: 0px; --fondu-apres: 0px; }
+.defile-cadre.a-avant { --fondu-avant: 56px; }
+.defile-cadre.a-apres { --fondu-apres: 56px; }
+.defile-cadre:is(.a-avant, .a-apres) > :first-child {
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgb(var(--ombre)) var(--fondu-avant), rgb(var(--ombre)) calc(100% - var(--fondu-apres)), transparent);
+  mask-image: linear-gradient(90deg, transparent, rgb(var(--ombre)) var(--fondu-avant), rgb(var(--ombre)) calc(100% - var(--fondu-apres)), transparent);
+}
+.defile-fleche { position: absolute; z-index: 1; top: 50%; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin-top: calc(-1 * var(--sp-4)); padding: 0; border: 1px solid var(--bouton-trait); border-radius: 50%; background: var(--bouton); color: var(--text); box-shadow: var(--e-pose); cursor: pointer; }
+.defile-fleche:hover { border-color: var(--text); }
+.defile-fleche--avant { left: 0; }
+.defile-fleche--avant svg { transform: rotate(90deg); }
+.defile-fleche--apres { right: 0; }
+.defile-fleche--apres svg { transform: rotate(-90deg); }
+@media (hover: hover) { .defile-cadre.a-avant > .defile-fleche--avant, .defile-cadre.a-apres > .defile-fleche--apres { display: flex; } }

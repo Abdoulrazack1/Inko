@@ -5873,6 +5873,8 @@
       ["^Visite mise en pause : elle reprendra à l’étape (\\d+)$", "Tour paused: it will resume at step $1"],
       ["^Seulement (.+)$", "Only $1"],
       ["^Populaires sur (.+)$", "Popular on $1"],
+      ["^Populaire sur (.+)$", "Popular on $1"],
+      ["^Voir la fiche de (.+)$", "View details of $1"],
       ["^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) »$", "$1 work(s) for “$2”"],
       ["^(\\d[\\d\\s.,]*) autres sources$", "$1 other sources"],
       ["^relu (.+)$", "read again $1"],

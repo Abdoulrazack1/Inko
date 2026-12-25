@@ -13,7 +13,7 @@
 
     /**
      * @param {HTMLElement} bloc une `.affiche` qui contient `.eventail`
-     * @param {{ cover?: string, coverThumb?: string, id?: string, mangaId?: string, href?: string, title?: string }[]} series une `href` rend la couverture cliquable
+     * @param {{ cover?: string, coverThumb?: string, id?: string, mangaId?: string, href?: string }[]} series une `href` rend la couverture cliquable
      * @param {number} [minimum] en dessous, rien n'est posé
      */
     MH.eventail = function (bloc, series, minimum = 3) {
@@ -32,16 +32,63 @@
         bloc.dataset.eventail = cle;
         const milieu = (lot.length - 1) / 2;
         const img = (s) => MH.brut(MH.cover(s.cover, s.coverThumb, MH.placeholderCover(s.mangaId || s.id)));
-const carte = (s, i) => {
+        const carte = (s, i) => {
             const rang = i - milieu, plan = lot.length - Math.abs(rang);
             const image = MH.html`<img src="${img(s)}" alt="" data-repli="cacher">`;
             // Le bloc est caché aux lecteurs d'écran : le même geste existe à côté, en toutes lettres.
-            return s.href ? MH.html`<a class="ev-carte" href="${s.href}" title="${s.title || ''}" tabindex="-1" style="--ev-rang:${rang};--ev-plan:${plan}">${image}</a>` : MH.html`<span class="ev-carte" style="--ev-rang:${rang};--ev-plan:${plan}">${image}</span>`;
+            return s.href ? MH.html`<a class="ev-carte" href="${s.href}" data-serie="${s.mangaId || s.id}" tabindex="-1" style="--ev-rang:${rang};--ev-plan:${plan}">${image}</a>` : MH.html`<span class="ev-carte" style="--ev-rang:${rang};--ev-plan:${plan}">${image}</span>`;
         };
         bloc.querySelector('.eventail').innerHTML = MH.html`${lot.map(carte)}`.toString();
         bloc.querySelector(':scope > .decor')?.remove();
         bloc.insertAdjacentHTML('afterbegin', MH.html`<span class="decor" aria-hidden="true"><img src="${img(lot[milieu])}" alt="" data-repli="cacher"></span>`.toString());
         window.MHCouleur?.teinter(bloc, bloc.querySelectorAll('.ev-carte img')[milieu]);
         return true;
+    };
+
+    /**
+     * Le bloc suit la carte survolée : elle passe devant, et donne son décor et
+     * sa teinte ; `dire` écrit le reste. Au doigt, un appui montre, le suivant ouvre.
+     * @param {HTMLElement} bloc
+     * @param {(id: string | null) => boolean} dire null : retour à la carte du milieu ; faux : rien à dire de cette carte
+     */
+    MH.eventailSuivre = function (bloc, dire) {
+        const main = bloc.querySelector('.eventail');
+        const cartes = () => /** @type {HTMLElement[]} */ ([...main.querySelectorAll('.ev-carte')]);
+        /** @type {HTMLElement | null} */
+        let montree = null;
+        /** @type {any} */
+        let attente, retour;
+        const montrer = (carte) => {
+            clearTimeout(attente); clearTimeout(retour);
+            const liste = cartes(), milieu = liste[(liste.length - 1) / 2];
+            const cible = carte || milieu;
+            if (!cible || cible === (montree?.isConnected ? montree : milieu)) return;
+            if (!dire(cible === milieu ? null : cible.dataset.serie)) return;
+            montree = cible;
+            liste.forEach((c) => c.classList.toggle('devant', c === cible && c !== milieu));
+            main.classList.toggle('suit', cible !== milieu);
+            const image = cible.querySelector('img'), decor = bloc.querySelector(':scope > .decor > img');
+            if (decor && image) decor.replaceWith(image.cloneNode());   // une copie : l'image déjà là, sans la redemander
+            window.MHCouleur?.teinter(bloc, image);
+        };
+        // Un court délai : en allant vers les boutons, la souris traverse d'autres cartes.
+        main.addEventListener('pointerover', (ev) => {
+            const carte = ev.target.closest('.ev-carte');
+            if (ev.pointerType !== 'mouse' || !carte) return;
+            clearTimeout(attente);
+            attente = setTimeout(() => montrer(carte), 110);
+        });
+        main.addEventListener('pointerleave', () => clearTimeout(attente));
+        bloc.addEventListener('pointerleave', (ev) => { if (ev.pointerType === 'mouse') { clearTimeout(attente); retour = setTimeout(() => montrer(null), 400); } });
+        bloc.addEventListener('pointerenter', () => clearTimeout(retour));
+        let doigt = false;
+        main.addEventListener('pointerdown', (ev) => { doigt = ev.pointerType !== 'mouse'; });
+        main.addEventListener('click', (ev) => {
+            const carte = ev.target.closest('.ev-carte'), liste = cartes();
+            const devant = montree?.isConnected ? montree : liste[(liste.length - 1) / 2];
+            if (!doigt || !carte || carte === devant) return;
+            ev.preventDefault();
+            montrer(carte);
+        });
     };
 })();

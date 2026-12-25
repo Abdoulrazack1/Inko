@@ -7,6 +7,8 @@ test.use({ serviceWorkers: 'block', viewport: { width: 1280, height: 800 } });
 const IMG = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="300"><rect width="200" height="300" fill="#2e5b60"/><circle cx="100" cy="80" r="40" fill="#fff"/></svg>')}`;
 
 const boite = (l) => l.boundingBox();
+/** L'éventail s'ouvre : on vise une carte une fois en place. */
+const ouvert = (page) => page.locator('.rep-une .eventail').evaluate((l) => Promise.all(l.getAnimations({ subtree: true }).map((a) => a.finished)));
 async function reprises(page, noms, sansImage = -1) {
     await passerPremierLancement(page, { consentement: true });
     const progres = Object.fromEntries(noms.map((_, i) => ['ab' + i, { chapterId: 'c' + i, chapter: String(i + 1), page: 4, totalPages: 20, source: 'mangadex', updatedAt: new Date(Date.now() - i * 36e5).toISOString() }]));
@@ -136,4 +138,53 @@ test('une seule lecture : la source, puis des œuvres anciennes, complètent l�
     const cartes = page.locator('.rep-une .ev-carte');
     await expect(cartes).toHaveCount(5);
     await expect(cartes.nth(2)).toHaveAttribute('href', /ab0/);
+});
+
+test('survoler une carte de l’éventail : le texte et les boutons parlent d’elle, puis reviennent', async ({ page }) => {
+    await reprises(page, ['Premier', 'Deuxième', 'Troisième']);
+    await page.route(/\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: [...['Premier', 'Deuxième', 'Troisième'].map((title, i) => ({ mangaId: 'ab' + i, title, source: 'mangadex', status: 'reading', cover: IMG })),
+        { mangaId: 'neuve', title: 'Jamais ouverte', author: 'Une autrice', source: 'mangadex', status: 'planned', cover: IMG }, { mangaId: 'neuve2', title: 'Autre', source: 'mangadex', status: 'planned', cover: IMG }] }));
+    await page.goto('/accueil.html');
+    const une = page.locator('.rep-une'), titre = une.locator('.rep-titre'), cartes = une.locator('.ev-carte');
+    await expect(cartes).toHaveCount(5);
+    await expect(titre).toHaveText('Premier');
+    await ouvert(page);
+    const haut = (await boite(une)).height;
+    const bord = async (i) => { const b = await boite(cartes.nth(i)); return [b.x + (i < 2 ? 20 : b.width - 70), b.y + b.height * .3]; };
+    // Une autre lecture : elle se reprend.
+    await page.mouse.move(...await bord(1));
+    await expect(titre).toHaveText('Deuxième');
+    await expect(une.locator('.rep-lire')).toHaveAttribute('href', /ab1/);
+    await expect(cartes.nth(1)).toHaveClass(/devant/);
+    // La souris va jusqu'au bouton sans que la carte change en route.
+    const lire = await boite(une.locator('.rep-lire'));
+    await page.mouse.move(lire.x + 20, lire.y + 20, { steps: 4 });
+    await page.waitForTimeout(300);
+    await expect(titre).toHaveText('Deuxième');
+    // Une série jamais ouverte : sa fiche.
+    await page.mouse.move(...await bord(4));
+    await expect(titre).toHaveText('Autre');
+    await expect(une.locator('.rep-lire')).toHaveText('Voir la fiche');
+    expect((await boite(une)).height).toBe(haut);
+    // Hors du bloc : retour à la lecture en cours.
+    await page.mouse.move(5, 5);
+    await expect(titre).toHaveText('Premier');
+    await expect(une.getByRole('button', { name: 'Autres actions pour « Premier »' })).toBeVisible();
+});
+
+test.describe('au doigt', () => {
+    test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    test('un appui montre la série, le suivant l’ouvre', async ({ page }) => {
+        await reprises(page, ['Premier', 'Deuxième', 'Troisième']);
+        await page.goto('/accueil.html');
+        const cartes = page.locator('.rep-une .ev-carte');
+        await expect(cartes).toHaveCount(3);
+        await ouvert(page);
+        const toucher = async () => { const b = await boite(cartes.nth(0)); await page.touchscreen.tap(b.x + 14, b.y + b.height * .4); };
+        await toucher();
+        await expect(page.locator('.rep-une .rep-titre')).toHaveText('Deuxième');
+        await expect(page).toHaveURL(/accueil/);
+        await toucher();
+        await expect(page).toHaveURL(/ab1/);
+    });
 });
