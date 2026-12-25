@@ -531,3 +531,4 @@ html[data-theme="contrast"] .set-som-groupe svg, html[data-encre] .set-som-group
 .moteur-form { display: grid; gap: var(--sp-4); }
 .moteur-form label { display: grid; gap: var(--sp-1); color: var(--text2); font-size: var(--t-s); }
 .moteur-form pre { margin: 0; padding: var(--sp-3); overflow-x: auto; border-radius: var(--r-controle); background: var(--bg3); font-size: var(--t-xs); line-height: 1.5; }
+#btnSauvegarder { margin: var(--sp-2) 0 var(--sp-3); }

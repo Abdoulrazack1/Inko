@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-278f36';
+const CACHE_VERSION = 'inko-2.9.0-6e5d94';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -335,6 +335,7 @@ const STATIC_ASSETS = [
     '/assets/js/sante.js',
     '/assets/js/sauvegarde-chiffree.js',
     '/assets/js/sauvegarde-distante.js',
+    '/assets/js/sauvegardes-seules.js',
     '/assets/js/selection-souris.js',
     '/assets/js/serie-carnet.js',
     '/assets/js/serie-chapitres.js',

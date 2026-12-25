@@ -100,6 +100,7 @@ interface Window {
     InkoTour?: any;
     InkoConditions?: any;
     InkoMigrationSeul?: any;
+    InkoSauvegardesSeules?: any;
     InkoAnilistSeul?: any;
     InkoImportAdresse?: any;
     InkoCopie?: any;

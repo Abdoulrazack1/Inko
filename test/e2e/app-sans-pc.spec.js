@@ -652,3 +652,35 @@ test('sans PC, un livre importé reprend à la page lue sur une liseuse KOReader
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('koRecu') || '{}').progress), { timeout: 10000 }).toBe('/body/DocFragment[3]/body');
     await ctx.close();
 });
+
+test('la bibliothèque du téléphone se sauvegarde seule, et revient à un jour précis', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(`${base}/aide.html`);
+    const suivre = (mangaId, title) => page.evaluate((f) => window.API.me.addFavorite(f.mangaId, f), { mangaId, title, source: 'wikisource' });
+    await suivre('11', 'Candide');
+    // Une copie par jour, d'elle-même ; la page d'après n'en refait pas une.
+    await page.evaluate(() => localStorage.removeItem('inko_sauvegarde_quand'));
+    await page.reload();
+    const noms = () => page.evaluate(async () => (await window.API.me.backups()).items.map((x) => x.avant || 'jour'));
+    await expect.poll(noms, { timeout: 15000 }).toEqual(['jour']);
+
+    await suivre('12', 'Zadig');
+    await page.evaluate(() => window.API.me.removeFavorite('11'));
+    await page.goto(`${base}/parametres.html#backupCard`);
+    const carte = page.locator('#backupCard');
+    await expect(carte).toContainText('Une copie par jour, gardée sur cet appareil.');
+    await expect(carte.getByRole('button', { name: 'Vérifier' })).toHaveCount(0);
+    await carte.getByRole('button', { name: 'Revenir à ce jour' }).click();
+    const fenetre = page.getByRole('dialog').filter({ hasText: 'Revenir à ta bibliothèque' });
+    await expect(fenetre).toContainText('« Candide »');
+    await expect(fenetre).toContainText('« Zadig »');
+    if (process.env.INKO_CAPTURE) await page.screenshot({ path: `${process.env.INKO_CAPTURE}-sauvegardes.png` });
+    await fenetre.getByRole('button', { name: 'Revenir à ce jour' }).click();
+    await expect.poll(() => page.evaluate(async () => (await window.API.me.favorites()).map((f) => f.title))).toEqual(['Candide']);
+    // Ce qu'on vient de quitter se retrouve aussi.
+    await expect.poll(noms).toEqual(['retour', 'jour']);
+    await page.getByRole('button', { name: 'Sauvegarder maintenant' }).click();
+    await expect.poll(noms).toEqual(['jour', 'retour', 'jour']);
+    if (process.env.INKO_CAPTURE) await carte.screenshot({ path: `${process.env.INKO_CAPTURE}-carte.png` });
+    await ctx.close();
+});

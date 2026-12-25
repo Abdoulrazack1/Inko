@@ -240,7 +240,7 @@ test('un stockage refusé ne fait pas tomber l’application', () => {
 
 test('ce qui n’est pas du ressort local est refusé, pas inventé', () => {
     const M = charger();
-    assert.equal(M.repondre('GET', '/me/backups'), M.ABSENT);
+    assert.equal(M.repondre('GET', '/me/jetons'), M.ABSENT);
     assert.equal(M.repondre('GET', '/mangas/search'), M.ABSENT, 'les sources ne passent pas par ici');
 });
 
