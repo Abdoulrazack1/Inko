@@ -76,6 +76,9 @@
         $('pfDemander').checked = API.profils.local().demander !== false;
     }
 
+    /** Le code et les limites d'un enfant : chargés quand on y touche. */
+    const parental = () => MH.charger('assets/js/parental.js');
+
     async function charger({ garderErreur = false } = {}) {
         if (!garderErreur) erreur(null);
         const panne = $('pfPanne');
@@ -107,7 +110,8 @@
             try { await API.profils.choisir(id, code); entrer(); return; }
             catch (e) {
                 // CPT-11 : sortir d'un profil enfant demande son code.
-                if (e && e.data && e.data.code === 'CODE_PARENTAL' && MH.parental) {
+                if (e && e.data && e.data.code === 'CODE_PARENTAL') {
+                    await parental();
                     const actuel = profils.find((x) => x.actuel && x.enfant);
                     code = await MH.parental.demanderCode(actuel ? actuel.username : '',
                         code ? 'Code incorrect. Réessaie.' : (actuel ? '' : 'Un profil enfant a été ouvert sur cet appareil : son code est demandé.'));
@@ -135,7 +139,8 @@
             else {
                 try { await API.profils.oublier(id); }
                 catch (e) {
-                    if (!(e && e.data && e.data.code === 'CODE_PARENTAL' && MH.parental)) throw e;
+                    if (!(e && e.data && e.data.code === 'CODE_PARENTAL')) throw e;
+                    await parental();
                     const code = await MH.parental.demanderCode('', 'Un profil enfant est ouvert : son code est demandé pour retirer un profil.');
                     if (!code) return;
                     await API.profils.oublier(id, code);
@@ -146,8 +151,9 @@
         await charger();
     }
 
-    const limiter = (id) => {
+    const limiter = async (id) => {
         const p = profils.find((x) => x.id === id);
+        await parental();
         return MH.parental.regler({ id, nom: p.username, apres: () => charger() });
     };
 
