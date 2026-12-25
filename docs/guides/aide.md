@@ -862,6 +862,39 @@ par l'adresse publique de ton serveur. Qui connaît une adresse peut lire ces
 deux flux, rien d'autre ; **Couper les adresses** les rend inutilisables
 aussitôt.
 
+## Relier mon serveur Suwayomi, Komga ou Kavita
+<!-- thème : Services et autres applications -->
+
+Les œuvres de ton serveur rejoignent le catalogue d'Inko, avec le suivi et les
+téléchargements. Rien n'est changé sur ton serveur.
+
+1. Ouvre ton serveur dans un navigateur et copie son adresse. D'habitude :
+   Suwayomi `http://192.168.1.20:4567`, Komga `http://192.168.1.20:25600`,
+   Kavita `http://192.168.1.20:5000`. Le nombre du début est l'adresse de
+   l'ordinateur où il tourne : `localhost` ne marche que si c'est aussi celui
+   d'Inko.
+2. Dans Inko, ouvre **Sources**, descends jusqu'à **Mes serveurs**, puis
+   **Connecter un serveur**.
+3. Choisis le serveur et colle son adresse.
+   - **Suwayomi** : l'identifiant et le mot de passe restent vides, sauf si tu
+     en as mis un dans ses réglages.
+   - **Komga** et **Kavita** : colle une clé d'API. Elle se crée depuis ton
+     compte, dans Komga comme dans Kavita.
+   - **Livres (OPDS)** : Calibre-Web, COPS et les autres. L'adresse finit
+     souvent par `/opds`.
+4. Avec Suwayomi, coche ensuite les sources à montrer. Sa bibliothèque est
+   toujours ajoutée.
+
+**Suwayomi n'a aucune source ?** Elles s'installent dans Suwayomi, pas dans Inko :
+ajoute un dépôt d'extensions dans ses réglages, installe les extensions voulues,
+puis reviens ici et touche **Modifier** pour les cocher.
+
+**« Connecter » échoue ?** Vérifie que l'adresse s'ouvre depuis l'ordinateur où
+tourne Inko, que les deux sont sur le même réseau et que son pare-feu laisse
+passer ce port.
+
+Tous les comptes de ton hub verront ces œuvres.
+
 ## Garder la même bibliothèque sur deux hubs
 <!-- thème : Services et autres applications -->
 

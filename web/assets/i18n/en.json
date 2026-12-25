@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Mode d’emploi": "How it works",
     "Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces copies.": "The files you imported (EPUB, CBZ, PDF) are not in these copies.",
     "Une copie par jour, gardée sur cet appareil. Désinstaller Inko les efface : exporte ta bibliothèque pour la garder ailleurs.": "One copy a day, kept on this device. Uninstalling Inko deletes them: export your library to keep it somewhere else.",
     "Sauvegarde refusée par l’appareil.": "The device refused the backup.",
