@@ -12,25 +12,50 @@
     'use strict';
 
     const LKEY = 'inko_userdata_v1';
+    const LDU = 'inko_userdata_du';   // ce que le compte n'a pas encore reçu
+    // Neufs à chaque fois : partagés, un ajout à la file modifiait aussi la valeur par défaut.
     const DEFAULTS = { notes: {}, pins: [], goal: {}, searchHistory: [], bookmarks: [], file: [] };
+    const defauts = () => JSON.parse(JSON.stringify(DEFAULTS));
 
     let data = load();
     let pulled = false;
     let saveTimer = null;
 
     function load() {
-        try { return Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem(LKEY)) || {}); }
-        catch (e) { return Object.assign({}, DEFAULTS); }
+        try { return Object.assign(defauts(), JSON.parse(localStorage.getItem(LKEY)) || {}); }
+        catch (e) { return defauts(); }
     }
     function persistLocal() { try { localStorage.setItem(LKEY, JSON.stringify(data)); } catch (e) { window.MH?.err?.('userdata.js', e); } }
 
+    // Quitter la page dans les 700 ms qui suivent un geste coupait l'envoi, et la
+    // page suivante reprenait la copie du compte : la série mise de côté
+    // disparaissait. On note donc quelles clés restent à envoyer.
+    // Pour ce compte seulement : la file de l'un ne part pas chez l'autre.
+    const qui = () => String(window.API?.user?.id ?? '');
+    function du() {
+        try { const d = JSON.parse(localStorage.getItem(LDU)); return d && d.qui === qui() ? d.cles : []; }
+        catch (e) { return []; }
+    }
+    function noterDu(cles) {
+        try { if (cles.length) localStorage.setItem(LDU, JSON.stringify({ qui: qui(), cles })); else localStorage.removeItem(LDU); }
+        catch (e) { window.MH?.err?.('userdata.js', e); }
+    }
+    async function pousser() {
+        const envoi = JSON.stringify(data);
+        await API.me.saveSettings({ userdata: data });
+        // Un geste fait pendant l'envoi reste dû.
+        if (JSON.stringify(data) === envoi) noterDu([]);
+    }
+
     function scheduleSync() {
+        const avant = load();
+        noterDu([...new Set([...du(), ...Object.keys(data).filter((k) => k !== 'bookmarks' && JSON.stringify(data[k]) !== JSON.stringify(avant[k]))])]);
         persistLocal();
         if (!window.API?.isLoggedIn?.()) return;
         clearTimeout(saveTimer);
         saveTimer = setTimeout(async () => {
             saveTimer = null;
-            try { await API.me.saveSettings({ userdata: data }); } catch (e) { window.MH?.err?.('userdata.js', e); }
+            try { await pousser(); } catch (e) { window.MH?.err?.('userdata.js', e); }
         }, 700);
     }
 
@@ -39,7 +64,7 @@
         if (!saveTimer || !window.API?.isLoggedIn?.()) return;
         clearTimeout(saveTimer);
         saveTimer = null;
-        await API.me.saveSettings({ userdata: data });
+        await pousser();
     }
 
     // Envoi d'un signet, sans bloquer l'interface : la pose d'un signet doit
@@ -63,7 +88,7 @@
                     // avec un blob qui, après migration, ne les contient plus.
                     const { bookmarks: _ignore, ...reste } = s.userdata;
                     const local = data;
-                    data = Object.assign({}, DEFAULTS, reste, { bookmarks: data.bookmarks || [] });
+                    data = Object.assign(defauts(), reste, { bookmarks: data.bookmarks || [] });
 
                     // FUSION, et non remplacement.
                     //
@@ -87,7 +112,11 @@
                         if (k === 'bookmarks') continue;
                         if (reste[k] === undefined && v !== undefined) data[k] = v;
                     }
+                    // Un geste que le compte n'a pas reçu l'emporte, et repart.
+                    const enRetard = du();
+                    for (const k of enRetard) if (local[k] !== undefined) data[k] = local[k];
                     persistLocal();
+                    if (enRetard.length) scheduleSync();
                 }
             } catch (e) { /* hors-ligne : on garde le miroir local */ }
             try {
