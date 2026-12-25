@@ -102,6 +102,7 @@ window.MHLecteur.barres = function (L) {
         <div class="toolbar-center">
             <button class="reader-icon-btn" ${!prevChap ? 'disabled' : ''} id="btnPrevChap" title="Chapitre précédent (←)" aria-label="Chapitre précédent">${MH.icon('gauche', 18)}</button>
             <select class="reader-chap-select" id="chapSelect" aria-label="Aller à un chapitre">
+                <button><selectedcontent></selectedcontent></button>
                 ${asc.some(c => c.id === L.currentChap.id) ? '' : `<option value="${MH.esc(L.currentChap.id)}" selected>Chapitre hors de la liste</option>`}
                 ${asc.slice().reverse().map(c =>
                     `<option value="${MH.esc(c.id)}" ${c.id === L.currentChap.id ? 'selected' : ''}>${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(c.chapter)}${c.title ? ' — ' + MH.esc(c.title) : ''}${dateCourte(c)}</option>`

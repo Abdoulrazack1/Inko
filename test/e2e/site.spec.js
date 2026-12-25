@@ -63,6 +63,26 @@ test('la présentation reste lisible par un lecteur d’écran', async ({ browse
     await ctx.close();
 });
 
+test('les onglets de la démonstration ont tous quelque chose à montrer', async ({ browser }) => {
+    const { ctx, page, ennuis } = await ouvrir(browser);
+    await page.goto(base + '/profil.html#tab-history');
+    await expect(page.locator('#historyTimeline')).toContainText('Le Passeur de lune');
+    // Sans PC, personne d'autre ne voit ce profil.
+    await expect(page.getByRole('link', { name: 'Confidentialité' }).and(page.locator('[data-tab]'))).toHaveCount(0);
+    await page.goto(base + '/bibliotheque.html#updates');
+    await expect(page.locator('#updChrono')).toContainText('Sabre de papier');
+    await expect(page.locator('#updList .etat-vide, #updList [data-sorties-vide]')).toHaveCount(0);
+    // Rien de sorti : l'onglet le dit.
+    await page.evaluate(() => { const m = JSON.parse(localStorage.getItem('inko_moi_local')); m.favorites.forEach((f) => { delete f.latestAt; }); localStorage.setItem('inko_moi_local', JSON.stringify(m)); });
+    await page.reload();
+    await expect(page.locator('#updList')).toContainText('Rien de sorti ce mois-ci');
+    // Un guillemet reste collé à son mot.
+    await page.goto(base + '/parametres.html#lecture');
+    await expect.poll(() => page.evaluate(() => /« /.test(document.querySelector('main').textContent))).toBe(false);
+    expect(ennuis).toEqual([]);
+    await ctx.close();
+});
+
 test('dans la démonstration, on lit une planche et une fable, et la bibliothèque suit', async ({ browser }) => {
     const { ctx, page, ennuis } = await ouvrir(browser);
     await page.goto(base + '/serie.html?id=dessin-0&source=demo');

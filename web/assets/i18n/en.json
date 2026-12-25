@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Chapitres ·": "Chapters ·",
+    "Rien de sorti ce mois-ci": "Nothing released this month",
+    "Lance une vérification : les nouveaux chapitres de tes séries se rangent ici, du plus récent au plus ancien.": "Run a check: new chapters from your series are listed here, newest first.",
+    "Ajoute une série à ta bibliothèque : ses nouveaux chapitres apparaîtront ici.": "Add a series to your library: its new chapters will appear here.",
     "Profil de cet appareil": "This device’s profile",
     "Tes propres livres et mangas, prêts à lire. Personne d’autre ne les voit.": "Your own books and manga, ready to read. Nobody else sees them.",
     "Mode d’emploi": "How it works",

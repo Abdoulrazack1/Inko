@@ -124,6 +124,7 @@ body.page-body { padding-top: var(--reader-tb); padding-bottom: 0; }
 }
 
 .reader-chap-select { --champ-bordure: var(--border); height: 32px; max-width: 200px; cursor: pointer; }
+.reader-chap-select selectedcontent { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* la liste dessinée par la page (listes.css) coupait le nom net */
 .reader-chap-select:focus { outline: none; border-color: var(--orange); }
 
 .toolbar-right {

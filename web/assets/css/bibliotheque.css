@@ -461,8 +461,10 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
 .upd-chrono-meta { font-size: var(--t-s); color: var(--text2); white-space: nowrap; }
 @media (max-width: 560px) {
   .upd-chrono-tete .upd-chrono-tranche { flex-basis: 100%; margin-bottom: 0; }
-  .upd-chrono-ligne { grid-template-columns: 32px 1fr; }
-  .upd-chrono-meta { grid-column: 2; white-space: normal; }
+  .upd-chrono-ligne { grid-template-columns: 32px 1fr; row-gap: 0; }
+  .upd-chrono-ligne img { grid-row: 1 / span 2; }
+  .upd-chrono-nom { align-self: end; }
+  .upd-chrono-meta { grid-column: 2; align-self: start; white-space: normal; }
 }
 
 /* Une série qui reprend après une longue pause. */

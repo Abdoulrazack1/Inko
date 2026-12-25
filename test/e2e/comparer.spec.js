@@ -92,7 +92,7 @@ test('« Trouver la plus nette » mesure chaque source et passe la meilleure à 
     await expect(page.locator('#cmpB .cmp-nette')).toBeVisible();
     await expect(page.locator('#cmpA .cmp-nette')).toBeHidden();
     await expect(page.locator('#cmpSourceB option')).toHaveText([/^Encre Bleue, 700 px$/, /^Papier Fin, 1.600 px$/]);
-    await expect(page.getByText(/La plus nette : Papier Fin/)).toBeVisible();
+    await expect(page.getByText(/La plus nette\s:\s*Papier Fin/)).toBeVisible();
 });
 
 test('depuis le lecteur, la mesure part toute seule ; à définition égale, on reste où l’on est', async ({ page }) => {
