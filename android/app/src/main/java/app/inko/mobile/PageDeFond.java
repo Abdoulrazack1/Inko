@@ -130,6 +130,9 @@ final class PageDeFond {
     private final class Fichiers extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest demande) {
+            // La page elle-même, donnée en main par `ouvrir` : les WebView récentes la
+            // demandent aussi ici. Lui répondre 404 affichait « Page non disponible ».
+            if (demande.isForMainFrame() && "data".equals(demande.getUrl().getScheme())) return null;
             String chemin = demande.getUrl().getPath();
             if ("localhost".equals(demande.getUrl().getHost()) && chemin != null && !chemin.contains("..")) {
                 try {
