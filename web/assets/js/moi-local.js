@@ -62,6 +62,7 @@
             datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
             tomes: {},            // mangaId → { source, title, cover, total, tomes[] }  (BIB-17)
             mots: [],             // [{ langue, mot, definition, phrase, etape, du, … }]  (STA-10)
+            ratings: {},          // mangaId → { rating (sur 10), review, updatedAt }
             profil: {},           // { username, avatar, photo } : comment la personne s'appelle ici
             migrations: [],       // changements de source encore annulables (migration-seul.js)
         };
@@ -399,6 +400,22 @@
         return garder({ ...avant, photo: image });
     }
 
+    /** Même contrat que `/ratings/:id` du PC ; seul lecteur ici, il n'y a pas de moyenne à donner. */
+    function noteLocale(s, method, mangaId, c) {
+        const mienne = Object.prototype.hasOwnProperty.call(s.ratings, mangaId) ? s.ratings[mangaId] : null;
+        if (method === 'GET') return { average: null, count: 0, mine: mienne && { rating: mienne.rating, review: mienne.review } };
+        if (method === 'DELETE') s.ratings = sans(s.ratings, mangaId);
+        else if (method === 'PUT') {
+            const n = parseInt(c.rating, 10) * (c.scale === 5 ? 2 : 1);
+            if (!(n >= 1 && n <= 10)) throw new Error('Note entre 1 et 10 requise (demi-étoiles)');
+            // Une note seule ne dit rien de l'avis : on le garde.
+            const review = c.review === undefined ? mienne?.review ?? null : String(c.review || '').slice(0, 20000) || null;
+            s.ratings = avec(s.ratings, mangaId, { rating: n, review, updatedAt: maintenant() });
+        } else return ABSENT;
+        ecrire();
+        return { ok: true };
+    }
+
     function repondre(method, chemin, corps) {
         const s = lire();
         const [p, requete] = String(chemin).split('?');
@@ -442,6 +459,12 @@
 
         // Le nom, l'avatar et la photo. Avec un PC, c'est le compte qui les tient.
         if (!window.INKO_HUB && (p === '/auth/profile' || p === '/me/photo')) return profilLocal(s, method, p, corps || {});
+
+        // Ma note et mon avis. PC joignable : c'est lui, avec la moyenne de ses lecteurs.
+        if (seg[0] === 'ratings' && seg[1]) {
+            if (window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
+            return noteLocale(s, method, decodeURIComponent(seg[1]), corps || {});
+        }
 
         if (seg[0] !== 'me') return ABSENT;
         const quoi = seg[1];
@@ -912,9 +935,8 @@
         case 'journal':
             return method === 'GET' && arg === 'activite' ? activite(s, +q.get('jours')) : ABSENT;
 
-        // Les avis et leur moyenne sont tenus par le PC.
         case 'ratings':
-            return method === 'GET' ? [] : ABSENT;
+            return method === 'GET' ? Object.entries(s.ratings).map(([mangaId, n]) => ({ mangaId, ...n })).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))) : ABSENT;
 
         // FIC-14 : début, fin et relectures d'une série. Même contrat que le PC.
         // BIB-17 : la collection papier. Mêmes règles que le PC : on pose, on

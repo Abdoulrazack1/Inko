@@ -107,7 +107,7 @@
 
     // ── 2. Déménager ──
     // Ce qui se range par série, d'un seul tenant.
-    const PAR_SERIE = ['progress', 'readChapters', 'library', 'tomes', 'datesLecture', 'notifWatch', 'anilistLinks'];
+    const PAR_SERIE = ['progress', 'readChapters', 'library', 'tomes', 'datesLecture', 'notifWatch', 'anilistLinks', 'ratings'];
     const deLaSerie = (id) => (x) => String(x.mangaId) === String(id);
 
     function photo(s, id) {
@@ -173,6 +173,9 @@
             if (A !== B) s.progress = poser(s.progress, A);
         }
         if (garder.has('notes')) for (const n of s.notes) if (String(n.mangaId) === A) { n.mangaId = B; n.source = vers.source; }
+        if (garder.has('notation') && A !== B && s.ratings?.[A]) {
+            s.ratings = poser(poser(s.ratings, B, { ...s.ratings[A], review: s.ratings[A].review || s.ratings[B]?.review || null }), A);
+        }
         let signetsPerdus = 0;
         if (garder.has('signets')) {
             const partis = s.bookmarks.filter(deLaSerie(A)), reste = s.bookmarks.filter((b) => String(b.mangaId) !== A);

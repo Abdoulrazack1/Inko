@@ -2,9 +2,10 @@
 (function () {
     'use strict';
 
+    // Sans PC, on est seul à lire : ni moyenne des membres, ni commentaires.
+    const SEUL = !!window.INKO_AUTONOME && !window.INKO_HUB;
     let manga       = null;
     let chapters    = [];
-    let chapitresLus = false;   // la source a répondu, même par une liste vide
     // FIC-03 : la liste telle que la source la rend ; `chapters` est la
     // même, l'équipe préférée appliquée.
     let chapitresBruts = [];
@@ -258,7 +259,6 @@
             const data = await API.mangas.chapters(manga.id, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
             chapitresBruts = window.MH.equipes.regrouper(data.results || []);
             chapters = appliquerEquipe();
-            chapitresLus = true;
             chapitresRecus = true;
             montrerDebut();
             // Combien de chapitres la source REFERENCE sans les heberger.
@@ -523,7 +523,7 @@
         // Bouton "Lire depuis le début" — attendre le chargement des chapitres
         document.getElementById('btnReadStart')?.addEventListener('click', async () => {
             if (!chapters.length) {
-                MH.toast(chapitresLus ? 'Aucun chapitre lisible ici. « Changer de source… » peut aider.' : 'Chargement des chapitres en cours…');
+                MH.toast(chapitresRecus ? 'Aucun chapitre lisible ici. « Changer de source… » peut aider.' : 'Chargement des chapitres en cours…');
                 return;
             }
             const first = [...chapters].sort((a, b) => a.chapter - b.chapter)[0];
@@ -548,7 +548,7 @@
         }));
         document.getElementById('btnOuEnEtais')?.addEventListener('click', () => ouEnEtaisTu(true));
         document.getElementById('btnNextUnread')?.addEventListener('click', () => {
-            if (!chapters.length) { MH.toast(chapitresLus ? 'Aucun chapitre lisible ici. « Changer de source… » peut aider.' : 'Chargement des chapitres en cours…'); return; }
+            if (!chapters.length) { MH.toast(chapitresRecus ? 'Aucun chapitre lisible ici. « Changer de source… » peut aider.' : 'Chargement des chapitres en cours…'); return; }
             const asc = [...chapters].sort((a, b) => a.chapter - b.chapter);
             const next = asc.find(c => !readChapsSet.has(c.id));
             if (!next) { MH.toast('Tous les chapitres sont lus'); return; }
@@ -1135,6 +1135,7 @@
     function approcherCommentaires() {
         const bloc = document.getElementById('commentsBlock');
         if (!bloc) return;
+        if (SEUL) { bloc.remove(); return; }
         const amener = () => MH.charger('assets/js/serie-commentaires.js').then(() => window.MHCommentaires.monter({
             manga, chapitreParId, lus: readChapsSet,
             get chapitres() { return chapters; }, get progression() { return progress; }, get chapitresRecus() { return chapitresRecus; },
@@ -2022,7 +2023,7 @@
 
         const myReview = data.mine?.review || '';
         body.innerHTML = `
-            <div class="note-moyenne">${avgTxt}</div>
+            ${SEUL ? '' : `<div class="note-moyenne">${avgTxt}</div>`}
             <!-- Audit AMEL-49 : sans point de comparaison, une note personnelle
                  ne dit rien — « 4/5 » ne prend son sens qu'à côté de la
                  moyenne du public. -->

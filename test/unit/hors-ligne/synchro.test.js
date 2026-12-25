@@ -216,6 +216,19 @@ test('un tome ajouté au téléphone part vers le PC (BIB-17)', async () => {
     assert.equal(ML.repondre('GET', '/me/tomes').length, 0);
 });
 
+test('une note donnée loin du PC part vers lui, et celles du PC arrivent (MBM-06)', async () => {
+    const { w, ML, S, pc } = telephone({ donneesLocales: { version: 1, ratings: { a: { rating: 8, review: null, updatedAt: '2026-12-01T10:00:00Z' } } } });
+    w.INKO_HORS_LIGNE = true;
+    ML.repondre('PUT', '/ratings/b', { rating: 6, review: 'Bien.' });
+    w.INKO_HORS_LIGNE = false;
+    const base = w.fetch;
+    w.fetch = async (url, o) => (/\/me\/ratings$/.test(url) ? { ok: true, status: 200, json: async () => [{ mangaId: 'pc-1', rating: 10, review: null, updatedAt: '2026-12-02T10:00:00Z' }] } : base(url, o));
+    await S.synchroniser();
+    const recus = pc.recus.filter((o) => o.chemin.startsWith('/ratings/')).map((o) => [o.chemin, o.corps.rating]);
+    assert.ok(recus.some(([c, n]) => c === '/ratings/a' && n === 8) && recus.some(([c, n]) => c === '/ratings/b' && n === 6), JSON.stringify(recus));
+    assert.deepEqual(Object.keys(ML._etat().ratings), ['pc-1']);
+});
+
 test('au premier appairage, catégories, étiquettes, signets et listes du téléphone partent aussi', async () => {
     const { S, pc } = telephone({ donneesLocales: { version: 1,
         favorites: [{ mangaId: 'a', title: 'A', source: 'mangadex', category: 'Voyage', etiquettes: ['prêté'] }, { mangaId: 'b', title: 'B', source: 'mangadex', category: 'Voyage' }],

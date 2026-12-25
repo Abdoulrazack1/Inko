@@ -269,6 +269,26 @@ test('les notes se cherchent et se filtrent avec les paramètres des pages', () 
     assert.equal(p.total, 2);
 });
 
+test('la note et l’avis se gardent sans PC, avec les règles du PC (MBM-06)', () => {
+    const dom = new JSDOM('', { url: 'http://localhost/', runScripts: 'outside-only' });
+    dom.window.eval(SRC);
+    const M = dom.window.INKO_MOI_LOCAL, r = (m, c, b) => { const x = M.repondre(m, c, b); return x === M.ABSENT ? 'absent' : JSON.parse(JSON.stringify(x)); };
+    assert.deepEqual(r('GET', '/ratings/a%2F1'), { average: null, count: 0, mine: null });
+    r('PUT', '/ratings/a%2F1', { rating: 7, review: 'Très beau.' });
+    r('PUT', '/ratings/a%2F1', { rating: 4, scale: 5 });
+    assert.deepEqual(r('GET', '/ratings/a%2F1').mine, { rating: 8, review: 'Très beau.' }, 'une note seule garde l’avis');
+    r('PUT', '/ratings/b', { rating: 3 });
+    assert.deepEqual(r('GET', '/me/ratings').map((n) => [n.mangaId, n.rating]).sort(), [['a/1', 8], ['b', 3]]);
+    for (const n of [0, 11, 'x', null]) assert.throws(() => M.repondre('PUT', '/ratings/b', { rating: n }), /Note entre 1 et 10/);
+    r('DELETE', '/ratings/b');
+    assert.equal(r('GET', '/ratings/b').mine, null);
+    assert.equal(r('GET', '/ratings/__proto__').mine, null);
+    dom.window.INKO_HUB = 'http://pc:8088';
+    assert.equal(r('GET', '/ratings/a%2F1'), 'absent', 'PC joignable : il donne aussi la moyenne');
+    dom.window.INKO_HORS_LIGNE = true;
+    assert.equal(r('GET', '/ratings/a%2F1').mine.rating, 8);
+});
+
 test('appairé, ce que seul le PC possède vient du PC ; hors ligne, le téléphone répond', () => {
     const dom = new JSDOM('', { url: 'http://localhost/', runScripts: 'outside-only' });
     dom.window.INKO_HUB = 'http://pc:8088';
