@@ -277,7 +277,7 @@ body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-ind
    127 px : la barre du haut, le trait, les commandes et la marge de la carte. */
 @media (max-width: 480px) {
   body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged {
-    min-height: calc(100vh - var(--zone-haut, 0px) - 127px); min-height: calc(100dvh - var(--zone-haut, 0px) - 127px);
+    min-height: calc(100vh - var(--reader-tb, 0px) - 127px); min-height: calc(100dvh - var(--reader-tb, 0px) - 127px);
     max-height: none; height: 0; align-items: safe center;
   }
 }
