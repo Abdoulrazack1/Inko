@@ -20,6 +20,14 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ce disque est chiffré : sans ton mot de passe, personne ne lit ces dossiers, même avec l’ordinateur en main.": "This disk is encrypted: without your password, nobody can read these folders, even with the computer in hand.",
+    "Ce disque est en train d’être chiffré. Laisse l’ordinateur allumé.": "This disk is being encrypted. Leave the computer on.",
+    "Ce disque est chiffré, mais la protection est suspendue. Elle reprend souvent au prochain redémarrage.": "This disk is encrypted, but protection is suspended. It usually resumes at the next restart.",
+    "Ce disque n’est pas chiffré : qui prend l’ordinateur peut lire ta bibliothèque et tes fichiers.": "This disk is not encrypted: whoever takes the computer can read your library and your files.",
+    "Windows sait le chiffrer. Garde sa clé de récupération ailleurs que sur cet ordinateur.": "Windows can encrypt it. Keep its recovery key somewhere other than this computer.",
+    "Sous Linux, ce choix se fait à l’installation du système (LUKS).": "On Linux, this is chosen when the system is installed (LUKS).",
+    "Si l’ordinateur est volé": "If the computer is stolen",
+    "Ouvrir le réglage": "Open the setting",
     "L’ordinateur qui répond n’est pas celui du QR code. Rien n’a été enregistré.": "The computer that answered is not the one from the QR code. Nothing was saved.",
     "Avant": "Before",
     "Après": "After",

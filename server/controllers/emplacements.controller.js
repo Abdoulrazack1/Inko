@@ -13,6 +13,11 @@ async function lire(req, res, next) {
     try { res.json({ dossiers: await disque.emplacements(), ouvrable: devantLEcran(req), seuil: disque.seuil() }); } catch (e) { next(e); }
 }
 
+// CNF-09 : à part, parce que Windows met une seconde à le dire.
+async function chiffrement(req, res, next) {
+    try { res.json({ ...(await require('../lib/chiffrement-disque').etat()), reglable: devantLEcran(req) }); } catch (e) { next(e); }
+}
+
 function ouvrir(req, res, next) {
     try {
         if (!devantLEcran(req)) return res.status(403).json({ error: 'À faire depuis l’ordinateur qui héberge Inko.', code: 'DEPUIS_LE_HUB' });
@@ -21,4 +26,4 @@ function ouvrir(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { lire, ouvrir };
+module.exports = { lire, chiffrement, ouvrir };

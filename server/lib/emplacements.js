@@ -27,7 +27,8 @@ const ouvrable = () => process.platform === 'win32' && !!process.env.APP_VERSION
 
 /** @returns {boolean} faux si ce nom ne désigne aucun dossier présent */
 function ouvrir(cle, lancer = spawn) {
-    const e = lister().find((x) => x.cle === cle);
+    // CNF-09 : le réglage de Windows qui chiffre le disque s'ouvre pareil.
+    const e = cle === 'chiffrement' ? { chemin: 'ms-settings:deviceencryption', existe: true } : lister().find((x) => x.cle === cle);
     if (!e || !e.chemin || !e.existe) return false;
     // Pas de shell : le chemin est un argument, jamais une commande.
     const p = lancer(path.join(process.env.SystemRoot || 'C:\\Windows', 'explorer.exe'), [e.chemin], { detached: true, stdio: 'ignore' });

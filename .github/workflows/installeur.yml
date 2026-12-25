@@ -17,6 +17,8 @@ on:
       - 'scripts/release/faire-portable.js'
       - 'scripts/release/essayer-portable.ps1'
       - 'server/lib/embedded-db.js'
+      - 'server/lib/chiffrement-disque.js'
+      - 'scripts/release/essayer-chiffrement.js'
       - '.github/workflows/installeur.yml'
   workflow_dispatch:
 
@@ -58,6 +60,11 @@ jobs:
           (cd server && npm ci --omit=dev)
           (cd desktop-tauri && npm ci)
           npm ci --ignore-scripts
+
+      # CNF-09 : la question se pose au vrai Windows ; ailleurs, elle est imitée.
+      - name: Le disque est-il chiffré ?
+        shell: bash
+        run: node scripts/release/essayer-chiffrement.js
 
       - name: Construire
         working-directory: desktop-tauri

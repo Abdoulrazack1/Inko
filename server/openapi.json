@@ -316,6 +316,37 @@
         }
       }
     },
+    "/app/emplacements/chiffrement": {
+      "get": {
+        "summary": "Le disque qui porte les données est-il chiffré ?",
+        "x-summary-en": "Is the disk holding the data encrypted?",
+        "operationId": "Emplacements_chiffrement",
+        "tags": [
+          "Hub et version"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/app/emplacements": {
       "get": {
         "summary": "Où Inko range ses fichiers sur cette machine",
