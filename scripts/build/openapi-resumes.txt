@@ -361,6 +361,7 @@ POST /me/a-deux/:code/rejoindre  Entre dans une lecture à deux avec son code  |
 GET /me/a-deux/:code  Attend le prochain changement de page  | Waits for the next page change
 PUT /me/a-deux/:code  Dit à l’autre écran où l’on est  | Tells the other screen where you are
 DELETE /me/a-deux/:code  Quitte la lecture à deux  | Leaves the shared reading
+POST /lire-texte  Le texte d’un morceau de planche, par le moteur du hub  | The text of a piece of a page, through the hub’s engine
 GET /me/synchro  Dit quel hub et quel compte répondent  | Tells which hub and account answer
 GET /me/synchro/photo  Ta bibliothèque entière, pour un autre hub  | Your whole library, for another hub
 POST /me/synchro/appliquer  Écrit ce qu’un autre hub a de plus récent  | Writes what another hub has newer

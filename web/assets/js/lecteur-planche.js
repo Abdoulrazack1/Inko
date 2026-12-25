@@ -149,8 +149,22 @@ window.MHLecteur.planche = function (L) {
             await MH.charger('assets/js/lecteur-reactions.js');
             reactions = reactions || window.MHLecteur.reactions(L);
             await reactions.charger(auBout);
+            demanderMoteur();
             return reactions;
         } catch (e) { MH.err?.('lecteur-planche.js', e); }
+    }
+
+    // ── Lire une bulle (LEC-15) ─────────────────────────────
+    let moteurTexte = null, demande = false;
+    /** Le menu ne propose de lire que si le hub a un moteur pour ça. */
+    async function demanderMoteur() {
+        if (demande || !window.API.moteurs) return;
+        demande = true;
+        try { moteurTexte = (await window.API.moteurs.ouverts()).texte || null; } catch (e) { demande = false; }
+    }
+    async function lireBulle(img) {
+        await MH.charger('assets/js/lecteur-texte.js');
+        await window.MHLecteur.texte(L).lire(img, moteurTexte, octets);
     }
 
     const fermer = () => document.getElementById('menuPlanche')?.remove();
@@ -159,6 +173,7 @@ window.MHLecteur.planche = function (L) {
         const natif = !!window.INKO_NATIF?.dansApp;
         // Une application Android n'a ni téléchargement par lien ni partage web.
         const actions = [
+            !!moteurTexte && ['Lire une bulle', lireBulle],
             !natif && ['Enregistrer l’image', enregistrer],
             !!navigator.canShare && ['Partager l’image', partager],
             !!window.ClipboardItem && !!navigator.clipboard?.write && ['Copier l’image', copier],
