@@ -105,6 +105,15 @@
     "t-3xl": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
     "t-4xl": { "$type": "dimension", "$value": { "value": 56, "unit": "px" } }
   },
+  "plan": {
+    "plan-menu": { "$type": "number", "$value": 9500 },
+    "plan-accueil": { "$type": "number", "$value": 15000 },
+    "plan-feuille": { "$type": "number", "$value": 20000 },
+    "plan-fenetre": { "$type": "number", "$value": 30000 },
+    "plan-message": { "$type": "number", "$value": 40000 },
+    "plan-bulle": { "$type": "number", "$value": 50000 },
+    "plan-verrou": { "$type": "number", "$value": 60000 }
+  },
   "rayon": {
     "r-trait": { "$type": "dimension", "$value": { "value": 3, "unit": "px" } },
     "r-controle": { "$type": "dimension", "$value": { "value": 10, "unit": "px" } },

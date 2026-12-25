@@ -45,7 +45,7 @@
            deux se déclenchent et Chrome recharge la page entière par-dessus —
            on perd position, filtres et saisie en cours. */
         html.mh-ptr-actif, html.mh-ptr-actif body{overscroll-behavior-y:contain}
-        .mh-ptr{position:fixed;left:50%;top:var(--zone-haut);z-index:2147481300;
+        .mh-ptr{position:fixed;left:50%;top:var(--zone-haut);z-index:var(--plan-feuille);
             width:36px;height:36px;margin-left:-18px;
             display:flex;align-items:center;justify-content:center;
             border-radius:50%;

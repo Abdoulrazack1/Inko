@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Plans": "Layers",
+    "Qui passe devant qui, du menu au verrou. Un message reste toujours devant la feuille ou la fenêtre qui l’a provoqué.": "What sits in front of what, from the menu to the lock screen. A message always stays in front of the sheet or window that caused it.",
     "Un livre à la fois sur ta liseuse et dans « Mes fichiers » : chacun reprend là où l’autre s’est arrêté.": "A book that is both on your e-reader and in “My files”: each one picks up where the other stopped.",
     "Avec le même compte de synchronisation que ta liseuse.": "With the same sync account as your e-reader.",
     "Aucun compte": "No account",

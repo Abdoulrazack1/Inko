@@ -23,7 +23,7 @@
 
     function creer() {
         window.MH.poserStyle('mh-bulle-css', `
-        .mh-bulle{position:fixed;top:0;left:0;z-index:2147483000;max-width:min(300px,calc(100vw - 16px));
+        .mh-bulle{position:fixed;top:0;left:0;z-index:var(--plan-bulle);max-width:min(300px,calc(100vw - 16px));
             display:flex;align-items:center;gap:var(--sp-2);padding:6px 10px;margin:0;border:0;
             border-radius:var(--r-controle);background:var(--text);color:var(--bg);
             font:500 var(--t-xs)/1.4 var(--font-body);box-shadow:var(--e-flottant);
