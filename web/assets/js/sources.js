@@ -286,6 +286,7 @@
     }
 
     // ── L'état d'une source ─────────────────────────────────
+    const rienDuTout = (h) => (h.vides > 0 && !h.oks) || h.videsDeSuite >= 2;
     /** `court` : le mot seul, pour la liste. */
     function pastilleSante(h, court = false) {
         if (!h || (!h.oks && !h.fails)) return '';   // jamais appelée : la fiche le dit
@@ -300,7 +301,8 @@
         // la pastille affichait « Operationnelle ». C'est ainsi que novelbin
         // est restée verte ici pendant que le job hebdomadaire la déclarait
         // morte depuis quatre semaines.
-        const muette = !casse && !fragile && h.vides > 0 && !h.oks;
+        // Un vide compte aussi comme un appel réussi : deux listes vides de suite suffisent.
+        const muette = !casse && !fragile && rienDuTout(h);
         const genre = casse ? 'ko' : (fragile || muette) ? 'moyen' : 'bon';
         const mot = casse ? 'Ne répond plus'
             : muette ? 'Répond, mais ne renvoie rien'
@@ -380,7 +382,7 @@
     function etatSante(h) {
         if (!h || (!h.oks && !h.fails && !h.vides)) return '';
         // Mêmes seuils que la pastille : échecs à la suite, réponses vides, ou trop d'échecs.
-        if (h.streak > 0 || (h.vides > 0 && !h.oks) || h.tauxEchec >= 20) return 'ko';
+        if (h.streak > 0 || rienDuTout(h) || h.tauxEchec >= 20) return 'ko';
         return h.oks > 0 ? 'ok' : '';
     }
     /** Les cartes visibles pour ces filtres. Pure, sur des objets { langue, type, contenu, sante, texte }. */
