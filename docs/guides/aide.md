@@ -308,6 +308,12 @@ ajoute des séries (pour en faire ta version, **Copier chez moi**). **Ne plus
 suivre** la retire. **⋯ › Signaler** envoie la liste aux administrateurs du
 hub, avec la raison que tu donnes ; ils peuvent la rendre privée.
 
+**Sur le téléphone, sans PC** : **Mes listes › Ouvrir un lien**, puis colle le
+lien reçu. **Suivre** et **Copier chez moi** marchent pareil. Le téléphone
+demande la liste au PC de la personne qui la partage : s'il est éteint, tu vois
+ta dernière copie. Une adresse qui commence par `192.168` ne s'ouvre que sur le
+même Wi-Fi que ce PC.
+
 ## Montrer une liste à quelqu'un à côté de moi
 <!-- thème : Bibliothèque et listes -->
 

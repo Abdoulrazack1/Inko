@@ -108,6 +108,7 @@ interface Window {
     InkoVeilleRetour?: any;
     InkoCanaux?: any;
     InkoLecteurSeul?: any;
+    InkoListesSeul?: any;
     InkoParental?: any;
     InkoProfilsSeul?: any;
     InkoCanauxSeul?: any;

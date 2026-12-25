@@ -20,6 +20,15 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ouvrir un lien": "Open a link",
+    "Mode strict : ce téléphone n’ouvre pas les listes des autres.": "Strict mode: this phone doesn’t open other people’s lists.",
+    "Le PC qui partage cette liste ne répond pas.": "The PC sharing this list isn’t responding.",
+    "Ce lien ne mène pas à une liste d’Inko.": "This link doesn’t lead to an Inko list.",
+    "Plus assez de place sur cet appareil pour garder cette liste.": "Not enough space on this device to keep this list.",
+    "Plus assez de place sur cet appareil pour cette liste.": "Not enough space on this device for this list.",
+    "Colle le lien reçu. La liste s’ouvre, et tu peux la suivre ou la copier chez toi.": "Paste the link you received. The list opens, and you can follow it or copy it to yours.",
+    "Ouvrir une liste partagée": "Open a shared list",
+    "Ce n’est pas le lien d’une liste d’Inko.": "This isn’t a link to an Inko list.",
     "Plus assez de place sur cet appareil.": "Not enough space on this device.",
     "Chacun a sa bibliothèque, sa progression et ses réglages sur ce téléphone, et choisit son profil à l’ouverture.": "Everyone has their own library, progress and settings on this phone, and picks their profile when the app opens.",
     "Ce profil n’est plus sur cet appareil.": "This profile is no longer on this device.",
@@ -5842,6 +5851,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Le PC qui la partage ne répond pas\\. Voici ta copie du (.+)\\.$", "The PC sharing it isn’t responding. Here is your copy from $1."],
+      ["^ ?· par (.+)$", " · by $1"],
       ["^La lecture est ouverte de (\\d+) h à (\\d+) h sur ce profil\\.$", "Reading is open from $1:00 to $2:00 on this profile."],
       ["^Trop d’essais\\. Réessaie dans (\\d+) s\\.$", "Too many attempts. Try again in $1 s."],
       ["^(\\d+) profils au plus sur un appareil\\.$", "$1 profiles at most on one device."],
