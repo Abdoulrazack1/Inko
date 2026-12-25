@@ -38,7 +38,7 @@ try {
     Fermer $dossier
     Write-Host '  ok   fermée, aucun processus restant'
     $traces = @($ailleurs | Where-Object { (Test-Path $_) -and ($avant -notcontains $_) })
-    if ($traces) { throw "traces laissées sur l'ordinateur : $($traces -join ', ')" }
+    if ($traces) { Get-ChildItem $traces -Recurse -Depth 2 | ForEach-Object { Write-Host "  $($_.FullName)" }; throw "traces laissées sur l'ordinateur : $($traces -join ', ')" }
     Write-Host '  ok   rien dans les dossiers de l''utilisateur'
 
     $deplace = Join-Path $cle 'Ailleurs'
