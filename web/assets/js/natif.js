@@ -213,6 +213,17 @@
         // celle mémorisée lors de l'appairage. Se connecter au premier service
         // trouvé reviendrait à faire confiance à n'importe quelle machine du
         // réseau, ce que l'audit signale explicitement comme dangereux.
+        /**
+         * CNF-10 : ne plus parler qu'à un hub qui a cette clé (`null` : l'oublier).
+         * false : application trop ancienne, le hub reste joint en http.
+         */
+        saitAncrer: () => !!P().InkoAncrage,
+        ancrer(cle, hote) {
+            const A = P().InkoAncrage;
+            if (!A) return Promise.resolve(false);
+            return sûr(async () => { await A.ancrer(cle ? { cle, hote } : {}); return true; }, false);
+        },
+
         decouvrirHubs(dureeMs) {
             const D = P().InkoDecouverte;
             if (!D) return Promise.resolve({ hubs: [], raison: 'découverte indisponible' });

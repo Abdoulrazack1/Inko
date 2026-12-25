@@ -4,6 +4,7 @@
 
     <!-- UXD-16 : le geste de retour montre où il mène (Android 14 et plus). -->
     <application
+        android:name=".InkoApplication"
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"

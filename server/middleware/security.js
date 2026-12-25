@@ -125,6 +125,9 @@ const BAC_A_SABLE = "default-src 'none'; script-src 'self' 'unsafe-eval'; worker
 function securityHeaders(req, res, next) {
     res.setHeader('Permissions-Policy', PAGES_MICRO.test(req.path || '') ? PERMISSIONS.replace('microphone=()', 'microphone=(self)') : PERMISSIONS);
     return casque(req, res, (err) => {
+        // CNF-10 : le HTTPS de la maison a son propre certificat. Le rendre
+        // obligatoire pendant 180 jours fermerait l'adresse en http.
+        if (/** @type {any} */ (req.socket)?.encrypted) res.removeHeader('Strict-Transport-Security');
         if (/^\/assets\/bac-a-sable(\.html)?$/i.test(req.path)) {
             res.removeHeader('Content-Security-Policy-Report-Only');
             res.setHeader('Content-Security-Policy', BAC_A_SABLE);

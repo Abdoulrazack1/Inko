@@ -110,6 +110,8 @@ router.get('/health', async (req, res) => {
         api: require('../lib/contrat-api').API,
         apiMin: require('../lib/contrat-api').API_MIN,
         ...(id ? { hubId: id } : {}),
+        // CNF-10 : ce hub parle aussi HTTPS sur ce port, avec cette clé.
+        ...(require('../lib/tls-local').active() ? { cle: require('../lib/tls-local').active() } : {}),
         ...(dbOk ? {} : { error: 'Base de données injoignable' }),
         ...(process.env.APP_VERSION ? { version: process.env.APP_VERSION } : {}),
         ...(process.env.INKO_DB_FALLBACK === '1' ? { dbFallback: true } : {}),

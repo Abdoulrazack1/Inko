@@ -1533,6 +1533,16 @@ son propre stockage et rattrape tout à la prochaine connexion. Si le PC change
 d'adresse sur le réseau (redémarrage de la box), le téléphone le retrouve
 tout seul. Un appareil se déconnecte depuis la même section.
 
+Entre les deux, tout passe **chiffré**. Le code affiché donne aussi au téléphone
+de quoi reconnaître ton PC : une autre machine du réseau ne peut ni prendre sa
+place, ni lire ce qui circule. Un téléphone déjà connecté y passe tout seul, une
+fois l'application et le PC à jour. Si l'adresse et le code sont tapés à la main
+au lieu d'être scannés, le téléphone retient le PC qui lui répond ce jour-là.
+
+Dans un navigateur, l'adresse habituelle marche aussi avec **https://** devant.
+Il affiche un avertissement la première fois : ce certificat est celui de ton
+PC, aucun organisme ne le signe.
+
 ## Mettre Inko sur une clé USB
 <!-- thème : Appareils et sauvegardes -->
 

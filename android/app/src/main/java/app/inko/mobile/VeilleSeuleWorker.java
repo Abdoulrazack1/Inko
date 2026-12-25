@@ -69,7 +69,6 @@ public class VeilleSeuleWorker extends Worker {
         // Application à l'écran : c'est elle qui cherche, et la cloche se voit.
         if (!p.getBoolean(CLE_ACTIVE, false) || MainActivity.visible) return Result.success();
         try {
-            Tls13.installer();
             page = new PageDeFond(ctx, "fond/veille.html", p.getString(CLE_ESSAI, null));
             String rendu = page.attendre(MINUTES);
             if (rendu == null) return Result.success();   // trop long, ou arrêtée : le prochain passage reprendra

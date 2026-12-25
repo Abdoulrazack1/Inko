@@ -43,6 +43,7 @@ on:
       - 'scripts/mobile/essai-fichiers.js'
       - 'scripts/mobile/essai-widgets.js'
       - 'scripts/mobile/essai-voix.js'
+      - 'scripts/mobile/essai-ancrage.js'
       - 'scripts/mobile/emulateur-gestes.js'
       - '.github/workflows/android-emulateur.yml'
 
