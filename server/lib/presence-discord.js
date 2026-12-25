@@ -198,7 +198,7 @@ function regler(userId, { actif, application, titre, langue }) {
     const id = String(application ?? lire().application ?? '').trim();
     if (id && !/^\d{17,20}$/.test(id)) throw erreur('Cet identifiant n’est pas valide : c’est une suite de 17 à 20 chiffres.');
     if (actif && !id) throw erreur('Colle d’abord l’identifiant de ton application Discord.');
-    ecrire({ actif: !!actif, application: id, titre: titre !== false, langue: langue === 'en' ? 'en' : 'fr', compte: userId });
+    ecrire({ actif: !!actif, application: id, titre: titre !== false, langue: !langue || langue === 'fr' ? 'fr' : 'en', compte: userId });
     dernierEchec = 0;
     effacer();
     return etat(userId);

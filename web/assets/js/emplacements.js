@@ -11,8 +11,8 @@
     // HUB-08 : la place qui reste sur le disque de chaque dossier.
     function octets(n) {
         const go = n / 1024 ** 3;
-        if (go >= 1) return `${go.toLocaleString('fr-FR', { maximumFractionDigits: go >= 100 ? 0 : 1 })} Go`;
-        return `${Math.round(n / 1024 ** 2).toLocaleString('fr-FR')} Mo`;
+        if (go >= 1) return `${go.toLocaleString(MH.locale(), { maximumFractionDigits: go >= 100 ? 0 : 1 })} Go`;
+        return `${Math.round(n / 1024 ** 2).toLocaleString(MH.locale())} Mo`;
     }
     function place(d) {
         if (!(d.total > 0) || !(d.libre >= 0)) return '';

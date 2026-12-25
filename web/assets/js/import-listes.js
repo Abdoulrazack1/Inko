@@ -300,11 +300,11 @@
 
     // ── La page : Paramètres et premier lancement ───────────
     const STATUTS = [['completed', 'Terminés'], ['reading', 'En cours'], ['planned', 'À lire'], ['paused', 'En pause'], ['dropped', 'Abandonnés']];
-    const nb = (n, mot) => `${n.toLocaleString('fr-FR')} ${mot}${n > 1 ? 's' : ''}`;
+    const nb = (n, mot) => `${n.toLocaleString(MH.locale())} ${mot}${n > 1 ? 's' : ''}`;
 
     function resume({ format, entrees }) {
         const livres = entrees.filter((e) => e.livre).length, series = entrees.length - livres;
-        const quoi = [livres && nb(livres, 'livre'), series && `${series.toLocaleString('fr-FR')} ${livres ? 'série' + (series > 1 ? 's' : '') + ' en tomes' : series > 1 ? 'séries' : 'série'}`].filter(Boolean).join(' et ');
+        const quoi = [livres && nb(livres, 'livre'), series && `${series.toLocaleString(MH.locale())} ${livres ? 'série' + (series > 1 ? 's' : '') + ' en tomes' : series > 1 ? 'séries' : 'série'}`].filter(Boolean).join(' et ');
         return format === 'Mihon' ? `${quoi} dans la sauvegarde Mihon` : `${quoi} dans l’export ${format}`;
     }
 

@@ -1,5 +1,4 @@
-// A11-02 : choisir la langue des menus. Une langue commencée n'est pas proposée,
-// mais elle doit rester juste pour qui la traduit ou l'avait déjà.
+// A11-02 : choisir la langue des menus, parmi celles qui sont prêtes.
 const { test, expect } = require('@playwright/test');
 const { figer } = require('../helpers/donnees-figees');
 test.use({ serviceWorkers: 'block' });
@@ -8,7 +7,9 @@ test('dans les paramètres : la page change tout de suite et le choix reste', as
     await figer(page, 'light');
     await page.goto('/parametres.html#lecture');
     const liste = page.locator('#selLangue');
-    await expect(liste.locator('option')).toHaveText(['Français', 'English']);
+    await expect(liste.locator('option')).toHaveText(['Français', 'English', 'Deutsch', 'Español', 'Italiano', 'Português']);
+    await liste.selectOption('it');
+    await expect(page.getByRole('heading', { name: 'Aspetto', exact: true })).toBeVisible();
     await liste.selectOption('en');
     await expect(page.getByRole('heading', { name: 'Appearance', exact: true })).toBeVisible();
     await page.goto('/accueil.html');
@@ -19,7 +20,7 @@ test('dans les paramètres : la page change tout de suite et le choix reste', as
     await expect(page.getByRole('heading', { name: 'Apparence', exact: true })).toBeVisible();
 });
 
-test('une langue commencée se relit par l’adresse, et reste à qui l’avait choisie', async ({ page }) => {
+test('une langue se relit par l’adresse, et reste à qui l’a choisie', async ({ page }) => {
     await figer(page, 'light');
     await page.goto('/parametres.html?langue=es#lecture');
     await expect(page.getByRole('heading', { name: 'Apariencia', exact: true })).toBeVisible();
@@ -36,7 +37,9 @@ test('une langue commencée se relit par l’adresse, et reste à qui l’avait 
 test('au premier lancement, chaque langue se présente dans la sienne', async ({ page }) => {
     await figer(page, 'light');
     await page.goto('/bienvenue.html');
-    await expect(page.locator('input[name="bvLangue"]')).toHaveCount(2);
+    await expect(page.locator('input[name="bvLangue"]')).toHaveCount(6);
+    await page.getByRole('radio', { name: 'Português' }).check();
+    await expect(page.getByRole('heading', { name: 'Qual idioma?' })).toBeVisible();
     await page.getByRole('radio', { name: 'English' }).check();
     await expect(page.getByRole('heading', { name: 'Which language?' })).toBeVisible();
     await page.reload();
