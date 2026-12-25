@@ -1,15 +1,9 @@
 // ============================================================
 // moi-local.js — les données personnelles, sur le téléphone
 // ------------------------------------------------------------
-// Un inventaire page par page l'a montré sans ambiguïté : sept pages étaient
-// INUTILISABLES sans ordinateur, et l'écrasante majorité des appels en échec
-// visaient `me.*` — favoris, progression, notes, listes, réglages, chapitres
-// lus, statistiques.
-//
-// Donner une source au téléphone (`sources-embarquees.js`) lui permet de
-// TROUVER des œuvres. Ce module lui permet d'en GARDER quelque chose. Sans
-// lui, on peut parcourir MangaDex mais rien mettre en favori, rien reprendre
-// où on s'était arrêté, rien annoter : une liseuse sans mémoire.
+// Les sources du téléphone (`sources-embarquees.js`) lui permettent de TROUVER
+// des œuvres. Ce module lui permet d'en GARDER quelque chose : favoris,
+// progression, notes, listes, réglages, chapitres lus, statistiques.
 //
 // ── Ce que ça n'est pas ─────────────────────────────────────
 //
@@ -1121,16 +1115,19 @@
         case 'export':
             // Relié au PC, c'est lui qui a tout ; ici, on n'a que ce qu'il a envoyé.
             if (window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
-            return method === 'GET'
-                ? { version: VERSION, exporte: maintenant(), source: 'local', donnees: JSON.parse(JSON.stringify(s)) }
-                : ABSENT;
+            return method === 'GET' ? { version: VERSION, exporte: maintenant(), source: 'local', donnees: JSON.parse(JSON.stringify(s)) } : ABSENT;
+
+        case 'backups':   // MBM-05
+            return window.INKO_HUB ? ABSENT : sauvegardes().then((S) => S.repondre(method, arg, seg[3]));
 
         case 'import': {
             if (method !== 'POST') return ABSENT;
             const fichier = corps && typeof corps === 'object' ? corps : {};
             // Le PC relit lui-même ses propres copies, et le téléphone reçoit le résultat.
             if (window.INKO_HUB && !window.INKO_HORS_LIGNE && !fichier.donnees) return ABSENT;
-            return window.MH.charger('assets/js/copie-locale.js').then(() => restaurer(s, fichier));
+            // L'état d'avant se garde d'abord. S'il ne peut pas l'être, l'import a lieu quand même.
+            return sauvegardes().then((S) => (window.INKO_HUB ? null : S.garder(fichier.avant === 'restauration' ? 'restauration' : 'import'))).catch(() => null)
+                .then((sauvegarde) => ({ ...restaurer(s, fichier), ...(sauvegarde ? { sauvegarde } : {}) }));
         }
 
         default:
@@ -1170,6 +1167,7 @@
     }
     if (suiviGarde().includes('"attente"')) setTimeout(() => { suiviSeul().then((S) => S.tourner()).catch(() => { /* au prochain lancement */ }); }, 4000);
 
+    const sauvegardes = () => window.MH.charger('assets/js/copie-locale.js').then(() => window.MH.charger('assets/js/sauvegardes-seules.js')).then(() => window.InkoSauvegardesSeules);
     // ── Nouveaux chapitres sans PC (veille-seule.js) ──
     const canauxSeul = () => window.MH.charger('assets/js/canaux-regles.js').then(() => window.MH.charger('assets/js/canaux-seul.js')).then(() => window.InkoCanauxSeul);
     const relies = () => { try { return localStorage.getItem('inko_canaux'); } catch (e) { return null; } };
@@ -1180,9 +1178,11 @@
         if (f && typeof f.unreadCount === 'number') f.unreadCount = Math.max(0, f.unreadCount + delta);
     }
     // De lui-même, quand c'est dû. Pas pendant une lecture : ses pages passent d'abord.
-    const du = () => { try { return Date.now() >= (+localStorage.getItem('inko_veille_quand') || 0); } catch (e) { return false; } };
-    if (!window.INKO_HUB && window.INKO_AUTONOME && !/(?:chapitre|lecture|ecouter)\.html$/.test(location.pathname) && du() && lire().favorites.length) {
-        setTimeout(() => { veilleSeule().then((V) => V.passer()).catch((e) => window.MH?.err?.('moi-local.js', e)); }, 6000);
+    const du = (cle) => { try { return Date.now() >= (+localStorage.getItem(cle) || 0); } catch (e) { return false; } };
+    if (!window.INKO_HUB && window.INKO_AUTONOME && !/(?:chapitre|lecture|ecouter)\.html$/.test(location.pathname)) {
+        const rate = (e) => window.MH?.err?.('moi-local.js', e);
+        if (du('inko_veille_quand') && lire().favorites.length) setTimeout(() => { veilleSeule().then((V) => V.passer()).catch(rate); }, 6000);
+        if (du('inko_sauvegarde_quand')) setTimeout(() => { sauvegardes().then((S) => S.passer()).catch(rate); }, 4000);
     }
 
     window.INKO_MOI_LOCAL = {

@@ -525,7 +525,12 @@ complète.
 - **Paramètres › Sauvegardes automatiques** : le hub fait une sauvegarde
   chaque jour. Chaque ligne a un bouton **Restaurer** qui montre d'abord ce
   qu'elle contient.
-- Chaque sauvegarde du jour est aussitôt **relue et restaurée à blanc** : le
+- **Sur un téléphone sans PC**, la même carte garde une copie par jour quand
+  quelque chose a changé, et une avant chaque import ou retour en arrière.
+  **Revenir à ce jour** te rend la bibliothèque de ce jour-là. Ces copies restent
+  dans l'application : la désinstaller les efface. **Exporter mes données** en
+  met une ailleurs.
+- Avec un PC, chaque sauvegarde du jour est aussitôt **relue et restaurée à blanc** : le
   hub la remet dans la base sous un compte temporaire, compare table par table
   avec le fichier, puis annule tout. La liste dit « vérifiée » ou « ne se
   restaure pas entièrement » ; dans le second cas, les administrateurs

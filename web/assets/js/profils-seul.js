@@ -194,6 +194,7 @@
         r.liste = r.liste.filter((x) => x !== p);
         ecrire(r);
         await L.ranger('readwrite', (m) => { m.delete('caches-' + p.id); return m.delete('profil-' + p.id); });
+        await window.MH.charger('assets/js/copie-locale.js').then(() => window.MH.charger('assets/js/sauvegardes-seules.js')).then(() => window.InkoSauvegardesSeules.oublier(p.id)).catch((e) => window.MH.err?.('profils-seul.js', e));
         return liste();
     }
 

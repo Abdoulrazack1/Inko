@@ -58,10 +58,12 @@ function telephone() {
         const s = () => JSON.parse(local.get('inko_moi_local') || '{}');
         w.INKO_MOI_LOCAL = { personne: () => ({ id: 'appareil', username: 'Lecteur', ...s().profil }), ABSENT: 'absent' };
         if (sources) w.INKO_SOURCES_EMBARQUEES = sources;
+        const oublies = [];
+        w.MH = { charger: async () => { w.InkoSauvegardesSeules = { oublier: async (id) => { oublies.push(id); } }; } };
         const ctx = vm.createContext(w);
         for (const n of ['parental-regles.js', 'lecteur-seul.js', 'profils-seul.js']) vm.runInContext(lireJs(n), ctx, { filename: n });
         const P = w.InkoProfilsSeul;
-        return { w, P, allees, demander: (p, corps = {}, method = 'POST') => P.repondre(method, p, corps) };
+        return { w, P, allees, oublies, demander: (p, corps = {}, method = 'POST') => P.repondre(method, p, corps) };
     }
     return { local, session, bases, page };
 }
@@ -93,6 +95,7 @@ test('chacun retrouve sa bibliothèque, et ce qui est à l’appareil ne bouge p
     p = t.page();
     pareil((await p.demander('/auth/profils/oublier', { id: 2 })).profils.map((x) => x.username), ['Abel']);
     assert.equal(t.bases.get('inko-lecteurs').get('lecteurs').has('profil-2'), false);
+    pareil(p.oublies, [2], 'ses sauvegardes partent avec lui');
 });
 
 test('un nom trop court est refusé, et le profil ouvert ne se retire ni ne se limite', async () => {

@@ -813,7 +813,7 @@
     // SAU-05 : la carte reste visible pour qui peut sauvegarder, même sans aucune copie.
     function brancherSauvegarde(carte) {
         const b = document.getElementById('btnSauvegarder');
-        if (!b || API.user?.role !== 'admin') return;
+        if (!b || (API.user?.role !== 'admin' && !API.user?.local)) return;
         b.hidden = false; carte.hidden = false;
         b.onclick = async () => {
             b.disabled = true;
@@ -850,14 +850,15 @@
         carte.hidden = false;
 
         if (sous) {
-            sous.textContent = `${d.items.length} sauvegarde(s) · ${d.encrypted ? 'chiffrées (AES-256-GCM)' : 'en clair sur le disque'}`
+            sous.textContent = d.surAppareil ? 'Une copie par jour, gardée sur cet appareil. Désinstaller Inko les efface : exporte ta bibliothèque pour la garder ailleurs.' : `${d.items.length} sauvegarde(s) · ${d.encrypted ? 'chiffrées (AES-256-GCM)' : 'en clair sur le disque'}`
                 + ` · dossier ${d.directory}`;
         }
+        if (d.surAppareil) carte.querySelector('p.sub').textContent = 'Les fichiers que tu as importés (EPUB, CBZ, PDF) ne sont pas dans ces copies.';
         liste.innerHTML = d.items.map(b => `
             <div class="set-row" data-bk="${MH.esc(b.file)}">
                 <div>
                     <div class="set-row-label">${MH.esc(new Date(b.at).toLocaleString((typeof MH !== 'undefined' && MH.locale ? MH.locale() : 'fr-FR')))}${b.encrypted ? ' · chiffree' : ''}${AVANT_SAUVEGARDE[b.avant] ? ` <span class="bk-avant">${MH.esc(AVANT_SAUVEGARDE[b.avant])}</span>` : ''}</div>
-                    <div class="set-row-desc">${MH.esc(b.file)} · ${(b.size / 1024).toFixed(0)} Ko${etatVerification(b.verification)}</div>
+                    <div class="set-row-desc">${d.surAppareil ? '' : MH.esc(b.file) + ' · '}${Math.max(1, Math.round(b.size / 1024))} Ko${d.surAppareil ? '' : etatVerification(b.verification)}</div>
                 </div>
                 <div class="bk-actions">
                     ${API.user?.role === 'admin' ? `<button class="btn btn-ghost btn-sm" data-bk-verif="${MH.esc(b.file)}">Vérifier</button>` : ''}
@@ -941,7 +942,7 @@
                     const n = r.imported || {};
                     // DAT-14 : l'état d'avant a été photographié ; on le dit, c'est le filet.
                     toast(`Restauré : ${n.favorites || 0} favoris, ${n.readChapters || 0} chapitres lus`
-                        + (r.sauvegarde ? ' · état précédent sauvegardé (voir la liste ci-dessus)' : ''), r.sauvegarde ? 6000 : 3500);
+                        + (r.sauvegarde ? ' · état précédent sauvegardé (voir la liste ci-dessus)' : ''), r.sauvegarde ? 6000 : 3500); if (r.sauvegarde) renderBackups();
                 } catch (e) { MH.toastErreur(e); }
                 finally { b.disabled = false; }
             });
