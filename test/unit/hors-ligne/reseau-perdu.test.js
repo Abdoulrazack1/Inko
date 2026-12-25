@@ -66,7 +66,11 @@ test('deux pertes de suite ne font qu’un bandeau', () => {
 test('et on n’annonce pas un retour qui n’a jamais eu lieu', () => {
     // `online` se déclenche aussi sans perte préalable. Sans ce garde,
     // une page ouverte en ligne pourrait afficher « Réseau revenu ».
-    assert.match(BLOC[1], /\('online', \(\) => \{ if \(bandeau\) surRetour\(\); \}\)/);
+    assert.match(BLOC[1], /\('online', async \(\) => \{ if \(bandeau && .*&& bandeau\) surRetour\(\); \}\)/);
+});
+
+test('le Wi-Fi revenu ne suffit pas : le serveur doit répondre', () => {
+    assert.match(BLOC[1], /await window\.API\.health\(\)/);
 });
 
 test('le chargement déjà hors ligne garde son propre traitement', () => {
