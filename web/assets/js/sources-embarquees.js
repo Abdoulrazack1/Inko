@@ -395,7 +395,7 @@
     let fini, charge = false;
     const pret = new Promise((ok) => { fini = () => { charge = true; ok(); }; });
     const paquet = (document.querySelector('script[data-extensions]')?.getAttribute('data-extensions') || '').split(',').filter(Boolean);
-    const connait = (id) => parId.has(id) || (!charge && paquet.includes(id));
+    const connait = (id) => parId.has(id) || (!charge && (paquet.includes(id) || !!window.INKO_MIHON?.attendue(id)));
     async function trouver(id) {
         if (!parId.has(id) && !charge) await pret;
         return parId.get(id) || null;
@@ -451,14 +451,34 @@
         return { query: q.trim(), groups };
     }
 
-    /** La reponse du telephone a cet appel, ou `undefined` s'il ne sait pas repondre seul. */
-    async function repondre(path) {
+    /** SRC-13 : les sources des extensions Mihon, qui vont et viennent (mihon-telephone.js). */
+    function poser(prefixe, neuves) {
+        for (let i = liste.length - 1; i >= 0; i--) if (liste[i].id.startsWith(prefixe)) parId.delete(liste.splice(i, 1)[0].id);
+        for (const s of neuves) { parId.set(s.id, s); liste.push(s); }
+    }
+
+    /**
+     * La reponse du telephone a cet appel, ou `undefined` s'il ne sait pas repondre seul.
+     * `auPc` pose la meme question au PC appaire, quand il repond : ses sources a lui
+     * (extensions Mihon, serveurs de la maison) s'ajoutent a celles du telephone.
+     */
+    async function repondre(path, auPc) {
+        const duPc = async () => {
+            if (!auPc) return null;
+            try { return await auPc(); } catch (e) { return null; }   // PC eteint : le telephone suffit
+        };
         const [chemin, requete] = String(path).split('?');
         const p = new URLSearchParams(requete || ''), nombre = (k, d) => (p.get(k) ? +p.get(k) : d);
 
         // Un TABLEAU, comme le hub : les pages font `.filter` et `.find` dessus.
-        if (chemin === '/sources') { await pret; return liste.map(fiche); }
-        if (chemin === '/search-all') return partout(p.get('q') || '', nombre('limit', 12));
+        if (chemin === '/sources') {
+            const [r] = await Promise.all([duPc(), pret]);
+            return [...liste.map(fiche), ...(Array.isArray(r) ? r.filter((s) => !parId.has(s.id)) : [])];
+        }
+        if (chemin === '/search-all') {
+            const [ici, r] = await Promise.all([partout(p.get('q') || '', nombre('limit', 12)), duPc()]);
+            return { ...ici, groups: [...ici.groups, ...((r && r.groups) || []).filter((g) => !parId.has(g.source))] };
+        }
 
         // `/sources/<id>/mangas/...` ou `/mangas/...` (source courante).
         const m = /^\/(?:sources\/([^/]+)\/)?(mangas|chapters)(?:\/(.*))?$/.exec(chemin);
@@ -491,7 +511,7 @@
         get liste() { return liste.slice(); },
         parId: (id) => parId.get(id) || null,
         defaut: mangadex,
-        pret, connait, repondre, fiche,
+        pret, connait, repondre, fiche, poser,
         chargerExtensions,
         adapter,                // exposé pour les tests
         _empreinte: empreinte,
@@ -520,6 +540,7 @@
         chargerExtensions()
             .then((r) => console.log('[inko-sources] extensions chargees : ' + r.chargees
                 + (r.refusees.length ? ' · ecartees : ' + r.refusees.join(', ') : '')))
+            .then(() => window.INKO_MIHON?.brancher())
             .catch((e) => window.MH?.err?.('sources-embarquees.js', e))
             .then(fini);
     }

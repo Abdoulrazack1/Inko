@@ -108,9 +108,9 @@ test('le cache est plafonné — une longue session ne le fait pas enfler', asyn
 // ── L'aiguillage, côté api.js ───────────────────────────────
 
 test('api.js route les appels de source vers le moteur', async () => {
-    const bloc = /async function viaSourcesEmbarquees\(method, path\) \{([\s\S]*?)\n    \}/.exec(API);
+    const bloc = /async function viaSourcesEmbarquees\(method, path, body\) \{([\s\S]*?)\n    \}/.exec(API);
     assert.ok(bloc, 'le routeur doit exister');
-    assert.match(bloc[1], /await moteur\.repondre\(path\)/);
+    assert.match(bloc[1], /await moteur\.repondre\(path, HUB && !window\.INKO_HORS_LIGNE/);
     const { M } = charger();
     for (const chemin of ['/mangas/popular?limit=2', '/mangas/latest', '/mangas/search?q=a', '/mangas/tags', '/mangas/abc-123',
         '/mangas/abc-123/chapters', '/sources', '/search-all?q=a', '/sources/mangadex/mangas/popular']) {
@@ -130,7 +130,7 @@ test('« je ne sais pas répondre » se distingue de « la réponse est vide »'
 test('seules les écritures GET sont servies sans hub', () => {
     // Une écriture suppose un compte, donc un hub. La router vers le moteur
     // donnerait l'illusion d'une sauvegarde qui n'existe pas.
-    const bloc = /async function viaSourcesEmbarquees\(method, path\) \{([\s\S]*?)\n    \}/.exec(API);
+    const bloc = /async function viaSourcesEmbarquees\(method, path, body\) \{([\s\S]*?)\n    \}/.exec(API);
     assert.match(bloc[1], /method !== 'GET'\) return ABSENT/);
 });
 

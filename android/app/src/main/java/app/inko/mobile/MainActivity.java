@@ -60,6 +60,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RetourPlugin.class);
         registerPlugin(TelechargementPlugin.class);
         registerPlugin(VoixPlugin.class);
+        registerPlugin(MihonPlugin.class);
         super.onCreate(savedInstanceState);
         SceneDemarrage.poser(this, !BarresPlugin.dernierSombre(this));
         annoncerTele();

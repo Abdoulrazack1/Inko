@@ -49,15 +49,26 @@ class Moteur private constructor(
         val code: Long,
         val contenu: String,
         val depot: String,
+        val sources: List<Fiche> = emptyList(),
     )
 
-    class SourceVue(
+    /** Une source d'une extension, notée à l'installation : la liste s'affiche sans rien charger. */
+    @Serializable
+    data class Fiche(
         val id: String,
         val nom: String,
         val lang: String,
-        val extension: Installee,
         val recents: Boolean,
         val adresse: String,
+        val visible: Boolean = true,
+    )
+
+    /** Ce qu'il faut retenir d'une série ouverte pour la rouvrir après un redémarrage. */
+    @Serializable
+    private data class Souvenir(
+        val cle: String,
+        val titre: String,
+        val memo: JsonObject? = null,
     )
 
     private val reseau = NetworkHelper(app)
@@ -70,6 +81,12 @@ class Moteur private constructor(
 
     /** Ce qu'une extension 1.6 range avec une série ou un chapitre, et veut retrouver. */
     private val memos = ConcurrentHashMap<String, JsonObject>()
+    private val noms = ConcurrentHashMap<String, String>()
+    private val souvenirs by lazy {
+        object : LinkedHashMap<String, Souvenir>(64, 0.75f, true) {
+            override fun removeEldestEntry(e: MutableMap.MutableEntry<String, Souvenir>?) = size > 1500
+        }.apply { lire("series.json", ListSerializer(Souvenir.serializer())).forEach { put(it.cle, it) } }
+    }
 
     /** Les pages d'un chapitre ouvert : certaines sources ne donnent l'image qu'au dernier moment. */
     private val pages = object : LinkedHashMap<String, List<Page>>(8, 0.75f, true) {
@@ -120,7 +137,11 @@ class Moteur private constructor(
     // ── Extensions ──────────────────────────────────────────
     fun installees(): List<Installee> = lire("installees.json", ListSerializer(Installee.serializer()))
 
-    suspend fun installer(id: String) {
+    /** `langues` : celles à montrer d'une extension qui en a des dizaines ; toutes si aucune ne va. */
+    suspend fun installer(
+        id: String,
+        langues: List<String> = emptyList(),
+    ) {
         val p = proposees(false).filter { it.id == id }.maxByOrNull { it.code } ?: error("Extension introuvable dans tes dépôts.")
         hors {
             val cle = depots().first { it.url == p.depot }.cle
@@ -149,7 +170,16 @@ class Moteur private constructor(
                         throw IllegalStateException("Cette extension ne marche pas dans Inko (${e.javaClass.simpleName}).", e)
                     }
                 val avant = installees().filter { it.id == id }
-                ecrire("installees.json", ListSerializer(Installee.serializer()), installees().filter { it.id != id } + i)
+                // Une mise à jour garde ce qui était montré ou caché.
+                val choix = avant.flatMap { it.sources }.associate { it.id to it.visible }
+                val voulue = { lang: String -> lang == "multi" || langues.isEmpty() || lang.substringBefore('-').lowercase() in langues }
+                val fiches =
+                    sources.map {
+                        val lang = if (it.lang == "all") "multi" else it.lang
+                        Fiche(it.id.toString(), it.name, lang, it.supportsLatest, (it as? HttpSource)?.let { s -> runCatching { s.baseUrl }.getOrNull() }.orEmpty(), choix[it.id.toString()] ?: voulue(lang))
+                    }
+                val vues = if (fiches.any { it.visible }) fiches else fiches.map { it.copy(visible = true) }
+                ecrire("installees.json", ListSerializer(Installee.serializer()), installees().filter { it.id != id } + i.copy(sources = vues))
                 avant.map(::fichier).filter { it != cible }.forEach { it.delete() }
                 chargees[id] = sources
             } finally {
@@ -167,14 +197,10 @@ class Moteur private constructor(
         }
 
     // ── Sources ─────────────────────────────────────────────
-    /** Une extension qui ne se charge plus n'empêche pas les autres. */
-    suspend fun sources(): List<SourceVue> =
-        withContext(Dispatchers.IO) {
-            installees().flatMap { i ->
-                runCatching { sourcesDe(i) }.getOrDefault(emptyList()).map {
-                    SourceVue(it.id.toString(), it.name, if (it.lang == "all") "multi" else it.lang, i, it.supportsLatest, (it as? HttpSource)?.baseUrl.orEmpty())
-                }
-            }
+    /** Montrer ou cacher des sources, sans toucher aux extensions. */
+    suspend fun montrer(visibles: Set<String>) =
+        hors {
+            ecrire("installees.json", ListSerializer(Installee.serializer()), installees().map { i -> i.copy(sources = i.sources.map { it.copy(visible = it.id in visibles) }) })
         }
 
     private fun sourcesDe(i: Installee): List<CatalogueSource> =
@@ -187,9 +213,10 @@ class Moteur private constructor(
             }
         }
 
-    private fun source(id: String): CatalogueSource =
-        installees().firstNotNullOfOrNull { i -> runCatching { sourcesDe(i) }.getOrNull()?.firstOrNull { it.id.toString() == id } }
-            ?: error("Cette source n’est plus installée.")
+    private fun source(id: String): CatalogueSource {
+        val i = installees().firstOrNull { e -> e.sources.any { it.id == id } } ?: error("Cette source n’est plus installée.")
+        return sourcesDe(i).firstOrNull { it.id.toString() == id } ?: error("Cette source n’est plus dans son extension.")
+    }
 
     /** `type` : POPULAR, LATEST ou SEARCH. */
     suspend fun page(
@@ -204,20 +231,20 @@ class Moteur private constructor(
                 "SEARCH" -> s.getSearchManga(page, texte, s.getFilterList())
                 "LATEST" -> s.getLatestUpdates(page)
                 else -> s.getPopularManga(page)
-            }.also { r -> r.mangas.forEach { memos["$source ${it.url}"] = it.memo } }
+            }.also { r -> r.mangas.forEach { memos["$source ${it.url}"] = it.memo; noms["$source ${it.url}"] = it.title } }
         }
 
     suspend fun fiche(
         source: String,
         url: String,
-        titre: String,
     ): SManga =
         demander {
-            val m = source(source).getMangaUpdate(serie(source, url, titre), emptyList(), fetchDetails = true, fetchChapters = false).manga
+            val avant = serie(source, url)
+            val m = source(source).getMangaUpdate(avant, emptyList(), fetchDetails = true, fetchChapters = false).manga
             // Beaucoup d'extensions ne redonnent que ce que la fiche ajoute.
             runCatching { m.url }.onFailure { m.url = url }
-            runCatching { m.title }.onFailure { m.title = titre }
-            memos["$source $url"] = m.memo
+            if (runCatching { m.title }.getOrDefault("").isBlank()) m.title = avant.title
+            retenir(source, url, m)
             m
         }
 
@@ -225,43 +252,53 @@ class Moteur private constructor(
     suspend fun chapitres(
         source: String,
         url: String,
-        titre: String,
     ): List<SChapter> =
         demander {
             val s = source(source)
-            val m = serie(source, url, titre)
+            val m = serie(source, url)
             s.getMangaUpdate(m, emptyList(), fetchDetails = false, fetchChapters = true).chapters.distinctBy { it.url }.onEach {
                 (s as? HttpSource)?.prepareNewChapter(it, m)
                 memos["$source ${it.url}"] = it.memo
+                noms["$source ${it.url}"] = it.name
             }
         }
 
     /** @return le nombre de pages du chapitre ; chacune se demande ensuite à `image`. */
     suspend fun pages(
         source: String,
+        serie: String,
         chapitre: String,
-        nom: String,
     ): Int =
         demander {
-            val liste = source(source).getPageList(SChapter.create().apply { url = chapitre; name = nom; memos["$source $chapitre"]?.let { memo = it } })
-            synchronized(pages) { pages["$source $chapitre"] = liste }
+            val cle = "$source $chapitre"
+            // Rouvert depuis l'historique : certaines sources ont besoin de ce que la liste des chapitres disait.
+            if (!noms.containsKey(cle)) runCatching { chapitres(source, serie) }
+            val c = SChapter.create().apply { url = chapitre; name = noms[cle].orEmpty(); memos[cle]?.let { memo = it } }
+            val liste = source(source).getPageList(c)
+            synchronized(pages) { pages[cle] = liste }
             liste.size
         }
 
     suspend fun image(
         source: String,
+        serie: String,
         chapitre: String,
         numero: Int,
-    ): Response {
-        val cle = "$source $chapitre"
-        if (synchronized(pages) { pages[cle] } == null) pages(source, chapitre, "")
-        val page = synchronized(pages) { pages[cle] }?.getOrNull(numero) ?: error("Page absente.")
-        val s = source(source) as? HttpSource ?: error("Source sans images.")
-        return withContext(Dispatchers.IO) {
+    ): Response =
+        demander {
+            val cle = "$source $chapitre"
+            if (synchronized(pages) { pages[cle] } == null) pages(source, serie, chapitre)
+            val page = synchronized(pages) { pages[cle] }?.getOrNull(numero) ?: error("Page absente.")
+            val s = source(source) as? HttpSource ?: error("Source sans images.")
             if (page.imageUrl.isNullOrEmpty()) page.imageUrl = s.getImageUrl(page)
-            s.getImage(page)
+            try {
+                s.getImage(page)
+            } catch (e: HttpException) {
+                // Une adresse d'image vieillit : la liste sera redemandée au prochain essai.
+                synchronized(pages) { pages.remove(cle) }
+                throw e
+            }
         }
-    }
 
     suspend fun couverture(
         source: String,
@@ -275,11 +312,27 @@ class Moteur private constructor(
     private fun serie(
         source: String,
         url: String,
-        titre: String,
     ) = SManga.create().apply {
+        val cle = "$source $url"
+        val s = synchronized(souvenirs) { souvenirs[cle] }
         this.url = url
-        title = titre
-        memos["$source $url"]?.let { memo = it }
+        title = noms[cle] ?: s?.titre.orEmpty()
+        (memos[cle] ?: s?.memo)?.let { memo = it }
+    }
+
+    private fun retenir(
+        source: String,
+        url: String,
+        m: SManga,
+    ) {
+        val s = Souvenir("$source $url", m.title, m.memo.takeIf { it.isNotEmpty() })
+        noms[s.cle] = m.title
+        memos[s.cle] = m.memo
+        synchronized(souvenirs) {
+            if (souvenirs[s.cle] == s) return
+            souvenirs[s.cle] = s
+            ecrire("series.json", ListSerializer(Souvenir.serializer()), souvenirs.values.toList())
+        }
     }
 
     private suspend fun <T> demander(quoi: suspend () -> T): T =
@@ -291,6 +344,8 @@ class Moteur private constructor(
             } catch (e: LinkageError) {
                 // Une fonction que Mihon a et qu'Inko n'a pas : la source échoue, pas l'app.
                 throw IllegalStateException("Cette extension demande une fonction qu’Inko n’a pas encore.", e)
+            } catch (e: UnsupportedOperationException) {
+                throw IllegalStateException("Cette source ne sait pas faire cela.", e)
             }
         }
 

@@ -57,6 +57,7 @@ final class Telechargeur {
     private final String agent, jeton;
     private final int pause;
     private final long placeMin;
+    Extensions extensions;
     /** Les sites qui refusent l'application en direct : on passe par le hub sans redemander. */
     private final Set<String> refus = new HashSet<>();
 
@@ -156,6 +157,8 @@ final class Telechargeur {
      */
     private Reponse chercher(FileFond.Travail t, int i, File dossier) {
         String url = t.urls.get(i), site = hote(url);
+        int mihon = extensions == null ? -1 : url.indexOf(Extensions.CHEMIN);
+        if (mihon > 0) return parExtension(url.substring(mihon), dossier, i);
         boolean hub = !t.base.isEmpty();
         String parHub = hub ? t.base + "/img?u=" + encoder(url) : null;
         if (hub && essayer(parHub + "&cache=seul", dossier, i) == Reponse.PRISE) return Reponse.PRISE;
@@ -170,6 +173,27 @@ final class Telechargeur {
         // Le site refuse, et le hub, qui saurait lui parler, est éteint : la
         // page n'est pas perdue, elle attend le retour à la maison.
         return r;
+    }
+
+    /** SRC-13 : la page d'une extension Mihon n'a pas d'adresse sur Internet, l'extension la demande. */
+    interface Extensions {
+        String CHEMIN = "/_inko_mihon_/";
+
+        /** Écrit l'image dans {@code vers} et rend son type. */
+        String prendre(String chemin, File vers) throws IOException;
+    }
+
+    private Reponse parExtension(String chemin, File dossier, int i) {
+        File part = new File(dossier, FileFond.numero(i) + ".part");
+        try {
+            String type = extensions.prendre(chemin, part).toLowerCase(Locale.ROOT);
+            if (type.startsWith("text/") || type.contains("json")) { part.delete(); return Reponse.REFUSEE; }
+            if (part.length() > 0 && part.renameTo(new File(dossier, FileFond.numero(i) + extension(type, chemin)))) return Reponse.PRISE;
+        } catch (IOException | RuntimeException e) {
+            // Réseau ou site : la page attendra le prochain passage.
+        }
+        part.delete();
+        return Reponse.INJOIGNABLE;
     }
 
     private HttpURLConnection ouvrir(String url, String accepte) throws IOException {

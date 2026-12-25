@@ -47,6 +47,22 @@
     "Coche les sources que tu veux voir dans Inko.": "Tick the sources you want to see in Inko.",
     "Sources des extensions": "Extension sources",
     "Sources mises à jour": "Sources updated",
+    "L’extension a échoué.": "The extension failed.",
+    "Par les extensions Mihon, sur ce téléphone.": "Through Mihon extensions, on this phone.",
+    "Les mêmes sources que Mihon et Komikku, à partir des dépôts que tu ajoutes. Sans PC.": "The same sources as Mihon and Komikku, from the repositories you add. No PC needed.",
+    ": si tu en installes sur ce téléphone, il contacte aussi le dépôt que tu as ajouté et le site de chaque extension.": ": if you install any on this phone, it also contacts the repository you added and each extension’s site.",
+    "Extensions de ce téléphone": "Extensions on this phone",
+    "Aucun dépôt d’extensions Mihon à cette adresse.": "No Mihon extension repository at this address.",
+    "Cette extension vient d’un autre dépôt. Retire-la d’abord.": "This extension comes from another repository. Remove it first.",
+    "Plus assez de place pour installer cette extension.": "Not enough space left to install this extension.",
+    "Ce fichier n’est pas une extension.": "This file isn’t an extension.",
+    "Ce fichier n’est pas l’extension attendue.": "This file isn’t the expected extension.",
+    "Cette extension demande une version d’Inko plus récente.": "This extension needs a newer version of Inko.",
+    "Cette extension n’annonce aucune source.": "This extension doesn’t declare any source.",
+    "La signature de cette extension n’est pas celle de son dépôt : elle n’a pas été installée.": "This extension isn’t signed by its repository, so it wasn’t installed.",
+    "Cette source n’est plus dans son extension.": "This source is no longer in its extension.",
+    "Cette extension demande une fonction qu’Inko n’a pas encore.": "This extension needs a feature Inko doesn’t have yet.",
+    "Cette source ne sait pas faire cela.": "This source can’t do that.",
     "Par les extensions Mihon.": "Through Mihon extensions.",
     "Le moteur des extensions Mihon démarre encore. Réessaie dans un instant.": "The Mihon extensions engine is still starting. Try again in a moment.",
     "Le moteur des extensions Mihon ne répond pas encore. Réessaie dans un instant, ou relance-le depuis la page Sources.": "The Mihon extensions engine isn’t answering yet. Try again in a moment, or restart it from the Sources page.",
@@ -7835,6 +7851,22 @@
     [
       "^Téléchargement : (\\d+) Mo sur (\\d+)$",
       "Downloading: $1 of $2 MB"
+    ],
+    [
+      "^(\\d+) sources? dans ton catalogue, sur ce téléphone\\.$",
+      "$1 source(s) in your catalogue, on this phone."
+    ],
+    [
+      "^Cette extension ne marche pas dans Inko \\((.+)\\)\\.$",
+      "This extension doesn’t work in Inko ($1)."
+    ],
+    [
+      "^Le site refuse les applications \\((\\d+)\\)\\.$",
+      "The site refuses apps ($1)."
+    ],
+    [
+      "^Le site a répondu par une erreur \\((\\d+)\\)\\.$",
+      "The site answered with an error ($1)."
     ],
     [
       "^(\\d+) sources? dans ton catalogue\\.$",

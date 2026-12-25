@@ -107,17 +107,19 @@
     }
 
     /** Arrêter ou retirer le moteur ; `agir` met la carte de la page à jour. */
-    function gerer(m, agir) {
+    function gerer(m, agir, parcourir) {
         const corps = document.createElement('div');
         corps.className = 'mihon-gerer';
         corps.innerHTML = MH.html`
             <button type="button" class="btn btn-secondary" data-g="sources">Choisir les sources visibles</button>
+            ${window.INKO_MIHON ? MH.html`<button type="button" class="btn btn-secondary" data-g="telephone">Extensions de ce téléphone</button>` : ''}
             <button type="button" class="btn btn-secondary" data-g="arreter">Arrêter le moteur</button>
             <button type="button" class="btn btn-secondary" data-g="retirer">Retirer le moteur</button>
             <p class="serveur-aide">Suwayomi ${m.version}. Le moteur s’arrête tout seul quand tu quittes Inko.</p>`;
         const f = MH.feuille({ titre: 'Extensions Mihon', hauteur: 'rapide', contenu: corps });
         const puis = (g, faire) => corps.querySelector(`[data-g="${g}"]`).addEventListener('click', () => { f.fermer(); setTimeout(faire, 240); });
         puis('sources', () => window.MHServeurs.choisirSources(m.serveur).catch((e) => MH.toastErreur(e)));
+        if (window.INKO_MIHON) puis('telephone', () => parcourir('telephone'));
         puis('arreter', () => agir('arreter'));
         puis('retirer', async () => {
             const ok = await MH.confirm('Retirer le moteur ?', { message: 'Ses sources quittent le catalogue et la place est rendue. Tes séries restent dans ta bibliothèque, et se rouvriront si tu le réinstalles.', danger: true, okText: 'Retirer' });

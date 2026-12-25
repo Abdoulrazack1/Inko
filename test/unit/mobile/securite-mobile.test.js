@@ -169,7 +169,7 @@ test('les hôtes contactés en direct sont interdits de trafic en clair', () => 
 test('sans hub, aucune écriture ne part vers le réseau', () => {
     // Router une écriture vers un serveur inexistant la mettrait dans la file
     // hors-ligne, qui la rejouerait indéfiniment vers rien.
-    const bloc = /async function viaSourcesEmbarquees\(method, path\) \{([\s\S]*?)\n    \}/.exec(API);
+    const bloc = /async function viaSourcesEmbarquees\(method, path, body\) \{([\s\S]*?)\n    \}/.exec(API);
     assert.match(bloc[1], /method !== 'GET'\) return ABSENT/);
 });
 

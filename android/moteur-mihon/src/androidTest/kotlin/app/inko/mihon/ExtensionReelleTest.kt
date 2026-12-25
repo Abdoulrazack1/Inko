@@ -36,8 +36,9 @@ class ExtensionReelleTest {
             assertTrue(liste.size > 100)
 
             val id = args.getString("extension")!!
-            moteur.installer(id)
-            val source = moteur.sources().first { it.lang == "en" }
+            moteur.installer(id, listOf("fr", "en"))
+            val source = moteur.installees().single().sources.first { it.lang == "en" }
+            assertTrue(moteur.installees().single().sources.none { it.visible && it.lang == "de" })
             dire("source : ${source.nom} (${source.id})")
 
             // Une clé différente : l'extension est refusée, et rien ne reste.
@@ -49,19 +50,19 @@ class ExtensionReelleTest {
             val series = moteur.page(source.id, "SEARCH", 1, args.getString("recherche")!!).mangas
             dire("résultats : ${series.size}, ${series.first().title}")
             val serie = series.first()
-            assertTrue(moteur.fiche(source.id, serie.url, serie.title).title.isNotEmpty())
+            assertTrue(moteur.fiche(source.id, serie.url).title.isNotEmpty())
             val image = moteur.couverture(source.id, serie.thumbnail_url!!).use { it.body.bytes() }
             assertNotNull(BitmapFactory.decodeByteArray(image, 0, image.size))
 
-            val (chapitre, pages) = premierChapitreLisible(source.id, serie.url, serie.title)
+            val (chapitre, pages) = premierChapitreLisible(source.id, serie.url)
             dire("pages : $pages")
-            val octets = moteur.image(source.id, chapitre, 0).use { it.body.bytes() }
+            val octets = moteur.image(source.id, serie.url, chapitre, 0).use { it.body.bytes() }
             val dessin = BitmapFactory.decodeByteArray(octets, 0, octets.size)
             assertNotNull(dessin)
             dire("première page : ${dessin.width} × ${dessin.height}")
 
             moteur.retirer(id)
-            assertEquals(0, moteur.sources().size)
+            assertEquals(0, moteur.installees().size)
             assertTrue(dossier.listFiles()!!.none { it.name.endsWith(".apk") })
         }
 
@@ -79,7 +80,7 @@ class ExtensionReelleTest {
                 choix.mapNotNull { p ->
                     runCatching {
                         moteur.installer(p.id)
-                        moteur.sources().filter { it.extension.id == p.id }.also { check(it.isNotEmpty()) { "aucune source" } }
+                        check(moteur.installees().first { it.id == p.id }.sources.isNotEmpty()) { "aucune source" }
                     }.exceptionOrNull()?.let { "${p.id} : ${it.message} ${it.cause ?: ""}" }.also { moteur.retirer(p.id) }
                 }
             echecs.forEach(::dire)
@@ -90,12 +91,11 @@ class ExtensionReelleTest {
     private suspend fun premierChapitreLisible(
         source: String,
         url: String,
-        titre: String,
     ): Pair<String, Int> {
-        val chapitres = moteur.chapitres(source, url, titre)
+        val chapitres = moteur.chapitres(source, url)
         dire("chapitres : ${chapitres.size}")
         for (c in chapitres.asReversed().take(8)) {
-            val n = runCatching { moteur.pages(source, c.url, c.name) }.onFailure { dire("${c.name} : ${it.message}") }.getOrDefault(0)
+            val n = runCatching { moteur.pages(source, url, c.url) }.onFailure { dire("${c.name} : ${it.message}") }.getOrDefault(0)
             if (n > 0) return c.url to n
         }
         error("Aucun chapitre lisible")

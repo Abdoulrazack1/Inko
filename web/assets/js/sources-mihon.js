@@ -7,6 +7,7 @@
     'use strict';
     const $ = (id) => document.getElementById(id);
     const texteErreur = (e) => (e && e.data && e.data.error) || MH.messageErreur(e, { onRetry: null }).titre;
+    const T = window.INKO_MIHON;   // dans l'app : les extensions du téléphone
     const mo = (n) => Math.round(n / 1048576);
     const EN_COURS = ['telechargement', 'extraction', 'demarrage'];
     let suivi = null;
@@ -14,6 +15,7 @@
     // ── La carte du moteur ──────────────────────────────────
     async function peindre() {
         clearTimeout(suivi);
+        if (T?.seul()) return T.peindre(bouton, ouvrir);
         let m;
         try { m = await API.sources.moteurMihon(); }
         catch (e) { $('mihonDetail').textContent = texteErreur(e); $('mihonActions').innerHTML = ''; bouton('Réessayer', peindre); return; }
@@ -33,7 +35,7 @@
             const s = (await API.sources.serveurs().catch(() => [])).find((x) => x.interne);
             dire(s && s.sources ? `${s.sources} source${s.sources > 1 ? 's' : ''} dans ton catalogue.` : 'Prêt. Ajoute un dépôt, puis choisis tes extensions.');
             bouton('Parcourir les extensions', () => ouvrir(m.serveur));
-            bouton('Gérer', async () => (await feuilles())?.gerer(m, agir), 'btn-ghost');
+            bouton('Gérer', async () => (await feuilles())?.gerer(m, agir, ouvrir), 'btn-ghost');
             // Le moteur vient de finir de s'installer sous les yeux : la suite s'ouvre.
             if (etat.attendait) { etat.attendait = false; window.MHSources?.rendre(); if (etat.demande) { etat.demande = false; ouvrir(m.serveur); } }
             return;
@@ -69,8 +71,7 @@
     window.MHMihon = { ouvrir };
     document.addEventListener('DOMContentLoaded', async () => {
         await (window.API?.ready || Promise.resolve());
-        // Le téléphone sans PC ne peut pas faire tourner ce moteur.
-        if (API.user?.role !== 'admin' || !$('mihon') || (window.INKO_AUTONOME && !window.INKO_HUB)) return;
+        if (!$('mihon') || (!T?.seul() && (API.user?.role !== 'admin' || (window.INKO_AUTONOME && !window.INKO_HUB)))) return;
         $('mihon').hidden = $('btnPlusSources').hidden = false;
         $('btnPlusSources').addEventListener('click', () => { $('mihon').scrollIntoView({ block: 'center' }); $('mihon').focus({ preventScroll: true }); });
         peindre();

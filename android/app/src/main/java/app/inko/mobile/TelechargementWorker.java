@@ -23,11 +23,16 @@ import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import app.inko.mihon.Pont;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.Calendar;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
+import okhttp3.Response;
 
 /**
  * Télécharge application fermée (DL-07).
@@ -175,6 +180,7 @@ public class TelechargementWorker extends Worker {
             final long limite = devant ? PREMIER_PLAN_MAX - dejaDevant() : Long.MAX_VALUE;
             FileFond file = file(ctx);
             Telechargeur t = new Telechargeur(file, prefs.getString("agent", null), prefs.getString("jeton", null));
+            t.extensions = (chemin, vers) -> pageMihon(ctx, chemin, vers);
             Suivi suivi = new Suivi(file, debut, limite);
             do {
                 synchronized (GARDE) { encore = false; }
@@ -337,5 +343,16 @@ public class TelechargementWorker extends Worker {
                 .setContentText(texte)
                 .setAutoCancel(true)
                 .build());
+    }
+
+    /** SRC-13 : une page demandée par l'extension qui la connaît. */
+    private static String pageMihon(Context ctx, String chemin, File vers) throws IOException {
+        try (Response r = Pont.image(ctx, chemin); InputStream in = r.body().byteStream(); FileOutputStream f = new FileOutputStream(vers)) {
+            byte[] bloc = new byte[16384];
+            for (int n; (n = in.read(bloc)) > 0; ) f.write(bloc, 0, n);
+            f.getFD().sync();
+            String type = r.header("Content-Type");
+            return type == null ? "" : type;
+        }
     }
 }

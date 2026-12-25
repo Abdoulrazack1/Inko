@@ -1,8 +1,8 @@
 name: Moteur Mihon — téléphone
 
 # SRC-13 : une vraie extension Mihon chargée par un téléphone, sans PC.
-# Dépôt lu, signature vérifiée, extension chargée, une page lue, puis un
-# échantillon du dépôt. Sur le plancher de l'app et sur Android 15.
+# Le module seul d'abord : dépôt lu, signature vérifiée, une page lue, puis un
+# échantillon du dépôt. Ensuite l'app entière, par ses écrans. Sur le plancher de l'app et sur Android 15.
 #
 # Le dépôt ci-dessous ne sert qu'à cet essai ; Inko n'en fournit aucun.
 on:
@@ -11,7 +11,15 @@ on:
       - 'android/moteur-mihon/**'
       - 'android/build.gradle'
       - 'android/variables.gradle'
+      - 'android/app/build.gradle'
+      - 'android/app/src/main/java/app/inko/mobile/MihonPlugin.java'
+      - 'android/app/src/main/java/app/inko/mobile/ImagesSources.java'
+      - 'web/assets/js/mihon-telephone.js'
+      - 'web/assets/js/sources-embarquees.js'
+      - 'web/assets/js/sources-mihon.js'
+      - 'web/assets/js/extensions-mihon.js'
       - 'scripts/mobile/essai-moteur-mihon.sh'
+      - 'scripts/mobile/essai-mihon-app.js'
       - '.github/workflows/moteur-mihon-android.yml'
   workflow_dispatch:
 
@@ -29,7 +37,7 @@ jobs:
       matrix:
         api: [26, 35]
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
@@ -45,11 +53,12 @@ jobs:
       - run: npm ci
       - run: node scripts/mobile/build-mobile-www.js
       - run: npx cap sync android
-      - name: Construire l'essai
+      - name: Construire l'essai et l'app
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew :moteur-mihon:assembleDebugAndroidTest --no-daemon
+          ./gradlew :moteur-mihon:assembleDebugAndroidTest :app:assembleDebug --no-daemon
+          ls -l app/build/outputs/apk/debug/*.apk
       - name: Activer KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -69,3 +78,11 @@ jobs:
           DEPOT_MIHON: https://github.com/keiyoushi/extensions/raw/repo/index.pb
           EXTENSION_MIHON: eu.kanade.tachiyomi.extension.all.mangadex
           RECHERCHE: yotsuba
+      - name: Publier les captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mihon-telephone-api${{ matrix.api }}
+          path: /tmp/mihon-*.png
+          if-no-files-found: warn
+          retention-days: 14

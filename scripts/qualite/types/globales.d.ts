@@ -77,6 +77,7 @@ interface Window {
     INKO_AUTONOME?: boolean;
     INKO_NATIF?: any;
     INKO_HORS_LIGNE?: any;
+    INKO_MIHON?: any;
     INKO_SOURCES_EMBARQUEES?: any;
     INKO_FICHIERS_LOCAUX?: any;
     INKO_LIBARCHIVE?: any;

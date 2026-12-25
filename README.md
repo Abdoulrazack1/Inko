@@ -364,6 +364,8 @@ que tu ajoutes. Inko sait lire les mêmes. Dans **Sources › Extensions Mihon**
 3. Choisis tes extensions : leurs sources rejoignent le catalogue, sur le PC comme sur
    le téléphone relié à lui.
 
+Sur Android, sans PC, l'app lit ces extensions elle-même : même écran, rien à installer avant.
+
 Inko ne fournit aucun dépôt. Docker, NAS, limites : [guide des extensions Mihon](docs/guides/extensions-mihon.md).
 
 > **L'état d'une source dépend d'un site tiers**, qui peut changer sa structure,

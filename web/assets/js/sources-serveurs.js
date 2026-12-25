@@ -101,6 +101,7 @@
     }
 
     async function garder(v, f) {
+        if (v.garder) { await v.garder(v.sources); f.fermer(); MH.toast('Sources mises à jour'); window.MHSources?.rendre(); return; }
         const { interne, ...envoi } = v;
         const { serveur } = await API.sources.serveurAjouter(envoi);
         f.fermer();
@@ -140,7 +141,7 @@
         const v = { id: s.id, type: s.type, url: s.url, nom: s.nom, utilisateur: s.utilisateur, secret: '', interne: s.interne };
         choisir(v, (await API.sources.serveurEssayer(v)).sources || []);
     }
-    window.MHServeurs = { choisirSources };
+    window.MHServeurs = { choisirSources, choisir };
 
     document.addEventListener('DOMContentLoaded', async () => {
         await (window.API?.ready || Promise.resolve());

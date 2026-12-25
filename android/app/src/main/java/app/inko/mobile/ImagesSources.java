@@ -9,6 +9,7 @@ import android.webkit.ServiceWorkerController;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+import app.inko.mihon.Pont;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebViewClient;
 import java.io.ByteArrayInputStream;
@@ -19,6 +20,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
+import okhttp3.Response;
 
 /**
  * Les images de MangaDex, demandées par l'application et non par la WebView.
@@ -67,6 +69,7 @@ final class ImagesSources extends BridgeWebViewClient {
     public WebResourceResponse shouldInterceptRequest(WebView vue, WebResourceRequest demande) {
         String chemin = demande.getUrl().getPath();
         if (chemin != null && chemin.startsWith(PAGE_CBZ) && "localhost".equals(demande.getUrl().getHost()) && "GET".equals(demande.getMethod())) return pageRangee(chemin.substring(PAGE_CBZ.length()));
+        if (chemin != null && chemin.startsWith(Pont.IMAGES) && "localhost".equals(demande.getUrl().getHost()) && "GET".equals(demande.getMethod())) return imageMihon(chemin);
         if (concerne(demande)) {
             try {
                 return chercher(demande.getUrl().toString());
@@ -92,6 +95,20 @@ final class ImagesSources extends BridgeWebViewClient {
         } catch (IOException | RuntimeException e) {
             Log.w("Inko", "Page rangée introuvable : " + quoi);
             return new WebResourceResponse("text/plain", "UTF-8", 404, "Absente", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    /** SRC-13 : couverture ou page d'une extension Mihon, demandée par l'extension elle-même. */
+    private WebResourceResponse imageMihon(String chemin) {
+        try {
+            Response r = Pont.image(contexte, chemin);
+            Map<String, String> entetes = new HashMap<>();
+            entetes.put("Cache-Control", "max-age=86400");
+            String type = r.header("Content-Type");
+            return new WebResourceResponse(type == null || !type.startsWith("image/") ? "image/*" : type.split(";")[0].trim(), null, 200, "OK", entetes, r.body().byteStream());
+        } catch (IOException | RuntimeException e) {
+            Log.w("Inko", "Image d'une extension Mihon : " + e.getMessage());
+            return new WebResourceResponse("text/plain", "UTF-8", 502, "Refus", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
         }
     }
 

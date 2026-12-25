@@ -23,20 +23,29 @@ L'image d'Inko est bâtie sur Alpine, où le Java fourni avec Suwayomi ne tourne
 
 Ajoute `suwayomi:` sous `volumes:`. L'adresse à donner est `http://suwayomi:4567`. Le bouton **Extensions** du serveur ouvre la même feuille que sur PC. Il faut Suwayomi 2.3 ou plus récent.
 
-## Sur le téléphone
+## Sur le téléphone (Android)
 
-Relié au PC, il voit les mêmes sources et les gère de la même façon. Seul, il garde les sources livrées avec l'application.
+**Relié au PC**, il voit les mêmes sources et les gère de la même façon. **Gérer › Extensions de ce téléphone** ouvre en plus les siennes.
+
+**Seul**, il charge les extensions lui-même, sans Suwayomi ni PC : **Sources › Extensions Mihon › Parcourir les extensions**, puis l'adresse d'un dépôt. C'est le module `android/moteur-mihon` qui les lit. À savoir :
+
+- Les extensions du téléphone et celles du PC sont distinctes : une série suivie par l'une ne se rouvre pas par l'autre.
+- Les réglages propres à une extension ne s'affichent pas encore ; ses valeurs d'origine s'appliquent.
+- Avant de charger une extension, Inko vérifie que son certificat est celui qu'annonce son dépôt. Le fichier est ensuite gardé en lecture seule, dans l'espace privé de l'app.
+- Une extension a les mêmes droits que l'app sur le téléphone : son espace privé et Internet.
 
 ## Ce qu'Inko garantit
 
 - **Une version précise**, dont l'empreinte SHA-256 est écrite dans `server/lib/moteur-mihon.js`. Un autre fichier est effacé sans être ouvert.
-- **Un moteur privé.** Il n'écoute que sur la machine, avec un mot de passe tiré au hasard.
+- **Un moteur privé.** Sur le PC, il n'écoute que sur la machine, avec un mot de passe tiré au hasard.
 - **Un arrêt avec Inko**, même si Inko est tué net (`server/lib/gardien-moteur.js`).
 - **Aucun dépôt fourni.** Une extension est un programme, avec les droits de ton compte : n'ajoute que des dépôts en qui tu as confiance.
-- **Aucun contournement.** Le navigateur intégré de Suwayomi, qui passe les vérifications anti-robot, est coupé. Les sites qui en exigent une ne répondent donc pas.
+- **Aucun contournement.** Sur le PC, le navigateur intégré de Suwayomi, qui passe les vérifications anti-robot, est coupé ; sur le téléphone, il n'existe pas. Les sites qui en exigent une ne répondent donc pas.
 
 Le proxy choisi dans **Paramètres › Réseau** vaut pour le moteur. Le DNS chiffré, les hôtes coupés et le relevé des sorties ne le voient pas.
 
 ## Changer de version
 
 Reprendre dans `Checksums.sha256` de la publication la taille et l'empreinte des quatre archives, puis laisser le contrôle « Moteur Mihon » (`.github/workflows/moteur-mihon.yml`) l'essayer sur Windows et Linux.
+
+Pour le téléphone, le contrôle « Moteur Mihon — téléphone » (`.github/workflows/moteur-mihon-android.yml`) charge de vraies extensions sur Android 8 et 15, puis suit le parcours entier dans l'app.

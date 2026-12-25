@@ -1,0 +1,134 @@
+#!/usr/bin/env node
+// ============================================================
+// essai-mihon-app.js — les extensions Mihon dans l'app, sans PC (SRC-13)
+// ------------------------------------------------------------
+//   DEPOT_MIHON=… EXTENSION_MIHON=… RECHERCHE=… node scripts/mobile/essai-mihon-app.js [dossier]
+//   (émulateur démarré, APK de debug) ; [dossier] : où vont les captures.
+//
+// Le même parcours qu'une personne, par la page Sources : ajouter un dépôt,
+// installer une extension, l'ouvrir dans le catalogue, chercher, lire. Puis
+// l'app est tuée et rouverte : le chapitre doit se rouvrir, et se télécharger.
+// ============================================================
+'use strict';
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { PAQUET, adb, essayer, dormir, jusqua, ouvrir, capturerDans } = require('./emulateur-gestes');
+
+const { DEPOT_MIHON: DEPOT, EXTENSION_MIHON: EXTENSION, RECHERCHE } = process.env;
+const DOSSIER = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'inko-mihon-'));
+const capturer = capturerDans(DOSSIER);
+
+// ── Dans la page. Syntaxe de 2017. ──────────────────────────
+function pret() { return !!(window.API && window.API.sources && window.INKO_MIHON); }
+function preparer() {
+    ['inko_autonome_vu', 'mh_eula_v2', 'inko_tour_done', 'inko_consent'].forEach((k) => localStorage.setItem(k, '1'));
+    return true;
+}
+function toucher(selecteur) {
+    const b = Array.from(document.querySelectorAll(selecteur)).find((e) => !e.disabled && e.getBoundingClientRect().height > 0);
+    if (!b) return false;
+    b.scrollIntoView({ block: 'center' }); b.click();
+    return true;
+}
+function texteDe(s) { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; }
+function ajouterDepot(url) {
+    const f = document.querySelector('.mihon-depots form');
+    if (!f) return false;
+    f.querySelector('input').value = url;
+    f.querySelector('button').click();
+    return true;
+}
+function existe(s) { return !!document.querySelector(s); }
+function filtrer(nom) {
+    const i = document.querySelector('.mihon-filtres input');
+    i.value = nom; i.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
+}
+/** Une série cherchée, et le premier chapitre qui a des pages. */
+function trouverChapitre(recherche) {
+    window.__m = null;
+    (async () => {
+        const s = (await window.API.sources.list()).filter((x) => x.id.indexOf('tel-') === 0);
+        const src = s.find((x) => x.lang === 'en') || s[0];
+        window.API.sources.current = src.id;
+        const r = await window.API.mangas.search({ q: recherche, limit: 12 });
+        const serie = r.results[0];
+        const ch = (await window.API.mangas.chapters(serie.id)).results;
+        for (const c of ch.slice().reverse().slice(0, 8)) {
+            const p = await window.API.mangas.pages(c.id).catch(() => null);
+            if (p && p.pages.length) return { source: src.id, sources: s.length, serie: serie.id, titre: serie.title, chapitre: c.id, chapitres: ch.length, pages: p.pages.length };
+        }
+        throw new Error('aucun chapitre lisible');
+    })().then((x) => { window.__m = x; }, (e) => { window.__m = { erreur: e.message }; });
+    return true;
+}
+function imagesVues(partie) {
+    return Array.from(document.images).filter((i) => i.currentSrc.indexOf('/_inko_mihon_/' + partie) > 0 && i.complete && i.naturalWidth > 100).length;
+}
+function telecharger(m) {
+    return window.DlFile.ajouter([{ chapterId: m.chapitre, mangaId: m.serie, chapterNum: 1, mangaTitle: m.titre, source: m.source }]);
+}
+function telecharges(id) {
+    window.Downloads.list().then((l) => { const c = l.find((x) => x.chapterId === id); window.__t = c ? { pages: c.count, absentes: c.failed } : null; });
+    return window.__t || null;
+}
+
+async function essai() {
+    let c = await ouvrir('/sources.html', pret);
+    await c.evaluer(preparer);
+    c.fermer();
+    c = await ouvrir('/sources.html', pret);
+    await jusqua(() => c.evaluer(toucher, '#mihonActions .btn-primary'), 'le bouton « Parcourir les extensions »', 30000);
+    await jusqua(() => c.evaluer(ajouterDepot, DEPOT), 'la feuille des extensions', 30000);
+    await jusqua(async () => /\d+ extensions/.test(await c.evaluer(texteDe, '.mihon-etat') || ''), 'les extensions du dépôt', 90000);
+    console.log('✔ dépôt ajouté : ' + await c.evaluer(texteDe, '.mihon-etat'));
+    await dormir(3000);
+    capturer('mihon-extensions');
+    await c.evaluer(filtrer, EXTENSION.split('.').pop());
+    await jusqua(() => c.evaluer(existe, `.mihon-liste [data-id="${EXTENSION}"]`), 'l’extension cherchée', 10000);
+    await c.evaluer(toucher, `.mihon-liste [data-id="${EXTENSION}"][data-agir="installer"]`);
+    await jusqua(() => c.evaluer(existe, `.mihon-liste [data-id="${EXTENSION}"][data-agir="retirer"]`), 'l’extension installée', 90000);
+    console.log('✔ extension installée depuis la page Sources');
+    capturer('mihon-installee');
+    c.fermer();
+
+    c = await ouvrir('/catalogue.html', pret);
+    await c.evaluer(trouverChapitre, RECHERCHE);
+    const m = await jusqua(() => c.evaluer(() => window.__m), 'un chapitre à lire', 120000);
+    if (m.erreur) throw new Error(m.erreur);
+    console.log(`✔ ${m.sources} source(s), « ${m.titre} » : ${m.chapitres} chapitre(s), ${m.pages} page(s)`);
+    c.fermer();
+
+    const lien = (page, x) => `/${page}?${new URLSearchParams(x)}`;
+    c = await ouvrir('/catalogue.html', pret);
+    await jusqua(() => c.evaluer(imagesVues, 'couverture'), 'les couvertures du catalogue', 90000);
+    await dormir(3000);
+    capturer('mihon-catalogue');
+    c.fermer();
+    c = await ouvrir(lien('serie.html', { id: m.serie, source: m.source }), pret);
+    await jusqua(() => c.evaluer(imagesVues, 'couverture'), 'la couverture de la fiche', 60000);
+    await dormir(2000);
+    capturer('mihon-serie');
+    c.fermer();
+    console.log('✔ couvertures du catalogue et de la fiche');
+
+    // Tuée : le moteur, ses listes et ses pages en mémoire disparaissent.
+    adb('shell', 'am', 'force-stop', PAQUET);
+    await dormir(1500);
+    c = await ouvrir(lien('chapitre.html', { manga: m.serie, chapter: m.chapitre, source: m.source }), pret);
+    await jusqua(() => c.evaluer(imagesVues, 'page'), 'une page du chapitre, après un redémarrage', 90000);
+    await dormir(2000);
+    capturer('mihon-lecture');
+    console.log('✔ chapitre rouvert après l’arrêt de l’app, page affichée');
+
+    essayer('shell', 'pm', 'grant', PAQUET, 'android.permission.POST_NOTIFICATIONS');
+    await c.evaluer(telecharger, m);
+    const t = await jusqua(() => c.evaluer(telecharges, m.chapitre), 'le chapitre téléchargé', 240000);
+    if (t.pages !== m.pages || t.absentes) throw new Error('téléchargement incomplet : ' + JSON.stringify(t));
+    console.log(`✔ chapitre téléchargé : ${t.pages} pages`);
+    c.fermer();
+}
+
+essai().catch((e) => { capturer('mihon-echec'); console.error('::error::' + e.message); console.error(essayer('logcat', '-d', '-s', 'Inko:W', 'Capacitor/Console:E', 'chromium:E').split('\n').slice(-60).join('\n')); process.exit(1); });

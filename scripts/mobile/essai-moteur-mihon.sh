@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SRC-13 : lance l'essai du module `moteur-mihon` sur l'émulateur déjà démarré.
+# SRC-13 : essaie le module `moteur-mihon`, puis l'app, sur l'émulateur déjà démarré.
 # Appelé par `.github/workflows/moteur-mihon-android.yml`.
 set -euo pipefail
 
@@ -16,3 +16,7 @@ if ! grep -qE "^OK \([0-9]+ tests?\)" <<< "$sortie"; then
     echo "::error::L'essai du moteur Mihon a échoué."
     exit 1
 fi
+
+adb uninstall app.inko.mihon.test || true
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+node scripts/mobile/essai-mihon-app.js /tmp

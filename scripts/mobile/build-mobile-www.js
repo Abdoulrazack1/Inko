@@ -422,6 +422,8 @@ function injecterHub(dir) {
         '<script src="assets/js/widgets.js"></script>',
         '<script src="assets/js/cheerio-navigateur.js"></script>',
         '<script src="assets/js/extensions-navigateur.js"></script>',
+        // SRC-13 : avant sources-embarquees.js, qui attend ses sources pour repondre.
+        '<script src="assets/js/mihon-telephone.js"></script>',
         // Les sources du paquet, pour qu'il sache lesquelles attendre.
         `<script src="assets/js/sources-embarquees.js" data-extensions="${embarquees.join(',')}"></script>`,
         '<script src="assets/js/moi-local.js"></script>',
