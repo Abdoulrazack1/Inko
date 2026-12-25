@@ -272,6 +272,15 @@ body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-ind
 .toolbar-ici { display: none; }
 .rs-telephone { display: none; }
 @media (max-width: 480px), (hover: none) { .rs-telephone { display: block; } }
+/* Téléphone debout : la planche et ses commandes remplissent l'écran. Sans
+   cela, « À suivre » dépassait à moitié sous une page courte, dès la première.
+   127 px : la barre du haut, le trait, les commandes et la marge de la carte. */
+@media (max-width: 480px) {
+  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged {
+    min-height: calc(100vh - var(--zone-haut, 0px) - 127px); min-height: calc(100dvh - var(--zone-haut, 0px) - 127px);
+    max-height: none; height: 0; align-items: safe center;
+  }
+}
 @media (max-width: 480px) {
   #readerToolbar { height: 48px; }
   #readerToolbar .reader-chap-select, #readerToolbar #btnNotes, #readerToolbar #btnDownload { display: none; }
