@@ -381,6 +381,10 @@ function construire() {
     // chaque page : c'est lui qui décide vers quel serveur les appels partent.
     injecterHub(SORTIE);
     const ecartes = ecarterLesOrphelins(SORTIE);
+    // L'app a déjà tous ses fichiers : son worker ne les recopie pas.
+    const sw = path.join(SORTIE, 'service-worker.js'), texte = fs.readFileSync(sw, 'utf8');
+    if (!/^const DANS_APP = false;$/m.test(texte)) throw new Error('service-worker.js : `const DANS_APP = false;` introuvable');
+    fs.writeFileSync(sw, texte.replace(/^const DANS_APP = false;$/m, 'const DANS_APP = true;'));
 
     console.log(`✔ mobile/www : ${pages} page(s), ${actifs - ecartes.length} fichier(s) d'actifs`);
     if (esbuild) console.log(`  ${transpiles} script(s) et ${transpilesCss} feuille(s) transpilé(s) vers ${CIBLE}`);

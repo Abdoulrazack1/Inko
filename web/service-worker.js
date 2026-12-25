@@ -14,6 +14,10 @@ const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const OFFLINE_CACHE = 'inko-offline';   // chapitres téléchargés (non versionné : persiste)
 const OFFLINE_FALLBACK = '/offline.html';
+// Dans l'app Android, chaque fichier est déjà sur le téléphone, et la WebView les
+// sert l'un après l'autre. Les recopier tous dans un cache retardait les images et
+// le worker lui-même : `build-mobile-www.js` met `true` ici, et rien n'est recopié.
+const DANS_APP = false;
 
 // Hôtes de couvertures à mettre en cache durable (cache-first)
 function isCoverHost(hostname) {
@@ -435,7 +439,7 @@ self.addEventListener('install', (event) => {
         // Pas `allSettled` (Chrome 76) : il levait sur Android 8, et le worker,
         // donc tout le hors ligne, ne s'y installait jamais.
         let failed = 0;
-        await Promise.all(STATIC_ASSETS.map(a => c.add(a).catch(() => { failed++; })));
+        if (!DANS_APP) await Promise.all(STATIC_ASSETS.map(a => c.add(a).catch(() => { failed++; })));
         if (failed) console.warn(`[sw] pré-cache : ${failed}/${STATIC_ASSETS.length} asset(s) non mis en cache`);
         await self.skipWaiting();
     })());
@@ -445,7 +449,7 @@ self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
         // Navigation preload : la requête part pendant le réveil du SW (audit SW6)
         if (self.registration.navigationPreload) {
-            try { await self.registration.navigationPreload.enable(); } catch (e) { /* navigationPreload non supporte */ }
+            try { await self.registration.navigationPreload[DANS_APP ? 'disable' : 'enable'](); } catch (e) { /* navigationPreload non supporte */ }
         }
         const keys = await caches.keys();
         await Promise.all(keys
@@ -488,7 +492,7 @@ self.addEventListener('fetch', (event) => {
 
     // 3) Code de l'app (HTML/JS/CSS) : network-first → toujours à jour,
     //    cache uniquement en secours hors-ligne. Évite le code périmé.
-    if (url.origin === self.location.origin) {
+    if (url.origin === self.location.origin && !DANS_APP) {
         const isCode = /\.(html|js|css|webmanifest)$/.test(url.pathname) || url.pathname === '/';
         event.respondWith(isCode ? networkFirst(req, RUNTIME_CACHE, event) : staleWhileRevalidate(req));
         return;

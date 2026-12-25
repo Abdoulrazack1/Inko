@@ -138,3 +138,20 @@ test('chaque page pré-cachée existe réellement dans web/', () => {
     assert.deepEqual(absentes, [],
         'le worker pré-cache des pages qui n’existent pas : ' + absentes.join(', '));
 });
+
+test('dans l’app Android, le worker s’installe sans recopier les fichiers du paquet', async () => {
+    const jouer = async (code) => {
+        const ecoute = {}, copies = [];
+        const cache = { add: async (a) => { copies.push(a); } };
+        require('node:vm').runInNewContext(code, { URL, Response, console, caches: { open: async () => cache }, self: { location: new URL('http://localhost/'), addEventListener: (n, f) => { ecoute[n] = f; }, skipWaiting: async () => {} } });
+        let fini;
+        ecoute.install({ waitUntil: (p) => { fini = p; } });
+        await fini;
+        let repondu = false;
+        ecoute.fetch({ request: { method: 'GET', url: 'http://localhost/assets/js/api.js', destination: 'script', headers: new Headers() }, preloadResponse: new Promise(() => {}), respondWith: () => { repondu = true; } });
+        return [copies.length > 300, repondu];
+    };
+    assert.match(SW, /^const DANS_APP = false;$/m);
+    assert.deepEqual(await jouer(SW), [true, true]);
+    assert.deepEqual(await jouer(SW.replace('DANS_APP = false', 'DANS_APP = true')), [false, false]);
+});

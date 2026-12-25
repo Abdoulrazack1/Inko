@@ -117,6 +117,9 @@ let c = null;
 async function essai() {
     c = await ouvrir('/sources.html', pret);
     await c.evaluer(preparer);
+    // Tant que le worker n'est pas là, rien n'espace les images et rien ne les garde.
+    await jusqua(() => c.evaluer(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)), 'le service worker', 60000);
+    console.log(`service worker prêt ${await c.evaluer(() => Math.round(performance.now()))} ms après l'ouverture de la page`);
     c.fermer();
     c = await ouvrir('/sources.html', pret);
     await jusqua(() => c.evaluer(toucher, '#mihonActions .btn-primary'), 'le bouton « Parcourir les extensions »', 30000);
