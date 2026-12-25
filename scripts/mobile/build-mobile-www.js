@@ -417,6 +417,8 @@ function injecterHub(dir) {
         // Compléments des fonctions absentes du WebView d'Android 8 : AVANT tout.
         '<script src="assets/js/compat.js"></script>',
         '<script src="assets/js/natif.js"></script>',
+        // MOB-31 : enregistrer et partager, avant tout script qui crée un fichier.
+        '<script src="assets/js/fichiers-app.js"></script>',
         '<script src="assets/js/hub.js"></script>',
         // DL-07 : après hub.js, dont il lit l'adresse ; avant dl-file.js et downloads.js.
         '<script src="assets/js/dl-fond.js"></script>',

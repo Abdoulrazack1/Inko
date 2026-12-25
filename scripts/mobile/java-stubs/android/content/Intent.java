@@ -8,6 +8,13 @@ public class Intent {
     public static final String EXTRA_SUBJECT = "android.intent.extra.SUBJECT";
     public static final String ACTION_OPEN_DOCUMENT_TREE = "android.intent.action.OPEN_DOCUMENT_TREE";
     public static final int FLAG_GRANT_READ_URI_PERMISSION = 1, FLAG_GRANT_WRITE_URI_PERMISSION = 2, FLAG_GRANT_PERSISTABLE_URI_PERMISSION = 64;
+    public static final String ACTION_CREATE_DOCUMENT = "android.intent.action.CREATE_DOCUMENT";
+    public static final String CATEGORY_OPENABLE = "android.intent.category.OPENABLE";
+    public static final String EXTRA_TITLE = "android.intent.extra.TITLE";
+    public static final String EXTRA_STREAM = "android.intent.extra.STREAM";
+    public Intent setType(String type) { return this; }
+    public void setClipData(ClipData clip) {}
+    public static Intent createChooser(Intent target, CharSequence title) { return target; }
     public android.net.Uri getData() { return null; }
     public Intent putExtra(String name, android.net.Uri value) { return this; }
     public String getAction() { return null; }
