@@ -14015,6 +14015,68 @@
         }
       }
     },
+    "/lire-texte": {
+      "post": {
+        "summary": "Le texte d’un morceau de planche, par le moteur du hub",
+        "x-summary-en": "The text of a piece of a page, through the hub’s engine",
+        "operationId": "Moteurs_lireTexte",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "maxLength": 1500000
+                  },
+                  "langue": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "vertical": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "image",
+                  "langue"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/me/synchro": {
       "get": {
         "summary": "Dit quel hub et quel compte répondent",

@@ -1,0 +1,20 @@
+/* lecteur-texte.css — LEC-15 : le cadre qu'on trace autour d'une bulle, et la feuille du texte lu. */
+.lt-voile { position: fixed; inset: 0; z-index: var(--plan-fenetre); touch-action: none; }
+.lt-planche { position: absolute; overflow: hidden; cursor: crosshair; }
+.lt-cadre { position: absolute; border: 2px solid var(--sur-couleur); border-radius: var(--r-controle); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .62); pointer-events: none; }
+.lt-cadre:focus-visible { outline: 3px solid var(--sur-couleur); outline-offset: 2px; }
+.lt-barre { position: absolute; left: 50%; bottom: calc(var(--sp-4) + var(--zone-bas)); transform: translateX(-50%); display: flex; align-items: center; gap: var(--sp-2);
+  width: max-content; max-width: calc(100% - 32px); padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4); border-radius: var(--r-carte); background: var(--bg2); color: var(--text); box-shadow: var(--shadow-3); }
+.lt-barre p { margin: 0; font-size: var(--t-s); line-height: 1.4; }
+.lt-barre .btn { flex: none; }
+.lt-feuille { display: grid; gap: var(--sp-4); }
+.lt-langue { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
+.lt-etat { margin: 0; color: var(--text2); line-height: 1.5; }
+.lt-etat:empty { display: none; }
+.lt-texte { min-height: 112px; padding: var(--sp-3) var(--sp-4); font-size: var(--t-l); line-height: 1.5; resize: vertical; }
+.lt-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.lt-gestes[hidden] { display: none; }
+.lt-sortie p { margin: 0; line-height: 1.5; }
+.lt-sortie .lt-traduit { padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg3); font-size: var(--t-l); white-space: pre-line; }
+.lt-sortie .btn, .lt-etat .btn { margin-top: var(--sp-3); }
+@media (max-width: 600px) { .lt-barre { flex-wrap: wrap; justify-content: flex-end; width: calc(100% - 32px); } .lt-barre p { flex: 1 1 100%; } }

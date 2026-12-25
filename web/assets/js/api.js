@@ -869,7 +869,7 @@
         ficheProposeeDetail: (service, id) => get(`/fiche/propositions/detail?service=${encodeURIComponent(service)}&id=${encodeURIComponent(id)}`),
         // ROM-16 : les moteurs du hub ; les trois derniers pour l'administrateur.
         moteurs: {
-            ouverts: () => get('/moteurs'), traduire: (d) => post('/traduire', d), lister: () => get('/instance/moteurs').then((r) => r.moteurs),
+            ouverts: () => get('/moteurs'), traduire: (d) => post('/traduire', d), lire: (d) => request('POST', '/lire-texte', d, { sansFile: true, timeout: 60000 }), lister: () => get('/instance/moteurs').then((r) => r.moteurs),
             regler: (type, d) => put('/instance/moteurs/' + type, d), retirer: (type) => del('/instance/moteurs/' + type),
         },
         ficheCouvertures: ({ source, id, titre }) => get(`/fiche/couvertures?source=${encodeURIComponent(source || '')}&id=${encodeURIComponent(id || '')}&titre=${encodeURIComponent(titre || '')}`),   // FIC-12

@@ -1122,6 +1122,26 @@ alors traduire un chapitre, même loin de la maison : c'est le hub qui parle au
 moteur. Compte un gigaoctet de mémoire pour trois langues ; sur un petit hub, un
 chapitre prend une à deux minutes.
 
+## Copier ou traduire le texte d'une bulle
+<!-- thème : Lire -->
+
+Dans un manga, ouvre le menu d'une planche (appui long, ou clic droit) et touche
+**Lire une bulle**. Trace un cadre autour d'elle : le texte apparaît dans un
+champ, où tu peux corriger une lettre mal lue, puis **Copier**, **Traduire** ou
+**Chercher sur le web**. Seul ce que le cadre entoure est lu. La langue choisie
+est retenue pour la série.
+
+L'entrée n'est là que si l'administrateur a relié un moteur au hub. Tesseract est
+libre et tourne chez toi :
+
+`docker run -d -p 8884:8884 hertzg/tesseract-server`
+
+Puis, dans **Paramètres › Hub**, carte **Moteurs du hub**, touche **Relier** à
+côté de **Texte des bulles**. Cette image lit l'anglais, le français, l'allemand,
+le polonais et le russe ; Inko reconnaît les autres langues que tu y ajoutes,
+japonais écrit de haut en bas compris. Pour traduire, relie aussi un moteur de
+traduction, ou lis dans un navigateur qui sait le faire.
+
 ## Lire sur une liseuse à encre électronique
 <!-- thème : Lire -->
 

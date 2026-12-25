@@ -29,7 +29,6 @@
  "server/lib/isolement/enfant.js": 9,
  "server/lib/isolement/index.js": 8,
  "server/lib/journal-ailleurs.js": 2,
- "server/lib/message-public.js": 1,
  "server/lib/oidc.js": 1,
  "server/lib/opds-catalogue.js": 4,
  "server/lib/recherches-relances.js": 1,

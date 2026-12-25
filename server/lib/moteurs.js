@@ -1,5 +1,5 @@
 // ============================================================
-// lib/moteurs.js — les moteurs que le hub sait interroger (ROM-15, ROM-16)
+// lib/moteurs.js — les moteurs que le hub sait interroger (ROM-15, ROM-16, LEC-15)
 // ------------------------------------------------------------
 // Traduire un chapitre ou le dire avec une voix naturelle demande un programme
 // à part, que l'administrateur installe chez lui et dont il donne l'adresse. Le hub sert d'intermédiaire :
@@ -20,7 +20,7 @@ const coffre = require('./crypto');
 const sons = require('./sons-gardes');
 const { hoteLocal, normaliser } = require('./adresse-serveur');
 
-const TYPES = { traduction: require('./moteurs/libretranslate'), voix: require('./moteurs/voix') };
+const TYPES = { traduction: require('./moteurs/libretranslate'), voix: require('./moteurs/voix'), texte: require('./moteurs/texte') };
 const EN_MEME_TEMPS = 2;     // un petit hub peine déjà sur deux paragraphes à la fois
 const EN_ATTENTE = 40;
 
@@ -116,6 +116,12 @@ const traduire = garde(async (req) => {
     if (textes.reduce((n, t) => n + t.length, 0) > 20_000) throw erreur('Trop de texte d’un coup.', 413);
     return { textes: await TYPES.traduction.traduire(client(exiger('traduction')), { de, vers, textes }) };
 });
+/** Le texte d'un morceau de planche. L'image n'est gardée nulle part. */
+const lireTexte = garde(async (req) => {
+    const m = exiger('texte'), octets = Buffer.from(req.body.image, 'base64');
+    if (!/^(\x89PNG|\xff\xd8\xff)/.test(octets.subarray(0, 4).toString('latin1'))) throw erreur('Image illisible.', 415);
+    return { texte: await TYPES.texte.lire(client(m), { octets, langue: req.body.langue, vertical: req.body.vertical === true }) };
+});
 /** Une phrase dite : le son lui-même, relu du disque quand il a déjà été fait. */
 async function parler(req, res, next) {
     try {
@@ -126,4 +132,4 @@ async function parler(req, res, next) {
     } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
 }
 
-module.exports = { ouverts, lister, regler, oublier, traduire, parler, _internes: { reinitialiser: () => { cache = null; } } };
+module.exports = { ouverts, lister, regler, oublier, traduire, parler, lireTexte, _internes: { reinitialiser: () => { cache = null; } } };

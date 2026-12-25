@@ -28,6 +28,14 @@
             relie: 'Moteur relié. Les voix se choisissent pendant l’écoute d’un roman.',
             detail: (m) => `${m.voix} voix : ${m.langues.map(nomLangue).slice(0, 8).join(', ')}`,
         },
+        texte: {
+            nom: 'Texte des bulles', sans: 'Pas de moteur. Le texte d’une planche ne peut pas être copié ni traduit.',
+            quoi: 'Tesseract lit le texte d’une image, chez toi. Une fois lancé, donne son adresse.',
+            commande: 'docker run -d -p 8884:8884 hertzg/tesseract-server',
+            exemple: 'http://192.168.1.20:8884', cle: 'Clé, si ton serveur en demande une',
+            relie: 'Moteur relié. « Lire une bulle » est dans le menu d’une planche.',
+            detail: (m) => { const l = m.langues.map(nomLangue); return `${l.length} langue${l.length > 1 ? 's' : ''} : ${l.slice(0, 6).join(', ')}${l.length > 6 ? '…' : ''}`; },
+        },
     };
     let regles = {};
 
