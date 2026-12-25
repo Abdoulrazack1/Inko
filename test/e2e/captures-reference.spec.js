@@ -63,6 +63,12 @@ for (const [theme, nom, largeur] of EDITIONS) {
         await page.mouse.move(0, 0);
         // Ce qui flotte passerait devant les planches les plus hautes.
         await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, .mobile-nav, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
+        // Chaque planche commence sur un pixel entier : à cheval sur deux, « vides » (811,7 px)
+        // en occupait 812 ou 813 selon l'arrondi du défilement.
+        await page.evaluate(() => document.querySelectorAll('.sy-planche').forEach((e) => {
+            const haut = e.getBoundingClientRect().top + scrollY;
+            /** @type {HTMLElement} */ (e).style.marginTop = `${parseFloat(getComputedStyle(e).marginTop) + Math.ceil(haut) - haut}px`;
+        }));
         const suffixe = largeur === 1440 ? '' : '-' + largeur;
         for (const c of COMPOSANTS) {
             const planche = page.locator(`#${c} .sy-planche`);

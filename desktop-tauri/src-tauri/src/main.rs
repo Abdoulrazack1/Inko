@@ -16,8 +16,10 @@ use tauri::tray::TrayIconBuilder;
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_shell::ShellExt;
-use tauri_plugin_shell::process::CommandEvent;
+use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use std::io::Write;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 // Audit DESK-03 : cet import était inconditionnel et faisait échouer la
 // compilation hors Windows dès la première ligne — le projet ne pouvait même
 // pas être *bâti* pour macOS ou Linux. Il n'est utilisé que par
@@ -82,7 +84,6 @@ struct JetonLancement(String);
 fn sauvegarder_avant_fermeture(jeton: &str) {
     use std::io::Read;
     use std::net::{SocketAddr, TcpStream};
-    use std::time::Duration;
     let adresse = SocketAddr::from(([127, 0, 0, 1], PORT));
     let mut flux = match TcpStream::connect_timeout(&adresse, Duration::from_secs(2)) {
         Ok(f) => f,
@@ -224,6 +225,90 @@ fn lire_fichier(etat: tauri::State<Ouvertures>, chemin: String) -> Result<tauri:
     std::fs::read(&p).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
 }
 
+/// Le serveur Node que l'app a lancé, et l'ordre de ne plus le relancer.
+#[derive(Default)]
+struct Serveur {
+    enfant: std::sync::Mutex<Option<CommandChild>>,
+    arret: AtomicBool,
+}
+const RELANCES_MAX: u32 = 8;
+
+/// Attente avant la relance n° `essais` (1, 2, 4… 30 s au plus), ou rien s'il faut renoncer.
+fn attente_relance(essais: u32) -> Option<Duration> {
+    if essais > RELANCES_MAX { return None; }
+    Some(Duration::from_secs(1u64 << essais.saturating_sub(1).min(5)).min(Duration::from_secs(30)))
+}
+
+/// Lance le serveur Node (sidecar) avec l'environnement de l'app.
+///
+/// PLT-17 : s'il s'arrête sans qu'on l'ait demandé, il est relancé. L'app restait
+/// ouverte sur un serveur mort, et il fallait la quitter par l'icône.
+fn lancer_serveur(app: &tauri::AppHandle, essais: u32) {
+    let Ok(resources) = app.path().resource_dir() else { log("[inko] dossier des ressources introuvable"); return };
+    // resource_dir() renvoie un chemin « extended-length » (\\?\C:\…) que
+    // node ne sait PAS résoudre (EISDIR sur « C: ») → on retire le préfixe.
+    let strip = |p: std::path::PathBuf| {
+        let s = p.to_string_lossy().to_string();
+        s.strip_prefix(r"\\?\").map(|x| x.to_string()).unwrap_or(s)
+    };
+    let server_js = strip(resources.join("resources").join("server").join("server.js"));
+    let frontend = strip(resources.join("resources").join("frontend"));
+    log(&format!("[inko] server.js={server_js}"));
+
+    let sidecar = match app.shell().sidecar("node") {
+        Ok(c) => c,
+        Err(e) => { log(&format!("[inko] sidecar() error: {e}")); return; }
+    };
+    let var = |nom: &str, defaut: &str| std::env::var(nom).unwrap_or_else(|_| defaut.into());
+    let sidecar = sidecar
+        .args([server_js])
+        .env("APP_VERSION", env!("CARGO_PKG_VERSION"))
+        .env("INKO_LANCEMENT", app.state::<JetonLancement>().0.clone())
+        .env("PORT", PORT.to_string())
+        .env("LOCAL_MODE", "1")
+        .env("FRONTEND_DIR", frontend)
+        .env("DB_HOST", var("DB_HOST", "127.0.0.1"))
+        .env("DB_PORT", var("DB_PORT", "3306"))
+        .env("DB_USER", var("DB_USER", "root"))
+        .env("DB_PASSWORD", var("DB_PASSWORD", ""))
+        .env("DB_NAME", var("DB_NAME", "inko"));
+
+    let (mut rx, enfant) = match sidecar.spawn() {
+        Ok(r) => r,
+        Err(e) => { log(&format!("[inko] spawn error: {e}")); return; }
+    };
+    log("[inko] sidecar spawned OK");
+    let serveur = app.state::<Serveur>();
+    if let Ok(mut place) = serveur.enfant.lock() {
+        // « Quitter » a pu passer pendant le lancement.
+        if serveur.arret.load(Ordering::SeqCst) { let _ = enfant.kill(); return; }
+        *place = Some(enfant);
+    }
+    let app = app.clone();
+    let debut = Instant::now();
+    // Consomme le flux (sinon le pipe se remplit et bloque node) + journalise.
+    tauri::async_runtime::spawn(async move {
+        while let Some(ev) = rx.recv().await {
+            match ev {
+                CommandEvent::Stdout(b) => log(&format!("[node] {}", String::from_utf8_lossy(&b).trim_end())),
+                CommandEvent::Stderr(b) => log(&format!("[node!] {}", String::from_utf8_lossy(&b).trim_end())),
+                CommandEvent::Error(e)  => log(&format!("[node ERR] {e}")),
+                CommandEvent::Terminated(t) => { log(&format!("[node exit] {:?}", t.code)); break; }
+                _ => {}
+            }
+        }
+        if app.state::<Serveur>().arret.load(Ordering::SeqCst) { return; }
+        // Un serveur qui a tenu une minute repart de zéro.
+        let essais = if debut.elapsed() > Duration::from_secs(60) { 1 } else { essais + 1 };
+        let Some(attente) = attente_relance(essais) else { log("[inko] le serveur ne tient pas : relances abandonnées"); return };
+        log(&format!("[inko] serveur arrêté sans demande : relance {essais} dans {attente:?}"));
+        std::thread::spawn(move || {
+            std::thread::sleep(attente);
+            if !app.state::<Serveur>().arret.load(Ordering::SeqCst) { lancer_serveur(&app, essais); }
+        });
+    });
+}
+
 /// Arrête le serveur, puis la MariaDB qu'il a lancée. Une seule fois : la
 /// fenêtre détruite et la sortie de l'app y passent toutes les deux.
 ///
@@ -236,11 +321,10 @@ fn lire_fichier(etat: tauri::State<Ouvertures>, chemin: String) -> Result<tauri:
 /// Audit DESK-03 : elle n'est fournie que sur Windows (voir prep.js). Ailleurs
 /// l'app utilise une base externe qu'elle ne doit surtout pas arrêter.
 fn arreter_serveur(app: &tauri::AppHandle) {
-    let enfant = app
-        .try_state::<std::sync::Mutex<Option<tauri_plugin_shell::process::CommandChild>>>()
-        .and_then(|etat| etat.lock().ok().and_then(|mut g| g.take()));
-    let Some(enfant) = enfant else { return };
-    if let Err(e) = enfant.kill() { log(&format!("[inko] arrêt du serveur en échec : {e}")); }
+    let Some(serveur) = app.try_state::<Serveur>() else { return };
+    if serveur.arret.swap(true, Ordering::SeqCst) { return; }
+    let enfant = serveur.enfant.lock().ok().and_then(|mut g| g.take());
+    if let Some(Err(e)) = enfant.map(|e| e.kill()) { log(&format!("[inko] arrêt du serveur en échec : {e}")); }
     #[cfg(windows)]
     {
         let Ok(resources) = app.path().resource_dir() else { return };
@@ -279,6 +363,7 @@ fn main() {
             recevoir_ouvertures(app, ouvertures_de(args.into_iter().skip(1)));
         }))
         .manage(Ouvertures::default())
+        .manage(Serveur::default())
         .manage(fenetres::Lecteur::default())
         // UXD-25 : chaque fenêtre rouvre là où on l'a laissée. Le greffon ignore
         // une place gardée sur un écran débranché depuis.
@@ -302,17 +387,6 @@ fn main() {
         .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site, ouvertures_en_attente, lire_fichier,
             fenetres::ouvrir_lecteur, fenetres::lecteur_a_part, fenetres::definir_lecteur_a_part])
         .setup(|app| {
-            let resource_dir = app.path().resource_dir()?;
-            // resource_dir() renvoie un chemin « extended-length » (\\?\C:\…) que
-            // node ne sait PAS résoudre (EISDIR sur « C: ») → on retire le préfixe.
-            let strip = |p: std::path::PathBuf| {
-                let s = p.to_string_lossy().to_string();
-                s.strip_prefix(r"\\?\").map(|x| x.to_string()).unwrap_or(s)
-            };
-            let server_js = strip(resource_dir.join("resources").join("server").join("server.js"));
-            let frontend  = strip(resource_dir.join("resources").join("frontend"));
-            log(&format!("[inko] server.js={}", server_js));
-
             // PLT-06 / PLT-07 : lancé par un double-clic sur un fichier ou par un lien.
             if let Some(o) = app.try_state::<Ouvertures>() {
                 if let Ok(mut f) = o.file.lock() { f.extend(ouvertures_de(std::env::args().skip(1))); }
@@ -321,44 +395,8 @@ fn main() {
             fenetres::relire_choix(app.handle());
 
             let jeton = jeton_aleatoire();
-            app.manage(JetonLancement(jeton.clone()));
-
-            // Lance le backend Node (sidecar) avec l'environnement de l'app.
-            let sidecar = app
-                .shell()
-                .sidecar("node")
-                .map_err(|e| { log(&format!("[inko] sidecar() error: {e}")); e })?
-                .args([server_js])
-                .env("APP_VERSION", env!("CARGO_PKG_VERSION"))
-                .env("INKO_LANCEMENT", jeton)
-                .env("PORT", PORT.to_string())
-                .env("LOCAL_MODE", "1")
-                .env("FRONTEND_DIR", frontend)
-                .env("DB_HOST", std::env::var("DB_HOST").unwrap_or_else(|_| "127.0.0.1".into()))
-                .env("DB_PORT", std::env::var("DB_PORT").unwrap_or_else(|_| "3306".into()))
-                .env("DB_USER", std::env::var("DB_USER").unwrap_or_else(|_| "root".into()))
-                .env("DB_PASSWORD", std::env::var("DB_PASSWORD").unwrap_or_default())
-                .env("DB_NAME", std::env::var("DB_NAME").unwrap_or_else(|_| "inko".into()));
-
-            match sidecar.spawn() {
-                Ok((mut rx, child)) => {
-                    log("[inko] sidecar spawned OK");
-                    app.manage(std::sync::Mutex::new(Some(child)));
-                    // Consomme le flux (sinon le pipe se remplit et bloque node) + journalise.
-                    tauri::async_runtime::spawn(async move {
-                        while let Some(ev) = rx.recv().await {
-                            match ev {
-                                CommandEvent::Stdout(b) => log(&format!("[node] {}", String::from_utf8_lossy(&b).trim_end())),
-                                CommandEvent::Stderr(b) => log(&format!("[node!] {}", String::from_utf8_lossy(&b).trim_end())),
-                                CommandEvent::Error(e)  => log(&format!("[node ERR] {e}")),
-                                CommandEvent::Terminated(t) => log(&format!("[node exit] {:?}", t.code)),
-                                _ => {}
-                            }
-                        }
-                    });
-                }
-                Err(e) => log(&format!("[inko] spawn error: {e}")),
-            }
+            app.manage(JetonLancement(jeton));
+            lancer_serveur(app.handle(), 0);
             // ── Icone de zone de notification (audit AMEL-93) ──
             // Fermer la fenetre arretait le serveur : sur un hub, ca coupe la
             // lecture des autres appareils sans prevenir. On propose donc de
@@ -457,7 +495,14 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::ouvertures_de;
+    use super::{attente_relance, ouvertures_de, RELANCES_MAX};
+
+    #[test]
+    fn relances_de_plus_en_plus_espacees() {
+        let s = |n| attente_relance(n).map(|d| d.as_secs());
+        assert_eq!([s(1), s(2), s(3), s(6), s(8)], [Some(1), Some(2), Some(4), Some(30), Some(30)]);
+        assert_eq!(s(RELANCES_MAX + 1), None);
+    }
 
     #[test]
     fn trie_liens_et_fichiers_lisibles() {
