@@ -1091,6 +1091,19 @@ même personne**, écris ta note, ou **Retirer du carnet**. Ces corrections
 suivent ton compte. Rien n'est relevé en lecture privée, et **Paramètres ›
 Effacer mes traces** vide le carnet de l'appareil.
 
+## Lire et écouter le même livre
+<!-- thème : Lire -->
+
+Certains EPUB contiennent leur narration, lue par une personne. Importe le livre
+et ouvre-le : le bouton de lecture audio fait alors entendre cette voix. La
+phrase entendue est surlignée et la page la suit. Touche une phrase pour que le
+son y aille, ou arrête l'écoute et continue à lire : tu es déjà au bon endroit.
+
+La vitesse se change dans la barre d'écoute. Un EPUB sans
+narration se lit avec les voix de ton appareil, comme avant. Si tu as le texte et
+le livre audio séparément, un outil libre comme Storyteller sait les réunir en un
+seul EPUB.
+
 ## Relier un moteur de voix au hub
 <!-- thème : Services et autres applications -->
 

@@ -20,6 +20,15 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "par": "by",
+    "Le son de ce passage est illisible": "The audio of this passage can’t be played",
+    "Fin du livre": "End of the book",
+    "Écoute du livre": "Listening to the book",
+    "Phrase précédente": "Previous sentence",
+    "Phrase suivante": "Next sentence",
+    "La narration de ce chapitre est illisible": "This chapter’s narration can’t be read",
+    "La suite du livre n’est pas racontée": "The rest of the book has no narration",
+    "Écouter le livre": "Listen to the book",
     "Chercher le texte d’une bulle": "Searching a bubble’s text",
     "Quand tu touches « Chercher sur le web » après avoir lu une bulle.": "When you tap “Search the web” after reading a bubble.",
     "Le texte affiché dans le champ.": "The text shown in the field.",
@@ -5969,6 +5978,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Vitesse : (.+)$", "Speed: $1"],
       ["^(\\d+) langues? : (.+)$", "$1 languages: $2"],
       ["^Relié au compte (.+)$", "Linked to account $1"],
       ["^(\\d+) changés? des deux côtés$", "$1 changed on both sides"],
