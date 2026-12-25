@@ -220,7 +220,7 @@ function analyser(dossierId) {
             const meta = validerMeta(JSON.stringify({
                 ...Object.fromEntries(Object.entries(duChemin).filter(([k]) => k !== 'titre')),
                 ...Object.fromEntries(Object.entries(duFichier).filter(([, v]) => v && (!Array.isArray(v) || v.length))),
-                fichier: rel.slice(-255), octets: st.size,
+                fichier: rel.split(path.sep).join('/').slice(-255), octets: st.size,
                 ...(l && l.notes ? { notes: l.notes } : {}),   // les notes de la personne survivent à un fichier remplacé
             }));
             const partie = meta && meta.piste ? `${meta.serie} — ${duFichier.titre}` : '';   // FMT-08

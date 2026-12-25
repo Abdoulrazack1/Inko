@@ -142,8 +142,8 @@ async function listSources(_req, res) {
 // note, `health.track` enregistre un succès (aucune exception n'a été levée)
 // et la panne reste invisible côté serveur comme côté écran.
 function noterSiVide(id, resultat) {
-    if (resultat && Array.isArray(resultat.results) && resultat.results.length === 0) {
-        health.recordVide(id);
+    if (resultat && Array.isArray(resultat.results)) {
+        if (resultat.results.length) health.recordRemplie(id); else health.recordVide(id);
     }
     return resultat;
 }

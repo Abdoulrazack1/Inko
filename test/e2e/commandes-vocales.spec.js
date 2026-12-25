@@ -70,6 +70,15 @@ test('sans reconnaissance sur l’appareil, le réglage n’apparaît pas', asyn
     await expect(page.locator('#rowCommandesVoix')).toBeHidden();
 });
 
+test('l’API est là mais pas la reconnaissance (application Windows) : le réglage n’apparaît pas', async ({ page }) => {
+    await fausseVoix(page, { etat: 'unavailable' });
+    await page.addInitScript(() => { window.__TAURI__ = {}; });
+    await figer(page, 'light');
+    await page.goto('/parametres.html#lecture');
+    await expect(page.locator('#segDir')).toBeVisible();
+    await expect(page.locator('#rowCommandesVoix')).toBeHidden();
+});
+
 test('dans le lecteur : la page suivante suit l’histoire, même de droite à gauche', async ({ page }) => {
     await fausseVoix(page, { allumee: true });
     await figer(page, 'light');
