@@ -45,7 +45,8 @@
     }
     MH.pseudo = pseudo;
     const langueAdresse = (() => {
-        try { return new URLSearchParams(location.search).get('langue') === PSEUDO ? PSEUDO : null; } catch (e) { return null; }
+        // « ?langue=es » : relire une traduction en cours, le temps d'une page.
+        try { return (/^(pseudo|[a-z]{2})$/.exec(new URLSearchParams(location.search).get('langue') || '') || [null])[0]; } catch (e) { return null; }
     })();
     MH.lang = langueAdresse || (() => { try { return localStorage.getItem(KEY) || 'fr'; } catch (e) { return 'fr'; } })();
     MH.t = (k, fb) => dict[k] || fb || k;
@@ -56,6 +57,7 @@
     // en sont ; `scripts/qualite/check-langues.js` l'écrit.
     let fiche = null;                 // { nom, locale, et } de la langue chargée
     let listeLangues = null;
+    const PRETE = 90;                 // en pour cent, comme dans check-langues.js
     const LANGUES_SURES = [{ code: 'fr', nom: 'Français', taux: 100 }, { code: 'en', nom: 'English', taux: 100 }];
     MH.langues = () => (listeLangues ||= fetch('/assets/i18n/langues.json').then((r) => r.json())
         .then((l) => (Array.isArray(l) ? l : LANGUES_SURES))
@@ -499,15 +501,16 @@
     };
 
     /* Le choix de la langue : tout `<select data-langues>` se remplit avec les
-       langues qui existent, et change la page au même instant. Une langue
-       encore incomplète le dit dans son nom. */
+       langues prêtes, et change la page au même instant. Une langue commencée
+       n'y est pas : elle laisserait l'essentiel en anglais. Qui l'avait déjà
+       choisie la garde, avec la mention. */
     MH.choixLangue = async (racine = document) => {
         const listes = [...racine.querySelectorAll('select[data-langues]')];
         if (!listes.length) return;
-        const langues = await MH.langues();
+        const langues = (await MH.langues()).filter((l) => l.taux >= PRETE || l.code === MH.lang);
         for (const s of listes) {
             s.replaceChildren(...langues.map((l) => Object.assign(document.createElement('option'),
-                { value: l.code, textContent: l.taux < 90 ? `${l.nom} · en partie` : l.nom, lang: l.code })));
+                { value: l.code, textContent: l.taux < PRETE ? `${l.nom} · en partie` : l.nom, lang: l.code })));
             if (langues.some((l) => l.code === MH.lang)) s.value = MH.lang;
         }
     };

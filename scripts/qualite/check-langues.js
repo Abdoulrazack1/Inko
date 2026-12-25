@@ -87,7 +87,10 @@ function manque(l, en) {
     };
 }
 
-module.exports = { codes, lire, defauts, taux, liste, ranger, manque };
+/** À partir de ce taux, une langue est proposée dans l'app (i18n.js, bienvenue.html). */
+const PRETE = 90;
+
+module.exports = { PRETE, codes, lire, defauts, taux, liste, ranger, manque };
 
 if (require.main === module) {
     const [ordre, code, nom, locale, et] = process.argv.slice(2);
