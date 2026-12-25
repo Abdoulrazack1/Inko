@@ -49,12 +49,13 @@ class ExtensionReelleTest {
 
             val series = moteur.page(source.id, "SEARCH", 1, args.getString("recherche")!!).mangas
             dire("résultats : ${series.size}, ${series.first().title}")
-            val serie = series.first()
+            // Toutes les séries n'ont pas de chapitre dans une langue : on prend la première qui se lit.
+            val (serie, lisible) = series.take(10).firstNotNullOfOrNull { s -> premierChapitreLisible(source.id, s.url)?.let { s to it } } ?: error("Aucun chapitre lisible")
+            val (chapitre, pages) = lisible
             assertTrue(moteur.fiche(source.id, serie.url).title.isNotEmpty())
             val image = moteur.couverture(source.id, serie.thumbnail_url!!).use { it.body.bytes() }
             assertNotNull(BitmapFactory.decodeByteArray(image, 0, image.size))
 
-            val (chapitre, pages) = premierChapitreLisible(source.id, serie.url)
             dire("pages : $pages")
             val octets = moteur.image(source.id, serie.url, chapitre, 0).use { it.body.bytes() }
             val dessin = BitmapFactory.decodeByteArray(octets, 0, octets.size)
@@ -91,14 +92,14 @@ class ExtensionReelleTest {
     private suspend fun premierChapitreLisible(
         source: String,
         url: String,
-    ): Pair<String, Int> {
+    ): Pair<String, Int>? {
         val chapitres = moteur.chapitres(source, url)
         dire("chapitres : ${chapitres.size}")
         for (c in chapitres.asReversed().take(8)) {
             val n = runCatching { moteur.pages(source, url, c.url) }.onFailure { dire("${c.name} : ${it.message}") }.getOrDefault(0)
             if (n > 0) return c.url to n
         }
-        error("Aucun chapitre lisible")
+        return null
     }
 
     private fun dire(texte: String) {

@@ -46,7 +46,7 @@ function filtrer(nom) {
     i.value = nom; i.dispatchEvent(new Event('input', { bubbles: true }));
     return true;
 }
-/** Une série cherchée, et le premier chapitre qui a des pages. */
+/** Parmi les séries trouvées, la première dont un chapitre a des pages. */
 function trouverChapitre(recherche) {
     window.__m = null;
     (async () => {
@@ -54,11 +54,12 @@ function trouverChapitre(recherche) {
         const src = s.find((x) => x.lang === 'en') || s[0];
         window.API.sources.current = src.id;
         const r = await window.API.mangas.search({ q: recherche, limit: 12 });
-        const serie = r.results[0];
-        const ch = (await window.API.mangas.chapters(serie.id)).results;
-        for (const c of ch.slice().reverse().slice(0, 8)) {
-            const p = await window.API.mangas.pages(c.id).catch(() => null);
-            if (p && p.pages.length) return { source: src.id, sources: s.length, serie: serie.id, titre: serie.title, chapitre: c.id, chapitres: ch.length, pages: p.pages.length };
+        for (const serie of r.results.slice(0, 10)) {
+            const ch = (await window.API.mangas.chapters(serie.id)).results;
+            for (const c of ch.slice().reverse().slice(0, 4)) {
+                const p = await window.API.mangas.pages(c.id).catch(() => null);
+                if (p && p.pages.length) return { source: src.id, sources: s.length, serie: serie.id, titre: serie.title, chapitre: c.id, chapitres: ch.length, pages: p.pages.length };
+            }
         }
         throw new Error('aucun chapitre lisible');
     })().then((x) => { window.__m = x; }, (e) => { window.__m = { erreur: e.message }; });
