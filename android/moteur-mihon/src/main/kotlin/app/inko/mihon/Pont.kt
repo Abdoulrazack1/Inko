@@ -135,10 +135,13 @@ object Pont {
     ) = JSONObject().put("id", s.id).put("nom", s.nom).put("lang", s.lang).put("recents", s.recents).put("adresse", s.adresse)
         .put("visible", s.visible).put("contenu", i.contenu).put("version", i.version)
 
+    /** Mihon affiche les descriptions en Markdown, Inko en texte : le gras et les liens perdent leurs marques. */
+    internal fun sansMarques(t: String) = t.replace(Regex("""\[([^\]\n]+)\]\(https?://[^)\s]+\)"""), "$1").replace(Regex("""\*\*([^*\n]+)\*\*"""), "$1")
+
     private fun serie(s: SManga) =
         JSONObject().put("url", s.url).put("titre", s.title).put("couverture", s.thumbnail_url ?: JSONObject.NULL)
             .put("auteur", listOfNotNull(s.author, s.artist).filter { it.isNotBlank() }.distinct().joinToString(", "))
-            .put("description", s.description.orEmpty()).put("genres", JSONArray(s.getGenres().orEmpty()))
+            .put("description", sansMarques(s.description.orEmpty())).put("genres", JSONArray(s.getGenres().orEmpty()))
             .put("statut", STATUTS[s.status] ?: JSONObject.NULL)
 
     private val STATUTS =

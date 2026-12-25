@@ -20,6 +20,9 @@ async function graphql(c, query, variables, delai = LENT) {
     return d.data;
 }
 
+/** Suwayomi rend les descriptions en Markdown, Inko les affiche en texte : le gras et les liens perdent leurs marques. */
+const sansMarques = (t) => t.replace(/\[([^\]\n]+)\]\(https?:\/\/[^)\s]+\)/g, '$1').replace(/\*\*([^*\n]+)\*\*/g, '$1');
+
 const NOEUDS = 'id displayName lang isNsfw supportsLatest';
 async function essayer(c) {
     // SRC-13 : l'extension d'origine et la classe du contenu, depuis Suwayomi 2.3.
@@ -74,7 +77,7 @@ function sources(c) {
         const cover = m.thumbnailUrl ? c.image(m.thumbnailUrl) : null;
         return {
             id: c.idSerie(m.id), title: m.title, titleAlt: '', author: [...new Set([m.author, m.artist].filter(Boolean))].join(', '),
-            description: m.description || '', status: STATUTS[m.status] || null, year: null, demographic: null, tags: m.genre || [],
+            description: sansMarques(m.description || ''), status: STATUTS[m.status] || null, year: null, demographic: null, tags: m.genre || [],
             cover, coverLarge: cover, coverThumb: cover, langs: [],
         };
     };

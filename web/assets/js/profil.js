@@ -5,7 +5,7 @@
     let cacheMangas = new Map(); // id → manga details
 
     document.addEventListener('DOMContentLoaded', async () => {
-        document.querySelectorAll(':is(.sidebar-nav-icon, .btn > span)[data-ico]').forEach(e => { e.innerHTML = MH.icon(e.dataset.ico, 16); });
+        document.querySelectorAll('.sidebar-nav-icon[data-ico], .btn > span[data-ico]').forEach(e => { e.innerHTML = MH.icon(e.dataset.ico, 16); });
         MH.initPage('profil');
 
         await (window.API?.ready || Promise.resolve());

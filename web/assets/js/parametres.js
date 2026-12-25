@@ -103,7 +103,7 @@
                 }
                 carte.classList.toggle('sr-filtre', !!q && visiblesIci === 0);
                 // Ce que la recherche trouve dans un pli se voit.
-                const pli = q && carte.querySelector('details:has(.set-row:not(.sr-filtre))');
+                const pli = q && carte.querySelector('details .set-row:not(.sr-filtre)')?.closest('details');
                 if (pli) pli.open = true;
                 trouves += visiblesIci;
             }

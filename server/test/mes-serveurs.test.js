@@ -183,7 +183,7 @@ test('Suwayomi : ses sources deviennent des sources, page par page', async (t) =
         if (/fetchChapters/.test(query)) return { data: { fetchChapters: { chapters: [{ id: 9, name: 'Chapitre 4', chapterNumber: 4, scanlator: 'Équipe', uploadDate: '1700000000000', pageCount: -1 }] } } };
         if (/fetchChapterPages/.test(query)) return { data: { fetchChapterPages: { pages: ['/api/v1/manga/10/chapter/1/page/0'] } } };
         if (/fetchManga\(/.test(query)) return { errors: [{ message: 'site en panne' }] };
-        if (/manga\(id/.test(query)) return { data: { manga: { id: v.id, title: 'Gardée', author: 'A', artist: 'A', status: 'ONGOING', genre: ['Action'], thumbnailUrl: '/api/v1/manga/10/thumbnail?fetchedAt=5' } } };
+        if (/manga\(id/.test(query)) return { data: { manga: { id: v.id, title: 'Gardée', author: 'A', artist: 'A', status: 'ONGOING', genre: ['Action'], description: 'Un **mot**, [un lien](https://a.example/x).', thumbnailUrl: '/api/v1/manga/10/thumbnail?fetchedAt=5' } } };
         return { errors: [{ message: 'requête inattendue' }] };
     });
     t.after(s.fermer);
@@ -204,6 +204,7 @@ test('Suwayomi : ses sources deviennent des sources, page par page', async (t) =
     assert.equal((await src.latest({ limit: 1 })).results[0].title, 'LATEST 1.0');
     assert.equal((await src.search({ q: 'berserk' })).results[0].title, 'berserk');
     const f = await src.getManga(`${reg.id}-10`);
+    assert.equal(f.description, 'Un mot, un lien.', 'les marques Markdown de Suwayomi ne s’affichent pas');
     assert.deepEqual([f.title, f.author, f.status], ['Gardée', 'A', 'ongoing'], 'le site en panne : la fiche gardée par le serveur');
     const [c] = (await src.getChapters(f.id)).results;
     assert.deepEqual([c.id, c.chapter, c.scanlator, c.pages], ['9', 4, 'Équipe', 0]);
