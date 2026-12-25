@@ -126,7 +126,9 @@
         // La place des lectures suivantes est gardée si la dernière visite en avait :
         // sans elle, tout le bas de la page descendait à leur arrivée.
         const plusieurs = (() => { try { return localStorage.getItem('mh_reprises') === '1'; } catch (e) { return false; } })();
-        zone.innerHTML = MH.html`<div class="cont-skel"></div>${plusieurs ? MH.html`<div class="cont-skel cont-skel--suite"></div>` : ''}`.toString();
+        // L'estampe seulement si rien n'était commencé : elle passait devant la lecture en cours.
+        const lisait = (() => { try { return localStorage.getItem('mh_lecture') === '1'; } catch (e) { return false; } })();
+        zone.innerHTML = MH.html`<div class="cont-skel${lisait ? '' : ' cont-skel--oeuvre'}"></div>${plusieurs ? MH.html`<div class="cont-skel cont-skel--suite"></div>` : ''}`.toString();
         let entrees = [];
         try {
             const [prog] = await Promise.all([API.me.progress(), favorisPret]);
@@ -146,6 +148,7 @@
         // exactement pour les comptes neufs, les plus interessants a
         // mesurer. Verifie dans le navigateur : sans reprise, l'accueil
         // ne relevait rien du tout.
+        try { localStorage.setItem('mh_lecture', entrees.length ? '1' : '0'); } catch (e) { /* stockage interdit : l'estampe, comme la première fois */ }
         if (!entrees.length) { await rendreAccueilVide(zone); accueilPret(); return; }
 
         // Titre et couverture : d'abord ceux de la bibliothèque (aucun appel
@@ -176,7 +179,7 @@
             : `${unite(e)} ${MH.chapNum(e.chapter)}${e.totalPages ? ` · page ${e.page} / ${e.totalPages}` : e.page ? ` · page ${e.page}` : ''}`;
         const lien = (e) => MH.readerHref(e.mangaId, e.chapterId, e.source);
         const fiche = (e) => `serie.html?id=${encodeURIComponent(e.mangaId)}&source=${encodeURIComponent(e.source || '')}`;
-        const couv = (e, premiere) => MH.html`<span class="rep-couv">${e.cover ? MH.html`<img src="${MH.brut(MH.cover(e.cover, MH.placeholderCover(e.mangaId)))}" alt="" loading="${premiere ? 'eager' : 'lazy'}" data-repli="cacher">` : ''}</span>`;
+        const couv = (e) => MH.html`<span class="rep-couv">${e.cover ? MH.html`<img src="${MH.brut(MH.cover(e.cover, MH.placeholderCover(e.mangaId)))}" alt="" loading="lazy" data-repli="cacher">` : ''}</span>`;
         // Sans nombre de pages, pas de jauge : vide, elle dirait « rien de lu ».
         const jauge = (e) => (MH.isNovelSource(e.source) || e.totalPages > 0 ? MH.html`<span class="rep-jauge" aria-hidden="true"><span style="--part:${pct(e)}%"></span></span>` : '');
         const plus = (e) => MH.html`<button class="df-plus" type="button" data-plus="${e.mangaId}" aria-haspopup="menu" aria-label="Autres actions pour « ${e.title} »">${MH.brut(MH.icon('points', 20))}</button>`;
@@ -189,8 +192,7 @@
         zone.innerHTML = MH.html`
             <div class="reprise">
                 <article class="rep-une">
-                    ${une.cover ? MH.html`<span class="decor" aria-hidden="true"><img src="${MH.brut(MH.cover(une.cover, MH.placeholderCover(une.mangaId)))}" alt="" data-repli="cacher"></span>` : ''}
-                    <a class="rep-ouvrir" href="${lien(une)}" tabindex="-1" aria-hidden="true">${couv(une, true)}</a>
+                    <div class="eventail" aria-hidden="true"></div>
                     <div class="rep-texte">
                         <h2 class="rep-titre">${une.title}</h2>
                         <p class="rep-ou">${ou(une)}</p>
@@ -207,9 +209,7 @@
                     <a class="rep-lien" href="${lien(e)}"><span class="sr-only">Reprendre</span>${couv(e)}
                         <span class="rep-texte"><span class="rep-titre">${e.title}</span><span class="rep-ou">${ou(e)}</span>${jauge(e)}</span></a>${plus(e)}</li>`)}</ul>` : ''}
             </div>`.toString();
-        // UXD-09 : la grande reprise prend la teinte de sa couverture.
-        const grande = zone.querySelector('.rep-une');
-        window.MHCouleur?.teinter(grande, grande.querySelector('.rep-ouvrir img'));
+        entourer(zone.querySelector('.rep-une'), visibles.map((e) => ({ ...e, href: lien(e) })), fiche);
         accueilPret();
 
         const parReprise = new Map(visibles.map((e) => [String(e.mangaId), e]));
@@ -217,6 +217,25 @@
             const e = parReprise.get(b.dataset.plus);
             gestesReprise(b, e, fiche(e), parId.has(String(e.mangaId)));
         }));
+    }
+
+    /**
+     * La lecture en cours au milieu d'un éventail. Autour d'elle, dans l'ordre :
+     * les autres lectures, la bibliothèque, ce qui se lit le plus sur la source ;
+     * des œuvres anciennes seulement s'il n'y a aucun autre livre.
+     */
+    async function entourer(bloc, [une, ...lectures], fiche) {
+        try { await MH.charger('assets/js/eventail.js'); } catch (e) { return; }   // le texte et ses boutons suffisent
+        const vus = new Set([String(une.mangaId)]);
+        const autres = [...lectures, ...favoris.filter((f) => (MH.cachees?.visible(f) ?? true) && visible(f)).map((f) => ({ ...f, href: fiche(f) }))]
+            .filter((s) => (s.cover || s.coverThumb) && !vus.has(String(s.mangaId)) && vus.add(String(s.mangaId)));
+        const poser = (l) => MH.eventail(bloc, une.cover ? [l[2], l[0], une, l[1], l[3]].filter(Boolean) : l, 1);
+        if (autres.length > 1) { poser(autres.length > 3 ? autres : autres.slice(0, 2)); return; }
+        poser([]);   // tout de suite la lecture en cours, le reste dès que la source répond
+        const source = (await populaires).filter((m) => (m.cover || m.coverThumb) && !vus.has(String(m.id)))
+            .map((m) => ({ ...m, mangaId: m.id, href: fiche({ mangaId: m.id, source: m.source || API.sources.current }) }));
+        const tout = [...autres, ...source];
+        poser(tout.length > 3 ? tout : [...tout, ...MH.oeuvresAnciennes].slice(0, 4));
     }
 
     // Les gestes rares d'une reprise, derrière « ⋯ ».

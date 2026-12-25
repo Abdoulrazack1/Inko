@@ -253,3 +253,24 @@ html[data-theme="contrast"] .signe-genre[data-signe], html[data-encre] .signe-ge
 html[data-theme="contrast"] .signe-genre[data-signe]::before, html[data-encre] .signe-genre[data-signe]::before { color: var(--signe-pale); }
 /* Une page encore vide : le dessin est dans blocs.css, que les lecteurs chargent aussi. */
 #serieHero > .mh-etat-vide--oeuvre, #upBody > .mh-etat-vide--oeuvre { margin: var(--sp-4) var(--page-cote) var(--sp-6); }
+
+/* ── Une rangée qui défile (defile.js) ────────────────────────
+   Pas d'ascenseur : celui de Windows recouvrait les puces. Un bord fondu et
+   une flèche disent qu'il y a une suite ; au doigt, le bord suffit. */
+.defile-cadre { position: relative; min-width: 0; }
+.defile-cadre > :first-child { scrollbar-width: none; }
+.defile-cadre > :first-child::-webkit-scrollbar { display: none; }
+.defile-cadre { --fondu-avant: 0px; --fondu-apres: 0px; }
+.defile-cadre.a-avant { --fondu-avant: 56px; }
+.defile-cadre.a-apres { --fondu-apres: 56px; }
+.defile-cadre:is(.a-avant, .a-apres) > :first-child {
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgb(var(--ombre)) var(--fondu-avant), rgb(var(--ombre)) calc(100% - var(--fondu-apres)), transparent);
+  mask-image: linear-gradient(90deg, transparent, rgb(var(--ombre)) var(--fondu-avant), rgb(var(--ombre)) calc(100% - var(--fondu-apres)), transparent);
+}
+.defile-fleche { position: absolute; z-index: 1; top: 50%; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin-top: calc(-1 * var(--sp-4)); padding: 0; border: 1px solid var(--bouton-trait); border-radius: 50%; background: var(--bouton); color: var(--text); box-shadow: var(--e-pose); cursor: pointer; }
+.defile-fleche:hover { border-color: var(--text); }
+.defile-fleche--avant { left: 0; }
+.defile-fleche--avant svg { transform: rotate(90deg); }
+.defile-fleche--apres { right: 0; }
+.defile-fleche--apres svg { transform: rotate(-90deg); }
+@media (hover: hover) { .defile-cadre.a-avant > .defile-fleche--avant, .defile-cadre.a-apres > .defile-fleche--apres { display: flex; } }

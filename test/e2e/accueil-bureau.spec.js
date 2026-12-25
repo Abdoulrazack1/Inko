@@ -16,12 +16,17 @@ async function reprises(page, noms, sansImage = -1) {
     return progres;
 }
 
-test('au bureau : une grande couverture entière sur son décor, quatre cartes dessous', async ({ page }) => {
+test('au bureau : la lecture en cours au milieu d’un éventail, quatre cartes dessous', async ({ page }) => {
     await reprises(page, ['Le Passeur de lune et les sept îles du bout du monde', 'Sans image', 'Troisième', 'Quatrième', 'Cinquième', 'Sixième'], 1);
     await page.goto('/accueil.html');
     const une = page.locator('.rep-une'), rangees = page.locator('.rep-ligne');
     await expect(rangees).toHaveCount(4);
-    const image = await boite(une.locator('.rep-ouvrir img'));
+    // Cinq couvertures ; celle du milieu, droite et entière, est la lecture en cours.
+    const cartes = une.locator('.ev-carte');
+    await expect(cartes).toHaveCount(5);
+    await expect(cartes.nth(2)).toHaveAttribute('href', /ab0/);
+    await expect(cartes.nth(1)).toHaveAttribute('href', /ab2/);   // « Sans image » n'a rien à montrer
+    const image = await cartes.nth(2).evaluate((l) => ({ width: l.offsetWidth, height: l.offsetHeight }));
     expect(Math.round(image.width / image.height * 100)).toBe(67);   // une couverture entière, pas une tranche
     // Les quatre cartes tiennent sur une ligne, sous le grand bloc et à sa largeur.
     const [grand, suite] = [await boite(une), await boite(page.locator('.rep-suite'))];
@@ -61,14 +66,15 @@ test('au téléphone : le bouton sous le pouce, rien ne déborde', async ({ page
     await page.setViewportSize({ width: 390, height: 844 });
     await reprises(page, ['Le Passeur de lune et les sept îles du bout du monde, édition complète', 'Deuxième']);
     await page.goto('/accueil.html');
-    const [bloc, image, lire, plus] = await (async () => {
+    const [bloc, eventail, texte, lire, plus] = await (async () => {
         await expect(page.locator('.rep-lire')).toBeVisible();
-        return Promise.all(['.rep-une', '.rep-ouvrir img', '.rep-lire', '.rep-une .df-plus'].map((s) => boite(page.locator(s))));
+        return Promise.all(['.rep-une', '.rep-une .eventail', '.rep-une .rep-texte', '.rep-lire', '.rep-une .df-plus'].map((s) => boite(page.locator(s))));
     })();
-    // Une affiche : l'image remplit le bloc, posé dans la marge de la page.
+    // L'éventail au-dessus du texte, dans un bloc posé dans la marge de la page.
     expect(Math.round(bloc.x)).toBe(16);
     expect(Math.round(bloc.width)).toBe(358);
-    expect([Math.round(image.width), Math.round(image.height)]).toEqual([358, Math.round(bloc.height)]);
+    expect(eventail.height).toBeGreaterThan(120);
+    expect(eventail.y + eventail.height).toBeLessThanOrEqual(texte.y + 1);
     expect(lire.width).toBeGreaterThan(250);
     expect(lire.height).toBeGreaterThanOrEqual(44);
     expect(lire.y + lire.height).toBeLessThan(844 - 64);   // au-dessus de la barre du bas
@@ -121,4 +127,13 @@ test('rien de nouveau : une phrase et son geste, pas un rayon vide', async ({ pa
     await expect(rayon).toHaveClass(/shelf--rien/);
     expect((await boite(rayon)).height).toBeLessThan(40);
     await expect(rayon.getByRole('button', { name: 'Vérifier maintenant' })).toBeVisible();
+});
+
+test('une seule lecture : la source, puis des œuvres anciennes, complètent l’éventail', async ({ page }) => {
+    await reprises(page, ['Premier']);
+    await page.route(/\/mangas\/popular|\/popular(\?|$)/, (r) => r.fulfill({ json: { results: [{ id: 'pop0', title: 'Populaire', cover: IMG, source: 'mangadex' }] } }));
+    await page.goto('/accueil.html');
+    const cartes = page.locator('.rep-une .ev-carte');
+    await expect(cartes).toHaveCount(5);
+    await expect(cartes.nth(2)).toHaveAttribute('href', /ab0/);
 });

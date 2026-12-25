@@ -249,6 +249,7 @@
         // Treize sources sur un téléphone : celle qu'on parcourt était hors de l'écran.
         const choisie = bar.querySelector('.active')?.getBoundingClientRect(), vue = bar.getBoundingClientRect();
         if (choisie) bar.scrollLeft += choisie.left - vue.left - (vue.width - choisie.width) / 2;
+        MH.charger('assets/js/defile.js').then(() => MH.defile(bar)).catch(() => {});
         bar.querySelectorAll('[data-allsrc]').forEach(b => b.addEventListener('click', async () => {
             allSources = true;
             try { localStorage.setItem('inko_cat_allsrc', '1'); } catch (e) { window.MH?.err?.('catalogue.js', e); }
