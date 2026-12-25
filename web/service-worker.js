@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-b900bc';
+const CACHE_VERSION = 'inko-2.9.0-621890';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -247,6 +247,7 @@ const STATIC_ASSETS = [
     '/assets/js/listes-apercu.js',
     '/assets/js/listes-livres.js',
     '/assets/js/listes-outils.js',
+    '/assets/js/listes-seul.js',
     '/assets/js/livre-vers-epub.js',
     '/assets/js/localreader.js',
     '/assets/js/manette.js',

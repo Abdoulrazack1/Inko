@@ -72,6 +72,10 @@ function pont() {
         if (u.hostname === 'openlibrary.org') return { status: 200, headers: {}, data: u.pathname.startsWith('/works/') ? { description: 'Des animaux qui parlent.' } : { docs: [{ key: '/works/OL1W', title: 'Fables', author_name: ['Jean de La Fontaine'], first_publish_year: 1668, cover_i: 7 }] } };
         if (u.hostname === 'livres.test') return { status: 200, headers: { 'Content-Disposition': u.pathname === '/fable' ? 'attachment; filename="Les fables.pdf"' : '' }, data: '' };
         if (u.hostname === 'ntfy.sh') { localStorage.setItem('ntfyRecu', data); return { status: u.pathname === '/refuse' ? 403 : 200, headers: {}, data: '{}' }; }
+        if (u.hostname === 'pc-de-nora.test') {
+            if (localStorage.getItem('noraEteinte')) throw new Error('timeout');
+            return { status: 200, headers: {}, data: { id: 12, name: 'À lire cet été', description: 'Trois contes courts.', owner: 'Nora', aMoi: false, suivie: null, abonnes: 0, items: [{ id: '11', source: 'wikisource', title: 'Candide', cover: null }, { id: '12', source: 'wikisource', title: 'Zadig', cover: null }] } };
+        }
         if (u.hostname === 'api.mangaupdates.com') return mangaupdates(method, u.pathname.slice(3), data, headers);
         if (u.hostname === 'graphql.anilist.co') return { status: 200, headers: {}, data: { data: anilist(data.query) } };
         if (u.hostname !== 'fr.wikisource.org') throw new Error('Unable to resolve host "' + u.hostname + '"');
@@ -537,5 +541,38 @@ test('sans PC, deux profils sur le téléphone, dont un profil enfant qui demand
     await page.goto(`${base}/accueil.html`);
     await page.waitForURL(/profils\.html\?retour=/);
     await expect(page.locator('.pf-profil')).toHaveCount(2);
+    await ctx.close();
+});
+
+test('sans PC, une liste partagée s’ouvre par son lien, se suit et se copie', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(`${base}/collections.html`);
+    await page.getByRole('button', { name: 'Ouvrir un lien' }).click();
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/l1.png' });
+    await page.getByRole('dialog').getByRole('textbox').fill('Tiens : http://pc-de-nora.test:8088/liste.html?id=12');
+    await page.getByRole('button', { name: 'Ouvrir', exact: true }).click();
+    await expect(page.locator('h1')).toHaveText('À lire cet été');
+    await expect(page.locator('.cd-faits').first()).toContainText('par Nora');
+    await expect(page.locator('.cd-serie-card')).toHaveCount(2);
+    await page.getByRole('button', { name: 'Suivre', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Ne plus suivre' })).toBeVisible();
+    await page.getByRole('button', { name: 'Copier chez moi' }).click();
+    await expect(page.getByRole('button', { name: 'Copiée dans tes listes' })).toBeVisible();
+
+    // Son PC s'éteint : la copie reste lisible, et le dit.
+    await page.evaluate(() => localStorage.setItem('noraEteinte', '1'));
+    await page.reload();
+    await expect(page.locator('#plWrap')).toContainText('Voici ta copie du');
+    await expect(page.locator('.cd-serie-card')).toHaveCount(2);
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/l2.png' });
+
+    await page.goto(`${base}/collections.html`);
+    await expect(page.locator('#listsGrid')).toContainText('À lire cet été');
+    await expect(page.locator('#listesSuivies')).toContainText('par Nora');
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/l3.png', fullPage: true });
+
+    // Jamais suivie, et son PC est éteint : on le dit, sans parler du sien.
+    await page.goto(`${base}/liste.html?id=${encodeURIComponent('http://pc-de-nora.test:8088/liste.html?id=13')}`);
+    await expect(page.locator('#plWrap')).toContainText('Le PC qui partage cette liste ne répond pas.');
     await ctx.close();
 });
