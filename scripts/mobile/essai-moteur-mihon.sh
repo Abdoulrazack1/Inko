@@ -7,7 +7,8 @@ set -euo pipefail
 # écrit « PING nom (adresse) » dès que le nom est trouvé, même sans réponse.
 hote=$(sed -E 's#^https?://([^/:]+).*#\1#' <<< "$DEPOT_MIHON")
 for _ in $(seq 1 30); do
-    if adb shell ping -c 1 -W 1 "$hote" 2>&1 | grep -q '^PING'; then break; fi
+    trouve=$(adb shell ping -c 1 -W 1 "$hote" 2>&1 || true)
+    [[ $trouve == PING* ]] && break
     sleep 2
 done
 
