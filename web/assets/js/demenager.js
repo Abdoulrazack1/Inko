@@ -162,6 +162,7 @@
                 if (phrase === null) return;
                 d = await MH.sauvegardeChiffree.dechiffrer(d, phrase);
             }
+            if (d?.donnees) { erreur('Cette copie vient d’un téléphone. Relie ce téléphone à ton PC : tout y passera.'); return; }
             if (!d || (!d.tables && !d.favorites && !d.library && !d.progress)) { erreur('Ce fichier n’est pas un fichier Inko.'); return; }
             donnees = d;
             const quand = MH.date(d.exportedAt, 'longue');

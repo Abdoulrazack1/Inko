@@ -395,7 +395,10 @@
         return true;
     }
 
-    window.INKO_SYNCHRO = { synchroniser: () => synchroniser({ manuel: true }), resume, conflits, resoudre, journal: () => lireJson(CLE_JOURNAL, []) };
+    /** Après une restauration sur le téléphone : tout repart vers le PC avant de recevoir. */
+    function toutRenvoyer() { poserEtat({ premiere: false }); planifier(500); }
+
+    window.INKO_SYNCHRO = { toutRenvoyer, synchroniser: () => synchroniser({ manuel: true }), resume, conflits, resoudre, journal: () => lireJson(CLE_JOURNAL, []) };
 
     // Démarrage et rattrapages.
     if (window.INKO_HUB) {

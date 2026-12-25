@@ -77,7 +77,10 @@ function telephone() {
         localStorage: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) },
     };
     bac.window = bac;
-    require('vm').runInNewContext(fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', 'moi-local.js'), 'utf8'), bac);
+    const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'web', f), 'utf8');
+    bac.MH = { charger: async (f) => require('vm').runInContext(lire(f), bac) };
+    require('vm').createContext(bac);
+    require('vm').runInContext(lire('assets/js/moi-local.js'), bac);
     return bac.INKO_MOI_LOCAL;
 }
 
@@ -152,4 +155,25 @@ test('mêmes gestes, mêmes formes de réponse', async (t) => {
         trouves.push(...ecarts(pc.json, JSON.parse(JSON.stringify(tel)), u.split('?')[0]));
     }
     assert.deepStrictEqual(trouves, []);
+
+    // MOB-22 : la copie du PC, relue par un téléphone neuf, rend la même bibliothèque.
+    const copie = (await api('GET', '/me/export', { jeton })).json, N = telephone();
+    const rendu = await N.repondre('POST', '/me/import', copie);
+    assert.deepEqual([rendu.imported.favorites, rendu.imported.progress, rendu.imported.readChapters], [1, 1, 1]);
+    const a = async (u, lire) => { const pc = (await api('GET', u, { jeton })).json; assert.deepEqual(JSON.parse(JSON.stringify(lire(JSON.parse(JSON.stringify(N.repondre('GET', u)))))), JSON.parse(JSON.stringify(lire(pc))), u); };
+    await a('/me/favorites', (l) => l.map((f) => [f.mangaId, f.title, f.source, f.status, f.category, f.etiquettes, f.saga, f.sagaRang, f.liees]));
+    await a('/me/progress', (p) => [p.m1.chapterId, p.m1.chapter, p.m1.page, p.m1.totalPages, new Date(p.m1.updatedAt).getTime()]);
+    await a('/me/read-chapters', (l) => l.m1.map((x) => [x.chapterId, x.chapter]));
+    await a('/me/notes', (r) => r.notes.map((n) => [n.mangaId, n.chapterId, n.page, n.body, n.mood, n.couleur, n.pinned]));
+    await a('/me/bookmarks', (l) => l.map((b) => [b.mangaId, b.chapterId, b.page, b.source]));
+    await a('/me/lists', (l) => l.map((x) => [x.name, x.items.map((i) => i.id)]));
+    await a('/me/tomes/m1', (t) => [t.title, t.total, t.tomes.map((x) => [x.numero, x.prix])]);
+    await a('/me/dates-lecture/m1', (d) => [d.debut, d.fin, d.relectures]);
+    await a('/me/mots', (m) => m.mots.map((x) => [x.langue, x.mot, x.definition, x.phrase, x.chapitre, x.etape, x.du]));
+    await a('/me/temps-lecture', (t) => [t.totalSecondes, t.parJour]);
+    await a('/ratings/m1', (n) => n.mine);
+    // Relire la même copie n'ajoute rien.
+    const une = JSON.stringify(N.repondre('GET', '/me/export').donnees);
+    await N.repondre('POST', '/me/import', copie);
+    assert.equal(JSON.stringify(N.repondre('GET', '/me/export').donnees), une);
 });

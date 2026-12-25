@@ -255,7 +255,7 @@
                 chapters_read: lus.length,
                 chapters_this_month: lus.filter((x) => x.readAt && new Date(x.readAt).getTime() > mois).length,
                 series_read: Object.values(s.readChapters).filter((l) => l.length).length,
-                ratings: 0,
+                ratings: Object.keys(s.ratings).length,
             },
             heatmap, streak: { current, longest }, timezone: fuseau(), local: true,
         };
@@ -414,6 +414,19 @@
         } else return ABSENT;
         ecrire();
         return { ok: true };
+    }
+
+    /** Une copie ajoute, et ne remplace que ce qu'elle connaît plus récemment (copie-locale.js). Tout, ou rien. */
+    function restaurer(s, fichier) {
+        const C = window.InkoCopie, avant = { ...s }, apres = C.fusionner(s, C.lire(fichier));
+        Object.assign(s, apres);
+        if (!ecrire()) {
+            Object.assign(s, avant);
+            throw new Error('Plus assez de place sur cet appareil pour cette copie. Rien n’a été changé.');
+        }
+        // Sans cela, le prochain échange avec le PC effacerait ce qui vient de revenir.
+        if (window.INKO_HUB) window.INKO_SYNCHRO?.toutRenvoyer();
+        return { ok: true, fusionne: true, imported: C.compter(avant, apres) };
     }
 
     function repondre(method, chemin, corps) {
@@ -1099,27 +1112,18 @@
 
         // ── Export / import ────────────────────────────────
         case 'export':
+            // Relié au PC, c'est lui qui a tout ; ici, on n'a que ce qu'il a envoyé.
+            if (window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
             return method === 'GET'
                 ? { version: VERSION, exporte: maintenant(), source: 'local', donnees: JSON.parse(JSON.stringify(s)) }
                 : ABSENT;
 
         case 'import': {
             if (method !== 'POST') return ABSENT;
-            const d = (corps || {}).donnees || corps || {};
-            // On FUSIONNE plutôt que d'écraser : importer une sauvegarde ne
-            // doit pas effacer ce qui a été lu depuis.
-            const cleDe = (x) => String(x.id ?? (x.mot ? x.langue + ':' + x.mot : x.mangaId));
-            for (const cle of ['favorites', 'notes', 'lists', 'bookmarks', 'mots']) {
-                if (Array.isArray(d[cle])) {
-                    const vus = new Set(s[cle].map(cleDe));
-                    for (const x of d[cle]) if (!vus.has(cleDe(x))) s[cle].push(x);
-                }
-            }
-            for (const cle of ['progress', 'readChapters', 'library', 'settings', 'anilistLinks']) {
-                if (d[cle] && typeof d[cle] === 'object') s[cle] = { ...s[cle], ...d[cle] };
-            }
-            ecrire();
-            return { ok: true, fusionne: true };
+            const fichier = corps && typeof corps === 'object' ? corps : {};
+            // Le PC relit lui-même ses propres copies, et le téléphone reçoit le résultat.
+            if (window.INKO_HUB && !window.INKO_HORS_LIGNE && !fichier.donnees) return ABSENT;
+            return window.MH.charger('assets/js/copie-locale.js').then(() => restaurer(s, fichier));
         }
 
         default:

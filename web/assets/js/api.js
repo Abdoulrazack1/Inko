@@ -1510,7 +1510,10 @@
 
             // Données
             exportData:       ()           => get('/me/export'),
-            importData:       (data)       => post('/me/import', data),
+            importData(data) {
+                if (data?.donnees && !window.INKO_AUTONOME) return Promise.reject(new Error('Cette copie vient d’un téléphone. Relie ce téléphone à ton PC : tout y passera.'));
+                return post('/me/import', data);
+            },
             bilanDemenagement: ()          => get('/me/demenagement/bilan'),   // SAU-07
             clearHistory:     (days)      => post('/me/clear-history', days ? { days } : {}).then((r) => { oublierLectures(); return r; }),
             // Historique : ciblé plutôt que tout-ou-rien (audit AMEL-112/113).
