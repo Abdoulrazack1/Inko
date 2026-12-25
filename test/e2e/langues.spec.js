@@ -1,4 +1,5 @@
-// A11-02 : choisir l'espagnol, le portugais, l'allemand ou l'italien.
+// A11-02 : choisir la langue des menus. Une langue commencée n'est pas proposée,
+// mais elle doit rester juste pour qui la traduit ou l'avait déjà.
 const { test, expect } = require('@playwright/test');
 const { figer } = require('../helpers/donnees-figees');
 test.use({ serviceWorkers: 'block' });
@@ -7,17 +8,27 @@ test('dans les paramètres : la page change tout de suite et le choix reste', as
     await figer(page, 'light');
     await page.goto('/parametres.html#lecture');
     const liste = page.locator('#selLangue');
-    await expect(liste.locator('option')).toHaveCount(6);
-    await liste.selectOption('es');
+    await expect(liste.locator('option')).toHaveText(['Français', 'English']);
+    await liste.selectOption('en');
+    await expect(page.getByRole('heading', { name: 'Appearance', exact: true })).toBeVisible();
+    await page.goto('/accueil.html');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.goto('/parametres.html#lecture');
+    await expect(liste).toHaveValue('en');
+    await liste.selectOption('fr');
+    await expect(page.getByRole('heading', { name: 'Apparence', exact: true })).toBeVisible();
+});
+
+test('une langue commencée se relit par l’adresse, et reste à qui l’avait choisie', async ({ page }) => {
+    await figer(page, 'light');
+    await page.goto('/parametres.html?langue=es#lecture');
     await expect(page.getByRole('heading', { name: 'Apariencia', exact: true })).toBeVisible();
     await expect(page).toHaveTitle(/Ajustes/);
-    await page.goto('/accueil.html');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
-    await expect(page.getByRole('link', { name: 'Biblioteca' }).first()).toBeVisible();
+    await page.evaluate(() => localStorage.setItem('inko_lang', 'de'));
     await page.goto('/parametres.html#lecture');
-    await expect(liste).toHaveValue('es');
-    await liste.selectOption('de');
     await expect(page.getByRole('heading', { name: 'Darstellung', exact: true })).toBeVisible();
+    const liste = page.locator('#selLangue');
+    await expect(liste).toHaveValue('de');
     await liste.selectOption('fr');
     await expect(page.getByRole('heading', { name: 'Apparence', exact: true })).toBeVisible();
 });
@@ -25,10 +36,11 @@ test('dans les paramètres : la page change tout de suite et le choix reste', as
 test('au premier lancement, chaque langue se présente dans la sienne', async ({ page }) => {
     await figer(page, 'light');
     await page.goto('/bienvenue.html');
-    await page.getByRole('radio', { name: 'Italiano' }).check();
-    await expect(page.getByRole('heading', { name: 'Quale lingua?' })).toBeVisible();
+    await expect(page.locator('input[name="bvLangue"]')).toHaveCount(2);
+    await page.getByRole('radio', { name: 'English' }).check();
+    await expect(page.getByRole('heading', { name: 'Which language?' })).toBeVisible();
     await page.reload();
-    await expect(page.getByRole('radio', { name: 'Italiano' })).toBeChecked();
+    await expect(page.getByRole('radio', { name: 'English' })).toBeChecked();
 });
 
 // L'allemand a les mots les plus longs : rien ne doit déborder sur un téléphone.

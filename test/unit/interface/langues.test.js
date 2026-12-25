@@ -3,7 +3,7 @@
 const { test, afterEach } = require('node:test');
 const assert = require('node:assert');
 const { loadScripts } = require('../../helpers/dom');
-const { codes, lire, defauts, liste, ranger, manque, taux } = require('../../../scripts/qualite/check-langues');
+const { PRETE, codes, lire, defauts, liste, ranger, manque, taux } = require('../../../scripts/qualite/check-langues');
 
 const en = lire('en.json');
 const ouvertes = [];
@@ -13,6 +13,15 @@ test('chaque langue est juste, et langues.json dit où elle en est', () => {
     assert.ok(codes().length >= 4, codes().join());
     for (const c of codes()) assert.deepStrictEqual(defauts(lire(`${c}.json`), en), [], c);
     assert.deepStrictEqual(lire('langues.json'), liste(en), 'relancer node scripts/qualite/check-langues.js --ecrire');
+});
+
+test('l’app propose les langues prêtes, et elles seules', () => {
+    const racine = require('path').join(__dirname, '../../..');
+    const lu = (f) => require('fs').readFileSync(require('path').join(racine, f), 'utf8');
+    const pretes = liste(en).filter((l) => l.taux >= PRETE).map((l) => l.code);
+    const accueil = [...lu('web/bienvenue.html').matchAll(/name="bvLangue" value="(\w+)"/g)].map((m) => m[1]);
+    assert.deepStrictEqual(accueil.sort(), pretes.sort(), 'le premier écran et langues.json doivent proposer les mêmes langues');
+    assert.match(lu('web/assets/js/i18n.js'), new RegExp(`const PRETE = ${PRETE};`));
 });
 
 test('une faute de traduction se voit', () => {
@@ -101,11 +110,14 @@ test('une langue introuvable laisse l’anglais, un code bizarre le français', 
 });
 
 test('la liste des langues se remplit et change la page', async () => {
-    const w = page('<select data-langues></select><p id="a">Accueil</p>', { ...FICHIERS, 'langues.json': [{ code: 'fr', nom: 'Français', taux: 100 }, { code: 'es', nom: 'Español', taux: 13 }] });
+    const w = page('<select data-langues></select><p id="a">Accueil</p>', { ...FICHIERS, 'langues.json': [{ code: 'fr', nom: 'Français', taux: 100 }, { code: 'es', nom: 'Español', taux: 13 }, { code: 'it', nom: 'Italiano', taux: 95 }] });
     await w.MH.choixLangue();
     const s = w.document.querySelector('select');
-    assert.deepStrictEqual([...s.options].map((o) => o.textContent), ['Français', 'Español · en partie']);
+    const vues = () => [...s.options].map((o) => o.textContent);
+    assert.deepStrictEqual(vues(), ['Français', 'Italiano'], 'une langue commencée n’est pas proposée');
     assert.strictEqual(s.value, 'fr');
+    w.MH.lang = 'es'; await w.MH.choixLangue();
+    assert.deepStrictEqual(vues(), ['Français', 'Español · en partie', 'Italiano'], 'qui l’a déjà la garde');
     s.value = 'es'; s.dispatchEvent(new w.Event('change', { bubbles: true })); await attendre(w);
     assert.strictEqual(w.document.getElementById('a').textContent, 'Inicio');
     assert.strictEqual(w.localStorage.getItem('inko_lang'), 'es');

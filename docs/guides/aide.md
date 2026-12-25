@@ -97,9 +97,9 @@ Ouvre **Paramètres › Lecture et apparence**, puis choisis dans **Langue de
 l’interface**. La page change tout de suite, sans perdre ta place. Au premier
 lancement, l'assistant pose la même question.
 
-Le français et l'anglais sont complets. L'espagnol, le portugais, l'allemand et
-l'italien ne le sont pas encore : les écrans principaux sont traduits, et le
-reste s'affiche en anglais.
+Inko parle français et anglais. L'espagnol, le portugais, l'allemand et l'italien
+sont commencés : ils seront proposés une fois traduits. Si tu en avais déjà choisi
+un, il reste.
 
 Ce réglage ne touche pas aux chapitres. Leur langue se choisit juste au-dessus,
 avec **Langue de lecture**.
