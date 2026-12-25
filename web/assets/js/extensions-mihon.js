@@ -13,30 +13,25 @@
     const langues = (choisie) => [...new Set([String(document.documentElement.lang || 'fr').slice(0, 2), 'fr', 'en', ...(choisie && choisie !== 'multi' ? [choisie.split('-')[0]] : [])])];
 
     // Le dépôt public où Mihon et Komikku trouvent presque toutes leurs extensions.
-    // Il s'ajoute à la première ouverture ; retiré, il ne revient que si on le demande.
-    // Inko n'en héberge rien, et chaque extension reste signée par lui.
+    // Proposé, jamais ajouté d'office : chacun choisit. Inko n'en héberge rien.
     const COMMUN = 'https://github.com/keiyoushi/extensions/raw/repo/index.pb';
     const estCommun = (url) => /^https:\/\/([\w-]+\.)*github(usercontent)?\.com\/keiyoushi\/extensions\//.test(url);
-    const refus = (id) => `inko_mihon_sans_commun:${id}`;
-    const refuse = (id) => { try { return localStorage.getItem(refus(id)) === '1'; } catch (e) { return true; } };
-    const noterRefus = (id, non) => { try { if (non) localStorage.setItem(refus(id), '1'); else localStorage.removeItem(refus(id)); } catch (e) { /* stockage coupé : le bouton reste */ } };
 
-    /**
-     * `change` : prévenir la carte du moteur qu'une source est venue ou partie.
-     * `complet` : le moteur est celui d'Inko, le catalogue commun s'y ajoute seul.
-     * Le serveur Suwayomi de quelqu'un ne reçoit rien sans un clic.
-     */
-    async function ouvrir(id, change, complet = false) {
+    /** `change` : prévenir la carte du moteur qu'une source est venue ou partie. */
+    async function ouvrir(id, change) {
         const corps = document.createElement('div');
         corps.className = 'mihon-feuille';
         corps.innerHTML = MH.html`
             <details class="mihon-depots"><summary>Dépôts</summary>
                 <ul></ul>
+                <div class="mihon-commun" hidden>
+                    <button type="button" class="btn btn-primary">Ajouter le catalogue</button>
+                    <p class="serveur-aide">Presque toutes les extensions de Mihon et Komikku. Il vient de Keiyoushi, un projet sans lien avec Inko, qui ne vérifie pas les sites qu’elles ouvrent.</p>
+                </div>
                 <form novalidate>
                     <label>Adresse du dépôt<input class="champ" type="url" name="url" inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
                     <button type="submit" class="btn btn-secondary">Ajouter</button>
                 </form>
-                <button type="button" class="btn btn-secondary" data-commun hidden>Ajouter le catalogue de Mihon</button>
                 <p class="serveur-aide">La même adresse que dans Mihon ou Komikku. Une extension est un programme : n’ajoute que des dépôts en qui tu as confiance.</p>
                 <p class="champ-erreur" role="alert"></p>
             </details>
@@ -56,7 +51,7 @@
             d = neuf;
             q('.mihon-depots ul').innerHTML = MH.html`${d.depots.map((x) => MH.html`<li><div><strong>${x.nom}</strong><small>${x.url}</small></div><button type="button" class="btn btn-ghost btn-sm" data-depot="${x.url}" aria-label="Retirer ${x.nom}">Retirer</button></li>`)}`;
             q('.mihon-depots').open = !d.depots.length;
-            q('[data-commun]').hidden = d.depots.some((x) => estCommun(x.url));
+            q('.mihon-commun').hidden = d.depots.some((x) => estCommun(x.url));
             q('.mihon-filtres').hidden = !d.extensions.length;
             const vues = [...new Set(d.extensions.map((x) => x.lang))].sort((a, b) => langue(a).localeCompare(langue(b), 'fr'));
             const avant = choix.value;
@@ -69,7 +64,7 @@
             const t = plat(recherche.value), l = choix.value, miennes = langues(l);
             const rang = (x) => (x.maj ? 0 : x.installee ? 1 : miennes.includes(x.lang) ? 2 : x.lang === 'multi' ? 3 : 4);
             const vues = d.extensions.filter((x) => (!l || x.lang === l) && (!t || plat(x.nom).includes(t))).sort((a, b) => rang(a) - rang(b));
-            info.textContent = !d.depots.length ? 'Ajoute un dépôt pour voir ses extensions.' : !d.extensions.length ? 'Ce dépôt ne propose rien pour l’instant.' : vues.length ? `${vues.length} extension${vues.length > 1 ? 's' : ''}` : 'Aucune extension à ce nom.';
+            info.textContent = !d.depots.length ? 'Ajoute le catalogue, ou un autre dépôt, pour voir ses extensions.' : !d.extensions.length ? 'Ce dépôt ne propose rien pour l’instant.' : vues.length ? `${vues.length} extension${vues.length > 1 ? 's' : ''}` : 'Aucune extension à ce nom.';
             liste.innerHTML = MH.html`${vues.slice(0, montrees).map(ligne)}`;
             q('[data-plus]').hidden = vues.length <= montrees;
         }
@@ -80,17 +75,9 @@
             <button type="button" class="btn ${x.installee ? 'btn-ghost' : 'btn-secondary'} btn-sm" data-agir="${x.installee ? 'retirer' : 'installer'}" data-id="${x.id}" aria-label="${x.installee ? 'Retirer' : 'Installer'} ${x.nom}">${x.installee ? 'Retirer' : 'Installer'}</button>
         </li>`;
 
-        async function ajouterCommun() {
-            info.textContent = 'Lecture du catalogue de Mihon…';
-            recevoir(await API.sources.extensionsDepot(id, COMMUN));
-            noterRefus(id, false);
-        }
         async function charger(frais) {
             info.textContent = 'Chargement des extensions…';
-            try {
-                recevoir(await API.sources.extensionsDe(id, frais));
-                if (complet && !d.depots.length && !refuse(id)) await ajouterCommun();
-            }
+            try { recevoir(await API.sources.extensionsDe(id, frais)); }
             catch (e) { info.innerHTML = ''; MH.poserEtatErreur(info, e, { onRetry: () => charger(frais) }); }
         }
         liste.addEventListener('click', async (e) => {
@@ -116,17 +103,18 @@
             catch (er) { err.textContent = texteErreur(er); }
             finally { b.disabled = false; b.textContent = 'Ajouter'; }
         });
-        q('[data-commun]').addEventListener('click', async () => {
-            const b = q('[data-commun]');
-            err.textContent = ''; b.disabled = true;
-            try { await ajouterCommun(); } catch (er) { filtrer(); err.textContent = texteErreur(er); }
-            b.disabled = false;
+        q('.mihon-commun button').addEventListener('click', async () => {
+            const b = q('.mihon-commun button');
+            err.textContent = ''; b.disabled = true; b.textContent = 'Lecture du catalogue…';
+            try { recevoir(await API.sources.extensionsDepot(id, COMMUN)); }
+            catch (er) { err.textContent = texteErreur(er); }
+            finally { b.disabled = false; b.textContent = 'Ajouter le catalogue'; }
         });
         q('.mihon-depots ul').addEventListener('click', async (e) => {
             const b = /** @type {any} */ (e.target).closest('[data-depot]');
             if (!b) return;
             b.disabled = true;
-            try { recevoir(await API.sources.extensionsDepot(id, b.dataset.depot, true)); if (estCommun(b.dataset.depot)) noterRefus(id, true); MH.toast('Dépôt retiré. Ses extensions installées restent.'); }
+            try { recevoir(await API.sources.extensionsDepot(id, b.dataset.depot, true)); MH.toast('Dépôt retiré. Ses extensions installées restent.'); }
             catch (er) { MH.toastErreur(er); b.disabled = false; }
         });
         recherche.addEventListener('input', () => { montrees = PAR_LOT; filtrer(); });

@@ -1,8 +1,8 @@
 // sources-mihon.js — les extensions Mihon, sur la page Sources (SRC-13)
 //
 // Mihon et Komikku tirent leurs sources de dépôts d'extensions. Ici aussi : le
-// hub installe une fois le moteur qui sait les lire, puis le catalogue s'ouvre
-// et chaque extension s'installe d'un clic (extensions-mihon.js).
+// hub installe une fois le moteur qui sait les lire, puis
+// la personne ajoute un catalogue et installe chaque extension d'un clic (extensions-mihon.js).
 (function () {
     'use strict';
     const $ = (id) => document.getElementById(id);
@@ -15,7 +15,7 @@
     // ── La carte du moteur ──────────────────────────────────
     async function peindre() {
         clearTimeout(suivi);
-        if (T) return T.peindre(bouton, (id) => ouvrir(id, true));
+        if (T) return T.peindre(bouton, ouvrir);
         let m;
         try { m = await API.sources.moteurMihon(); }
         catch (e) { $('mihonDetail').textContent = texteErreur(e); $('mihonActions').innerHTML = ''; bouton('Réessayer', peindre); return; }
@@ -33,11 +33,11 @@
         }
         if (m.phase === 'pret') {
             const s = (await API.sources.serveurs().catch(() => [])).find((x) => x.interne);
-            dire(s && s.sources ? `${s.sources} source${s.sources > 1 ? 's' : ''} dans ton catalogue.` : 'Prêt. Choisis tes extensions dans le catalogue.');
-            bouton('Parcourir les extensions', () => ouvrir(m.serveur, true));
+            dire(s && s.sources ? `${s.sources} source${s.sources > 1 ? 's' : ''} dans ton catalogue.` : 'Prêt. Ajoute un catalogue, puis choisis tes extensions.');
+            bouton('Parcourir les extensions', () => ouvrir(m.serveur));
             bouton('Gérer', async () => (await feuilles())?.gerer(m, agir), 'btn-ghost');
             // Le moteur vient de finir de s'installer sous les yeux : la suite s'ouvre.
-            if (etat.attendait) { etat.attendait = false; window.MHSources?.rendre(); if (etat.demande) { etat.demande = false; ouvrir(m.serveur, true); } }
+            if (etat.attendait) { etat.attendait = false; window.MHSources?.rendre(); if (etat.demande) { etat.demande = false; ouvrir(m.serveur); } }
             return;
         }
         etat.attendait = false;
@@ -66,7 +66,7 @@
     async function feuilles() {
         try { await MH.charger('assets/js/extensions-mihon.js'); return window.MHExtensionsMihon; } catch (e) { MH.toastErreur(e); return null; }
     }
-    const ouvrir = async (id, complet) => (await feuilles())?.ouvrir(id, () => { if (!$('mihon').hidden) peindre(); }, complet);
+    const ouvrir = async (id) => (await feuilles())?.ouvrir(id, () => { if (!$('mihon').hidden) peindre(); });
 
     window.MHMihon = { ouvrir };
     document.addEventListener('DOMContentLoaded', async () => {

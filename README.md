@@ -360,15 +360,15 @@ Inko sait lire les mêmes. Dans **Sources › Extensions Mihon** :
 1. **Installer** télécharge une fois le moteur libre
    [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server) (environ 330 Mo), vérifié par
    empreinte, qui tourne sur ton PC et s'arrête avec Inko.
-2. Le catalogue public de Mihon s'ouvre. Un autre dépôt s'ajoute par son adresse.
+2. **Ajouter le catalogue** ouvre celui qu'utilisent Mihon et Komikku. Un autre dépôt s'ajoute par son adresse.
 3. **Installer** devant chaque extension voulue : leurs sources rejoignent le catalogue, sur le PC comme sur
    le téléphone relié à lui.
 
 Sur Android, sans PC, l'app lit ces extensions elle-même : même écran, rien à installer avant.
 
 Inko n'héberge aucune extension : ce catalogue est celui du dépôt public
-[Keiyoushi](https://github.com/keiyoushi/extensions), sans lien avec Inko, et se retire dans
-**Dépôts**. Docker, NAS, limites : [guide des extensions Mihon](docs/guides/extensions-mihon.md).
+[Keiyoushi](https://github.com/keiyoushi/extensions), sans lien avec Inko. Il
+n'est jamais ajouté d'office, et se retire dans **Dépôts**. Docker, NAS, limites : [guide des extensions Mihon](docs/guides/extensions-mihon.md).
 
 > **L'état d'une source dépend d'un site tiers**, qui peut changer sa structure,
 > limiter les accès ou se placer derrière un anti-bot du jour au lendemain. Aucune

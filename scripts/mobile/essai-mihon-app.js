@@ -5,7 +5,7 @@
 //   EXTENSION_MIHON=… RECHERCHE=… node scripts/mobile/essai-mihon-app.js [dossier]
 //   (émulateur démarré, APK de debug) ; [dossier] : où vont les captures.
 //
-// Le même parcours qu'une personne, par la page Sources : ouvrir le catalogue,
+// Le même parcours qu'une personne, par la page Sources : ajouter le catalogue,
 // installer une extension, l'ouvrir dans le catalogue, chercher, lire. Puis
 // l'app est tuée et rouverte : le chapitre doit se rouvrir, et se télécharger.
 // ============================================================
@@ -129,8 +129,9 @@ async function essai() {
     if (ANCIENNE) { adb('shell', 'am', 'force-stop', PAQUET); return; }
     c = await ouvrir('/sources.html', pret);
     await jusqua(() => c.evaluer(toucher, '#mihonActions .btn-primary'), 'le bouton « Parcourir les extensions »', 30000);
+    await jusqua(() => c.evaluer(toucher, '.mihon-commun button'), 'le bouton « Ajouter le catalogue »', 30000);
     await jusqua(async () => /\d+ extensions/.test(await c.evaluer(texteDe, '.mihon-etat') || ''), 'le catalogue, sans adresse à donner', 90000);
-    console.log('✔ catalogue ouvert : ' + await c.evaluer(texteDe, '.mihon-etat'));
+    console.log('✔ catalogue ajouté : ' + await c.evaluer(texteDe, '.mihon-etat'));
     await dormir(3000);
     capturer('mihon-extensions');
     await c.evaluer(filtrer, EXTENSION.split('.').pop());

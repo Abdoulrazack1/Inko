@@ -61,26 +61,21 @@ for (const [ecran, viewport] of Object.entries({ ordinateur: { width: 1280, heig
         await expect(zone.getByRole('status')).toHaveText('Téléchargement : 114 Mo sur 328');
         await expect(zone.getByRole('progressbar')).toBeVisible();
 
-        // La suite s'ouvre d'elle-même, avec le catalogue de Mihon : aucune adresse à donner.
+        // La suite s'ouvre d'elle-même. Rien n'est ajouté d'office : le catalogue est proposé.
         const feuille = page.getByRole('dialog', { name: 'Extensions' });
+        await expect(feuille).toBeVisible();
         const liste = feuille.locator('.mihon-liste li');
-        await expect(liste).toHaveCount(60);
+        const commun = feuille.getByRole('button', { name: 'Ajouter le catalogue' });
+        await expect(feuille.locator('.mihon-etat')).toContainText('Ajoute le catalogue');
+        expect(depots).toEqual([]);
         await capture(page, `mihon-${ecran}-3`);
-        // Retiré, il ne revient pas tout seul ; un clic le remet.
-        const commun = feuille.getByRole('button', { name: 'Ajouter le catalogue de Mihon' });
-        await feuille.locator('.mihon-depots summary').click();
-        await expect(commun).toBeHidden();
-        await feuille.getByRole('button', { name: 'Retirer Catalogue' }).click();
-        await expect(commun).toBeVisible();
-        await feuille.getByRole('button', { name: 'Terminer' }).click();
-        await expect(feuille).toBeHidden();
-        await zone.getByRole('button', { name: 'Parcourir les extensions' }).click();
-        await expect(feuille.locator('.mihon-etat')).toHaveText('Ajoute un dépôt pour voir ses extensions.');
         await commun.click();
         await expect(liste).toHaveCount(60);
+        await expect(commun).toBeHidden();
         await feuille.locator('.mihon-depots summary').click();
         await feuille.getByRole('button', { name: 'Retirer Catalogue' }).click();
         await expect(liste).toHaveCount(0);
+        await expect(commun).toBeVisible();
         await feuille.getByLabel('Adresse du dépôt').fill('https://ailleurs.exemple/');
         await feuille.getByRole('button', { name: 'Ajouter', exact: true }).click();
         await expect(feuille.getByRole('alert')).toContainText('Aucun dépôt d’extensions Mihon');
