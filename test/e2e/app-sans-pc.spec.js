@@ -42,7 +42,7 @@ test.afterAll(() => new Promise((ok) => { serveur.close(() => ok()); }));
 
 /** Le pont Android et la fausse bibliothèque. Tout autre site est injoignable. */
 function pont() {
-    localStorage.setItem('inko_autonome_vu', '1');
+    for (const c of ['inko_autonome_vu', 'inko_tour_done', 'inko_consent']) localStorage.setItem(c, '1');
     localStorage.setItem('mh_eula_v2', JSON.stringify({ acceptedAt: Date.now(), version: 1 }));
     const candide = { pageid: 11, title: 'Candide', categories: [{ title: 'Catégorie:Bon pour export' }], terms: { description: ['conte de Voltaire'] } };
     const repondre = (u) => (u.searchParams.get('action') === 'parse'
