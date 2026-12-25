@@ -1,0 +1,107 @@
+package app.inko.mihon
+
+import android.graphics.BitmapFactory
+import android.util.Log
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * Une vraie extension, sans PC : dépôt lu, signature vérifiée, sources chargées,
+ * une page lue. Le dépôt est donné au lancement, Inko n'en fournit aucun.
+ */
+@RunWith(AndroidJUnit4::class)
+class ExtensionReelleTest {
+    private val contexte = InstrumentationRegistry.getInstrumentation().targetContext
+    private val args = InstrumentationRegistry.getArguments()
+    private val moteur by lazy { Moteur.de(contexte) }
+    private val dossier = File(contexte.filesDir, "extensions-mihon")
+
+    @Test
+    fun parcoursEntier() =
+        runBlocking {
+            val depot = args.getString("depot").orEmpty()
+            assumeTrue("Aucun dépôt donné", depot.isNotEmpty())
+            moteur.ajouterDepot(depot)
+            val liste = moteur.proposees(false)
+            dire("extensions proposées : ${liste.size}")
+            assertTrue(liste.size > 100)
+
+            val id = args.getString("extension")!!
+            moteur.installer(id)
+            val source = moteur.sources().first { it.lang == "en" }
+            dire("source : ${source.nom} (${source.id})")
+
+            // Une clé différente : l'extension est refusée, et rien ne reste.
+            val fichier = dossier.listFiles()!!.single { it.name.endsWith(".apk") }
+            val refus = runCatching { Chargeur(contexte).verifier(fichier, id, "0".repeat(64)) }
+            assertTrue(refus.exceptionOrNull()!!.message!!.contains("signature"))
+            assertFalse(fichier.canWrite())
+
+            val series = moteur.page(source.id, "SEARCH", 1, args.getString("recherche")!!).mangas
+            dire("résultats : ${series.size}, ${series.first().title}")
+            val serie = series.first()
+            assertTrue(moteur.fiche(source.id, serie.url, serie.title).title.isNotEmpty())
+            val image = moteur.couverture(source.id, serie.thumbnail_url!!).use { it.body.bytes() }
+            assertNotNull(BitmapFactory.decodeByteArray(image, 0, image.size))
+
+            val (chapitre, pages) = premierChapitreLisible(source.id, serie.url, serie.title)
+            dire("pages : $pages")
+            val octets = moteur.image(source.id, chapitre, 0).use { it.body.bytes() }
+            val dessin = BitmapFactory.decodeByteArray(octets, 0, octets.size)
+            assertNotNull(dessin)
+            dire("première page : ${dessin.width} × ${dessin.height}")
+
+            moteur.retirer(id)
+            assertEquals(0, moteur.sources().size)
+            assertTrue(dossier.listFiles()!!.none { it.name.endsWith(".apk") })
+        }
+
+    /** Un échantillon du dépôt, réparti sur toute la liste : combien se chargent vraiment ? */
+    @Test
+    fun echantillonSeCharge() =
+        runBlocking {
+            val depot = args.getString("depot").orEmpty()
+            assumeTrue("Aucun dépôt donné", depot.isNotEmpty())
+            moteur.ajouterDepot(depot)
+            val liste = moteur.proposees(false).filter { it.contenu != "adulte" }.sortedBy { it.id }
+            val nombre = args.getString("echantillon", "40").toInt()
+            val choix = liste.filterIndexed { i, _ -> i % maxOf(1, liste.size / nombre) == 0 }.take(nombre)
+            val echecs =
+                choix.mapNotNull { p ->
+                    runCatching {
+                        moteur.installer(p.id)
+                        moteur.sources().filter { it.extension.id == p.id }.also { check(it.isNotEmpty()) { "aucune source" } }
+                    }.exceptionOrNull()?.let { "${p.id} : ${it.message} ${it.cause ?: ""}" }.also { moteur.retirer(p.id) }
+                }
+            echecs.forEach(::dire)
+            dire("chargées : ${choix.size - echecs.size} sur ${choix.size}")
+            assertTrue(echecs.joinToString("\n"), echecs.size <= choix.size / 20)
+        }
+
+    private suspend fun premierChapitreLisible(
+        source: String,
+        url: String,
+        titre: String,
+    ): Pair<String, Int> {
+        val chapitres = moteur.chapitres(source, url, titre)
+        dire("chapitres : ${chapitres.size}")
+        for (c in chapitres.asReversed().take(8)) {
+            val n = runCatching { moteur.pages(source, c.url, c.name) }.onFailure { dire("${c.name} : ${it.message}") }.getOrDefault(0)
+            if (n > 0) return c.url to n
+        }
+        error("Aucun chapitre lisible")
+    }
+
+    private fun dire(texte: String) {
+        Log.i("inko-mihon", texte)
+    }
+}

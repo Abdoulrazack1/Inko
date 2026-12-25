@@ -1,0 +1,71 @@
+name: Moteur Mihon — téléphone
+
+# SRC-13 : une vraie extension Mihon chargée par un téléphone, sans PC.
+# Dépôt lu, signature vérifiée, extension chargée, une page lue, puis un
+# échantillon du dépôt. Sur le plancher de l'app et sur Android 15.
+#
+# Le dépôt ci-dessous ne sert qu'à cet essai ; Inko n'en fournit aucun.
+on:
+  pull_request:
+    paths:
+      - 'android/moteur-mihon/**'
+      - 'android/build.gradle'
+      - 'android/variables.gradle'
+      - 'scripts/mobile/essai-moteur-mihon.sh'
+      - '.github/workflows/moteur-mihon-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: moteur-mihon-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  essai:
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 35]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      # Gradle lit les modules de Capacitor dans node_modules.
+      - run: npm ci
+      - run: node scripts/mobile/build-mobile-www.js
+      - run: npx cap sync android
+      - name: Construire l'essai
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew :moteur-mihon:assembleDebugAndroidTest --no-daemon
+      - name: Activer KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Essayer sur un émulateur
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/mobile/essai-moteur-mihon.sh
+        env:
+          DEPOT_MIHON: https://github.com/keiyoushi/extensions/raw/repo/index.pb
+          EXTENSION_MIHON: eu.kanade.tachiyomi.extension.all.mangadex
+          RECHERCHE: yotsuba
