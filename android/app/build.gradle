@@ -78,7 +78,7 @@ android {
     // sous Android 8 ou 9 n'a de processeur x86 32 bits.
     packagingOptions {
         jniLibs {
-            excludes += ['lib/x86/libconscrypt_jni.so', 'lib/x86/libquickjs.so']
+            excludes += ['lib/x86/libconscrypt_jni.so', 'lib/x86/libquickjs.so', 'lib/x86/libzstd-kmp.so']
             // Compressees dans l APK : sans cela il passait de 7,8 a 15,5 Mo.
             useLegacyPackaging true
         }
