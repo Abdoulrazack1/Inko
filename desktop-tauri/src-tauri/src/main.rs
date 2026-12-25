@@ -497,7 +497,7 @@ fn main() {
         .expect("erreur au lancement d'Inko")
         // `app.exit` sort sans détruire la fenêtre : l'arrêt ne tient donc pas à
         // elle, sinon node gardait son port et l'app ne se rouvrait plus.
-        .run(|app, event| if let tauri::RunEvent::Exit = event { arreter_serveur(app); });
+        .run(|app, event| if let tauri::RunEvent::Exit = event { arreter_serveur(app); portable::balayer(app); });
 }
 
 #[cfg(test)]

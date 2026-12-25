@@ -41,7 +41,7 @@ test('l’interface n’appelle que des commandes servies', () => {
 test('« Quitter Inko » arrête le serveur, même sans détruire la fenêtre', () => {
     // `app.exit` n'envoie pas `Destroyed` : node gardait son port et l'app ne se rouvrait plus.
     const rs = lire(TAURI, 'src', 'main.rs');
-    assert.match(rs, /RunEvent::Exit = event \{ arreter_serveur\(app\); \}/);
+    assert.match(rs, /RunEvent::Exit = event \{ arreter_serveur\(app\);/);
     assert.match(rs, /WindowEvent::Destroyed = event \{ arreter_serveur\(/);
     // Seule la MariaDB de nos resources, jamais celle de l'utilisateur (DESK-04).
     assert.match(rs, /\$_\.Path\.StartsWith\('\{base\}/);
