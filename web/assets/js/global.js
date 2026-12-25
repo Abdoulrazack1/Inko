@@ -2539,7 +2539,7 @@
                 if (fresh.length) {
                     const names = fresh.slice(0, 2).map(u => u.title).filter(Boolean).join(', ');
                     MH.toast(`Nouveaux chapitres : ${names}${fresh.length > 2 ? ` (+${fresh.length - 2})` : ''}`);
-                } else if (newCount > 0) {
+                } else if (force && newCount > 0) {   // d'elle-même, le badge suffit
                     MH.toast(`${newCount} série(s) avec des chapitres non lus`);
                 } else if (force) {
                     // BUG-13 : le serveur garde 15 min entre deux scans complets

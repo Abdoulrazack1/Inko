@@ -992,7 +992,7 @@
         const primaryHref = serieHref(primary.source, primary.id);
         // UXD-47 : le statut est écrit sous le titre et les sources sont nommées
         // dessous ; les répéter sur l'image cachait la couverture.
-        const lib = w.inLibrary ? `<div class="se-lib-badge">Dans ta bibliothèque</div>` : '';
+        const lib = w.inLibrary ? `<div class="se-lib-badge">Chez toi</div>` : '';
         const meta = [w.year, w.status && STATUS_LABEL[w.status]].filter(Boolean).join(' · ');
         // Une source : son nom. Plusieurs : leur nombre, et le choix au clic.
         const s = w.sources[0];

@@ -82,3 +82,16 @@ test('dans la démonstration, on lit une planche et une fable, et la bibliothèq
     expect(ennuis).toEqual([]);
     await ctx.close();
 });
+
+test('toutes les pages de la démonstration s’ouvrent sans rien casser', async ({ browser }) => {
+    const { ctx, ennuis } = await ouvrir(browser);
+    // offline et connexion ne servent qu'avec un PC ; 404 et index sont celles du site.
+    const pages = fs.readdirSync(dossier).filter((f) => f.endsWith('.html') && !/^(?:index|offline|connexion|404|u)\.html$/.test(f));
+    await Promise.all([0, 1, 2, 3].map(async () => {
+        const page = await ctx.newPage();
+        page.on('pageerror', (e) => ennuis.push(`${new URL(page.url()).pathname} : ${e.message}`));
+        while (pages.length) { await page.goto(`${base}/${pages.shift()}`); await page.waitForTimeout(400); }
+    }));
+    expect(ennuis).toEqual([]);
+    await ctx.close();
+});

@@ -125,3 +125,9 @@ test('la recherche resserre le sommaire, aucune carte masquée n’y figure', as
         .filter((a) => !a.classList.contains('set-som-groupe') && !/** @type {any} */ (document.getElementById(/** @type {any} */ (a).hash.slice(1)))?.offsetParent).map((a) => a.textContent));
     expect(fautes).toEqual([]);
 });
+
+test('le réglage du verrou est là même quand verrou.js arrive en dernier', async ({ page }) => {
+    await page.route(/\/assets\/js\/verrou\.js/, async (r) => { await new Promise((ok) => { setTimeout(ok, 800); }); return r.continue(); });
+    await ouvrir(page, 1440, 900);
+    await expect(page.locator('#verrouActions').getByRole('button', { name: 'Choisir un code' })).toBeVisible();
+});

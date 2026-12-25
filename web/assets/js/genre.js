@@ -124,10 +124,10 @@
         MH.initPage?.('genre');
         const titre = document.getElementById('geNom');
         if (!nom) {
-            titre.textContent = 'Genre';
+            document.getElementById('geAffiche').hidden = true;
             document.getElementById('geVues').hidden = true;
             const zone = document.getElementById('geListe');
-            zone.replaceChildren(MH.etatVide({ signe: '栞', titre: 'Aucun genre choisi', texte: 'Ouvre une série, puis un de ses genres.', actions: [{ libelle: 'Parcourir le catalogue', href: 'catalogue.html' }] }));
+            zone.replaceChildren(MH.etatVide({ signe: '栞', titre: 'Aucun genre choisi', niveau: 1, texte: 'Ouvre une série, puis un de ses genres.', actions: [{ libelle: 'Parcourir le catalogue', href: 'catalogue.html' }] }));
             zone.removeAttribute('aria-busy');
             return;
         }
