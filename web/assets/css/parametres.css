@@ -65,6 +65,8 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .set-card--pc { background: none; padding-block: var(--sp-2) var(--sp-3); }
 .set-card h2 + :not(.sub), .set-card .sub + * { margin-top: var(--sp-4); }
 .set-card h2 + .set-row, .set-card .sub + .set-row, .set-card h2 + * > .set-row:first-child, .set-card .sub + * > .set-row:first-child { margin-top: var(--sp-1); border-top: 0; }
+/* Les lignes réservées au PC, masquées, passent avant : la première visible n'a pas de trait non plus. */
+.set-card > .sub ~ :nth-child(1 of .set-row:not([hidden])) { border-top: 0; }
 .set-card h2 + :has(> .set-row:first-child), .set-card .sub + :has(> .set-row:first-child) { margin-top: 0; }
 .set-card > .set-row:last-child, .set-card > :last-child > .set-row:last-child { padding-bottom: 0; }
 .set-nom { display: flex; gap: var(--sp-2); width: min(100%, 380px); }

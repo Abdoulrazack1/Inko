@@ -312,6 +312,7 @@
         <div class="toolbar-center">
             <button class="reader-icon-btn" id="btnPrevChap" ${!prev ? 'disabled' : ''} title="Chapitre précédent (←)" aria-label="Chapitre précédent">${MH.icon('gauche', 18)}</button>
             <select class="reader-chap-select" id="chapSelect" aria-label="Aller à un chapitre">
+                <button><selectedcontent></selectedcontent></button>
                 ${asc.slice().reverse().map(c =>
                     `<option value="${MH.esc(c.id)}" ${c.id === currentChap.id ? 'selected' : ''}>${MH.esc(c.title || ('Chapitre ' + c.chapter))}${dateCourte(c)}</option>`
                 ).join('')}

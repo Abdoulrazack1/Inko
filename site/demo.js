@@ -84,7 +84,7 @@
         async (c) => {
             const v = VERS[Number(c.split('~')[1]) - 1];
             if (!v) throw introuvable();
-            return { title: v[0], content: v[1].map((s) => `<p>${s.split('|').join('<br>')}</p>`).join('') };
+            return { title: v[0], content: v[1].map((s) => `<p>${s.split('|').join('<br>').replace(/« /g, '«\u00a0').replace(/ ([»?!;:])/g, '\u00a0$1')}</p>`).join('') };
         });
     const SOURCES = [IMAGES, TEXTES];
 
@@ -127,11 +127,14 @@
         const lu = (id, n, age) => ({ chapterId: `${id}~${n}`, chapter: String(n), readAt: jour(age) });
         const progres = (o, n, page, age) => ({ chapterId: `${o.id}~${n}`, chapter: String(n), page, totalPages: 6, source: 'demo', title: o.title, cover: absolue(o.cover), updatedAt: jour(age) });
         const [lune, vent, encres, atelier, kanda, sabre] = DESSINEES;
+        const lus = { [lune.id]: [8, 7, 6, 5].map((n, k) => lu(lune.id, n, k + 1)), [sabre.id]: [27, 26, 25, 24, 23].map((n, k) => lu(sabre.id, n, k * 2 + 1)), [vent.id]: [8, 7, 6].map((n, k) => lu(vent.id, n, k * 3 + 9)) };
+        const evenements = Object.entries(lus).flatMap(([mangaId, l]) => l.map((c) => ({ id: c.chapterId, type: 'read', at: c.readAt, mangaId, chapterId: c.chapterId, chapter: c.chapter, source: 'demo' })))
+            .sort((a, b) => b.at.localeCompare(a.at));
         localStorage.setItem('inko_moi_local', JSON.stringify({
-            version: 1,
-            favorites: [suivie(lune, 0, { unreadCount: 3 }), suivie(sabre, 1, { unreadCount: 6 }), suivie(atelier, 2, { unreadCount: 0 }), suivie(encres, 3, { status: 'planned', unreadCount: 0 }), suivie(vent, 4, { status: 'completed', unreadCount: 0 }), suivie(ESTAMPES, 5, { status: 'planned', unreadCount: 0 }), suivie(FABLES, 6, { unreadCount: 0 })],
+            version: 1, events: evenements,
+            favorites: [suivie(lune, 0, { unreadCount: 3, latestAt: jour(2), rythme: 'hebdo', rythmeJours: 7 }), suivie(sabre, 1, { unreadCount: 6, latestAt: jour(0) }), suivie(atelier, 2, { unreadCount: 0 }), suivie(encres, 3, { status: 'planned', unreadCount: 0 }), suivie(vent, 4, { status: 'completed', unreadCount: 0 }), suivie(ESTAMPES, 5, { status: 'planned', unreadCount: 0 }), suivie(FABLES, 6, { unreadCount: 0 })],
             progress: { [lune.id]: progres(lune, 9, 3, .2), [sabre.id]: progres(sabre, 28, 5, 1), [atelier.id]: progres(atelier, 4, 2, 3) },
-            readChapters: { [lune.id]: [8, 7, 6, 5].map((n, k) => lu(lune.id, n, k + 1)), [sabre.id]: [27, 26, 25, 24, 23].map((n, k) => lu(sabre.id, n, k * 2 + 1)), [vent.id]: [8, 7, 6].map((n, k) => lu(vent.id, n, k * 3 + 9)) },
+            readChapters: lus,
             lists: [{ id: 'soirs', name: 'Pour les soirs de pluie', description: 'À lire d’une traite.', public: false, smart: false, createdAt: jour(20), items: [vent, atelier, kanda].map((o, i) => ({ id: o.id, source: 'demo', title: o.title, cover: absolue(o.cover), addedAt: jour(20 - i) })) }],
             tempsLecture: Object.fromEntries(Array.from({ length: 12 }, (_, k) => [jour(k).slice(0, 10), 60 * (12 + (k * 17) % 31)])),
             ratings: { [vent.id]: { rating: 9, review: '', updatedAt: jour(8) } },

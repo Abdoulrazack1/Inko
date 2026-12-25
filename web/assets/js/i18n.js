@@ -199,10 +199,15 @@
         return t;
     }
     const HORS_ACCORD = 'script, style, textarea, code, [data-no-i18n], .lr-text, .novel-content, .comment-text';
+    /* « Pas intéressé » se coupait entre le guillemet et le mot : un « seul en
+       bout de ligne, ou un point d'interrogation seul au début de la suivante.
+       L'espace devient insécable à l'affichage ; les sources gardent la leur. */
+    const COUPABLE = /« | [»?!;:](?=$|[\s.,)…])/;
+    const insecables = (t) => (COUPABLE.test(t) ? t.replace(/« /g, '«\u00a0').replace(/ ([»?!;:])(?=$|[\s.,)…])/g, '\u00a0$1') : t);
     function accorderNoeud(node) {
-        const v = node.nodeValue;
-        if (!MARQUE.test(v) || node.parentElement?.closest(HORS_ACCORD)) return;
-        const t = accorder(v, avantNoeud(node));
+        const v = node.nodeValue, compte = MARQUE.test(v);
+        if (!(compte || COUPABLE.test(v)) || node.parentElement?.closest(HORS_ACCORD)) return;
+        const t = insecables(compte ? accorder(v, avantNoeud(node)) : v);
         if (t !== v) { accordes.set(node, { brut: v, rendu: t }); node.nodeValue = t; }
     }
     // Un compteur mis à jour seul dans sa balise change aussi le mot qui suit.
@@ -211,7 +216,7 @@
         for (let s = el && el.nextSibling; s; s = s.nextSibling) {
             const a = accordes.get(s);
             if (!a || s.nodeValue !== a.rendu) continue;
-            a.rendu = accorder(a.brut, avantNoeud(s));
+            a.rendu = insecables(accorder(a.brut, avantNoeud(s)));
             if (s.nodeValue !== a.rendu) s.nodeValue = a.rendu;
         }
     }
@@ -231,7 +236,8 @@
         root.querySelectorAll(ATTRS.map((a) => `[${a}*="(s)"]`).join()).forEach(accorderAttributs);
         // `includes` d'abord : presque aucun ajout n'en contient, et le
         // parcours d'arbre ne coûte alors rien.
-        if (!root.textContent.includes('(s)') && !root.textContent.includes('(x)')) return;
+        const texte = root.textContent;
+        if (!texte.includes('(s)') && !texte.includes('(x)') && !COUPABLE.test(texte)) return;
         const walker = (root.ownerDocument || document).createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
         const todo = [];
         let n; while ((n = walker.nextNode())) todo.push(n);

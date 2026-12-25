@@ -1598,7 +1598,7 @@
         el.innerHTML = `
         <div class="chapters-block">
             <div class="chapters-block-header">
-                <h2 class="chapters-block-title">Tous les chapitres · <span id="chapCount">${chapters.length}</span></h2>
+                <h2 class="chapters-block-title">Chapitres · <span id="chapCount">${chapters.length}</span></h2>
                 <div class="chapters-controls">
                     <input type="search" id="chapSearch" class="chap-search-input" placeholder="Chercher, ou n° + Entrée" enterkeyhint="go" aria-label="Chercher un chapitre ; un numéro suivi d’Entrée y mène" aria-describedby="chapSautInfo">
                     <button class="chap-sort-btn" id="chapSortBtn" title="Inverser l’ordre">${libelleTri()}</button>

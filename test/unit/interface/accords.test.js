@@ -29,6 +29,13 @@ test('en anglais, zéro est pluriel', () => {
     assert.equal(accorder('1 chapter(s)', '', 'en'), '1 chapter');
 });
 
+test('un guillemet ou un point d’interrogation ne se retrouve jamais seul en bout de ligne', () => {
+    const insecables = new Function(bloc('const COUPABLE', 'function accorderNoeud') + 'return insecables;')();
+    assert.equal(insecables('Dis « page suivante » ou « reprendre ».'), 'Dis «\u00a0page suivante\u00a0» ou «\u00a0reprendre\u00a0».');
+    assert.equal(insecables('Retirer cette série ? Oui ; non : jamais !'), 'Retirer cette série\u00a0? Oui\u00a0; non\u00a0: jamais\u00a0!');
+    for (const t of ['a:b', 'https://inko', 'x ?y=1', '12 :30', 'sans rien']) assert.equal(insecables(t), t);
+});
+
 test('un motif de traduction reconnaît la phrase accordée ou non', () => {
     const re = new RegExp(sansMarque('^(\\d+) page\\(s\\) manquante\\(s\\)$'));
     for (const t of ['3 page(s) manquante(s)', '3 pages manquantes', '1 page manquante']) assert.match(t, re);

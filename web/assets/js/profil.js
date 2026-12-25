@@ -193,6 +193,7 @@
 
     // ── Tabs ──
     function initTabs() {
+        if (window.INKO_AUTONOME && !window.INKO_HUB) document.querySelectorAll('[data-tab="confidentialite"], #tab-confidentialite').forEach((e) => e.remove());   // personne d'autre ne le voit
         const items = document.querySelectorAll('.sidebar-nav-item[data-tab]');
         const tabs  = document.querySelectorAll('.tab-content');
         function activate(id) {
