@@ -24,6 +24,8 @@ body.page-body { padding-top: var(--reader-tb); padding-bottom: 0; }
 /* `--titlebar-h` est défini partout (34 px) ; seule l'app de bureau a vraiment
    une barre de titre à contourner. */
 .tauri-app .page-body { --reader-tb: var(--titlebar-h); --reader-nu: var(--titlebar-h); }
+/* global.css y ajoute la hauteur de l'en-tête, masqué ici : 58 px de vide en haut. */
+.tauri-app body.page-body { padding-top: var(--reader-tb); }
 
 /* ── IX.8 : « au repos, rien » ────────────────────────────────
    La barre reste affichée en permanence et mange 50 px sur un écran de 812.

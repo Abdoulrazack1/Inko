@@ -226,7 +226,8 @@ ${images.map((im, i) => `<item id="${im.nom === couverture ? 'couverture' : `i${
             blocs = /\.(md|markdown)$/i.test(nom) ? blocsMarkdown(texte) : blocsTexte(texte);
             // Un seul titre de premier niveau tout en haut : c'est le titre du livre.
             const h1 = blocs.filter((b) => b.niveau === 1);
-            if (h1.length === 1 && blocs[0] === h1[0]) { titre = h1[0].texte; blocs.shift(); }
+            // Sauf « Chapitre 1 » : le livre garde alors le nom du fichier.
+            if (h1.length === 1 && blocs[0] === h1[0] && !TITRE_TEXTE.test(h1[0].texte)) { titre = h1[0].texte; blocs.shift(); }
         }
         const chap = chapitres(blocs, titre);
         if (!chap.length) throw new Error('Fichier vide : rien à importer');
