@@ -127,3 +127,12 @@ test('retour arrière : la tête revient avec la grille', async ({ page }) => {
     await expect(tete(page).locator('.ct-une')).toHaveCount(5);
     await expect(page.locator('#resultsGrid .manga-card-title').first()).toHaveText('Série 6');
 });
+
+test('ouvrir une série d’une autre source, puis revenir : le catalogue garde la sienne', async ({ page }) => {
+    await ouvrir(page);
+    await page.goto('/serie.html?id=t1&source=mangadex');
+    await expect(page.locator('h1')).toContainText('Série 2');
+    expect(await page.evaluate(() => window.API.sources.current)).toBe('mangadex');
+    await page.goto('/catalogue.html');
+    await expect(page.locator('.ct-nom')).toHaveText('Les plus populaires sur Weeb Central');
+});

@@ -164,7 +164,7 @@
         const mangaId   = params.get('manga');
         const chapterId = params.get('chapter');
         const src       = params.get('source');
-        if (src && API.sources.current !== src) API.sources.current = src; // contexte multi-sources
+        if (src) API.sources.pourLaPage(src); // contexte multi-sources
 
         if (!mangaId || !chapterId) {
             showError('Lien invalide.');

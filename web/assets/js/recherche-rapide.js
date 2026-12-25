@@ -37,7 +37,7 @@
                 });
             } else {
                 dropdown.innerHTML = results.map((m, i) => `
-                  <a href="serie.html?id=${encodeURIComponent(m.id)}" class="search-result-item" role="option" tabindex="-1" id="searchOpt${i}" aria-selected="false">
+                  <a href="serie.html?id=${encodeURIComponent(m.id)}&source=${encodeURIComponent(m.source || API.sources.current)}" class="search-result-item" role="option" tabindex="-1" id="searchOpt${i}" aria-selected="false">
                       <img src="${cover(m.coverThumb, m.cover)}" alt="" loading="lazy" data-repli="masquer">
                       <div class="search-result-info">
                           <div class="title">${esc(m.title)}</div>

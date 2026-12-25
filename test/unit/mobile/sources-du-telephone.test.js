@@ -93,6 +93,16 @@ test('la source choisie est gardée pendant que le paquet se charge', async () =
     assert.equal(w.API.sources.current, 'mangadex');
 });
 
+test('ouvrir une série d’une autre source ne change pas celle du catalogue', () => {
+    const w = telephone({ api: true });
+    w.API.sources.current = 'mangadex';
+    w.API.sources.pourLaPage('romans');
+    assert.equal(w.API.sources.current, 'romans', 'la page parle à la source de la série');
+    assert.equal(w.localStorage.getItem('mh_source'), 'mangadex', 'le choix gardé n’a pas bougé');
+    w.API.sources.current = 'mangadex';
+    assert.equal(w.API.sources.current, 'mangadex', 'choisir une source l’emporte');
+});
+
 test('les filtres et les genres exclus arrivent à la source, comme sur le hub', async () => {
     const r = simple(await telephone().INKO_SOURCES_EMBARQUEES.repondre('/sources/romans/mangas/search?q=pluie&limit=10&status=fini&excludedTags=horreur'));
     assert.deepEqual(r.results.map((m) => m.title), ['Gardé']);
