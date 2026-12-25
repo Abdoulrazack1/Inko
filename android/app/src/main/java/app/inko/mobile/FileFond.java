@@ -9,6 +9,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -244,7 +246,8 @@ final class FileFond {
             w.flush();
             f.getFD().sync();
         }
-        if (!neuf.renameTo(cible)) throw new IOException("Écriture impossible");
+        // `renameTo` ne remplace pas un fichier existant partout ; `move` le promet, d'un seul coup.
+        Files.move(neuf.toPath(), cible.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
 
     static List<String> lignes(File f) {
