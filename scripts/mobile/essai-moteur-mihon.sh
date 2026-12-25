@@ -3,6 +3,14 @@
 # Appelé par `.github/workflows/moteur-mihon-android.yml`.
 set -euo pipefail
 
+# L'émulateur se dit parfois prêt avant que son réseau trouve un site : `ping`
+# écrit « PING nom (adresse) » dès que le nom est trouvé, même sans réponse.
+hote=$(sed -E 's#^https?://([^/:]+).*#\1#' <<< "$DEPOT_MIHON")
+for _ in $(seq 1 30); do
+    if adb shell ping -c 1 -W 1 "$hote" 2>&1 | grep -q '^PING'; then break; fi
+    sleep 2
+done
+
 adb install -r -t android/moteur-mihon/build/outputs/apk/androidTest/debug/moteur-mihon-debug-androidTest.apk
 adb logcat -c || true
 sortie=$(adb shell am instrument -w \

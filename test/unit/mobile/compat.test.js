@@ -108,3 +108,8 @@ test('aucun sélecteur cherché par un script ne lève sur Android 8', () => {
     assert.deepEqual(trouves, []);
     assert.match(SRC, /:focus-visible/);
 });
+
+test('le service worker, où compat.js n’existe pas, se passe des fonctions récentes', () => {
+    const code = fs.readFileSync(path.join(ROOT, 'web', 'service-worker.js'), 'utf8').replace(/(^|\s)\/\/.*$/gm, '$1');
+    assert.doesNotMatch(code, /\.(allSettled|any|fromEntries|flat|flatMap|at|replaceAll|findLast|hasOwn)\(|structuredClone|AbortSignal\./);
+});

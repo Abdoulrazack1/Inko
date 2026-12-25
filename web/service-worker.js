@@ -432,8 +432,10 @@ self.addEventListener('install', (event) => {
     // (audit SW3 : cache.addAll échoue en bloc au moindre asset manquant).
     event.waitUntil((async () => {
         const c = await caches.open(STATIC_CACHE);
-        const results = await Promise.allSettled(STATIC_ASSETS.map(a => c.add(a)));
-        const failed = results.filter(r => r.status === 'rejected').length;
+        // Pas `allSettled` (Chrome 76) : il levait sur Android 8, et le worker,
+        // donc tout le hors ligne, ne s'y installait jamais.
+        let failed = 0;
+        await Promise.all(STATIC_ASSETS.map(a => c.add(a).catch(() => { failed++; })));
         if (failed) console.warn(`[sw] pré-cache : ${failed}/${STATIC_ASSETS.length} asset(s) non mis en cache`);
         await self.skipWaiting();
     })());

@@ -94,7 +94,7 @@ function lentesArrivees() { return window.__v && window.__lentes.every((i) => i.
 /** Ce que la page montrait quand l'essai s'est arrêté. */
 function etat() {
     return {
-        page: location.pathname, navigateur: navigator.userAgent.replace(/.*(Chrome\/\d+).*/, '$1'), erreurs: window.__e || [],
+        page: location.pathname, navigateur: navigator.userAgent.replace(/.*(Chrome\/\d+).*/, '$1'), erreurs: window.__e || [], worker: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
         texte: (document.querySelector('main') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 300),
         images: Array.from(document.images).filter((i) => /_inko_mihon_/.test(i.src + i.currentSrc)).slice(0, 6).map((i) => [i.currentSrc.slice(-24), i.complete, i.naturalWidth, Math.round(i.getBoundingClientRect().height)]),
         attente: performance.getEntriesByType('resource').filter((r) => /_inko_mihon_/.test(r.name)).slice(-6).map((r) => [r.name.slice(-24), Math.round(r.startTime), Math.round(r.duration)]),
