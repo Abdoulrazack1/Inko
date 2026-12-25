@@ -50,7 +50,7 @@ after(() => { serveur?.close(); if (dossier) fs.rmSync(dossier, { recursive: tru
 function telephone(r = null) {
     demandes = []; reponse = r;
     const la = fs.mkdtempSync(path.join(dossier, 'tel-'));
-    const lancer = (...args) => new Promise((ok, non) => execFile(outil('java'), ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes, 'app.inko.mobile.EssaiFond', args[0], la, ...args.slice(1).map(String)], { env: { ...process.env, JAVA_TOOL_OPTIONS: '', _JAVA_OPTIONS: '', LC_ALL: 'C.UTF-8' } }, (e, out, err) => (e ? non(new Error(err || e.message)) : ok(out))));
+    const lancer = (...args) => new Promise((ok, non) => execFile(outil('java'), ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes, 'app.inko.mobile.EssaiFond', args[0], la, ...args.slice(1).map(String)], { env: { ...process.env, JAVA_TOOL_OPTIONS: '', _JAVA_OPTIONS: '', LC_ALL: 'C.UTF-8' } }, (e, out, err) => (e ? non(new Error(err || e.message)) : ok(out.replace(/\r\n/g, '\n')))));
     return { la, lancer, pages: (n, p = 'p') => Array.from({ length: n }, (_, i) => `${base}/${p}${i}.webp`) };
 }
 const noms = (la, ch) => fs.readdirSync(path.join(la, 'chapitres', ch)).sort();
