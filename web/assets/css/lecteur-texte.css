@@ -12,6 +12,10 @@
 .lt-etat { margin: 0; color: var(--text2); line-height: 1.5; }
 .lt-etat:empty { display: none; }
 .lt-texte { min-height: 112px; padding: var(--sp-3) var(--sp-4); font-size: var(--t-l); line-height: 1.5; resize: vertical; }
+.lt-cases { margin: 0; padding: 0; list-style: none; counter-reset: case; display: grid; gap: var(--sp-3); }
+.lt-cases[hidden] { display: none; }
+.lt-cases li { counter-increment: case; display: grid; grid-template-columns: 28px 1fr; font-size: var(--t-l); line-height: 1.5; white-space: pre-line; }
+.lt-cases li::before { content: counter(case); font-size: var(--t-s); line-height: 1.9; color: var(--text2); }
 .lt-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .lt-gestes[hidden] { display: none; }
 .lt-sortie p { margin: 0; line-height: 1.5; }

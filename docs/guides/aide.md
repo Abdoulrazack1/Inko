@@ -1144,8 +1144,25 @@ champ, où tu peux corriger une lettre mal lue, puis **Copier**, **Traduire** ou
 **Chercher sur le web**. Seul ce que le cadre entoure est lu. La langue choisie
 est retenue pour la série.
 
-L'entrée n'est là que si l'administrateur a relié un moteur au hub. Tesseract est
-libre et tourne chez toi :
+## Faire lire le texte des planches
+<!-- thème : Lire -->
+
+Dans le lecteur, touche **T**, ou **⋯ › Texte de la page** : le texte de la page
+s'affiche case par case, dans l'ordre de lecture. **Écouter** le dit avec la voix
+de l'appareil.
+
+**Pour les pages suivantes** choisit la suite : ne rien lire tout seul, annoncer
+le texte à ton lecteur d'écran, ou le dire à voix haute à chaque page. Seul le
+texte est lu : le dessin n'est pas décrit, et des lettres très stylisées peuvent
+être mal reconnues.
+
+Il faut le même moteur que pour lire une bulle.
+
+## Relier un moteur qui lit les bulles
+<!-- thème : Services et autres applications -->
+
+Lire une bulle ou une page demande un moteur, relié au hub par
+l'administrateur. Tesseract est libre et tourne chez toi :
 
 `docker run -d -p 8884:8884 hertzg/tesseract-server`
 

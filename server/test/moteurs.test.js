@@ -182,6 +182,11 @@ test('bulles : les langues installées se découvrent, et une bulle est recollé
         assert.deepEqual(recus.at(-1), ['jpn_vert', 5]);
         await lire({ langue: 'ja' });
         assert.deepEqual(recus.at(-1), ['jpn', 6]);
+        // A11-07 : une case entière, où le texte est épars et les traits passent pour des lettres.
+        assert.equal((await lire({ epars: true })).texte, 'JE N’Y CROIS PAS…\nC’EST impossible !\nEt toi ?');
+        assert.deepEqual(recus.at(-1), ['fra', 11]);
+        const { recollerEpars } = require('../lib/moteurs/texte');
+        assert.equal(recollerEpars('| |\n\nWHERE ARE\n\nYOU?\n\n~ j\n\n=— /\n\nHERE!\n', 'en'), 'WHERE ARE YOU?\nHERE!');
         assert.equal((await lire({ langue: 'ko' })).statut, 422);
         assert.equal((await lire({ image: Buffer.from('<svg>').toString('base64') })).statut, 415);
     } finally { await appeler(M.oublier, {}, { type: 'texte' }); await new Promise((f) => faux.close(f)); }

@@ -92,24 +92,36 @@ window.MHLecteur.texte = function (L) {
     }
 
     /** La zone découpée dans l'image d'origine, agrandie quand elle est petite : le moteur lit mal les petites lettres. */
-    async function decouper(blob, z) {
+    function decouper(im, z) {
+        const l = z.l * im.naturalWidth, h = z.h * im.naturalHeight, grand = Math.max(l, h);
+        const k = Math.min(COTE_MAX / grand, grand < 900 ? 3 : 1.5), c = document.createElement('canvas');
+        c.width = Math.max(8, Math.round(l * k)); c.height = Math.max(8, Math.round(h * k));
+        const g = c.getContext('2d');
+        g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(im, z.x * im.naturalWidth, z.y * im.naturalHeight, l, h, 0, 0, c.width, c.height);
+        let d = c.toDataURL('image/png');
+        for (const q of [.85, .6]) if (d.length > POIDS_MAX) d = c.toDataURL('image/jpeg', q);
+        return { image: d.slice(d.indexOf(',') + 1), vertical: h > l * 1.1 };
+    }
+    /** L'image d'origine, relue de ses octets : le découpage ne dépend pas de l'affichage. */
+    async function ouvrirImage(blob) {
         const url = URL.createObjectURL(blob);
         try {
             const im = new Image();
             im.src = url;
             await im.decode();
-            const l = z.l * im.naturalWidth, h = z.h * im.naturalHeight, grand = Math.max(l, h);
-            const k = Math.min(COTE_MAX / grand, grand < 900 ? 3 : 1.5), c = document.createElement('canvas');
-            c.width = Math.max(8, Math.round(l * k)); c.height = Math.max(8, Math.round(h * k));
-            const g = c.getContext('2d');
-            g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
-            g.imageSmoothingQuality = 'high';
-            g.drawImage(im, z.x * im.naturalWidth, z.y * im.naturalHeight, l, h, 0, 0, c.width, c.height);
-            let d = c.toDataURL('image/png');
-            if (d.length > POIDS_MAX) d = c.toDataURL('image/jpeg', .85);
-            return { image: d.slice(d.indexOf(',') + 1), vertical: h > l * 1.1 };
+            return im;
         } finally { URL.revokeObjectURL(url); }
     }
+
+    // La langue d'une série ne change pas d'une bulle à l'autre : elle se retient.
+    function langueDe(moteur) {
+        const codes = moteur.langues.map((l) => l.code);
+        return [(pref('ocr_langues') || {})[L.manga.id], courte(L.currentChap?.lang), 'en'].find((c) => codes.includes(c)) || codes[0];
+    }
+    const garderLangue = (langue) => poser('ocr_langues', Object.fromEntries([...Object.entries(pref('ocr_langues') || {}).filter(([k]) => k !== L.manga.id), [L.manga.id, langue]].slice(-200)));
+    const choixLangue = (moteur, langue) => MH.html`<select class="champ" data-langue data-no-i18n>${moteur.langues.map((l) => [nomLangue(l.code), l.code]).sort((a, b) => a[0].localeCompare(b[0])).map(([nom, c]) => MH.html`<option value="${c}" ${c === langue ? 'selected' : ''}>${nom}</option>`)}</select>`.toString();
 
     /**
      * @param {HTMLImageElement} img  la planche
@@ -119,16 +131,14 @@ window.MHLecteur.texte = function (L) {
     async function lire(img, moteur, octets) {
         const zone = await choisirZone(img);
         if (!zone) return;
-        const codes = moteur.langues.map((l) => l.code), serie = L.manga.id;
-        const parSerie = pref('ocr_langues') || {};
-        let langue = [parSerie[serie], courte(L.currentChap?.lang), 'en'].find((c) => codes.includes(c)) || codes[0];
+        let langue = langueDe(moteur);
         if (!MH.feuille) await MH.charger('assets/js/feuille.js');
-        const morceau = await decouper(await octets(img), zone);
+        const morceau = decouper(await ouvrirImage(await octets(img)), zone);
         const traduction = MH.charger('assets/js/traduction.js').then(() => window.MHTraduction).catch(() => null);
 
         const f = document.createElement('div');
         f.className = 'lt-feuille';
-        f.innerHTML = MH.html`<label class="lt-langue"><span>Langue du texte</span><select class="champ" data-no-i18n>${codes.map((c) => [nomLangue(c), c]).sort((a, b) => a[0].localeCompare(b[0])).map(([nom, c]) => MH.html`<option value="${c}" ${c === langue ? 'selected' : ''}>${nom}</option>`)}</select></label>
+        f.innerHTML = MH.html`<label class="lt-langue"><span>Langue du texte</span>${MH.brut(choixLangue(moteur, langue))}</label>
             <p class="lt-etat" role="status"></p>
             <textarea class="champ lt-texte" rows="4" aria-label="Texte lu" data-no-i18n hidden></textarea>
             <div class="lt-gestes" hidden><button type="button" class="btn btn-secondary btn-sm" data-copier>Copier</button>
@@ -155,8 +165,7 @@ window.MHLecteur.texte = function (L) {
         }
         un('select').addEventListener('change', (e) => {
             langue = e.target.value;
-            // La langue d'une série ne change pas d'une bulle à l'autre.
-            poser('ocr_langues', Object.fromEntries([...Object.entries(parSerie).filter(([k]) => k !== serie), [serie, langue]].slice(-200)));
+            garderLangue(langue);
             relire();
         });
         un('[data-copier]').addEventListener('click', async () => {
@@ -200,5 +209,5 @@ window.MHLecteur.texte = function (L) {
         return p;
     }
 
-    return { lire, tenir };
+    return { lire, tenir, decouper, ouvrirImage, langueDe, garderLangue, choixLangue };
 };
