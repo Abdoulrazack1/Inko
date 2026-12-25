@@ -5,7 +5,21 @@
 // l'app marche sur un PC sans environnement de dev.
 require('dotenv').config({ path: require('path').join(__dirname, '.env') });
 
-const { ensureDatabase } = require('./lib/embedded-db');
+const { ensureDatabase, arreter } = require('./lib/embedded-db');
+
+// PLT-17 : dans l'app Windows, `stdin` est un tuyau tenu par la fenêtre. Il se ferme
+// quand elle disparaît, même tuée depuis le Gestionnaire des tâches. Sans cela, le
+// serveur et sa base restaient seuls, et le lancement suivant échouait.
+if (process.env.INKO_LANCEMENT) {
+    const partir = () => {
+        setTimeout(() => process.exit(0), 6000).unref();
+        const annonce = Promise.resolve().then(() => require('./lib/annonce-mdns').arreter()).catch(() => {});
+        Promise.all([annonce, arreter()]).finally(() => process.exit(0));
+    };
+    process.stdin.once('end', partir).once('error', partir).resume();
+    // Le journal partait dans le même tuyau : y écrire ferait tomber l'arrêt propre.
+    for (const flux of [process.stdout, process.stderr]) flux.on('error', () => {});
+}
 
 // Audit EXT-02 : `curl` est une dépendance RUNTIME non déclarée. Cinq
 // extensions (gutenberg ×2, novelbin, novelfull, sushiscan) et le proxy

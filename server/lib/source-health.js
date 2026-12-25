@@ -12,7 +12,7 @@ const health = new Map(); // id → { okAt, failAt, error, oks, fails, streak, v
 const historique = require('./sante-historique');
 
 function entry(id) {
-    if (!health.has(id)) health.set(id, { okAt: null, failAt: null, error: null, oks: 0, fails: 0, streak: 0, videAt: null, vides: 0 });
+    if (!health.has(id)) health.set(id, { okAt: null, failAt: null, error: null, oks: 0, fails: 0, streak: 0, videAt: null, vides: 0, videsDeSuite: 0 });
     return health.get(id);
 }
 
@@ -37,9 +37,12 @@ function recordOk(id) {
 function recordVide(id) {
     if (!id) return;
     const h = entry(id);
-    h.videAt = Date.now(); h.vides++;
+    h.videAt = Date.now(); h.vides++; h.videsDeSuite++;
     historique.noter(id, 'vide');
 }
+
+/** Une liste de catalogue remplie : la source rend de nouveau quelque chose. */
+function recordRemplie(id) { if (id) entry(id).videsDeSuite = 0; }
 
 function recordFail(id, err) {
     if (!id) return;
@@ -83,7 +86,7 @@ function enPause(id) {
 }
 
 const OEUVRE = new Set(['fiche', 'chapitres', 'pages', 'texte']);
-const PERIME = /\bHTTP (404|410)\b|^(Document|Livre|Œuvre|Page|Chapitre) introuvable/i;
+const PERIME = /\bHTTP (404|410)\b|^(Document|Livre|Œuvre|Page|Chapitre) introuvable|^Identifiant de chapitre invalide/i;
 
 async function track(id, fn, etiquette, { forcer = false } = {}) {
     const reste = forcer ? 0 : enPause(id);
@@ -183,4 +186,4 @@ function snapshot() {
     return [...health.entries()].map(([id, h]) => ({ id, ...h, ...mesures(id), pauseMs: enPause(id) }));
 }
 
-module.exports = { recordOk, recordFail, recordVide, track, test, snapshot, journalDe, mesures, enPause, JOURNAL_MAX, SEUIL_PAUSE, REPOS_MS };
+module.exports = { recordOk, recordFail, recordVide, recordRemplie, track, test, snapshot, journalDe, mesures, enPause, JOURNAL_MAX, SEUIL_PAUSE, REPOS_MS };
