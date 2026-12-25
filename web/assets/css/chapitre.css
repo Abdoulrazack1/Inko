@@ -27,6 +27,8 @@
   --accent-text: #f08a4b; --green-text: #7ee2a0; --blue-text: #93bdff;
   --amber-text: #ffc766; --red-text: #ff9d9d;
 }
+/* Contraste renforcé : 7:1 partout, ici aussi. */
+html[data-theme="contrast"] .page-body { --text: #ffffff; --text2: #e2e2e6; --text3: #c4c4cc; --border: rgba(255,255,255,.45); --border2: rgba(255,255,255,.65); }
 
 /* ══════════════════════════════════════════════════════════
    BARRE DE MODE
