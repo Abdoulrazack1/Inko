@@ -188,9 +188,11 @@
         if (!bloc || !sel) return;
         let p;
         try { p = await API.notifications.prefs(); } catch (e) { return; }   // bloc masqué : mieux qu'un réglage inopérant
-        if (!p || p.local || !Number.isFinite(p.everyHours)) return;   // ROB-03 : réponse vide = pas de réglage
+        if (!p || !Number.isFinite(p.everyHours)) return;   // ROB-03 : réponse vide = pas de réglage
         sel.value = String(p.everyHours);
         bloc.hidden = false;
+        // MOB-28 : seul, le téléphone cherche, mais ni résumé du jour ni heures calmes.
+        if (p.local) bloc.querySelectorAll('.nt-prefs-champ').forEach((x) => { /** @type {HTMLElement} */ (x).hidden = !x.contains(sel); });
 
         // MAJ-02 : résumé quotidien et heures calmes.
         const resume = document.getElementById('ntResume'), calme = document.getElementById('ntCalme'),

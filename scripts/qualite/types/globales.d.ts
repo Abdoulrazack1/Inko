@@ -103,6 +103,8 @@ interface Window {
     InkoImportAdresse?: any;
     InkoCopie?: any;
     InkoSuiviRegles?: any;
+    InkoNouveautes?: any;
+    InkoVeilleSeule?: any;
     InkoSuiviSeul?: any;
     imgFail?: any;
     // Le lecteur, commandé par la manette, la télécommande et les touches de volume.

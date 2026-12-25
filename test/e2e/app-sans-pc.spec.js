@@ -247,6 +247,46 @@ test('les Paramètres ne montrent que ce qui marche sans PC, et disent ce qu’i
     await ctx.close();
 });
 
+test('sans PC, le téléphone cherche lui-même les nouveaux chapitres et les annonce', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(base + '/bibliotheque.html');
+    await page.evaluate(async () => {
+        await API.ready;
+        await API.me.addFavorite('11', { title: 'Candide', source: 'wikisource' });
+        const M = window.INKO_MOI_LOCAL;
+        M._etat().favorites[0].lastChapter = 0;   // la dernière fois, le livre n'avait encore rien
+        M._ecrire();
+        localStorage.removeItem('inko_veille_quand');
+    });
+    await page.goto(base + '/notifications.html');
+    // Personne n'a rien demandé : la vérification part d'elle-même.
+    await expect.poll(() => page.evaluate(() => window.INKO_MOI_LOCAL._etat().notifications.length), { timeout: 20000 }).toBe(1);
+    await page.reload();
+    await expect(page.locator('main')).toContainText(/Candide\s+Chap\. 1/);
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/m10.png', fullPage: true });
+    await page.locator('[data-actions-plus]').click();
+    await page.getByRole('menuitem', { name: 'Quand me prévenir' }).click();
+    await expect(page.locator('#ntFreq')).toBeVisible();
+    await expect(page.locator('#ntResume')).toBeHidden();
+    await expect(page.locator('#ntCalme')).toBeHidden();
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/m11.png' });
+    await page.locator('#ntFreq').selectOption('24');
+    await expect.poll(() => page.evaluate(() => window.INKO_MOI_LOCAL._etat().notifPrefs.everyHours)).toBe(24);
+    // La pastille de la bibliothèque, puis le chapitre lu qui la vide.
+    expect(await page.evaluate(() => window.INKO_MOI_LOCAL._etat().favorites[0].unreadCount)).toBe(1);
+    await page.evaluate(async () => { await API.ready; await window.INKO_MOI_LOCAL.repondre('POST', '/me/read-chapters', { mangaId: '11', chapterId: '11', chapter: 1 }); });
+    expect(await page.evaluate(() => window.INKO_MOI_LOCAL._etat().favorites[0].unreadCount)).toBe(0);
+    // Et à la demande, une série ou toutes.
+    const [une, toutes] = await page.evaluate(async () => {
+        const u = await API.me.updates({ manga: '11' });
+        window.INKO_MOI_LOCAL._etat().favorites[0].checkedAt = null;
+        return [u, await window.MH.checkUpdates({ force: true })];
+    });
+    expect([une.updates[0].latest.chapter, une.updates[0].hasNew, toutes.scanned, toutes.failures.length]).toEqual([1, false, 1, 0]);
+    await expect(page.locator('#mh-toasts')).toContainText('Tout est à jour');
+    await ctx.close();
+});
+
 test('un service de suivi se connecte sans PC : la série s’associe, et le chapitre lu part', async ({ browser }) => {
     const ctx = await ouvrir(browser), page = await ctx.newPage();
     await page.goto(base + '/parametres.html#compte');

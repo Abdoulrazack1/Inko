@@ -22,6 +22,7 @@ const { planifier } = require('./ordonnanceur');
 const { listeDe } = require('./formes-extensions');
 const frequences = require('./frequences-categories');
 const sourcesLiees = require('./sources-liees');
+const regles = require('./du-site')('assets/js/nouveautes-regles.js');   // les mêmes sur le téléphone sans PC (MOB-28)
 const { createNotification, purgerNotificationsLues, RETENTION_JOURS } = require('./notify');
 
 // Concurrence bornée (reprend le mapLimit du controller, ici partagé)
@@ -194,40 +195,6 @@ const withTimeout = (p, ms) => {
     ]).finally(() => clearTimeout(t));
 };
 
-// ── Rythme de parution ─────────────────────────────────────
-// À partir des dates des derniers chapitres (au plus dix) :
-//   · « arret »      : rien depuis quatre mois ;
-//   · « irregulier » : moins de 70 % des écarts autour de l'écart médian
-//                      (entre sa moitié et son double), ou un trou de plus
-//                      de six fois la médiane — une série qui sort par
-//                      rafales (deux chapitres, puis deux mois de silence)
-//                      a une médiane courte, mais pas de cadence ;
-//   · « hebdo »      : écart médian ≤ 10 jours ;
-//   · « mensuel »    : ≤ 45 jours ; au-delà, irrégulier.
-// Moins de trois écarts datés : on ne sait pas, on ne dit rien.
-const ARRET_JOURS = 120;
-function rythmeDe(chapitres, maintenant = Date.now()) {
-    const JOUR = 86400000;
-    const dates = (chapitres || [])
-        .map(c => (c?.publishedAt ? new Date(c.publishedAt).getTime() : NaN))
-        .filter(Number.isFinite)
-        .sort((a, b) => b - a)
-        .slice(0, 10);
-    if (!dates.length) return null;
-    if ((maintenant - dates[0]) / JOUR > ARRET_JOURS) return { rythme: 'arret', jours: null };
-    // Plusieurs chapitres le même jour (sortie groupée) : un seul écart.
-    const jours = [...new Set(dates.map(d => Math.floor(d / JOUR)))];
-    const ecarts = jours.slice(1).map((j, i) => jours[i] - j);
-    if (ecarts.length < 3) return null;
-    const tries = [...ecarts].sort((a, b) => a - b);
-    const mediane = tries[Math.floor(tries.length / 2)];
-    const reguliers = ecarts.filter(e => e >= mediane / 2 && e <= mediane * 2).length;
-    if (reguliers / ecarts.length < 0.7 || tries[tries.length - 1] > mediane * 6) return { rythme: 'irregulier', jours: mediane };
-    if (mediane <= 10) return { rythme: 'hebdo', jours: mediane };
-    if (mediane <= 45) return { rythme: 'mensuel', jours: mediane };
-    return { rythme: 'irregulier', jours: mediane };
-}
-
 async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = 'fr,en', notifyOnly = false, force = false, onProgress = null, abandonnees = false, jeton = null } = {}) {
     const debutDeCeScan = Date.now();
     const params = [uid];
@@ -346,66 +313,29 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
         }
         if (!chaps.length) return null;
 
-        const readSet = readByManga[f.manga_id] || new Set();
-        const latest  = chaps[0];   // trié desc par les extensions
-        // « Non lu » = APRÈS l'endroit où l'on en est. Beaucoup de lecteurs
-        // reprennent une série au chapitre 1192 sans avoir marqué les 1191
-        // précédents : les compter comme non lus annonçait « 1192 nouveaux »
-        // sur One Piece, lu à jour. Le plafond est le plus loin des deux :
-        // le chapitre de la PROGRESSION (où l'on est). Pas le plus haut chapitre
-        // marqué lu : lire le 10 et le 12 en sautant le 11 doit laisser le 11
-        // à lire.
-        let plafond = -Infinity;
-        const pc = Number(progressByManga[f.manga_id]);
-        if (Number.isFinite(pc) && pc > plafond) plafond = pc;
-        const unread  = chaps.filter(c => !readSet.has(c.chapter) && !(Number(c.chapter) <= plafond));
-        // Audit AMEL-55 : « Lire maintenant » doit ouvrir le PREMIER non lu,
-        // pas le dernier paru. Sur trois chapitres en retard, envoyer au plus
-        // récent fait sauter les deux du milieu.
-        // FIC-04 : le même chapitre par deux équipes n'est à lire qu'une fois.
-        const aLire = new Set(unread.map(c => String(c.chapter))).size;
-        const premierNonLu = unread.length
-            ? unread.reduce((a, b) => (Number(a.chapter) <= Number(b.chapter) ? a : b))
-            : null;
+        const u = regles.examiner(
+            { mangaId: f.manga_id, source: f.source, title: f.title, cover: f.cover, status: f.status, category: f.category, lastChapter: f.last_chapter, latestAt: f.latest_at, groupee: f.notify === 2 },
+            chaps, { lus: readByManga[f.manga_id] || new Set(), position: progressByManga[f.manga_id] });
 
         // Le vrai nombre de non-lus, gardé en base : la bibliothèque l'affiche
         // ensuite sans rien estimer, même après un redémarrage.
-        const parution = latest?.publishedAt ? new Date(latest.publishedAt) : null;
+        const parution = u.latest.publishedAt ? new Date(u.latest.publishedAt) : null;
         pool.query(
             `UPDATE favorites SET last_chapter = COALESCE(?, last_chapter), unread_count = ?,
                 latest_at = COALESCE(?, latest_at), checked_at = NOW()
              WHERE user_id = ? AND manga_id = ?`,
-            [latest?.chapter ?? null, aLire,
+            [u.latest.chapter ?? null, u.unreadCount,
              parution && !Number.isNaN(parution.getTime()) ? parution : null, uid, f.manga_id]
         ).catch(() => { /* colonne absente (migration 22 pas encore passée) : sans gravité */ });
         // Rythme de parution, à part : une base sans la migration 27 ne doit
         // pas perdre la mise à jour ci-dessus.
-        const r = rythmeDe(chaps);
+        const r = regles.rythmeDe(chaps);
         if (r) {
             pool.query('UPDATE favorites SET rythme = ?, rythme_jours = ? WHERE user_id = ? AND manga_id = ?',
                 [r.rythme, r.jours, uid, f.manga_id]).catch(() => { /* migration 27 pas encore passée */ });
         }
 
-        // Retour après une longue pause : la parution précédente connue date
-        // d'au moins RETOUR_JOURS avant celle-ci.
-        const avant = f.latest_at ? new Date(f.latest_at).getTime() : NaN;
-        const ecart = parution ? (parution.getTime() - avant) / 86400000 : NaN;
-        const retour = Number.isFinite(ecart) && ecart >= RETOUR_JOURS ? { jours: Math.round(ecart) } : null;
-
-        return {
-            mangaId:    f.manga_id,
-            status:     f.status || null,
-            groupee:    f.notify === 2,
-            category:   f.category || null,
-            retour,
-            source:     f.source || 'mangadex',
-            title:      f.title || f.manga_id,
-            cover:      f.cover || null,
-            latest:     latest ? { id: latest.id, chapter: latest.chapter, title: latest.title, publishedAt: latest.publishedAt } : null,
-            resume:     premierNonLu ? { id: premierNonLu.id, chapter: premierNonLu.chapter } : null,
-            unreadCount: aLire,
-            hasNew:     latest && f.last_chapter != null && latest.chapter > f.last_chapter,
-        };
+        return u;
     }
 
     const updates = results.filter(Boolean)
@@ -422,28 +352,6 @@ async function scanUserUpdates(uid, { scope = 'active', mangaId = null, lang = '
 // in-app (cloche du header) ET tente le Web Push si un abonnement existe.
 // (Avant : seuls les abonnés push étaient scannés — dans l'app desktop
 // personne ne s'abonne au push, donc la cloche restait vide à jamais.)
-// Au-delà de deux mois sans chapitre, une parution est un RETOUR : c'est
-// souvent ce qui a fait mettre la série en pause, ou l'abandonner.
-const RETOUR_JOURS = 60;
-
-/** Titre et corps de la notification d'une série qui a du nouveau. */
-function contenuNotification(f, cible) {
-    if (f.retour) {
-        const mois = Math.max(2, Math.round(f.retour.jours / 30));
-        return {
-            title: `De retour après ${mois} mois`,
-            body: `${f.title} reprend : chap. ${cible.chapter}`
-                + (f.status === 'paused' || f.status === 'dropped' ? ' — tu l’avais mise de côté' : ''),
-        };
-    }
-    // Audit AMEL-53 : le compte de chapitres en retard est la seule
-    // information utile quand on en a plusieurs — « Chap. 14 » ne dit pas
-    // qu'il en reste trois à lire avant.
-    return f.unreadCount > 1
-        ? { title: `${f.unreadCount} nouveaux chapitres`, body: `${f.title} · ${f.unreadCount} chapitres à lire (reprends au ${cible.chapter})` }
-        : { title: 'Nouveau chapitre', body: `${f.title} · Chap. ${cible.chapter}` };
-}
-
 /** CPT-10 : les catégories que l'utilisateur a cachées (réglage du compte). */
 async function categoriesCachees(uid) {
     try {
@@ -485,8 +393,7 @@ async function backgroundScan() {
                 // CPT-10 : une catégorie cachée ne s'annonce jamais : une
                 // notification s'affiche sur l'écran verrouillé du téléphone.
                 const cachees = await categoriesCachees(u.user_id);
-                const fresh = updates.filter(x => x.hasNew && x.latest && (x.status !== 'dropped' || x.retour)
-                    && !(x.category && cachees.has(x.category)));
+                const fresh = updates.filter(x => regles.aAnnoncer(x, cachees));
                 // Audit N46 : l'ancien `fresh.slice(0, 5)` budgétisait AVANT le
                 // garde anti-doublon — des séries déjà notifiées consommaient le
                 // quota, et tout ce qui dépassait la 5e place était abandonné
@@ -505,8 +412,7 @@ async function backgroundScan() {
                     // Audit AMEL-55 : on ouvre le premier chapitre NON LU, pas
                     // le dernier paru — sinon trois chapitres de retard font
                     // sauter les deux du milieu.
-                    const cible = f.resume || f.latest;
-                    const link = `/chapitre.html?manga=${encodeURIComponent(f.mangaId)}&chapter=${encodeURIComponent(cible.id)}&source=${encodeURIComponent(f.source)}`;
+                    const link = regles.lienDe(f);
                     // Garde anti-doublon : même chapitre déjà notifié → on passe
                     try {
                         const [[dup]] = await pool.query(
@@ -515,27 +421,21 @@ async function backgroundScan() {
                         );
                         if (dup) continue;
                     } catch (e) { /* table absente : createNotification l'ignorera aussi */ }
-                    aAnnoncer.push({ f, cible, link });
+                    aAnnoncer.push({ f, link });
                 }
-                for (const { f, cible, link } of aAnnoncer.slice(0, 5)) {
+                for (const { f, link } of aAnnoncer.slice(0, regles.DISTINCTES)) {
                     await createNotification(u.user_id, {
                         type: 'new_chapter',
-                        ...contenuNotification(f, cible),
+                        ...regles.contenu(f),
                         link,
                         image: f.cover || null,
                         groupKey: f.mangaId,
                         groupee: f.groupee,
                     });
                 }
-                const reste = aAnnoncer.slice(5);
+                const reste = aAnnoncer.slice(regles.DISTINCTES);
                 if (reste.length) {
-                    const titres = reste.map(x => x.f.title).filter(Boolean);
-                    await createNotification(u.user_id, {
-                        type: 'new_chapter_resume',
-                        title: `${reste.length} autres séries ont de nouveaux chapitres`,
-                        body: titres.slice(0, 6).join(', ') + (titres.length > 6 ? `… (+${titres.length - 6})` : ''),
-                        link: '/bibliotheque.html',
-                    });
+                    await createNotification(u.user_id, { type: 'new_chapter_resume', ...regles.resumer(reste.map(x => x.f.title)) });
                 }
             } catch (e) { /* utilisateur suivant */ }
         }
@@ -652,4 +552,4 @@ function lancerScan(uid, opts = {}) {
 // et deux points d'appel suffisent.
 function etatScan(uid) { purgerJobs(); return vueJob(jobs.get(uid)); }
 
-module.exports = { rythmeDe, scanUserUpdates, fullScanCooldown, markFullScan, dernierScan, backgroundScan, lancerScan, annulerScan, etatScan, contenuNotification, categoriesCachees };
+module.exports = { rythmeDe: regles.rythmeDe, scanUserUpdates, fullScanCooldown, markFullScan, dernierScan, backgroundScan, lancerScan, annulerScan, etatScan, contenuNotification: regles.contenu, categoriesCachees };

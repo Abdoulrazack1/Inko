@@ -65,22 +65,24 @@ test('la liste des notifications est bornée', () => {
     assert.ok(M.repondre('GET', '/me/notifications').total <= 200);
 });
 
-test('la fréquence de scan est bornée aux deux bouts', () => {
-    // Android refuse tout travail périodique sous quinze minutes ; au-delà
-    // d'une semaine, la fonction ne sert plus à rien.
+test('la fréquence de vérification est l’une de celles que la page propose', () => {
     const M = chargerMoi();
-    assert.equal(M.repondre('PUT', '/me/notif-prefs', { everyHours: 0 }).everyHours, 1);
-    assert.equal(M.repondre('PUT', '/me/notif-prefs', { everyHours: 99999 }).everyHours, 168);
+    assert.equal(M.repondre('PUT', '/me/notif-prefs', { everyHours: 0 }).everyHours, 0, '« jamais » est un choix de la page');
+    assert.equal(M.repondre('PUT', '/me/notif-prefs', { everyHours: 99999 }), M.ABSENT);
     assert.equal(M.repondre('PUT', '/me/notif-prefs', { everyHours: 12 }).everyHours, 12);
     assert.equal(M.repondre('GET', '/me/notif-prefs').everyHours, 12);
 });
 
 test('surveiller une série s’active et se retire', () => {
     const M = chargerMoi();
-    M.repondre('PUT', '/me/notif-watch/serie1', { notify: true });
-    assert.equal(M._etat().notifWatch.serie1, true);
+    // Comme sur le PC : une série suivie s'annonce, sauf si on l'a mise en sourdine.
+    M.repondre('POST', '/me/favorites', { mangaId: 'serie1' });
+    assert.equal(M.repondre('GET', '/me/favorites')[0].notify, true);
     M.repondre('PUT', '/me/notif-watch/serie1', { notify: false });
-    assert.equal(M._etat().notifWatch.serie1, undefined);
+    assert.equal(M.repondre('GET', '/me/favorites')[0].notify, false);
+    assert.equal(M.repondre('GET', '/me/notif-prefs').watched, 0);
+    M.repondre('PUT', '/me/notif-watch/serie1', { notify: true });
+    assert.equal(M.repondre('GET', '/me/favorites')[0].notify, true);
 });
 
 // ── Fichiers importés ───────────────────────────────────────
