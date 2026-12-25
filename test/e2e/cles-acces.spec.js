@@ -43,7 +43,11 @@ test('ajouter une clé, se connecter avec elle, la renommer, la retirer', async 
     // Le champ de l'adresse la propose aussi : l'appareil simulé répond aussitôt.
     await Promise.race([page.waitForURL(/accueil\.html/), bouton.click({ timeout: 5000 }).catch(() => {})]);
     ferme = false;
-    await page.waitForURL(/accueil\.html/);
+    // L'appareil et le clic peuvent répondre tous deux : la seconde ouverture coupe la première,
+    // et attendre CETTE navigation échouait. On regarde où la page finit.
+    await expect(page).toHaveURL(/accueil\.html/);
+    await expect(page.locator('main')).toBeVisible();
+    await page.waitForLoadState('load');
 
     await page.goto(base + '/parametres.html#cardClesAcces');
     await expect(carte).toContainText('Utilisée à l\'instant');
