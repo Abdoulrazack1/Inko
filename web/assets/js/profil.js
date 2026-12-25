@@ -389,7 +389,7 @@
         if (!u.photo) { el.textContent = lettre; return; }
         const im = document.createElement('img');
         im.alt = '';
-        im.src = (API.base || '/api') + u.photo;
+        im.src = API.auth.photoDe(u.photo);
         im.addEventListener('error', () => { el.classList.remove('a-photo'); el.textContent = lettre; }, { once: true });
         el.replaceChildren(im);
     }
@@ -414,7 +414,7 @@
         const f = MH.fenetre(`<form class="mh-modal ep" role="dialog">
                 <h2 class="mh-modal-title">Éditer le profil</h2>
                 <div class="ep-photo">
-                    <span class="ep-avatar" id="epApercu" aria-hidden="true">${u.photo ? `<img src="${MH.esc((API.base || '/api') + u.photo)}" alt="">` : MH.esc(avatarText(lettre, u.username))}</span>
+                    <span class="ep-avatar" id="epApercu" aria-hidden="true">${u.photo ? `<img src="${MH.esc(API.auth.photoDe(u.photo))}" alt="">` : MH.esc(avatarText(lettre, u.username))}</span>
                     <label class="btn btn-secondary btn-sm"><span>${u.photo ? 'Changer la photo…' : 'Importer une photo…'}</span><input type="file" id="epPhoto" accept="image/jpeg,image/png,image/webp" class="sr-only"></label>
                     ${u.photo ? '<button type="button" class="btn btn-ghost btn-sm" id="epPhotoRetirer">Retirer la photo</button>' : ''}
                 </div>

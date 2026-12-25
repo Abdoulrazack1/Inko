@@ -73,7 +73,7 @@ async function api(methode, chemin, { jeton, corps } = {}) {
 function telephone() {
     const m = new Map();
     const bac = {
-        URLSearchParams, Intl, console, location: { origin: 'http://localhost' },
+        URLSearchParams, Intl, console, crypto, location: { origin: 'http://localhost' },
         localStorage: { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)) },
     };
     bac.window = bac;

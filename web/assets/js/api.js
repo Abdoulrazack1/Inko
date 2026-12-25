@@ -68,7 +68,8 @@
 
     function persist() {
         try {
-            if (_user) {
+            // Sans PC, le profil vit dans moi-local.js : le garder ici ferait croire à un compte.
+            if (_user && !_user.local) {
                 const payload = PERSIST_TOKEN
                     ? { user: _user, token: _token }
                     : { user: _user };          // le jeton reste en mémoire
@@ -750,7 +751,7 @@
         try {
             let id = localStorage.getItem('inko_appareil');
             if (!id) {
-                id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
+                id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + crypto.getRandomValues(new Uint32Array(2)).join(''));
                 localStorage.setItem('inko_appareil', id);
             }
             return id;
@@ -984,6 +985,8 @@
                 _user = null; _token = null; persist();
                 return r;
             },
+            /** L'image à montrer : une adresse du hub, ou la photo gardée sur le téléphone. */
+            photoDe: (photo) => (/^data:image\//.test(photo) ? photo : API_BASE + photo),
             validateEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email || ''); },
         },
 
@@ -1849,7 +1852,7 @@
             // vide — tout le magasin local était inatteignable. Rien n'est
             // retenu : au prochain chargement, un PC appairé reprend la main.
             if (window.INKO_AUTONOME && window.INKO_MOI_LOCAL) {
-                _user = { id: 'appareil', username: 'Lecteur', role: 'user', local: true };
+                _user = window.INKO_MOI_LOCAL.personne();
                 try { window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: _user } })); } catch (err) { window.MH?.err?.('api.js', err); }
                 return true;
             }

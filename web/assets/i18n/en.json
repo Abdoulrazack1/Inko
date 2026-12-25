@@ -20,6 +20,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "(titres, auteurs et édition, « Trouver la fiche » : le titre de l’œuvre),": "(titles, authors and publishing, “Find the details”: the work’s title),",
+    "(« Trouver la fiche » d’un livre importé : son titre),": "(“Find the details” for an imported book: its title),",
+    "Aucun des trois services ne répond pour le moment.": "None of the three services is responding right now.",
+    "Plus assez de place sur cet appareil pour garder cette photo.": "Not enough space left on this device to keep this photo.",
     "Mode strict : sans PC, ce téléphone ne télécharge rien lui-même.": "Strict mode: without a PC, this phone downloads nothing by itself.",
     "Le site n’a pas donné ce fichier. Vérifie l’adresse, ou télécharge-le puis choisis-le ici.": "The site did not hand over this file. Check the address, or download it and pick it here.",
     "Téléchargement… 2 %": "Downloading… 2%",

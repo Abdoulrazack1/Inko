@@ -62,6 +62,7 @@
             datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
             tomes: {},            // mangaId → { source, title, cover, total, tomes[] }  (BIB-17)
             mots: [],             // [{ langue, mot, definition, phrase, etape, du, … }]  (STA-10)
+            profil: {},           // { username, avatar, photo } : comment la personne s'appelle ici
             migrations: [],       // changements de source encore annulables (migration-seul.js)
         };
     }
@@ -123,7 +124,8 @@
     }
 
     const maintenant = () => new Date().toISOString();
-    const id = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const tirage = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => n.toString(36)).join('');
+    const id = () => 'l' + Date.now().toString(36) + tirage();
 
     // Journal local : c'est lui qui alimente l'historique et les statistiques.
     // Borné, parce qu'un journal sans plafond finit par occuper toute la place
@@ -372,6 +374,31 @@
         };
     }
 
+    /** Sans PC : la personne telle que l'application la montre. */
+    const personne = (s) => ({ id: 'appareil', username: 'Lecteur', role: 'user', local: true, ...s.profil });
+
+    const PHOTO_MAX = 220000;    // comme le PC : 150 Ko d'image, écrits en base64
+    /** Mêmes gestes et mêmes réponses que le compte d'un PC (CPT-14). */
+    function profilLocal(s, method, p, c) {
+        const avant = s.profil, garder = (n) => {
+            s.profil = n;
+            if (ecrire()) return { ok: true, user: personne(s) };
+            s.profil = avant;
+            throw new Error('Plus assez de place sur cet appareil pour garder cette photo.');
+        };
+        if (p === '/auth/profile') {
+            if (method !== 'PUT') return ABSENT;
+            const nom = String(c.username ?? personne(s).username).trim().slice(0, 50);
+            if (nom.length < 2) throw new Error('Nom trop court (2 caractères min)');
+            return garder({ ...avant, username: nom, avatar: String(c.avatar ?? avant.avatar ?? '').trim().slice(0, 8) || nom[0].toUpperCase() });
+        }
+        if (method === 'DELETE') { const { photo: _photo, ...reste } = avant; return garder(reste); }
+        if (method !== 'PUT') return ABSENT;
+        const image = String(c.image || '');
+        if (image.length > PHOTO_MAX || !/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(image)) throw new Error('Envoie une image JPEG, PNG ou WebP.');
+        return garder({ ...avant, photo: image });
+    }
+
     function repondre(method, chemin, corps) {
         const s = lire();
         const [p, requete] = String(chemin).split('?');
@@ -408,10 +435,13 @@
 
         // Tendances, séries proches, illustrations, tomes : le PC s'en charge
         // quand il est là. Seul, le téléphone demande lui-même.
-        if (method === 'GET' && /^\/(?:artwork|anilist\/similar|tendances(?:\/saison)?|fiche\/(?:edition|couvertures)|parcours\/[\w-]+\/couvertures)$/.test(p)) {
+        if (method === 'GET' && /^\/(?:artwork|anilist\/similar|tendances(?:\/saison)?|fiche\/(?:edition|couvertures|propositions(?:\/detail)?)|parcours\/[\w-]+\/couvertures)$/.test(p)) {
             if (window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
             return window.MH.charger('assets/js/anilist-seul.js').then(() => window.InkoAnilistSeul.repondre(p, q));
         }
+
+        // Le nom, l'avatar et la photo. Avec un PC, c'est le compte qui les tient.
+        if (!window.INKO_HUB && (p === '/auth/profile' || p === '/me/photo')) return profilLocal(s, method, p, corps || {});
 
         if (seg[0] !== 'me') return ABSENT;
         const quoi = seg[1];
@@ -428,7 +458,7 @@
         case 'favorites': {
             // La corbeille vit aussi sur le téléphone (audit DAT-01) : mêmes
             // routes, mêmes réponses que le PC.
-            const nouveauLot = () => 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+            const nouveauLot = () => 'local-' + Date.now().toString(36) + '-' + tirage();
             const jeter = (ids, lot) => {
                 const cibles = new Set(ids.map(String));
                 const partis = s.favorites.filter((x) => cibles.has(String(x.mangaId)));
@@ -1099,6 +1129,7 @@
         disponible: true,
         deposerNotification,
         repondre,
+        personne: () => personne(lire()),
         ABSENT,
         place,
         _etat: lire,

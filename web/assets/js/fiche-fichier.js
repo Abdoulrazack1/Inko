@@ -21,6 +21,14 @@
     /** Une image d'un autre site passe par le hub : le service ne voit pas l'appareil. */
     const image = (u) => MH.proxify(u) || u;
 
+    /** L'image elle-même. Sans PC, un navigateur refuserait celle d'un autre site : le code natif la lit. */
+    async function lireImage(u) {
+        const Http = window.INKO_AUTONOME && !window.INKO_HUB ? window.Capacitor?.Plugins?.CapacitorHttp : null;
+        const r = Http ? await Http.request({ url: u, method: 'GET', responseType: 'blob', connectTimeout: 15000, readTimeout: 15000 }) : await fetch(image(u));
+        if (r.status >= 400) throw new Error('HTTP ' + r.status);
+        return Http ? new Blob([Uint8Array.from(atob(r.data), (c) => c.charCodeAt(0))]) : r.blob();
+    }
+
     /** Ce qu'on demande : la série plutôt que « Berserk T. 3 », le nom sans son extension. */
     function termeDe(it) {
         const m = it.meta || {}, devine = MH.importLot.cleSerie(it.title);
@@ -118,14 +126,12 @@
                 ${zone ? MH.html`<textarea name="${nom}" class="set-input" rows="4">${valeur || ''}</textarea>`
                     : MH.html`<input name="${nom}" class="set-input" value="${valeur || ''}" autocomplete="off" ${MH.brut(attributs)}>`}</label>
                 ${aide ? MH.html`<small>${aide}</small>` : ''}<div class="im-fiche-propose" hidden></div></div>`;
-        // Sans hub, l'appareil ne peut pas interroger ces services à la place du hub.
-        const enLigne = !(window.INKO_AUTONOME && !window.INKO_HUB);
         form.innerHTML = MH.html`
             <div class="im-fiche-haut">
                 <div class="im-fiche-couvs" id="imFicheCouv"></div>
                 <div class="im-fiche-gestes">
-                    ${enLigne ? MH.html`<button type="button" class="btn btn-secondary" data-couv="trouver">${MH.brut(MH.icon('search', 16))} Trouver la fiche</button>
-                    <small class="im-fiche-aide">Auteurs, résumé et couverture, chez AniList, MangaUpdates et Open Library.</small>` : ''}
+                    <button type="button" class="btn btn-secondary" data-couv="trouver">${MH.brut(MH.icon('search', 16))} Trouver la fiche</button>
+                    <small class="im-fiche-aide">Auteurs, résumé et couverture, chez AniList, MangaUpdates et Open Library.</small>
                     <span><button type="button" class="btn btn-ghost btn-sm" data-couv="choisir">Changer la couverture</button>
                     <button type="button" class="btn btn-sm btn-ghost" data-couv="retirer">Retirer</button></span>
                     <input type="file" accept="image/*" hidden id="imFicheImage">
@@ -201,9 +207,7 @@
             const adresse = await couvertureTrouvee(f, tome || (devine ? devine.tome : ''));
             if (!adresse) return;
             try {
-                const r = await fetch(image(adresse));
-                if (!r.ok) throw new Error('HTTP ' + r.status);
-                trouvee = await vignette(await r.blob());
+                trouvee = await vignette(await lireImage(adresse));
             } catch (e) { MH.err?.('fiche-fichier.js', e); trouvee = null; }
             if (trouvee && !couverture) couverture = trouvee;
             peindreCouv();
