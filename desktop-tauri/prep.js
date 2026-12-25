@@ -36,7 +36,9 @@ console.log('[prep] serveur…');
 // distribue — 12 fichiers, 26 comptes, 1,3 Mo de donnees personnelles
 // envoyees a tous ceux qui telechargent l'app. Constate sur le build 2.5.0.
 robocopy(path.join(ROOT, 'server'), path.join(RES, 'server'),
-    ['/XF', '.env', '.env.*', '/XD', 'test', 'uploads', 'backups', 'moteur-mihon', 'romans']);
+    ['/XF', '.env', '.env.*', '/XD', 'test', 'uploads', 'backups', 'moteur-mihon',
+        // En chemin complet : un simple nom exclurait aussi `server/lib/romans`, qui est du code.
+        `"${path.join(ROOT, 'server', 'romans')}"`]);
 // Les configs locales sensibles ne partent pas dans le bundle
 for (const f of ['config/vapid.json', 'config/google.json', 'config/anilist.json', 'config/local-owner.json']) {
     const p = path.join(RES, 'server', f);
@@ -46,7 +48,7 @@ for (const f of ['config/vapid.json', 'config/google.json', 'config/anilist.json
 // d'exclusions. Une exclusion oubliee ne se voit pas — c'est exactement
 // comment `backups` est passe. Le build s'arrete plutot que de produire un
 // installeur qui fuit.
-const INTERDITS = ['backups', 'uploads', '.env', 'test'];
+const INTERDITS = ['backups', 'uploads', '.env', 'test', 'romans'];
 for (const nom of INTERDITS) {
     const p = path.join(RES, 'server', nom);
     if (fs.existsSync(p)) {
