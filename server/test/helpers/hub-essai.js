@@ -37,7 +37,8 @@ async function ouvrir(nom) {
 }
 module.exports = { preparer, ouvrir };
 
-if (require.main === module) {
+// `node --test` ouvre aussi ce fichier, sans nom de base : il n'a alors rien à faire.
+if (require.main === module && process.argv[2]) {
     const nom = process.argv[2];
     preparer(nom);
     ouvrir(nom).then((h) => {
