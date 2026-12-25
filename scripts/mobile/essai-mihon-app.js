@@ -77,10 +77,10 @@ function telecharges(id) {
     return window.__t || null;
 }
 
-/** Huit images lentes, puis un fichier de l'app : le délai de ce fichier. */
-function sousImagesLentes(source, base) {
+/** Des images lentes, puis un fichier de l'app : le délai de ce fichier. */
+function sousImagesLentes(source, base, combien) {
     window.__v = null;
-    const cles = Array.from({ length: 8 }, (_, i) => btoa(`${base}/${i}.png`).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+    const cles = Array.from({ length: combien }, (_, i) => btoa(`${base}/${combien}-${i}.png`).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
     const images = cles.map((k) => Object.assign(new Image(), { src: `/_inko_mihon_/couverture/${source}/${k}` }));
     setTimeout(() => {
         const debut = performance.now();
@@ -154,11 +154,15 @@ async function essai() {
     const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
     const lent = http.createServer((q, r) => setTimeout(() => { r.writeHead(200, { 'Content-Type': 'image/png' }); r.end(PIXEL); }, 6000));
     await new Promise((f) => { lent.listen(0, '0.0.0.0', () => f()); });
-    await c.evaluer(sousImagesLentes, m.source.replace(/^tel-/, ''), `http://10.0.2.2:${/** @type {any} */ (lent.address()).port}`);
-    const v = await jusqua(() => c.evaluer(lentesArrivees), 'les images lentes', 90000);
+    const hote = `http://10.0.2.2:${/** @type {any} */ (lent.address()).port}`, delais = {};
+    for (const combien of [2, 8]) {
+        await c.evaluer(sousImagesLentes, m.source.replace(/^tel-/, ''), hote, combien);
+        delais[combien] = (await jusqua(() => c.evaluer(lentesArrivees), 'les images lentes', 90000)).fichier;
+    }
     lent.close();
-    if (v.fichier > 3000) throw new Error(`un fichier de l'app a attendu ${v.fichier} ms derrière des images lentes`);
-    console.log(`✔ fichier de l'app pendant huit images lentes : ${v.fichier} ms`);
+    console.log(`fichier de l'app derrière des images à 6 s : ${delais[2]} ms (deux images), ${delais[8]} ms (huit)`);
+    if (Math.max(delais[2], delais[8]) > 3000) throw new Error('des images lentes retiennent les fichiers de l’app');
+    console.log('✔ des images lentes ne figent pas l’app');
 
     essayer('shell', 'pm', 'grant', PAQUET, 'android.permission.POST_NOTIFICATIONS');
     await c.evaluer(telecharger, m);

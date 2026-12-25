@@ -129,3 +129,30 @@ test('le hub refuse qu’un appareil relié installe un moteur, une extension ou
     assert.equal(routes.length, 3);
     for (const l of routes) assert.match(l, /adminRequired, pasDepuisUnAppareil,/);
 });
+
+test('le service worker demande deux images d’extension à la fois, et garde les couvertures', async () => {
+    const vm = require('node:vm');
+    const ecoute = {}, garde = new Map(), attente = [];
+    let ouvertes = 0, plus = 0, demandees = 0;
+    const cache = { match: async (r) => garde.get(r.url)?.clone(), put: async (r, x) => { garde.set(r.url, x); }, keys: async () => [] };
+    const ici = 'http://localhost', partis = new Set(['parti']);
+    const self = { location: new URL(ici + '/service-worker.js'), addEventListener: (n, f) => { ecoute[n] = f; }, clients: { get: async (id) => (partis.has(id) ? undefined : { id }) }, skipWaiting() {} };
+    vm.runInNewContext(lire('web', 'service-worker.js'), {
+        self, URL, Response, console, setTimeout, caches: { open: async () => cache, match: async () => undefined, keys: async () => [] },
+        fetch: async () => { demandees++; plus = Math.max(plus, ++ouvertes); await new Promise((f) => { attente.push(f); }); ouvertes--; return new Response('image', { headers: { 'Content-Type': 'image/png' } }); },
+    });
+    const demander = (chemin, clientId = 'page') => {
+        let r;
+        ecoute.fetch({ request: { method: 'GET', url: ici + '/_inko_mihon_/' + chemin, destination: 'image', headers: new Headers() }, clientId, respondWith: (p) => { r = p; } });
+        return r;
+    };
+    const souffler = () => new Promise((f) => { setTimeout(f, 5); });
+    const toutes = [0, 1, 2, 3].map((i) => demander(`couverture/1/${i}`)), quittee = demander('page/1/a/b/0', 'parti');
+    for (let i = 0; i < 6; i++) { await souffler(); attente.splice(0).forEach((f) => f()); }
+    assert.deepEqual((await Promise.all(toutes)).map((r) => [r.status, r.headers.get('content-type')]), Array(4).fill([200, 'image/png']));
+    assert.equal(plus, 2);
+    assert.equal((await quittee).type, 'error', 'la page quittée ne retient pas les images de la suivante');
+    assert.equal(demandees, 4);
+    assert.equal(await (await demander('couverture/1/0')).text(), 'image');
+    assert.equal(demandees, 4, 'une couverture déjà vue ne se redemande pas');
+});

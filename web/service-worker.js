@@ -461,7 +461,7 @@ self.addEventListener('fetch', (event) => {
 
     // 0) Images : sert depuis le cache hors-ligne si téléchargées
     if (req.destination === 'image') {
-        event.respondWith(offlineImage(req, url));
+        event.respondWith(url.origin === self.location.origin && url.pathname.startsWith('/_inko_mihon_/') ? imageMihon(event, url) : offlineImage(req, url));
         return;
     }
 
@@ -501,6 +501,35 @@ async function trimCache(cacheName, max) {
         if (keys.length <= max) return;
         await Promise.all(keys.slice(0, keys.length - max).map(k => cache.delete(k)));
     } catch (e) { /* cache indisponible : on reessaiera au prochain passage */ }
+}
+
+// SRC-13 : dans l'app Android, chaque image d'une extension occupe un des rares
+// fils de la WebView jusqu'à sa fin. Quatre images lentes les prenaient tous, et
+// les pages de l'app attendaient derrière. Deux à la fois : il en reste.
+const MIHON_A_LA_FOIS = 2;
+const mihonAttend = [];
+let mihonEnCours = 0;
+async function imageMihon(event, url) {
+    const couverture = url.pathname.startsWith('/_inko_mihon_/couverture/');
+    const garde = couverture ? await caches.open(COVERS_CACHE).catch(() => null) : null;
+    const deja = garde && await garde.match(event.request);
+    if (deja) return deja;
+    if (mihonEnCours < MIHON_A_LA_FOIS) mihonEnCours++;
+    else await new Promise((f) => { mihonAttend.push(f); });
+    try {
+        // La page a été quittée pendant l'attente : son image ne sert plus.
+        if (event.clientId && !await self.clients.get(event.clientId)) return Response.error();
+        const r = await fetch(event.request);
+        const corps = await r.blob();   // la place se rend à la fin de l'image, pas à ses en-têtes
+        const rendre = () => new Response(corps, { status: r.status, headers: { 'Content-Type': corps.type || 'image/*' } });
+        if (garde && r.ok && corps.size) garde.put(event.request, rendre()).then(() => trimCache(COVERS_CACHE, 400)).catch(() => {});
+        return rendre();
+    } catch (e) {
+        return Response.error();
+    } finally {
+        const suivante = mihonAttend.shift();
+        if (suivante) suivante(); else mihonEnCours--;
+    }
 }
 
 async function offlineImage(req, url) {
