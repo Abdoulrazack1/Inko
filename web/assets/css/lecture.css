@@ -200,6 +200,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   border: 0; border-radius: var(--r-pastille); background: none; color: var(--text2); cursor: pointer;
 }
 .voix-rang button:hover, .voix-rang button[aria-expanded="true"] { background: var(--bg3); color: var(--text); }
+.voix-rang .voix-allure { flex-basis: auto; min-width: 48px; padding: 0 var(--sp-2); font: 600 var(--t-s) var(--font-body); font-variant-numeric: tabular-nums; }
 .voix-ou { flex: 1; min-width: 0; margin: 0 var(--sp-2); line-height: 1.3; order: 1; }
 .voix-ou > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voix-ou strong { font-size: var(--t-m); font-weight: 600; }
