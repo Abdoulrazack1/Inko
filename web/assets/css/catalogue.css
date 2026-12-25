@@ -1,6 +1,6 @@
 /* catalogue.css */
 
-.catalogue-layout { padding-top: var(--sp-5); }
+.catalogue-layout { padding-top: var(--page-haut); }
 
 /* ── La rangée de filtres (UXD-68) ──────────────────────────────
    Une colonne de filtres à côté de la colonne de navigation laissait quatre
@@ -403,3 +403,14 @@
 
 #aggMore, #catLoadMore { display: flex; margin: var(--sp-4) auto 0; }
 .filtres-vides { padding: var(--sp-2); color: var(--text2); font-size: var(--t-s); }
+
+@media (hover: none) and (max-width: 640px) {
+  /* Le cœur descend à côté des faits : le titre garde toute la largeur, et on ne
+     touche plus le cœur en visant le titre. Un statut passe avant l'auteur, dont
+     il ne restait que six lettres. */
+  .results-grid:not(.list-view) .manga-card-title { grid-column: 1 / -1; }
+  .results-grid:not(.list-view) .manga-card-meta { grid-area: 2 / 1; }
+  .results-grid:not(.list-view) .card-fav-btn { grid-area: 2 / 2; align-self: start; margin-top: calc(-1 * var(--sp-0)); }
+  .results-grid:not(.list-view) .mc-qui--second { display: none; }
+  .results-grid:not(.list-view) .mc-qui--second + .mc-status::before { margin-left: 0; }
+}

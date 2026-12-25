@@ -167,9 +167,10 @@
 .jr-group-tete p { margin: 0; color: var(--text2); font-size: var(--t-s); }
 @media (max-width: 640px) {
   .jr-head { grid-template-columns: minmax(0, 1fr) auto; }
-  .jr-etat { grid-column: 1; margin: 0; }
-  #jrNew { grid-area: auto; }
-  .jr-toolbar { flex-wrap: wrap; gap: 0 var(--sp-2); margin-top: var(--sp-4); }
+  .jr-etat { grid-column: 1; margin: 0 0 var(--sp-4); }
+  .jr-etat:empty { display: none; }
+  #jrNew { grid-area: 1 / 2; margin-bottom: var(--sp-4); }
+  .jr-toolbar { flex-wrap: wrap; gap: 0 var(--sp-2); margin-top: 0; }
   /* La recherche et ce qui trie sur une ligne, les vues sur la suivante. */
   .jr-toolbar { border-bottom: 0; }
   .jr-search { order: -3; flex: 1 1 0; min-width: 0; height: 44px; margin: 0; }

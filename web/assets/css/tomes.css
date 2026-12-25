@@ -69,10 +69,13 @@ html[data-theme="contrast"] .cp-serie, html[data-encre] .cp-serie { border: 1px 
 @media (max-width: 640px) {
   .tome-etagere { --dos-haut: 84px; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); }
   .tome-dos, .tome-dos.plus { width: auto; }
-  .cp-page { padding-top: var(--sp-3); }
-  .cp-tete { align-items: center; flex-wrap: nowrap; }
+  .cp-page { padding-top: var(--page-haut); }
+  .cp-sous:empty { display: none; }
+  .cp-tete { align-items: center; flex-wrap: nowrap; margin-bottom: 0; }
+  .cp-tete .btn { margin-bottom: var(--sp-4); }
+  .cp-tete > div:first-child { min-width: 0; }
   .cp-tete .btn { flex: none; }
-  .cp-sous { margin: 0; font-size: var(--t-s); }
+  .cp-sous { margin: 0 0 var(--sp-4); font-size: var(--t-s); }
   .cp-series, .cp-prets { gap: var(--sp-3); }
   .cp-serie { grid-template-columns: 64px minmax(0, 1fr); gap: var(--sp-4) var(--sp-3); padding: var(--sp-4); }
   .cp-couv { grid-row: 1; }

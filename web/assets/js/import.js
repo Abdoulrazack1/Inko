@@ -27,7 +27,7 @@
                 <span class="im-drop-ico" aria-hidden="true">${MH.brut(MH.icon('upload', 28))}</span>
                 <div class="im-drop-texte">
                     <strong><span class="im-souris">Dépose tes fichiers sur cette page</span><span class="im-doigt">Ajoute tes livres et tes mangas</span></strong>
-                    <small>Livres : EPUB, PDF, MOBI, AZW3, FB2, DOCX, Markdown, TXT.<br>Mangas : CBZ, CBR, CB7, CBT. Jusqu’à 300 Mo.<br>Livres audio : M4B, M4A, MP3. Jusqu’à 1 Go.</small>
+                    <small>Livres : EPUB, PDF, MOBI, AZW3, FB2, DOCX, Markdown, TXT.<br>Mangas : CBZ, CBR, CB7, CBT. Jusqu’à 300\u00a0Mo.<br>Livres audio : M4B, M4A, MP3. Jusqu’à 1\u00a0Go.</small>
                 </div>
                 <div class="im-drop-gestes">
                     <button type="button" class="btn btn-primary" id="imChoisir">Choisir des fichiers</button>
@@ -337,7 +337,9 @@
         const nom = file.name.toLowerCase();
         if (AUDIO.test(nom)) return metaAudio(file, chemin);
         if (typeof JSZip === 'undefined') return {};
-        if (!/\.(epub|cbz|zip)$/.test(nom)) return {};       // PDF : pas d'extraction ici
+        // PDF : pas d'extraction ici, mais un vrai PDF porte son nom et au moins un objet.
+        if (/\.pdf$/.test(nom)) return /%PDF-[\s\S]*?\bobj\b/.test(new TextDecoder('latin1').decode(await file.slice(0, 1 << 20).arrayBuffer())) ? {} : { abime: true };
+        if (!/\.(epub|cbz|zip)$/.test(nom)) return {};
         try {
             const zip = await JSZip.loadAsync(await file.arrayBuffer());
             if (/\.epub$/.test(nom) ? !zip.file('META-INF/container.xml') : !zip.file(/\.(jpe?g|png|webp|gif|avif|bmp)$/i).length) return { abime: true };

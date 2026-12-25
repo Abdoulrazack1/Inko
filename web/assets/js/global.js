@@ -548,25 +548,24 @@
             (list || []).forEach(s => {
                 map[s.id] = s.type || 'manga';
                 units[s.id] = s.unit || 'chapter';
-                // SRC-02 : dire « WeebCentral ne répond pas » et non
-                // « weebcentral ». On lit le nom au même endroit et au même
-                // moment que le type — un second cache divergerait.
+                // SRC-02 : dire « WeebCentral ne répond pas » et non « weebcentral ».
                 if (s.name) noms[s.id] = s.name;
                 if (s.nsfw) adultes.add(s.id);
             });
             window.MH._sourceTypes = map;
             window.MH._sourceUnits = units;
             window.MH._sourceNoms = noms;
+            try { localStorage.setItem('inko_noms_sources', JSON.stringify(noms)); } catch (e) { /* stockage plein ou fermé : on relira */ }
             window.MH._sourcesAdultes = adultes;
             _sourceTypesAt = Date.now();
         } catch (e) { window.MH._sourceTypes = window.MH._sourceTypes || {}; }
         return window.MH._sourceTypes;
     };
     window.addEventListener('source:change', () => { _sourceTypesAt = 0; });
-    // Nom lisible d'une source. Retombe sur l'identifiant, qui reste
-    // compréhensible (« sushiscan »), plutôt que sur un vide.
+    // Nom lisible d'une source : celui de la dernière fois en attendant la liste, sinon l'identifiant avec sa majuscule.
+    try { window.MH._sourceNoms = JSON.parse(localStorage.getItem('inko_noms_sources')) || undefined; } catch (e) { /* illisible : la liste arrive */ }
     window.MH.sourceName = function (id) {
-        return (window.MH._sourceNoms && window.MH._sourceNoms[id]) || id || '';
+        return window.MH._sourceNoms?.[id] || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : '');
     };
 
     // ── Objectif hebdomadaire : UNE seule définition ─────────
@@ -1469,7 +1468,7 @@
     /* ── Favoris : icône cœur SVG + état partagé ─────────── */
     window.MH.heartIcon = function (filled) {
         const d = 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z';
-        return `<svg viewBox="0 0 24 24" width="17" height="17" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+        return `<svg viewBox="0 0 24 24" width="17" height="17" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     };
 
     // Cache du jeu d'IDs favoris de l'utilisateur connecté
@@ -1889,7 +1888,7 @@
         const st = e.status;
         const src = ctx.source || '';
         const seul = !!window.INKO_AUTONOME && !window.INKO_HUB;
-        const nomSource = e.sourceNom || (src ? window.MH._sourceNoms?.[src] || src.charAt(0).toUpperCase() + src.slice(1) : 'La source');
+        const nomSource = e.sourceNom || (window.MH.sourceName(src) || 'La source');
         const brut = String(e.message || '').trim();
         // Règle 1 : jamais de code technique à l'écran. Il va au diagnostic.
         // Un `TypeError` du navigateur (« Failed to fetch », « x is undefined ») n'est pas une phrase non plus.
@@ -2419,25 +2418,25 @@
 
     /* ── DS-10 : la réserve sous la barre d'onglets suit sa hauteur réelle ──
      *
-     * `--mh-barre-onglets` valait 64 px, écrit à la main. La barre, elle,
-     * grandit : texte agrandi (67 px à 150 %), libellés traduits sur deux
-     * lignes, police du système plus haute. Tout ce qui s'ancre au-dessus
-     * d'elle (réserve de la page, bouton « remonter », dock musical, bandeau,
-     * messages) restait calé sur 64 et passait dessous.
-     *
-     * La hauteur est mesurée — encoche exclue, chaque règle l'ajoute déjà par
+     * Tout ce qui s'ancre au-dessus d'elle la suit : elle grandit en grand texte
+     * et en langue plus longue. Mesurée sans l'encoche, que chaque règle ajoute par
      * env() — et republiée à chaque changement. Barre masquée (grand écran) :
      * la variable est retirée, les feuilles reprennent leur valeur.
      */
+    // Grand texte d'Android : il grossit après les feuilles de style. Six mots coupés se lisent moins bien que six mots un peu plus petits.
+    function ajusterOnglets(nav) {
+        nav.style.removeProperty('--onglets-part');
+        const part = Math.min(1, ...[...nav.querySelectorAll('.mnav-label')].map((l) => (l.scrollWidth > l.clientWidth ? (l.clientWidth - 1) / l.scrollWidth : 1)));
+        if (part > 0 && part < 1) nav.style.setProperty('--onglets-part', Math.max(.7, part).toFixed(3));
+    }
     function reserverHauteurBarre(nav) {
         const racine = document.documentElement;
         const mesurer = () => {
-            const s = getComputedStyle(nav);
-            const h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
+            ajusterOnglets(nav); const s = getComputedStyle(nav), h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
             if (h > 0 && s.display !== 'none') racine.style.setProperty('--mh-barre-onglets', Math.ceil(h) + 'px');
             else racine.style.removeProperty('--mh-barre-onglets');
         };
-        mesurer();
+        mesurer(); document.fonts?.ready?.then(mesurer);   // la police de secours est plus large
         if ('ResizeObserver' in window) new ResizeObserver(mesurer).observe(nav);
         window.addEventListener('resize', mesurer, { passive: true });
     }
@@ -2448,17 +2447,18 @@
     function renderMobileNav(activePage) {
         if (activePage === 'chapitre') return;            // lecture : plein écran
         if (document.getElementById('inkoMobileNav')) return;
+        const dessin = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
         const I = {
-            home:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
-            book:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
-            lib:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>',
-            search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
-            user:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
-            menu:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>',
+            home:   '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+            book:   '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+            lib:    '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+            search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+            user:   '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+            menu:   '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
         };
         const item = (href, id, label, svg, extra = '') =>
             `<a href="${href}" class="mnav-item ${activePage === id ? 'active' : ''}" aria-label="${label}">
-                <span class="mnav-icon">${svg}${extra}</span><span class="mnav-label">${label}</span>
+                <span class="mnav-icon">${dessin(svg)}${extra}</span><span class="mnav-label">${label}</span>
             </a>`;
         const nav = document.createElement('nav');
         nav.id = 'inkoMobileNav';
@@ -2478,7 +2478,7 @@
             item('recherche.html', 'recherche', 'Recherche', I.search) +
             item('profil.html', 'profil', 'Profil', I.user) +
             `<button type="button" class="mnav-item" id="mnavMore" aria-label="Plus de sections" aria-haspopup="dialog">
-                <span class="mnav-icon">${I.menu}</span><span class="mnav-label">Plus</span>
+                <span class="mnav-icon">${dessin(I.menu)}</span><span class="mnav-label">Plus</span>
             </button>`;
         document.body.appendChild(nav);
         nav.querySelector('#mnavMore')?.addEventListener('click', () => window.MH.openCommandPalette());
@@ -2846,7 +2846,7 @@
           </div>
           <div class="header-actions">
             ${activePage === 'chapitre' ? outilsHTML('header-icon-btn') : ''}
-            <button class="header-icon-btn" id="btnMusic" title="Musique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+            <button class="header-icon-btn" id="btnMusic" title="Musique"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
             ${bell}
             ${adminBtn}
             ${userBlock}
@@ -3917,7 +3917,7 @@
         btn.id = 'btnBackTop';
         btn.title = 'Retour en haut';
         btn.setAttribute('aria-label', 'Retour en haut');
-        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="18 15 12 9 6 15"/></svg>';
+        btn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="18 15 12 9 6 15"/></svg>';
         btn.addEventListener('click', (e) => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             // Au clavier, il va disparaître sous le focus : le lien d'évitement le reçoit.

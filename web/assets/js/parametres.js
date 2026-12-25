@@ -339,7 +339,7 @@
         el.innerHTML = presets.map(([c, nom]) =>
             `<button class="accent-dot" data-accent="${c}" title="${nom}" aria-label="Couleur d’accentuation ${nom}" aria-pressed="${c.toLowerCase() === cur.toLowerCase()}" style="--teinte:${c}"></button>`
         ).join('') +
-        `<label class="accent-libre" title="Couleur personnalisée"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
+        `<label class="accent-libre" title="Couleur personnalisée"><svg aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
             <!-- Audit QUAL-05 : le <label> qui l'entoure ne contient qu'une
                  icône SVG, donc aucun texte à annoncer — pour un lecteur
                  d'écran le champ n'a pas de nom. aria-label le donne. -->

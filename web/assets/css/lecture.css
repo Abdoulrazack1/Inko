@@ -639,3 +639,6 @@ li.nv-trad { list-style: none; margin: 0 0 .6em; }
 .carnet-gestes label { flex: 1 1 220px; }
 /* Le paragraphe qu'on vient de rejoindre. */
 .nv-repere { border-radius: var(--r-trait); background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent); transition: background var(--transition3), box-shadow var(--transition3); }
+/* Une source qui limite les demandes répond après plusieurs essais : au bout de huit secondes, on le dit. */
+.novel-lent { max-width: 34ch; margin: 0; font-family: var(--font-body); font-size: var(--t-s); line-height: 1.5; text-align: center; visibility: hidden; animation: novel-lent 0s linear 8s forwards; }
+@keyframes novel-lent { to { visibility: visible; } }

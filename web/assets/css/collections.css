@@ -43,7 +43,7 @@ html[data-theme="contrast"] .list-card, html[data-encre] .list-card { border: 1p
 .ls-suivies h2 { margin: 0 0 var(--sp-5); font-size: var(--t-l); }
 
 @media (max-width: 600px) {
-  .ls-page { padding-top: var(--sp-3); }
+  .ls-page { padding-top: var(--page-haut); }
   .lists-head { justify-content: flex-end; margin-bottom: var(--sp-3); }
   .lists-outils { margin: 0 0 var(--sp-3); }
   .ls-recherche { flex: 1; height: 44px; }
