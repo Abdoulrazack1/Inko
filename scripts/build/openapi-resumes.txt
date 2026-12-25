@@ -432,6 +432,10 @@ POST /instance/serveurs/:id/extensions  Installe, met à jour ou retire des exte
 POST /instance/serveurs/:id/depots  Ajoute ou retire un dépôt d’extensions Mihon  | Adds or removes a Mihon extension repository
 GET /instance/moteur-mihon  Où en est le moteur des extensions Mihon  | The state of the Mihon extensions engine
 POST /instance/moteur-mihon  Installe, arrête ou retire le moteur des extensions Mihon  | Installs, stops or removes the Mihon extensions engine
+GET /instance/romans  Les extensions de romans installées, en bref  | The installed novel extensions, in short
+GET /instance/romans/extensions  Les extensions de romans du catalogue de LNReader  | The novel extensions in the LNReader catalogue
+PUT /instance/romans/catalogue  Ajoute ou retire le catalogue de LNReader  | Adds or removes the LNReader catalogue
+POST /instance/romans/extensions  Installe, met à jour ou retire une extension de romans  | Installs, updates or removes a novel extension
 GET /moteurs  Ce que les moteurs du hub savent faire  | What the hub's engines can do
 POST /traduire  Traduit des paragraphes avec le moteur du hub  | Translates paragraphs with the hub's engine
 POST /voix  Dit une phrase avec le moteur de voix du hub, et rend le son  | Speaks a sentence with the hub's voice engine and returns the audio

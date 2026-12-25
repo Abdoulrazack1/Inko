@@ -12,6 +12,10 @@
 // Le serveur garde, lui, un objet qui a la forme d'une source : ses
 // métadonnées, et des méthodes qui passent par messages.
 //
+// Une extension écrite pour une autre app (LNReader, SRC-14) se charge par un
+// ADAPTATEUR : un module d'Inko, lu dans le même processus, qui lui donne la
+// forme d'une source.
+//
 // Les extensions officielles, vérifiées par empreinte et publiées avec Inko,
 // restent dans le serveur ; INKO_ISOLER_TOUTES=1 les isole aussi.
 // ============================================================
@@ -30,9 +34,9 @@ function hotesValides(liste) {
     return [...new Set((Array.isArray(liste) ? liste : []).map((h) => String(h || '').trim().toLowerCase()).filter((h) => HOTE_VALIDE.test(h) && h.length <= 120))].slice(0, 20);
 }
 
-function argumentsNode(dossier) {
+function argumentsNode(dossier, adaptateur = null) {
     const lire = (p) => `--allow-fs-read=${path.join(p, '*')}`;
-    return ['--permission', lire(dossier), lire(MODULES), `--allow-fs-read=${ENFANT}`, `--max-old-space-size=${MEMOIRE_MO}`];
+    return ['--permission', lire(dossier), lire(MODULES), `--allow-fs-read=${ENFANT}`, ...(adaptateur ? [lire(path.dirname(adaptateur))] : []), `--max-old-space-size=${MEMOIRE_MO}`];
 }
 
 /** Le proxy que l'administrateur a choisi pour chacun de ces hôtes (CNF-07). */
@@ -57,7 +61,7 @@ function decrire(fichier, droits) {
         const { fork } = require('child_process');
         let fini = false;
         const dire = (m) => { if (fini) return; fini = true; process.stdout.write(JSON.stringify(m)); };
-        const c = fork(${JSON.stringify(ENFANT)}, [${JSON.stringify(fichier)}, ${JSON.stringify(JSON.stringify(droits))}, ${JSON.stringify(MODULES)}], { execArgv: ${JSON.stringify(argumentsNode(path.dirname(fichier)))}, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
+        const c = fork(${JSON.stringify(ENFANT)}, [${JSON.stringify(fichier)}, ${JSON.stringify(JSON.stringify(droits))}, ${JSON.stringify(MODULES)}], { execArgv: ${JSON.stringify(argumentsNode(path.dirname(fichier), droits.adaptateur))}, stdio: ['ignore', 'ignore', 'inherit', 'ipc'] });
         const fin = setTimeout(() => { dire({ type: 'echec', erreur: 'chargement trop long' }); c.kill('SIGKILL'); }, 10000);
         c.on('message', (m) => { clearTimeout(fin); dire(m); c.kill(); });
         c.on('exit', (code) => { clearTimeout(fin); dire({ type: 'echec', erreur: 'arrêt au chargement (' + code + ')' }); });
@@ -71,17 +75,27 @@ function decrire(fichier, droits) {
 
 /**
  * @param {string} fichier chemin de index.js
- * @param {{ hotes?: string[] }} options
+ * @param {{ hotes?: string[], adaptateur?: string, infos?: object, repos?: number, description?: { meta: any, methodes: string[] } }} options
+ *   adaptateur, infos : voir plus haut ; description : déjà connue, rien n'est lancé pour la lire ;
+ *   repos : sans appel pendant ce temps (ms), le processus s'arrête et rend sa mémoire
  * @returns {object} un objet qui a la forme d'une source
  */
 function charger(fichier, options = {}) {
     const hotes = hotesValides(options.hotes);
-    const droits = () => ({ hotes, proxies: proxiesPour(hotes) });
-    const { meta, methodes } = decrire(fichier, droits());
-    let enfant = null, prochain = 1, dernierConfigure = null;
+    const droits = () => ({ hotes, proxies: proxiesPour(hotes), ...(options.adaptateur ? { adaptateur: options.adaptateur, infos: options.infos || {} } : {}) });
+    const { meta, methodes } = options.description || decrire(fichier, droits());
+    let enfant = null, prochain = 1, dernierConfigure = null, sommeil = null;
     const attente = new Map();
 
+    /** Repousse l'arrêt à chaque réponse ; un appel en cours le suspend. */
+    function veiller() {
+        clearTimeout(sommeil);
+        if (!options.repos || attente.size) return;
+        sommeil = setTimeout(() => arreter('au repos'), options.repos);
+        sommeil.unref();
+    }
     function arreter(raison) {
+        clearTimeout(sommeil);
         if (!enfant) return;
         const c = enfant;
         enfant = null;
@@ -91,7 +105,7 @@ function charger(fichier, options = {}) {
     }
     function demarrer() {
         if (enfant) return enfant;
-        const c = fork(ENFANT, [fichier, JSON.stringify(droits()), MODULES], { execArgv: argumentsNode(path.dirname(fichier)), stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+        const c = fork(ENFANT, [fichier, JSON.stringify(droits()), MODULES], { execArgv: argumentsNode(path.dirname(fichier), options.adaptateur), stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
         enfant = c;
         c.on('message', (m) => {
             if (!m || m.type !== 'rendu') return;
@@ -99,6 +113,7 @@ function charger(fichier, options = {}) {
             if (!a) return;
             attente.delete(m.id);
             clearTimeout(a.minuteur);
+            veiller();
             if (m.ok) a.resoudre(m.valeur);
             else a.rejeter(Object.assign(new Error(m.erreur.message), { code: m.erreur.code, status: m.erreur.status, upstream: true }));
         });
@@ -117,6 +132,7 @@ function charger(fichier, options = {}) {
                 arreter('appel abandonné');
             }, DUREE_MS);
             attente.set(id, { resoudre, rejeter, minuteur });
+            clearTimeout(sommeil);
             try { c.send({ type: 'appel', id, methode, args: JSON.parse(JSON.stringify(args)) }); }
             catch (e) { clearTimeout(minuteur); attente.delete(id); rejeter(e); }
         });

@@ -88,6 +88,23 @@
       <div class="mihon-actions" id="mihonActions"></div>
     </section>
 
+    <!-- SRC-14 : les romans de LNReader, puis des bibliothèques en ligne gratuites. -->
+    <section class="mihon" id="romans" aria-labelledby="romansTitre" hidden>
+      <div class="mihon-texte">
+        <h2 id="romansTitre">Extensions de romans</h2>
+        <p id="romansDetail" role="status"></p>
+      </div>
+      <div class="mihon-actions" id="romansActions"></div>
+    </section>
+    <section class="mihon bibliotheques" id="bibliotheques" aria-labelledby="bibliothequesTitre" hidden>
+      <div class="mihon-texte">
+        <h2 id="bibliothequesTitre">Livres gratuits</h2>
+        <p>Des bibliothèques en ligne, sans compte. Leurs livres se lisent dans Inko.</p>
+      </div>
+      <div id="bibliothequesEtat"></div>
+      <ul class="mihon-liste" id="bibliothequesListe"></ul>
+    </section>
+
     <!-- L’entretien vient après la liste : on ouvre cette page pour ses sources. -->
     <div class="sources-entretien">
       <section class="serveurs" id="serveurs" aria-labelledby="serveursTitre" hidden>
@@ -140,6 +157,7 @@
   <script src="assets/js/sources-depots.js"></script>
   <script src="assets/js/sources-serveurs.js"></script>
   <script src="assets/js/sources-mihon.js"></script>
+  <script src="assets/js/sources-romans.js"></script>
   <script src="assets/js/controle-sources.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

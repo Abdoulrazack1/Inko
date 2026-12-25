@@ -141,7 +141,7 @@
         const v = { id: s.id, type: s.type, url: s.url, nom: s.nom, utilisateur: s.utilisateur, secret: '', interne: s.interne };
         choisir(v, (await API.sources.serveurEssayer(v)).sources || []);
     }
-    window.MHServeurs = { choisirSources, choisir };
+    window.MHServeurs = { choisirSources, choisir, recharger: () => charger() };
 
     document.addEventListener('DOMContentLoaded', async () => {
         await (window.API?.ready || Promise.resolve());
