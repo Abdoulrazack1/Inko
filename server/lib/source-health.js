@@ -45,7 +45,8 @@ function recordVide(id) {
 function recordRemplie(id) { if (id) entry(id).videsDeSuite = 0; }
 
 function recordFail(id, err) {
-    if (!id) return;
+    // Une source qui répond, mais refuse CES mots-là, n'est pas en panne.
+    if (!id || err?.code === 'RECHERCHE_REFUSEE') return;
     const h = entry(id);
     h.failAt = Date.now(); h.fails++; h.streak++;
     h.error = String((err && err.message) || err || 'erreur inconnue').slice(0, 300);

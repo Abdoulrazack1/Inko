@@ -81,3 +81,11 @@ test('un document protégé ou écarté ne s’ouvre par aucun chemin', async (t
 test('le quota se dit clairement, sur le hub comme au téléphone', async (t) => {
     for (const telephone of [false, true]) await assert.rejects(source(t, { statut: 429, telephone }).ext.popular(), /réessaie dans une minute/);
 });
+
+test('un 400 de la BnF vise la recherche, pas la source, sur PC comme sur téléphone', async (t) => {
+    for (const telephone of [false, true]) {
+        await assert.rejects(source(t, { statut: 400, telephone }).ext.search({ q: 'Série datée' }), { code: 'RECHERCHE_REFUSEE', status: 422, message: /d’autres mots/ });
+        await assert.rejects(source(t, { statut: 500, telephone }).ext.search({ q: 'Série datée' }), (e) => e.code !== 'RECHERCHE_REFUSEE' && /HTTP 500/.test(e.message));
+        await assert.rejects(source(t, { statut: 400, telephone }).ext.popular({}), /HTTP 400/, 'un catalogue refusé reste une panne');
+    }
+});
