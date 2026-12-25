@@ -350,8 +350,13 @@ fn arreter_serveur(app: &tauri::AppHandle) {
         let base = resources.join("resources").join("mariadb").to_string_lossy().to_string();
         // Une apostrophe se double dans une chaîne PowerShell ('C:\Users\L''ami\…').
         let base = base.strip_prefix(r"\\?\").unwrap_or(&base).replace('\'', "''");
+        // Une base déjà fermée, ou qui se ferme pendant la commande, n'est pas un échec : seule
+        // compte celle qui tourne encore après.
         let commande = format!(
-            "Get-Process mariadbd -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -and $_.Path.StartsWith('{base}\\', 'OrdinalIgnoreCase') }} | Stop-Process -Force"
+            "$l = @(Get-Process mariadbd -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -and $_.Path.StartsWith('{base}\\', 'OrdinalIgnoreCase') }}); \
+             if ($l.Count) {{ $l | Stop-Process -Force -ErrorAction SilentlyContinue; $l | Wait-Process -Timeout 5 -ErrorAction SilentlyContinue }}; \
+             $r = @($l | Where-Object {{ -not $_.HasExited }}); \
+             if ($r.Count) {{ [Console]::Error.WriteLine('toujours en marche : ' + ($r.Id -join ', ')); exit 1 }}; exit 0"
         );
         match std::process::Command::new("powershell")
             .args(["-NoProfile", "-NonInteractive", "-Command", &commande])

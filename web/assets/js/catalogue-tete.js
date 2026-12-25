@@ -140,6 +140,14 @@
         });
 
         completer(0);
+        // La grille peut arriver avant la liste des sources : « mangadex » devient « MangaDex ».
+        if (contexte.nom === src) API.sources.list().then((l) => {
+            const nom = (l || []).find((s) => s.id === src)?.name;
+            if (!nom || nom === src || !bloc.isConnected) return;
+            contexte.nom = nom;
+            /** @type {HTMLElement} */ (bloc.querySelector('.ct-nom')).textContent = `Les plus populaires sur ${nom}`;
+            /** @type {HTMLElement} */ (dit.querySelector('.ct-rang')).textContent = `N° ${tete[choisie].rang} sur ${nom}`;
+        }).catch((e) => MH.err?.('catalogue-tete.js', e));
         // Au téléphone les cinq cartes se voient ensemble : celles dont la liste
         // ne dit que le titre sont complétées, une à la fois.
         (async () => { for (let i = 1; i < tete.length; i++) if (pauvre(tete[i].m)) await completer(i); })();

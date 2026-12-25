@@ -190,7 +190,13 @@
                 window.addEventListener('offline', () => rappel({ connecte: false, type: 'aucun' }));
                 return false;
             }
+            // Android prévient à chaque variation du signal, toutes les deux ou trois secondes
+            // en Wi-Fi : sans ce tri, le téléphone relié se resynchronisait sans fin.
+            let dernier = '';
             Net.addListener('networkStatusChange', (s) => {
+                const cle = s.connected ? s.connectionType || 'inconnu' : 'aucun';
+                if (cle === dernier) return;
+                dernier = cle;
                 rappel({ connecte: !!s.connected, type: s.connectionType || 'inconnu' });
             });
             return true;

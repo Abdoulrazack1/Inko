@@ -74,6 +74,12 @@ test('« Suivre » est là même quand la session arrive après la grille', asyn
     await expect(page.locator('.ct-dit').getByRole('button', { name: 'Suivre' })).toBeVisible();
 });
 
+test('la source garde son vrai nom même quand la liste des sources arrive après', async ({ page }) => {
+    await ouvrir(page, { avant: () => page.route(/\/api\/sources(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); return r.continue(); }) });
+    await expect(page.locator('.ct-rang')).toHaveText('N° 1 sur Weeb Central');
+    await expect(page.locator('.ct-nom')).toHaveText('Les plus populaires sur Weeb Central');
+});
+
 test('un filtre, un autre tri ou trop peu de séries : la grille seule', async ({ page }) => {
     await ouvrir(page);
     await expect(tete(page)).toHaveCount(1);
