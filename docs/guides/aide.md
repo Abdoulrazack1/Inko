@@ -810,6 +810,13 @@ dans Inko, le livre reprend à la page lue sur la liseuse si elle est plus
 récente, et KOReader propose la page lue dans Inko. Pour un EPUB, la reprise se
 fait au début du chapitre. **Fermer l’accès** coupe aussi la synchronisation.
 
+**Sans PC**, l’application Android se branche au même serveur que ta liseuse :
+**Paramètres › Appareils et application › KOReader**, puis **Se connecter** avec
+le nom et le mot de passe choisis dans KOReader. Le serveur proposé est celui de
+KOReader ; le tien convient aussi. Le même fichier doit être sur la liseuse et
+dans **Mes fichiers**. Seules partent l’empreinte du fichier et ta page, jamais
+le titre.
+
 ## Suivre mes nouveautés dans un lecteur de flux ou un agenda
 <!-- thème : Services et autres applications -->
 

@@ -106,6 +106,8 @@ interface Window {
     InkoNouveautes?: any;
     InkoVeilleSeule?: any;
     InkoVeilleRetour?: any;
+    InkoKoreader?: any;
+    InkoKoreaderSeul?: any;
     InkoCanaux?: any;
     InkoLecteurSeul?: any;
     InkoListesSeul?: any;

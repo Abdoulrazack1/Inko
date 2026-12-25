@@ -87,14 +87,21 @@
     // Les positions, partagées avec l'écoute des livres audio (positions-fichiers.js).
     const { lire: progLire, garder, ecrire: progEcrire, recevoir: progPull } = window.MH.positions;
     const progLoad = () => progLire(id);
-    const progSave = (data) => garder(id, data);
+    const progSave = (data) => { garder(id, data); koreaderSeul?.noter(id); };
 
     // INT-02 : une liseuse KOReader synchronisée avec Inko a peut-être lu plus
     // loin. Sa position, si elle est plus récente, devient celle d'ouverture.
+    let koreaderSeul = null;   // MOB-35 : sur téléphone, le fichier est ici et le serveur ailleurs
     async function progKoreader() {
-        if (window.INKO_AUTONOME || !window.API?.isLoggedIn?.() || !window.API.local?.koreader) return;
+        const seul = !!window.INKO_AUTONOME;
+        if (seul ? !localStorage.getItem('inko_koreader') : !window.API?.isLoggedIn?.() || !window.API.local?.koreader) return;
         try {
-            const r = await window.API.local.koreader(id);
+            if (seul) {
+                await window.MH.charger('assets/js/koreader-regles.js');
+                await window.MH.charger('assets/js/koreader-seul.js');
+                koreaderSeul = window.InkoKoreaderSeul;
+            }
+            const r = await (koreaderSeul ? koreaderSeul.position(id, type, progLoad) : window.API.local.koreader(id));
             const p = r && r.position;
             const local = progLoad();
             if (!p || (local && (local.at || 0) >= (p.at || 0))) return;
