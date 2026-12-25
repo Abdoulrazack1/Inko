@@ -40,7 +40,8 @@
         // qui échouera en boucle. `EventSource` réessaie indéfiniment, et une
         // reconnexion toutes les trois secondes contre un 401 tiendrait la
         // radio du téléphone éveillée pour rien.
-        if (window.INKO_HUB) return false;
+        // Un téléphone sans PC n'a personne à écouter : il s'appelait lui-même.
+        if (window.INKO_HUB || window.INKO_AUTONOME) return false;
 
         const nom = etiquetteAppareil();
         try {

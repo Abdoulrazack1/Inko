@@ -1,5 +1,9 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Les fins de ligne du dépôt, partout. Avec `text=auto` seul, un PC Windows
+# recevait des CRLF : les textes attendus par les tests, eux, finissent en LF
+# (MBW-10). Un clone d'avant se remet d'aplomb par `git rm -rq --cached . &&
+# git reset --hard`, une fois tout enregistré.
+* text=auto eol=lf
+*.bat text eol=crlf
 
 # ── Integrite des extensions (audit SEC-08) ──────────────────
 # `text=auto` convertit en CRLF au checkout Windows. Or l'empreinte SHA-256
