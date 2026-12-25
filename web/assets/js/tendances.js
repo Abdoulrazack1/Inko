@@ -4,7 +4,8 @@
 // La page montre des œuvres à LIRE : pour un anime de la saison, le manga ou le
 // roman dont il est tiré. Une série déjà suivie ouvre sa fiche ; les autres
 // ouvrent une recherche dans les sources de la personne. Les classements
-// viennent d'AniList par le hub (server/lib/tendances.js), les nouveautés par
+// viennent d'AniList, par le hub (server/lib/tendances.js) ou, sans lui, par
+// le téléphone (anilist-seul.js) ; les nouveautés par
 // source viennent des sources elles-mêmes.
 // ============================================================
 (function () {
@@ -197,10 +198,6 @@
         await (window.API?.ready || Promise.resolve());
         const API = window.API;
         if (!API.isLoggedIn()) { $('tdVide').innerHTML = MH.guestNotice(); return; }
-        if (window.INKO_AUTONOME && !window.INKO_HUB) {
-            MH.poserEtatVide($('tdVide'), { signe: ['熱', 45], titre: 'Les tendances passent par ton hub', texte: 'Relie ce téléphone à Inko sur ton ordinateur pour les voir.' });
-            return;
-        }
         reserver();
         $('tdAnime').innerHTML = attente(6);
         $('tdPage').hidden = false;
