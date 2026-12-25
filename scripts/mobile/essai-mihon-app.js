@@ -208,9 +208,9 @@ async function essai() {
     c.fermer();
 }
 
-essai().catch(async (e) => {
-    capturer('mihon-echec');
+essai().then(() => process.exit(0)).catch(async (e) => {
     console.error('::error::' + e.message);
-    console.error(JSON.stringify(await c.evaluer(etat).catch((x) => x.message), null, 1));
+    try { capturer('mihon-echec'); } catch (x) { console.error('capture impossible : ' + x.message); }
+    console.error(JSON.stringify(c && await c.evaluer(etat).catch((x) => x.message), null, 1));
     console.error(essayer('logcat', '-d', '-s', 'Inko:V', 'Capacitor/Console:V', 'chromium:V', 'AndroidRuntime:E', 'libc:F').split('\n').slice(-60).join('\n')); process.exit(1);
 });

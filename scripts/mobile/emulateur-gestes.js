@@ -10,7 +10,9 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const { connecter } = require('./mesure-webview');
+const { connecter, refuserLArretMuet } = require('./mesure-webview');
+
+refuserLArretMuet();
 
 const PAQUET = 'app.inko.mobile', PORT = 9335;
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', maxBuffer: 64e6 });

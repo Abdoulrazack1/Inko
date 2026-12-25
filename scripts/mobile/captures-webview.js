@@ -25,7 +25,7 @@
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
-const { connecter, codeDEchec } = require('./mesure-webview');
+const { connecter, codeDEchec, refuserLArretMuet } = require('./mesure-webview');
 
 // `attendu` ne dépend d'aucun site tiers : un catalogue vide parce que le
 // réseau de la CI a flanché n'est pas un défaut de l'application.
@@ -184,6 +184,7 @@ async function traverser({ port, dossier, adb }) {
 }
 
 if (require.main === module) {
+    refuserLArretMuet();
     const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
     traverser({ port: arg('port', '9333'), dossier: arg('dossier', '/tmp'), adb: !process.argv.includes('--sans-adb') }).then((d) => {
         for (const l of d) console.log('::error::' + l);
