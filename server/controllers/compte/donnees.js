@@ -4,6 +4,7 @@
 const { pool } = require('../../config/db');
 const couverture = require('../../lib/couverture');
 const { enTransaction, idOeuvreValide } = require('./commun');
+const { transactionPerdue } = require('../../lib/transaction');
 const retourBibliotheque = require('../../lib/retour-bibliotheque');
 
 // ──────────────────────────────────────────────────────────────
@@ -148,6 +149,7 @@ async function importData(req, res, next) {
                     await cx.query(sql, [slice]);
                     cb(slice.length);
                 } catch (e) {
+                    if (transactionPerdue(e)) throw e;   // pas la faute du fichier : enTransaction recommence
                     const err = new Error(`Import annulé, rien n’a été modifié : la partie « ${partie} » du fichier est refusée (${raison(e)}, lignes ${i + 1} à ${i + slice.length}).`);
                     err.status = 400; err.code = 'IMPORT_REFUSE';
                     throw err;
@@ -157,6 +159,7 @@ async function importData(req, res, next) {
 
         await enTransaction(async (connexion) => {
         cx = connexion;
+        for (const k of Object.keys(counts)) counts[k] = 0;   // un essai perdu ne compte pas
         const favRows = (d.favorites || [])
             .filter(f => idOeuvreValide(f.manga_id || f.mangaId))
             .map(f => [uid, f.manga_id || f.mangaId, f.source || null, f.title || null,

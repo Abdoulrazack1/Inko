@@ -7,10 +7,12 @@ const { passerPremierLancement } = require('../helpers/e2e');
 test.use({ serviceWorkers: 'block' });
 test.describe.configure({ mode: 'serial' });
 
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4nGP4z8DwHx9mGBoK/uPHAL6SP8FB8yNgAAAAAElFTkSuQmCC', 'base64');
 let srv, url, depots, paquets;
-const paquet = (pkgName, name, lang, contentWarning = 'SAFE') => ({ pkgName, name, lang, contentWarning, versionName: '1.4.2', iconUrl: '', isInstalled: false, hasUpdate: false, isObsolete: false, storeIndexUrl: 'https://depot.exemple/index.pb' });
+const paquet = (pkgName, name, lang, contentWarning = 'SAFE') => ({ pkgName, name, lang, contentWarning, versionName: '1.4.2', iconUrl: `/api/v1/extension/icon/${pkgName}`, isInstalled: false, hasUpdate: false, isObsolete: false, storeIndexUrl: 'https://depot.exemple/index.pb' });
 test.beforeAll(async () => {
     srv = http.createServer((q, r) => {
+        if (/\/icon\//.test(q.url)) { r.writeHead(200, { 'content-type': 'image/png' }); return r.end(PNG); }
         let corps = ''; q.on('data', (d) => { corps += d; });
         q.on('end', () => {
             const { query, variables: x } = JSON.parse(corps || '{}');
@@ -69,6 +71,8 @@ for (const [ecran, viewport] of Object.entries({ ordinateur: { width: 1280, heig
         const liste = feuille.locator('.mihon-liste li');
         await expect(liste).toHaveCount(60);
         await expect(feuille.locator('.mihon-etat')).toHaveText('83 extensions');
+        // Les icônes viennent du moteur, par le hub.
+        await expect.poll(() => liste.locator('img').first().evaluate((i) => i.naturalWidth)).toBeGreaterThan(0);
         await feuille.getByRole('button', { name: 'Afficher la suite' }).click();
         await expect(liste).toHaveCount(83);
         await capture(page, `mihon-${ecran}-2`);

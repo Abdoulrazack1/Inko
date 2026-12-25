@@ -52,7 +52,11 @@ function ecrire(liste) {
 }
 
 // ── Parler au serveur ───────────────────────────────────────
-function demander(s, chemin, /** @type {any} */ { method = 'GET', params, data, headers, type = 'json', delai = 30_000, max = 40 * 1024 * 1024 } = {}) {
+async function demander(s, chemin, /** @type {any} */ { method = 'GET', params, data, headers, type = 'json', delai = 30_000, max = 40 * 1024 * 1024 } = {}) {
+    if (s.interne) {
+        if (!await require('./moteur-mihon').pretBientot()) throw erreur('Le moteur des extensions Mihon démarre encore. Réessaie dans un instant.', 503);
+        s = interne() || s;     // il a pu changer de port
+    }
     const local = hoteLocal(new URL(s.url).hostname);
     return axios.request({
         method, url: (TYPES[s.type].adresseEntiere ? new URL(s.url).origin : s.url) + chemin, params, data, responseType: type,

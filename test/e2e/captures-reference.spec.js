@@ -51,14 +51,31 @@ for (const [theme, nom, largeur] of EDITIONS) {
         await figer(page, 'light');
         await page.goto('/systeme.html', { waitUntil: 'load' });
         await page.locator('#syThemes').getByRole('button', { name: /** @type {string} */ (nom) }).click();
-        await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('#syFaits li')).toHaveCount(4);
+        // Les couvertures se chargent en approchant : la carte changeait de hauteur entre
+        // deux planches, et les images suivantes gagnaient ou perdaient une ligne.
+        await page.evaluate(() => Promise.all([...document.images].map((img) => {
+            img.loading = 'eager';
+            return img.complete ? null : new Promise((ok) => { img.onload = img.onerror = ok; });
+        })));
+        await page.waitForLoadState('networkidle');
+        await page.evaluate(() => document.fonts.ready);
         await page.mouse.move(0, 0);
         // Ce qui flotte passerait devant les planches les plus hautes.
         await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, .mobile-nav, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
         const suffixe = largeur === 1440 ? '' : '-' + largeur;
         for (const c of COMPOSANTS) {
-            await expect(page.locator(`#${c} .sy-planche`)).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
+            const planche = page.locator(`#${c} .sy-planche`);
+            // Posée sur un pixel entier : une fraction de pixel au-dessus d'elle
+            // suffisait à lui donner une ligne de plus ou de moins.
+            await planche.evaluate((e) => {
+                e.style.position = 'relative'; e.style.top = '0px';
+                // La page se place au 64e de pixel, et tronque : 0,2339 au lieu de
+                // 0,234375 la laissait un cran trop haut, soit une ligne de plus.
+                const y = Math.round((e.getBoundingClientRect().top + scrollY) * 64) / 64;
+                e.style.top = `${Math.ceil(y) - y}px`;
+            });
+            await expect(planche).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
         }
     });
 }

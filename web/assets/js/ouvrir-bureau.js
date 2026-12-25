@@ -45,6 +45,7 @@
             return;
         }
         const liens = liste.filter(o => o[0] === 'lien');
+        if (!liens.length) { window.MH.toast?.(`Inko ne sait pas ouvrir « ${liste[0][1]} ». Un dossier entier s’ajoute depuis la page Importer.`, 6000); return; }
         const cible = cibleLien(liens[liens.length - 1]?.[1]);
         if (cible) location.href = cible;
         else window.MH.toast?.('Ce lien Inko ne mène à aucune page connue.');

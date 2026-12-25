@@ -35,6 +35,7 @@ const depots = [], paquets = [
 const sources = () => paquets.filter((p) => p.isInstalled).flatMap((p) => p.langues.map((l) => ({ id: String(paquets.indexOf(p) * 100 + p.langues.indexOf(l) + 1), displayName: p.name + ' ' + l, lang: l, isNsfw: p.contentWarning !== 'SAFE', supportsLatest: true, contentWarning: p.contentWarning, extension: { pkgName: p.pkgName } })));
 http.createServer((q, r) => {
   if (q.headers.authorization !== attendu) { r.writeHead(401); return r.end(); }
+  if (/\\/icon\\//.test(q.url)) { r.writeHead(200, { 'content-type': 'image/png' }); return r.end('image'); }
   let corps = ''; q.on('data', (d) => { corps += d; }); q.on('end', () => {
     const { query, variables: x } = JSON.parse(corps);
     const vus = () => (depots.length ? paquets : []);
@@ -59,7 +60,7 @@ async function appeler(route, corps, params = {}, query = {}) {
 }
 const vivant = (pid) => { try { process.kill(pid, 0); return true; } catch (e) { return false; } };
 
-let srv, paquet, octets, id;
+let srv, paquet, octets, id, iconeSignee;
 before(async () => {
     const racine = path.join(TMP, 'Suwayomi-Server-faux');
     for (const d of ['jre/bin', 'bin', 'electron']) fs.mkdirSync(path.join(racine, d), { recursive: true });
@@ -106,6 +107,7 @@ test('un dépôt s’ajoute, et ses extensions se proposent', { skip: saute }, a
     const r = await appeler(S.extensionsDepot, { url: 'https://depot.exemple/index.pb' }, { id });
     assert.deepEqual(r.depots, [{ nom: 'Dépôt d’essai', url: 'https://depot.exemple/index.pb', cle: 'ab12' }]);
     assert.deepEqual(r.extensions.map((x) => [x.nom, x.lang, x.contenu, x.installee]), [['Site Deux', 'multi', 'mixte', false], ['Site Trois', 'de', 'adulte', false], ['Site Un', 'fr', 'sur', false]]);
+    iconeSignee = r.extensions[0].icone;
     assert.match(r.extensions[0].icone, new RegExp(`^https://${id}\\.inko\\.invalid/.*inko=`), 'l’icône passe par le hub');
 });
 
@@ -128,7 +130,13 @@ test('arrêté puis relancé : mêmes sources, même identifiant', { skip: saute
     assert.equal(vivant(pid), false);
     assert.equal(M.publier().phase, 'arrete');
     assert.equal(loader.manifest().filter((s) => s.id.startsWith(id)).length, 0);
-    ACTIONS.installer(); await fini();
+    // Une page déjà ouverte demande ses images pendant le démarrage : elles attendent, sans échouer.
+    ACTIONS.installer();
+    assert.notEqual(M.publier().phase, 'pret');
+    const icone = await S.telechargerImage(iconeSignee);
+    assert.equal(M.publier().phase, 'pret');
+    assert.equal(icone.toString(), 'image');
+    await fini();
     assert.equal(M.publier().serveur, id);
     assert.equal(S.interne().sources.length, 2);
 });

@@ -112,14 +112,17 @@ async function restoreAccount(acc, targetUserId) {
     // du compte (lib/compte-donnees.js). Elle est rendue telle quelle ; le
     // chemin ci-dessous ne sert plus qu'aux sauvegardes d'avant.
     if (acc.tables && typeof acc.tables === 'object') {
-        if (REPLACE) {
-            const { tablesDuCompte } = require('../lib/compte-donnees');
-            await pool.query('DELETE FROM list_items WHERE list_id IN (SELECT id FROM lists WHERE user_id = ?)', [uid]);
-            const [cols] = await pool.query("SELECT DISTINCT table_name AS t FROM information_schema.columns WHERE table_schema = DATABASE() AND column_name = 'user_id'");
-            const s = { tables: Object.fromEntries(cols.map(c => [c.t, { colonnes: ['user_id'] }])) };
-            for (const t of tablesDuCompte(s)) await pool.query(`DELETE FROM ${escapeId(t)} WHERE user_id = ?`, [uid]);
-        }
-        return require('../lib/compte-donnees').importer(uid, acc);
+        // Tout ou rien : interrompue après l'effacement, elle laissait un compte vide.
+        return require('../lib/transaction').enTransaction(async (cx) => {
+            if (REPLACE) {
+                const { tablesDuCompte } = require('../lib/compte-donnees');
+                await cx.query('DELETE FROM list_items WHERE list_id IN (SELECT id FROM lists WHERE user_id = ?)', [uid]);
+                const [cols] = await cx.query("SELECT DISTINCT table_name AS t FROM information_schema.columns WHERE table_schema = DATABASE() AND column_name = 'user_id'");
+                const s = { tables: Object.fromEntries(cols.map(c => [c.t, { colonnes: ['user_id'] }])) };
+                for (const t of tablesDuCompte(s)) await cx.query(`DELETE FROM ${escapeId(t)} WHERE user_id = ?`, [uid]);
+            }
+            return require('../lib/compte-donnees').importer(uid, acc, cx);
+        });
     }
 
     if (REPLACE) {

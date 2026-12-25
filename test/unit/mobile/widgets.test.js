@@ -19,11 +19,11 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const lire = (...p) => fs.readFileSync(path.join(ROOT, ...p), 'utf8');
 const java = (f) => lire('android', 'app', 'src', 'main', 'java', 'app', 'inko', 'mobile', f);
 
-function ouvrir({ manquent = [], cachees = [], adultes = [], file = [], hub = '', connecte = true } = {}) {
+function ouvrir({ manquent = [], cachees = [], adultes = [], file = [], hub = '', connecte = true, reseau = { ok: true } } = {}) {
     const dom = new JSDOM('<!doctype html><body></body>', { url: 'https://localhost/accueil.html', runScripts: 'outside-only' });
-    const w = dom.window, appels = [];
+    const w = dom.window, appels = [], langues = [];
     const noter = (nom, r = {}) => async (o) => { appels.push([nom, o?.donnees ? { type: o.type, ...JSON.parse(o.donnees) } : o]); return typeof r === 'function' ? r(o) : r; };
-    w.Capacitor = { Plugins: { InkoWidget: { maj: noter('maj', () => ({ ok: true, manquent: manquent.splice(0) })), majReprise: noter('majReprise', { manquent: [] }), couverture: noter('couverture'), lu: noter('lu'), oublier: noter('oublier'), etat: noter('etat', { reprise: 1 }), poser: noter('poser', { ok: true }) } } };
+    w.Capacitor = { Plugins: { InkoWidget: { maj: noter('maj', () => ({ ok: true, manquent: manquent.splice(0) })), majReprise: noter('majReprise', { manquent: [] }), couverture: noter('couverture', () => ({ ok: reseau.ok })), langue: async (o) => { langues.push(o.code); }, lu: noter('lu'), oublier: noter('oublier'), etat: noter('etat', { reprise: 1 }), poser: noter('poser', { ok: true }) } } };
     w.INKO_NATIF = {};
     w.INKO_HUB = hub;
     w.API = { isLoggedIn: () => connecte };
@@ -35,7 +35,7 @@ function ouvrir({ manquent = [], cachees = [], adultes = [], file = [], hub = ''
         isAdultManga: (m, s) => adultes.includes(s),
     };
     w.eval(lire('web', 'assets', 'js', 'widgets.js'));
-    return { w, appels, N: w.INKO_NATIF.widgets, dire: (nom, detail) => w.document.dispatchEvent(new w.CustomEvent(nom, { detail })) };
+    return { w, appels, langues, N: w.INKO_NATIF.widgets, dire: (nom, detail) => w.document.dispatchEvent(new w.CustomEvent(nom, { detail })) };
 }
 const souffler = () => new Promise((r) => setTimeout(r, 5));
 
@@ -99,6 +99,41 @@ test('les couvertures manquantes sont demandées au hub, une fois', async () => 
     await souffler();
     const demandes = p.appels.filter(([n]) => n === 'couverture').map(([, o]) => o.url);
     assert.deepEqual(demandes, ['http://192.168.1.4:8088/api/img?u=https%3A%2F%2Fimg.test%2Fa.webp']);
+});
+
+test('une couverture qui n’est pas venue est redemandée à la page suivante', async () => {
+    // Page quittée ou réseau coupé pendant le téléchargement : la file passait
+    // pour déjà envoyée, et le widget gardait ses planches pour toujours.
+    const manquent = [], reseau = { ok: false };
+    const p = ouvrir({ manquent, reseau, file: [{ id: 'a', source: 's', title: 'A', cover: 'https://img.test/a.webp' }] });
+    Object.defineProperty(p.w.document, 'hidden', { value: true });
+    const veille = async () => { p.w.document.dispatchEvent(new p.w.Event('visibilitychange')); await souffler(); };
+    const compte = () => p.appels.filter(([n]) => n === 'maj').length;
+    await veille();
+    const cle = p.appels[0][1].entrees[0].c;
+    p.w.localStorage.removeItem('inko_widget_file');
+    manquent.push(cle); await veille();
+    assert.equal(p.w.localStorage.getItem('inko_widget_file'), null);
+    reseau.ok = true; manquent.push(cle); await veille();
+    assert.equal(compte(), 3);
+    await veille();
+    assert.equal(compte(), 3, 'tout est arrivé : plus rien à redire');
+});
+
+test('les widgets parlent la langue d’Inko', async () => {
+    const p = ouvrir();
+    p.w.MH.lang = 'es';
+    p.w.dispatchEvent(new p.w.Event('i18n:change'));
+    await souffler();
+    assert.equal(p.langues.at(-1), 'es');
+    for (const f of ['WidgetReprise', 'WidgetNouveautes', 'WidgetFile', 'WidgetObjectif']) assert.match(java(`${f}.java`), /ctx = Widgets\.enLangue\(brut\)/, f);
+    assert.match(java('Widgets.java'), /clear\(\)\.putString\(LANGUE/, 'un changement de profil ne la perd pas');
+});
+
+test('Inko déjà ouvert, l’appui prévient la page au lieu d’attendre la suivante', () => {
+    assert.match(java('MainActivity.java'), /onNewIntent[\s\S]*deposerEtPrevenir\(intent\)/);
+    const nom = /notifyListeners\("(\w+)"/.exec(java('RaccourcisPlugin.java'))[1];
+    assert.ok(lire('web', 'assets', 'js', 'natif.js').includes(`addListener?.('${nom}', suivreRaccourci)`));
 });
 
 test('l’objectif part en compte par jour, et sur sept jours', async () => {

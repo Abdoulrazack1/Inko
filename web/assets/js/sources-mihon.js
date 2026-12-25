@@ -33,7 +33,7 @@
             const s = (await API.sources.serveurs().catch(() => [])).find((x) => x.interne);
             dire(s && s.sources ? `${s.sources} source${s.sources > 1 ? 's' : ''} dans ton catalogue.` : 'Prêt. Ajoute un dépôt, puis choisis tes extensions.');
             bouton('Parcourir les extensions', () => ouvrir(m.serveur));
-            bouton('Gérer', () => gerer(m), 'btn-ghost');
+            bouton('Gérer', async () => (await feuilles())?.gerer(m, agir), 'btn-ghost');
             // Le moteur vient de finir de s'installer sous les yeux : la suite s'ouvre.
             if (etat.attendait) { etat.attendait = false; window.MHSources?.rendre(); if (etat.demande) { etat.demande = false; ouvrir(m.serveur); } }
             return;
@@ -60,29 +60,11 @@
     }
     const installer = () => { etat.demande = true; return agir('installer'); };
 
-    function gerer(m) {
-        const corps = document.createElement('div');
-        corps.className = 'mihon-gerer';
-        corps.innerHTML = MH.html`
-            <button type="button" class="btn btn-secondary" data-g="sources">Choisir les sources visibles</button>
-            <button type="button" class="btn btn-secondary" data-g="arreter">Arrêter le moteur</button>
-            <button type="button" class="btn btn-secondary" data-g="retirer">Retirer le moteur</button>
-            <p class="serveur-aide">Suwayomi ${m.version}. Le moteur s’arrête tout seul quand tu quittes Inko.</p>`;
-        const f = MH.feuille({ titre: 'Extensions Mihon', hauteur: 'rapide', contenu: corps });
-        const puis = (g, faire) => corps.querySelector(`[data-g="${g}"]`).addEventListener('click', () => { f.fermer(); setTimeout(faire, 240); });
-        puis('sources', () => window.MHServeurs.choisirSources(m.serveur).catch((e) => MH.toastErreur(e)));
-        puis('arreter', () => agir('arreter'));
-        puis('retirer', async () => {
-            const ok = await MH.confirm('Retirer le moteur ?', { message: 'Ses sources quittent le catalogue et la place est rendue. Tes séries restent dans ta bibliothèque, et se rouvriront si tu le réinstalles.', danger: true, okText: 'Retirer' });
-            if (ok) agir('retirer');
-        });
+    // Les feuilles ne se téléchargent qu'au premier clic.
+    async function feuilles() {
+        try { await MH.charger('assets/js/extensions-mihon.js'); return window.MHExtensionsMihon; } catch (e) { MH.toastErreur(e); return null; }
     }
-
-    // La feuille des extensions ne se télécharge qu'au premier clic.
-    async function ouvrir(id) {
-        try { await MH.charger('assets/js/extensions-mihon.js'); } catch (e) { MH.toastErreur(e); return; }
-        await window.MHExtensionsMihon.ouvrir(id, () => { if (!$('mihon').hidden) peindre(); });
-    }
+    const ouvrir = async (id) => (await feuilles())?.ouvrir(id, () => { if (!$('mihon').hidden) peindre(); });
 
     window.MHMihon = { ouvrir };
     document.addEventListener('DOMContentLoaded', async () => {

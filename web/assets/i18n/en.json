@@ -7864,6 +7864,10 @@
     [
       "^(.+) est trop ancien pour gérer ses extensions d’ici : il faut Suwayomi 2\\.3 ou plus récent\\.$",
       "$1 is too old for its extensions to be managed from here: Suwayomi 2.3 or newer is needed."
+    ],
+    [
+      "^Inko ne sait pas ouvrir « (.+) »\\. Un dossier entier s’ajoute depuis la page Importer\\.$",
+      "Inko can’t open “$1”. Add a whole folder from the Import page."
     ]
   ]
 }

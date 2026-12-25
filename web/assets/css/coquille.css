@@ -252,13 +252,5 @@ html[data-theme="contrast"] .source-icon, html[data-encre] .source-icon { backgr
 /* Contraste renforcé et encre électronique : un trait, pas de teinte. */
 html[data-theme="contrast"] .signe-genre[data-signe], html[data-encre] .signe-genre[data-signe] { background: var(--bg); border: 1px solid var(--text); }
 html[data-theme="contrast"] .signe-genre[data-signe]::before, html[data-encre] .signe-genre[data-signe]::before { color: var(--signe-pale); }
-/* Une page encore vide : le signe en grand dans l'angle, de quoi commencer à gauche. */
-.mh-etat-vide--signe { --signe-taille: 320px; display: flex; align-items: flex-start; min-height: 360px; padding: var(--sp-6) 42% var(--sp-6) var(--sp-6); border-radius: var(--r-feuille); text-align: left; }
-.mh-etat-vide--signe .mh-vide-titre { max-width: 20ch; font-size: var(--t-3xl); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
-.mh-etat-vide--signe .mh-vide-texte { margin-top: var(--sp-2); font-size: var(--t-l); line-height: 1.5; }
-.mh-etat-vide--signe .mh-vide-actions { justify-content: flex-start; margin-top: var(--sp-5); }
-.mh-etat-vide--signe .btn { height: 44px; padding-inline: 20px; }
-@media (max-width: 640px) {
-  .mh-etat-vide--signe { --signe-taille: 190px; justify-content: flex-start; min-height: 380px; padding: var(--sp-5) var(--sp-5) 150px; }
-  .mh-etat-vide--signe .mh-vide-texte { font-size: var(--t-m); }
-}
+/* Une page encore vide : le dessin est dans blocs.css, que les lecteurs chargent aussi. */
+#serieHero > .mh-etat-vide--oeuvre, #upBody > .mh-etat-vide--oeuvre { margin: var(--sp-4) var(--page-cote) var(--sp-6); }

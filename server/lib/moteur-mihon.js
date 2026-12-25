@@ -192,7 +192,8 @@ async function demarrer() {
     ecrire(r);
     fs.mkdirSync(donnees(), { recursive: true });
     const journal = fs.openSync(path.join(dossier(), 'moteur.log'), 'w');
-    const lance = fork(path.join(__dirname, 'gardien-moteur.js'), [java(), '-Xmx768m', '-Djava.awt.headless=true', ...proxy(), ...reglagesJava(r.port), '-jar', jar()], {
+    // Réglé pour un PC à peu de mémoire libre : un quart de moins qu'avec les valeurs d'office de Java.
+    const lance = fork(path.join(__dirname, 'gardien-moteur.js'), [java(), '-Xmx512m', '-XX:+UseSerialGC', '-XX:TieredStopAtLevel=1', '-Xss512k', '-Djava.awt.headless=true', ...proxy(), ...reglagesJava(r.port), '-jar', jar()], {
         cwd: programme(), execArgv: [], stdio: ['ignore', journal, journal, 'ipc'],
         env: { ...process.env, JDK_JAVA_OPTIONS: `-Dsuwayomi.tachidesk.config.server.authPassword=${r.secret}` },
     });
@@ -222,6 +223,17 @@ function tombe(lance, code) {
     console.warn(`[moteur-mihon] arrêt inattendu (code ${code})`);
     if (++relances > RELANCES) { passer('erreur', { erreur: 'Le moteur s’arrête sans cesse. Son journal : ' + path.join(dossier(), 'moteur.log') }); return; }
     setTimeout(() => { if (voulu && !tache) lancer(demarrer); }, 2000 * relances).unref();
+}
+
+/**
+ * Au retour d'Inko, une page demande ses séries et ses couvertures avant que le
+ * moteur soit prêt. Elles l'attendent : des échecs en rafale mettaient ses
+ * images en pause deux minutes. Rend false s'il démarre encore après `max`.
+ */
+async function pretBientot(max = 45_000) {
+    const demarre = () => voulu && etat.phase !== 'erreur' && !(etat.phase === 'pret' && enfant);
+    for (const fin = Date.now() + max; demarre(); await attendre(200)) if (Date.now() > fin) return false;
+    return true;
 }
 
 async function couper() {
@@ -282,6 +294,6 @@ async function servirAction(req, res, next) {
 }
 
 module.exports = {
-    VERSION, PAQUETS, adressePaquet, publier, reprendre, arreter, servirLecture, servirAction,
+    VERSION, PAQUETS, adressePaquet, publier, pretBientot, reprendre, arreter, servirLecture, servirAction,
     _internes: { ACTIONS, fini: () => tache, forcer: (p, delai) => { paquetForce = p; if (delai) delaiPret = delai; }, enfant: () => enfant, dossier },
 };
