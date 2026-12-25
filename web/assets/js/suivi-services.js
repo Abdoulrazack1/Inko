@@ -167,7 +167,7 @@
     async function lancer() {
         if (!$('suiviServices')) return;
         await (window.API?.ready || Promise.resolve());
-        if (!window.API?.isLoggedIn?.()) return;
+        if (!window.API?.isLoggedIn?.() || (window.INKO_AUTONOME && !window.INKO_HUB)) return;   // les jetons vivent sur le hub
         $('suiviServicesBloc').hidden = false;
         peindre();
     }

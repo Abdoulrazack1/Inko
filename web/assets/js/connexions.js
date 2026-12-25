@@ -23,10 +23,11 @@
           background: var(--bg3);
         }
         .conn-body { flex: 1; min-width: 0; }
-        .conn-name { font-size: var(--t-m); font-weight: 600; display: flex; align-items: center; gap: var(--sp-2); }
+        .conn-name { flex-wrap: wrap; font-size: var(--t-m); font-weight: 600; display: flex; align-items: center; gap: var(--sp-2); }
         .conn-desc { font-size: var(--t-s); color: var(--text2); margin-top: var(--sp-1); line-height: 1.4; }
         .conn-desc code { background: var(--bg4); padding: 1px var(--sp-1); border-radius: var(--r-trait); font-size: var(--t-xs); }
         .conn-pill {
+          white-space: nowrap;
           font-size: var(--pastille-taille); font-weight: var(--pastille-graisse);
           padding: var(--pastille-rembourrage); border-radius: var(--pastille-rayon); color: var(--text2);
           background: var(--bg4); border: 1px solid var(--border);
