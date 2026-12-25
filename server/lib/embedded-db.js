@@ -13,6 +13,7 @@ const fs   = require('fs');
 const os   = require('os');
 const path = require('path');
 const crypto = require('crypto');
+const net = require('net');
 const { spawn, spawnSync } = require('child_process');
 const mysql = require('mysql2/promise');
 
@@ -200,17 +201,67 @@ async function ensureSchemaOn(conn, motDePasse) {
     log('schéma appliqué ✓');
 }
 
-async function waitForDb(opts, totalMs) {
-    const until = Date.now() + totalMs;
-    let lastErr;
-    while (Date.now() < until) {
-        try { return await tryConnect(opts); }
-        catch (e) { lastErr = e; await new Promise(r => setTimeout(r, 700)); }
-    }
-    throw lastErr || new Error('délai dépassé');
+let mariadbChild = null;
+let lanceeA = 0;
+let enArret = false;
+
+function lancerMariadb() {
+    log(`démarrage de MariaDB embarquée (port ${EMBEDDED_PORT})…`);
+    lanceeA = Date.now();
+    const enfant = spawn(path.join(mariadbDir(), 'bin', 'mariadbd.exe'), [
+        `--datadir=${dataDir()}`,
+        `--port=${EMBEDDED_PORT}`,
+        '--bind-address=127.0.0.1',
+        '--skip-networking=0',
+        '--skip-name-resolve',
+        '--console',
+    ], { windowsHide: true, stdio: 'ignore' });
+    const fini = (raison) => { log(`mariadbd terminé (${raison})`); if (mariadbChild === enfant) mariadbChild = null; };
+    enfant.on('exit', (code) => fini(`code ${code}`));
+    enfant.on('error', (e) => fini(e.message));
+    mariadbChild = enfant;
+}
+function tuerMariadb() { try { mariadbChild && mariadbChild.kill(); } catch (e) { /* déjà partie */ } }
+
+function baseRepond() {
+    return new Promise((ok) => {
+        const s = net.connect({ host: '127.0.0.1', port: EMBEDDED_PORT, timeout: 2000 });
+        const dire = (v) => { s.destroy(); ok(v); };
+        s.once('connect', () => dire(true)); s.once('timeout', () => dire(false)); s.once('error', () => dire(false));
+    });
 }
 
-let mariadbChild = null;
+/**
+ * PLT-17 : la base embarquée pouvait s'arrêter pendant la lecture sans que
+ * personne ne la relance. Toutes les cinq secondes, on vérifie qu'elle répond ;
+ * deux silences d'affilée et aucun processus à nous en cours : on la relance.
+ * Le pool MySQL se reconnecte seul.
+ */
+function surveiller(periode = 5000) {
+    let silences = 0;
+    const minuteur = setInterval(async () => {
+        if (enArret) return;
+        if (await baseRepond()) { silences = 0; return; }
+        if (++silences < 2 || mariadbChild || enArret) return;
+        silences = 0;
+        log('⚠ la base embarquée ne répond plus : relance');
+        lancerMariadb();
+    }, periode);
+    minuteur.unref();
+    return minuteur;
+}
+
+/** Arrête la base embarquée proprement, y compris celle d'un lancement précédent. Cinq secondes au plus. */
+async function arreter() {
+    enArret = true;
+    if (!dossierActif()) return;
+    try {
+        const conn = await tryConnect({ host: '127.0.0.1', port: EMBEDDED_PORT, user: 'root', password: process.env.DB_PASSWORD || '', timeout: 1500 });
+        await conn.query('SHUTDOWN');
+        conn.destroy();
+        for (let i = 0; i < 25 && await baseRepond(); i++) await new Promise((r) => setTimeout(r, 200));
+    } catch (e) { /* déjà arrêtée */ }
+}
 
 async function startEmbedded() {
     const dir = mariadbDir();
@@ -234,22 +285,12 @@ async function startEmbedded() {
         log('base embarquée initialisée ✓');
     }
 
-    log(`démarrage de MariaDB embarquée (port ${EMBEDDED_PORT})…`);
-    mariadbChild = spawn(exe, [
-        `--datadir=${data}`,
-        `--port=${EMBEDDED_PORT}`,
-        '--bind-address=127.0.0.1',
-        '--skip-networking=0',
-        '--skip-name-resolve',
-        '--console',
-    ], { windowsHide: true, stdio: 'ignore' });
-    mariadbChild.on('exit', (code) => log(`mariadbd terminé (code ${code})`));
+    lancerMariadb();
 
     // Le serveur embarqué meurt avec le process Node
-    const stop = () => { try { mariadbChild && mariadbChild.kill(); } catch (e) {} };
-    process.on('exit', stop);
-    process.on('SIGINT', () => { stop(); process.exit(0); });
-    process.on('SIGTERM', () => { stop(); process.exit(0); });
+    process.on('exit', tuerMariadb);
+    process.on('SIGINT', () => { tuerMariadb(); process.exit(0); });
+    process.on('SIGTERM', () => { tuerMariadb(); process.exit(0); });
 
     // Attend que l'embarquée réponde, avec le mot de passe stocké ou
     // l'héritage vide (sécurisé au passage — audit S12).
@@ -257,7 +298,13 @@ async function startEmbedded() {
     let lastErr;
     while (Date.now() < until) {
         try { return await connectEmbedded(1500); }
-        catch (e) { lastErr = e; await new Promise(r => setTimeout(r, 700)); }
+        catch (e) {
+            lastErr = e;
+            await new Promise(r => setTimeout(r, 700));
+            // La base d'un lancement précédent finit de s'arrêter et tient encore ses
+            // fichiers : la nouvelle s'est refermée aussitôt. On la relance.
+            if (!mariadbChild && Date.now() - lanceeA > 2000) lancerMariadb();
+        }
     }
     throw lastErr || new Error('délai dépassé');
 }
@@ -312,6 +359,7 @@ async function ensureDatabase() {
     } else {
         writeModeMarker('embedded');
     }
+    surveiller();
     return { mode: 'embedded' };
 }
 
@@ -320,4 +368,4 @@ function dossierActif() {
     return String(process.env.DB_PORT) === String(EMBEDDED_PORT) ? dataDir() : null;
 }
 
-module.exports = { ensureDatabase, secureEmbedded, dossierActif, __test: { secureEmbedded, ensureSchemaOn } };
+module.exports = { ensureDatabase, secureEmbedded, dossierActif, arreter, __test: { secureEmbedded, ensureSchemaOn, surveiller, lancerMariadb, tuerMariadb } };
