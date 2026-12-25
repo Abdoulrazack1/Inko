@@ -76,8 +76,19 @@ function telecharges(id) {
     return window.__t || null;
 }
 
+/** Ce que la page montrait quand l'essai s'est arrêté. */
+function etat() {
+    return {
+        page: location.pathname, navigateur: navigator.userAgent.replace(/.*(Chrome\/\d+).*/, '$1'), erreurs: window.__e || [],
+        texte: (document.querySelector('main') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 300),
+        images: Array.from(document.images).filter((i) => /_inko_mihon_/.test(i.src + i.currentSrc)).slice(0, 6).map((i) => [i.currentSrc.slice(-24), i.complete, i.naturalWidth, Math.round(i.getBoundingClientRect().height)]),
+        attente: performance.getEntriesByType('resource').filter((r) => /_inko_mihon_/.test(r.name)).slice(-6).map((r) => [r.name.slice(-24), Math.round(r.startTime), Math.round(r.duration)]),
+    };
+}
+
+let c = null;
 async function essai() {
-    let c = await ouvrir('/sources.html', pret);
+    c = await ouvrir('/sources.html', pret);
     await c.evaluer(preparer);
     c.fermer();
     c = await ouvrir('/sources.html', pret);
@@ -132,4 +143,9 @@ async function essai() {
     c.fermer();
 }
 
-essai().catch((e) => { capturer('mihon-echec'); console.error('::error::' + e.message); console.error(essayer('logcat', '-d', '-s', 'Inko:W', 'Capacitor/Console:E', 'chromium:E').split('\n').slice(-60).join('\n')); process.exit(1); });
+essai().catch(async (e) => {
+    capturer('mihon-echec');
+    console.error('::error::' + e.message);
+    console.error(JSON.stringify(await c.evaluer(etat).catch((x) => x.message), null, 1));
+    console.error(essayer('logcat', '-d', '-s', 'Inko:V', 'Capacitor/Console:V', 'chromium:V', 'AndroidRuntime:E', 'libc:F').split('\n').slice(-60).join('\n')); process.exit(1);
+});
