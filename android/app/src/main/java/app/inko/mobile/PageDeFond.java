@@ -82,6 +82,7 @@ final class PageDeFond {
             String html = new String(lire(contexte.getAssets().open("public/" + page), REPONSE_MAX), "UTF-8");
             if (essai != null) WebView.setWebContentsDebuggingEnabled(true);   // compilation d'essai seulement
             vue = new WebView(contexte);
+            Log.i("Inko", "Page de fond : ouverte");
             WebSettings r = vue.getSettings();
             r.setJavaScriptEnabled(true);
             r.setDomStorageEnabled(true);
@@ -107,6 +108,7 @@ final class PageDeFond {
 
     private void fermer() {
         if (vue == null) return;
+        Log.i("Inko", "Page de fond : fermée");
         vue.stopLoading();
         vue.removeJavascriptInterface("InkoPont");
         vue.destroy();
@@ -128,6 +130,9 @@ final class PageDeFond {
     private final class Fichiers extends WebViewClient {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest demande) {
+            // La page elle-même, donnée en main par `ouvrir` : les WebView récentes la
+            // demandent aussi ici. Lui répondre 404 affichait « Page non disponible ».
+            if (demande.isForMainFrame() && "data".equals(demande.getUrl().getScheme())) return null;
             String chemin = demande.getUrl().getPath();
             if ("localhost".equals(demande.getUrl().getHost()) && chemin != null && !chemin.contains("..")) {
                 try {
@@ -148,6 +153,9 @@ final class PageDeFond {
             fini.countDown();
             return true;
         }
+
+        @Override
+        public void onPageFinished(WebView v, String url) { Log.i("Inko", "Page de fond : chargée, " + url); }
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest demande) { return true; }
