@@ -41,11 +41,12 @@ const sha256 = (t) => crypto.createHash('sha256').update(t).digest('hex');
 const dossier = () => require('../dossiers').dossierDonnees('romans', 'INKO_ROMANS_DIR');
 const fichierDe = (id) => path.join(dossier(), id, 'extension.js');
 const reglage = () => path.join(require('../dossiers').dossierDonnees('reglages', 'INKO_REGLAGES_DIR'), 'romans.json');
+const ID = /^lnr-[a-z0-9_-]{1,59}$/;
 /** @returns {{ catalogue: boolean, installees: Record<string, any> }} */
 function lire() {
     try {
         const d = JSON.parse(fs.readFileSync(reglage(), 'utf8'));
-        const bonnes = Object.entries(d.installees || {}).filter(([id, x]) => /^lnr-[a-z0-9_-]{1,59}$/.test(id) && x && x.sha256);
+        const bonnes = Object.entries(d.installees || {}).filter(([id, x]) => ID.test(id) && x && x.sha256);
         return { catalogue: d.catalogue === true, installees: Object.fromEntries(bonnes) };
     } catch (e) { return { catalogue: false, installees: {} }; }
 }
@@ -143,14 +144,14 @@ async function installer(id) {
         fs.renameSync(path.join(essai, 'extension.js'), cible);
     } catch (e) { throw erreur(`« ${x.nom} » ne se charge pas : ${e.message}`, 502); } finally { fs.rmSync(essai, { recursive: true, force: true }); }
     const d = lire();
-    d.installees[id] = { nom: x.nom, site: x.site, langue: x.langue, version: x.version, hotes, sha256: sha256(code), le: new Date().toISOString() };
-    ecrire(d);
+    const neuve = { nom: x.nom, site: x.site, langue: x.langue, version: x.version, hotes, sha256: sha256(code), le: new Date().toISOString() };
+    ecrire({ ...d, installees: Object.fromEntries([...Object.entries(d.installees).filter(([k]) => k !== id), [id, neuve]]) });
 }
 function retirer(id) {
     const d = lire();
-    if (!d.installees[id]) throw erreur('Cette extension n’est pas installée.', 404);
-    delete d.installees[id];
-    ecrire(d);
+    const restent = Object.entries(d.installees).filter(([k]) => k !== id);
+    if (restent.length === Object.keys(d.installees).length) throw erreur('Cette extension n’est pas installée.', 404);
+    ecrire({ ...d, installees: Object.fromEntries(restent) });
     fs.rmSync(path.dirname(fichierDe(id)), { recursive: true, force: true });
 }
 

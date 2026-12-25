@@ -7,6 +7,7 @@
 // ============================================================
 'use strict';
 const fs = require('fs');
+const cheerio = require('cheerio');
 const { demander } = require('./bibliotheques');
 
 const FRAIS = 10 * 60_000, PAGES_MAX = 60, ID_MAX = 191;   // VARCHAR(191) côté base
@@ -156,7 +157,8 @@ function adapter(plugin, infos) {
         },
         async getText(id) {
             const content = String(await plugin.parseChapter(versChemin(id)) || '');
-            if (!/<(img|svg)\b/i.test(content) && !content.replace(/<[^>]*>|&nbsp;|\s/g, '')) throw erreur('Ce chapitre est vide sur le site.', 502);
+            const $ = cheerio.load(content);
+            if (!$('img, svg').length && !$.root().text().trim()) throw erreur('Ce chapitre est vide sur le site.', 502);
             return { title: null, content };
         },
     };

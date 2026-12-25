@@ -31,7 +31,7 @@
     // Du domaine public ou libres, sans compte. Chacune devient un serveur OPDS
     // comme les autres : elle se renomme et se retire dans « Mes serveurs ».
     const BIBLIOTHEQUES = [
-        { nom: 'Ebooks libres et gratuits', url: 'https://www.ebooksgratuits.com/opds/', detail: 'Environ 3 300 livres en français, relus par des bénévoles.' },
+        { nom: 'Ebooks libres et gratuits', url: 'https://www.ebooksgratuits.com/opds/', detail: 'Environ 3 000 livres en français, relus par des bénévoles.' },
         { nom: 'Gallica (EPUB)', url: 'https://gallica.bnf.fr/opds', detail: 'Les livres numériques de la Bibliothèque nationale de France.' },
     ];
     const adresse = (u) => String(u).replace(/\/+$/, '').toLowerCase();

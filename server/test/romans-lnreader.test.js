@@ -129,7 +129,7 @@ test('le dépôt en panne : les installées se retirent quand même', async () =
     assert.deepEqual(corps.extensions.map((x) => x.id), ['lnr-essai']);
     assert.equal((await appeler(R.agir, { body: { id: 'lnr-essai', action: 'retirer' } })).statut, 200);
     assert.equal(fs.existsSync(path.join(process.env.INKO_ROMANS_DIR, 'lnr-essai')), false);
-    assert.equal((await appeler(R.agir, { body: { id: '../../x', action: 'retirer' } })).statut, 404);
+    for (const id of ['../../x', 'constructor', '__proto__']) assert.equal((await appeler(R.agir, { body: { id, action: 'retirer' } })).statut, 404, id);
     muet = false;
 });
 
