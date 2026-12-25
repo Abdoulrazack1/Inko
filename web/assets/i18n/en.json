@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Le site reçoit trop de demandes pour le moment.": "The site is receiving too many requests right now.",
     "Plans": "Layers",
     "Qui passe devant qui, du menu au verrou. Un message reste toujours devant la feuille ou la fenêtre qui l’a provoqué.": "What sits in front of what, from the menu to the lock screen. A message always stays in front of the sheet or window that caused it.",
     "Un livre à la fois sur ta liseuse et dans « Mes fichiers » : chacun reprend là où l’autre s’est arrêté.": "A book that is both on your e-reader and in “My files”: each one picks up where the other stopped.",
@@ -5855,6 +5856,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Nouvel essai dans (\\d+) s$", "Trying again in $1 s"],
       ["^Synchronisé avec (.+)$", "Synced with $1"],
       ["^Connecté à (.+)\\. Ouvre un livre de « Mes fichiers » pour reprendre ta page\\.$", "Connected to $1. Open a book from “My files” to pick up your page."],
       ["^Le PC qui la partage ne répond pas\\. Voici ta copie du (.+)\\.$", "The PC sharing it isn’t responding. Here is your copy from $1."],

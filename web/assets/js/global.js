@@ -1662,9 +1662,9 @@
     window.MH.poserEtatVide = function (cible, options) {
         const el = typeof cible === 'string' ? document.getElementById(cible) : cible;
         if (!el) return null;
-        el.innerHTML = '';
         const v = window.MH.etatVide(options);
-        el.appendChild(v);
+        el.innerHTML = ''; el.appendChild(v);
+        if (options.reessai) window.MH.charger('assets/js/reessai-seul.js').then(() => window.MH.reessaiSeul(v, options.reessai)).catch(() => {});   // MOB-37
         return v;
     };
 
@@ -1946,10 +1946,10 @@
                 actions: [{ libelle: 'Se connecter', href: 'connexion.html?retour=' + encodeURIComponent(location.pathname.replace(/^.*\//, '') + location.search) }],
             };
         }
-        // SOURCE_LIMITEE — attendre suffit, ne pas proposer de réessayer tout de suite
-        if (st === 429) {
+        // SOURCE_LIMITEE — attendre suffit : l'écran réessaie de lui-même (MOB-37)
+        if (st === 429 || e.data?.code === 'SOURCE_LIMITEE') {
             return {
-                icone: 'horloge', code: 'SOURCE_LIMITEE',
+                icone: 'horloge', code: 'SOURCE_LIMITEE', reessai: ctx.onRetry && (e.data?.code || 'SOURCE_LIMITEE') === 'SOURCE_LIMITEE' ? { rejouer: ctx.onRetry, apres: e.retryAfter } : null,
                 titre: `${nomSource} limite les requêtes`,
                 texte: duServeur || 'Réessaie dans un instant — la source refuse temporairement les appels.',
                 actions: [...reessayer, ...ailleurs],
@@ -1959,7 +1959,7 @@
         if (st === 502 || st === 503 || st === 504) {
             const enPause = e.data?.code === 'SOURCE_EN_PAUSE';
             return {
-                icone: 'globe', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE',
+                icone: 'globe', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE', reessai: enPause && ctx.onRetry && e.retryAfter ? { rejouer: ctx.onRetry, apres: e.retryAfter } : null,
                 titre: enPause ? `${nomSource} est au repos` : `${nomSource} ne répond pas`,
                 texte: duServeur || 'Le site consulté est injoignable pour l’instant. Ce n’est pas ta connexion.',
                 actions: [...reessayer, ...ailleurs],

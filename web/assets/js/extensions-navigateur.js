@@ -74,7 +74,7 @@
             const pause = refus.enPause(hote);
             if (pause) {
                 const e = new Error(`${hote} refuse les demandes (${pause.statut}) : nouvel essai dans une minute`);
-                e.response = { status: pause.statut, data: '' };
+                e.response = { status: pause.statut, data: '', headers: { 'retry-after': Math.ceil((PAUSE_MS - (Date.now() - pause.le)) / 1000) } };
                 throw e;
             }
             try {
