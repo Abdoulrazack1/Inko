@@ -128,6 +128,7 @@ conservé dans le fichier.
 | Fichier | Bibliothèque | Licence |
 |---|---|---|
 | `qrcode.min.js` | qrcode-generator 2.0.4 — Kazuhiko Arase | MIT |
+| `anime4k/x2-debruite.js` | Anime4K v3.2, poids du réseau « Upscale Denoise CNN x2 (VL) » — bloc97, tirés de anime4k-webgpu 1.0.0 | MIT |
 | `three.min.js` | three.js r147 — Three.js Authors | MIT |
 | `jszip.min.js` | JSZip 3.10.1 — Stuart Knightley | MIT ou GPLv3 (au choix ; utilisée sous MIT) |
 | `pdf.min.js`, `pdf.worker.min.js` | PDF.js — Mozilla Foundation | Apache 2.0 |

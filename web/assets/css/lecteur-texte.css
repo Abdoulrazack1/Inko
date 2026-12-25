@@ -22,3 +22,18 @@
 .lt-sortie .lt-traduit { padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg3); font-size: var(--t-l); white-space: pre-line; }
 .lt-sortie .btn, .lt-etat .btn { margin-top: var(--sp-3); }
 @media (max-width: 600px) { .lt-barre { flex-wrap: wrap; justify-content: flex-end; width: calc(100% - 32px); } .lt-barre p { flex: 1 1 100%; } }
+
+/* LEC-14 : la même case, avant et après, avec un curseur. */
+.net-feuille { display: grid; gap: var(--sp-4); }
+.net-scene { position: relative; min-height: 180px; overflow: hidden; border-radius: var(--r-carte); background: var(--bg3); }
+.net-scene canvas { display: block; width: 100%; height: auto; visibility: hidden; }
+.net-scene.prete canvas { visibility: visible; }
+.net-scene .net-apres { position: absolute; top: 0; left: 0; clip-path: inset(0 0 0 var(--coupe, 50%)); }
+.net-trait { position: absolute; top: 0; bottom: 0; left: var(--coupe, 50%); width: 2px; margin-left: -1px; background: var(--accent); visibility: hidden; }
+.net-scene.prete .net-trait { visibility: visible; }
+.net-scene p { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; margin: 0; padding: var(--sp-4); color: var(--text2); text-align: center; }
+.net-curseur { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
+.net-curseur[hidden] { display: none; }
+.net-curseur input { flex: 1; min-width: 0; }
+.net-choix input { width: 20px; height: 20px; flex: none; }
+.net-choix { display: flex; align-items: center; gap: var(--sp-2); min-height: 44px; cursor: pointer; }
