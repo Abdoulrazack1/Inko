@@ -72,6 +72,11 @@ function pont() {
         if (u.hostname === 'openlibrary.org') return { status: 200, headers: {}, data: u.pathname.startsWith('/works/') ? { description: 'Des animaux qui parlent.' } : { docs: [{ key: '/works/OL1W', title: 'Fables', author_name: ['Jean de La Fontaine'], first_publish_year: 1668, cover_i: 7 }] } };
         if (u.hostname === 'livres.test') return { status: 200, headers: { 'Content-Disposition': u.pathname === '/fable' ? 'attachment; filename="Les fables.pdf"' : '' }, data: '' };
         if (u.hostname === 'ntfy.sh') { localStorage.setItem('ntfyRecu', data); return { status: u.pathname === '/refuse' ? 403 : 200, headers: {}, data: '{}' }; }
+        if (u.hostname === 'ko.test') {
+            if (headers['x-auth-user'] !== 'nora') return { status: 401, headers: {}, data: { code: 2001 } };
+            if (method === 'PUT') { localStorage.setItem('koRecu', JSON.stringify(data)); return { status: 200, headers: {}, data: { document: data.document } }; }
+            return { status: 200, headers: {}, data: u.pathname === '/users/auth' ? { authorized: 'OK' } : { progress: '/body/DocFragment[2]/body/p[1]', percentage: 0.33, device: 'Kobo de Nora', device_id: 'K', timestamp: Math.floor(Date.now() / 1000) + 5 } };
+        }
         if (u.hostname === 'pc-de-nora.test') {
             if (localStorage.getItem('noraEteinte')) throw new Error('timeout');
             return { status: 200, headers: {}, data: { id: 12, name: 'À lire cet été', description: 'Trois contes courts.', owner: 'Nora', aMoi: false, suivie: null, abonnes: 0, items: [{ id: '11', source: 'wikisource', title: 'Candide', cover: null }, { id: '12', source: 'wikisource', title: 'Zadig', cover: null }] } };
@@ -581,5 +586,40 @@ test('sans PC, une liste partagée s’ouvre par son lien, se suit et se copie',
     // Jamais suivie, et son PC est éteint : on le dit, sans parler du sien.
     await page.goto(`${base}/liste.html?id=${encodeURIComponent('http://pc-de-nora.test:8088/liste.html?id=13')}`);
     await expect(page.locator('#plWrap')).toContainText('Le PC qui partage cette liste ne répond pas.');
+    await ctx.close();
+});
+
+test('sans PC, un livre importé reprend à la page lue sur une liseuse KOReader, et la lui rend', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    await page.goto(`${base}/parametres.html#cardKoreader`);
+    const carte = page.locator('#cardKoreader');
+    await carte.getByRole('button', { name: 'Se connecter' }).click();
+    const feuille = page.getByRole('dialog', { name: 'Compte KOReader' });
+    await feuille.getByLabel('Nom').fill('jules');
+    await feuille.getByLabel('Mot de passe').fill('sésame');
+    await feuille.getByLabel('Serveur').fill('https://ko.test');
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/ko-feuille.png' });
+    await feuille.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(feuille.getByRole('alert')).toHaveText('Nom ou mot de passe refusé.');
+    await feuille.getByLabel('Nom').fill('nora');
+    await feuille.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(carte).toContainText('Synchronisé avec ko.test');
+    if (process.env.PHOTO) { await carte.scrollIntoViewIfNeeded(); await page.screenshot({ path: '/tmp/ko-carte.png' }); }
+
+    const zip = new JSZip(), ch = ['a', 'b', 'c'];
+    zip.file('mimetype', 'application/epub+zip');
+    zip.file('META-INF/container.xml', '<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="c.opf"/></rootfiles></container>');
+    zip.file('c.opf', `<package xmlns="http://www.idpf.org/2007/opf"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Trois lettres</dc:title></metadata><manifest>${ch.map((x) => `<item id="${x}" href="${x}.xhtml" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine>${ch.map((x) => `<itemref idref="${x}"/>`).join('')}</spine></package>`);
+    for (const x of ch) zip.file(`${x}.xhtml`, `<html xmlns="http://www.w3.org/1999/xhtml"><body><p>Lettre ${x}.</p></body></html>`);
+    await page.goto(`${base}/import.html`);
+    await page.locator('#imFile').setInputFiles([{ name: 'lettres.epub', mimeType: 'application/epub+zip', buffer: await zip.generateAsync({ type: 'nodebuffer' }) }]);
+    await expect(page.locator('.im-q-item.ok')).toHaveCount(1, { timeout: 30000 });
+    const id = await page.evaluate(async () => (await window.API.local.list()).items[0].id);
+    await page.goto(`${base}/localreader.html?id=${id}&type=epub`);
+    await expect(page.locator('#lrText')).toContainText('Lettre b.');
+    await expect(page.getByText('Reprise à ta position sur Kobo de Nora.')).toBeVisible();
+    await page.locator('#lrSuite').click();
+    await expect(page.locator('#lrText')).toContainText('Lettre c.');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('koRecu') || '{}').progress), { timeout: 10000 }).toBe('/body/DocFragment[3]/body');
     await ctx.close();
 });

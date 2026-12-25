@@ -58,6 +58,7 @@
          le nom change à chaque chapitre (`*.mangadex.network`). -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">mangadex.org</domain>
+        <domain includeSubdomains="true">koreader.rocks</domain>
         <domain includeSubdomains="true">mangadex.network</domain>
         <domain includeSubdomains="true">anilist.co</domain>
         <domain includeSubdomains="true">mangaupdates.com</domain>

@@ -16,6 +16,8 @@
         appareils.querySelector('h2').textContent = 'Ce téléphone';
         appareils.querySelector('.sub').textContent = 'Gestes, vibrations et alertes, sur cet appareil seulement.';
     }
+    // Les fichiers sont sur le téléphone, avec ou sans PC : la page se garde d'ici.
+    if (carte('cardKoreader')) MH.charger('assets/js/koreader-regles.js').then(() => MH.charger('assets/js/koreader-seul.js')).then(() => MH.charger('assets/js/koreader-reglage.js')).catch(() => { /* la carte reste masquée */ });
     if (window.INKO_HUB) return;
 
     // Un foyer et des sessions : il faut un hub.
