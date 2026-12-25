@@ -20,6 +20,17 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Texte de la page": "Text on the page",
+    "Cette page n’est pas encore chargée.": "This page isn’t loaded yet.",
+    "Aucun texte sur cette page.": "No text on this page.",
+    "Le texte de cette page n’a pas pu être lu.": "The text on this page couldn’t be read.",
+    "Pour les pages suivantes": "For the next pages",
+    "Ne rien lire tout seul": "Don’t read anything automatically",
+    "Annoncer le texte à mon lecteur d’écran": "Announce the text to my screen reader",
+    "Dire le texte à voix haute": "Say the text out loud",
+    "Aucun texte trouvé sur cette page. Vérifie la langue.": "No text found on this page. Check the language.",
+    "Les pages que tu fais lire seront envoyées à ce serveur, choisi par l’administrateur :": "The pages you have read will be sent to this server, chosen by the administrator:",
+    "Aucun moteur de lecture n’est relié au hub.": "No reading engine is connected to the hub.",
     "Version portable : remplace le dossier d’Inko, sauf « Donnees ».": "Portable version: replace the Inko folder, except “Donnees”.",
     "Télécharger la nouvelle version portable ?": "Download the new portable version?",
     "Ferme Inko, puis remplace tout son dossier par le nouveau, sauf « Donnees » : ta bibliothèque y est.": "Close Inko, then replace its whole folder with the new one, except “Donnees”: your library is in it.",
@@ -5981,6 +5992,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Lecture de la case (\\d+) sur (\\d+)…$", "Reading panel $1 of $2…"],
       ["^Ce qui change : (.+) Ferme Inko, puis remplace tout son dossier par le nouveau, sauf « Donnees » : ta bibliothèque y est\\.$", "What changes: $1 Close Inko, then replace its whole folder with the new one, except “Donnees”: your library is in it."],
       ["^Vitesse : (.+)$", "Speed: $1"],
       ["^(\\d+) langues? : (.+)$", "$1 languages: $2"],

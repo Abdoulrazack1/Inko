@@ -58,7 +58,7 @@
         get quitterZoomCase() { return quitterZoomCase; },
         get readMode() { return readMode; },
         set readMode(v) { readMode = v; },
-        get reagir() { return reagir; },
+        get reagir() { return reagir; }, get lirePage() { return lirePage; }, get boutonLire() { return boutonLire; },   // A11-07
         get refreshBookmarkBtn() { return refreshBookmarkBtn; },
         get renderModebar() { return renderModebar; },
         get renderThumbnails() { return renderThumbnails; },
@@ -101,7 +101,7 @@
     const { planHtml, presenterZones, zonesHtml } = window.MHLecteur.zones(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
-    const { afficherEchec, imageDePage, installer: installerMenuPlanche, reagir } = window.MHLecteur.planche(L);
+    const { afficherEchec, imageDePage, installer: installerMenuPlanche, reagir, lirePage, boutonLire, pageTournee } = window.MHLecteur.planche(L);
     const bandes = window.MHLecteur.bandes(L);
     const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
     const { renderToolbar, showError, showLoader, couvrirAttente } = window.MHLecteur.barres(L);
@@ -1022,7 +1022,7 @@
 
     function updateUIPage(p) {
         currentPage = p;   // MAJ immédiate → l'affichage (numéro, barre) est toujours juste
-        MH.gesteDeLecture(); duo?.page();
+        MH.gesteDeLecture(); duo?.page(); pageTournee();
         // Audit AMEL-14 : fenêtre ajustée à la vitesse réellement mesurée.
         const fenetre = fenetrePrechargement();
         for (let i = 1; i <= fenetre; i++) preloadPage(p + i);

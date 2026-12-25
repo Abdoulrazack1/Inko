@@ -120,7 +120,7 @@ const traduire = garde(async (req) => {
 const lireTexte = garde(async (req) => {
     const m = exiger('texte'), octets = Buffer.from(req.body.image, 'base64');
     if (!/^(\x89PNG|\xff\xd8\xff)/.test(octets.subarray(0, 4).toString('latin1'))) throw erreur('Image illisible.', 415);
-    return { texte: await TYPES.texte.lire(client(m), { octets, langue: req.body.langue, vertical: req.body.vertical === true }) };
+    return { texte: await TYPES.texte.lire(client(m), { octets, langue: req.body.langue, vertical: req.body.vertical === true, epars: req.body.epars === true }) };
 });
 /** Une phrase dite : le son lui-même, relu du disque quand il a déjà été fait. */
 async function parler(req, res, next) {

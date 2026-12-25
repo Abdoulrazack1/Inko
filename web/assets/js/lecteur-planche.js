@@ -155,16 +155,38 @@ window.MHLecteur.planche = function (L) {
     }
 
     // ── Lire une bulle (LEC-15) ─────────────────────────────
-    let moteurTexte = null, demande = false;
+    let moteurTexte = null, demande = null;
     /** Le menu ne propose de lire que si le hub a un moteur pour ça. */
-    async function demanderMoteur() {
-        if (demande || !window.API.moteurs) return;
-        demande = true;
-        try { moteurTexte = (await window.API.moteurs.ouverts()).texte || null; } catch (e) { demande = false; }
+    function demanderMoteur() {
+        if (!window.API.moteurs) return Promise.resolve();
+        return (demande = demande || (async () => {
+            await (window.API.ready || Promise.resolve());
+            if (!window.API.isLoggedIn()) { demande = null; return; }
+            try { moteurTexte = (await window.API.moteurs.ouverts()).texte || null; } catch (e) { demande = null; }
+            boutonLire(document.getElementById('btnLirePage'));
+        })());
     }
     async function lireBulle(img) {
         await MH.charger('assets/js/lecteur-texte.js');
         await window.MHLecteur.texte(L).lire(img, moteurTexte, octets);
+    }
+
+    // ── Le texte de la page, case par case (A11-07) ─────────
+    let ecoute = null;
+    const ecouter = () => (ecoute = ecoute || MH.charger('assets/js/lecteur-texte.js').then(() => MH.charger('assets/js/lecteur-ecoute.js'))
+        .then(() => window.MHLecteur.ecoute(L, moteurTexte, octets)));
+    async function lirePage() {
+        try {
+            await demanderMoteur();
+            if (!moteurTexte) { MH.toast('Aucun moteur de lecture n’est relié au hub.'); return; }
+            await (await ecouter()).ouvrir();
+        } catch (e) { MH.toastErreur(e); }
+    }
+    const boutonLire = (b) => { if (b) { b.hidden = !moteurTexte; b.onclick = lirePage; } };
+    /** À chaque page affichée : rien, sauf si on a demandé qu'elle soit lue. */
+    async function pageTournee() {
+        if (!ecoute && !window.Storage?.getPref?.('ecoute_pages')) return;
+        try { await demanderMoteur(); if (moteurTexte) (await ecouter()).pageAffichee(); } catch (e) { MH.err?.('lecteur-planche.js', e); }
     }
 
     const fermer = () => document.getElementById('menuPlanche')?.remove();
@@ -174,6 +196,7 @@ window.MHLecteur.planche = function (L) {
         // Une application Android n'a ni téléchargement par lien ni partage web.
         const actions = [
             !!moteurTexte && ['Lire une bulle', lireBulle],
+            !!moteurTexte && ['Texte de la page', lirePage],
             !natif && ['Enregistrer l’image', enregistrer],
             !!navigator.canShare && ['Partager l’image', partager],
             !!window.ClipboardItem && !!navigator.clipboard?.write && ['Copier l’image', copier],
@@ -253,5 +276,5 @@ window.MHLecteur.planche = function (L) {
         window.addEventListener('scroll', fermer, { passive: true });
     }
 
-    return { afficherEchec, imageDePage, installer, diagnostic, reagir };
+    return { afficherEchec, imageDePage, installer, diagnostic, reagir, lirePage, boutonLire, pageTournee };
 };

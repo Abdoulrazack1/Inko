@@ -9,7 +9,7 @@ const MODELES = {
     ja: ['jpn_vert', 'jpn'], ko: ['kor'], zh: ['chi_sim'],
 };
 const SANS_ESPACES = new Set(['ja', 'zh']);
-const BLOC = 6, BLOC_VERTICAL = 5;
+const BLOC = 6, BLOC_VERTICAL = 5, EPARS = 11;
 
 /** @returns {Promise<string|null>} le texte brut, ou null quand Tesseract s'est arrêté (langue absente) */
 async function lireAvec(c, octets, modele, mode) {
@@ -50,16 +50,32 @@ function recoller(texte, code) {
     }).filter(Boolean).join('\n').slice(0, 8000);
 }
 
-async function lire(c, { octets, langue, vertical }) {
+/**
+ * A11-07 : une case entière. Tesseract cherche le texte partout, et prend aussi
+ * des traits pour des lettres : une ligne sans vrai mot est jetée. Les lignes
+ * d'une même phrase se recollent, une fin de phrase passe à la ligne.
+ */
+function recollerEpars(texte, code) {
+    const cjc = SANS_ESPACES.has(code) || code === 'ko';
+    const vraie = (l) => {
+        const nu = l.replace(/\s/g, ''), lettres = (nu.match(/\p{L}/gu) || []).length;
+        return cjc ? lettres >= 2 && lettres / nu.length >= .5 : /\p{L}{2,}/u.test(l) && lettres / nu.length >= .6;
+    };
+    const lignes = texte.replace(/\r|\f/g, '').split('\n').map((l) => l.trim()).filter((l) => l && vraie(l));
+    if (SANS_ESPACES.has(code)) return lignes.map((l) => l.replace(/\s+/g, '')).join('\n').slice(0, 8000);
+    return lignes.join('\n').replace(/([^.!?…»"”])\n/g, '$1 ').replace(/(\p{L})- (?=\p{Ll})/gu, '$1').slice(0, 8000);
+}
+
+async function lire(c, { octets, langue, vertical, epars }) {
     const l = (c.infos.langues || []).find((x) => x.code === langue);
     if (!l) throw c.erreur('Le moteur ne connaît pas cette langue.', 422);
     const debout = l.modeles.find((m) => m.endsWith('_vert')), droit = l.modeles.find((m) => !m.endsWith('_vert'));
     const modele = (vertical && debout) || droit || debout;
-    const brut = await lireAvec(c, octets, modele, modele === debout ? BLOC_VERTICAL : BLOC);
+    const brut = await lireAvec(c, octets, modele, epars ? EPARS : modele === debout ? BLOC_VERTICAL : BLOC);
     if (brut === null) throw c.erreur('Le moteur n’a pas pu lire cette image.', 502);
-    return recoller(brut, langue);
+    return (epars ? recollerEpars : recoller)(brut, langue);
 }
 
 const resumer = (infos) => ({ langues: (infos.langues || []).map((l) => l.code) });
 
-module.exports = { exemple: 'http://192.168.1.20:8884', essayer, lire, resumer, recoller };
+module.exports = { exemple: 'http://192.168.1.20:8884', essayer, lire, resumer, recoller, recollerEpars };
