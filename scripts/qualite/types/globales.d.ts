@@ -98,6 +98,7 @@ interface Window {
     Music?: any;
     InkoTour?: any;
     InkoConditions?: any;
+    InkoMigrationSeul?: any;
     imgFail?: any;
     // Le lecteur, commandé par la manette, la télécommande et les touches de volume.
     goToPage?: any;

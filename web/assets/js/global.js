@@ -1132,7 +1132,7 @@
         .mh-modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
         .mh-modal>.mh-modal-actions:last-child{position:sticky;bottom:0;margin:8px calc(-1*var(--mh-bord)) 0;padding:12px var(--mh-bord) 20px;background:inherit}
         .mh-modal-btn{border:none;cursor:pointer;border-radius:var(--r-controle);min-height:40px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:background var(--transition),transform var(--transition)}
-        .mh-modal-btn:active{transform:scale(.97)}
+        .mh-modal-btn:active{transform:scale(.97)} .mh-modal-btn:disabled{opacity:.45;cursor:default;pointer-events:none}
         .mh-modal-btn.ghost{background:var(--voile);color:var(--text)}
         .mh-modal-btn.ghost:hover{background:var(--voile2)}
         .mh-modal-btn.primary{background:var(--accent);color:var(--sur-couleur);box-shadow:var(--bouton-arete)}

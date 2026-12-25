@@ -327,3 +327,26 @@ test('une saga se range sans PC (BIB-15)', () => {
     M.repondre('PUT', '/me/sagas', { nom: 'T', ancien: 'S', series: ['b'] });
     assert.deepEqual(lire(), { a: null, b: 'T1', c: null });
 });
+
+test('une catégorie se renomme, se vide et se pose sur plusieurs séries', () => {
+    const M = charger();
+    for (const id of ['a', 'b', 'c']) M.repondre('POST', '/me/favorites', { mangaId: id, title: id, source: 'mangadex' });
+    const cats = () => M.repondre('GET', '/me/favorites').map((f) => f.category).sort();
+    assert.equal(M.repondre('POST', '/me/favorites/category-bulk', { mangaIds: ['a', 'b'], category: '  À  lire ' }).count, 2);
+    assert.equal(M.repondre('POST', '/me/categories/rename', { from: 'À lire', to: 'Été' }).count, 2);
+    assert.deepEqual(cats(), [null, 'Été', 'Été']);
+    assert.equal(M.repondre('POST', '/me/categories/delete', { name: 'Été' }).count, 2);
+    assert.deepEqual(cats(), [null, null, null]);
+});
+
+test('étiquettes et archives : mêmes règles que le PC', () => {
+    const M = charger();
+    M.repondre('POST', '/me/favorites', { mangaId: 'a', title: 'a', source: 'mangadex' });
+    const une = () => M.repondre('GET', '/me/favorites')[0];
+    M.repondre('POST', '/me/favorites/etiquettes', { mangaIds: ['a'], ajouter: ['#À relire', 'Prêté !', 'prêté'], retirer: [] });
+    assert.deepEqual([...une().etiquettes], require('../../../server/lib/etiquettes').normaliser(['#À relire', 'Prêté !', 'prêté']));
+    M.repondre('POST', '/me/favorites/etiquettes', { mangaIds: ['a'], ajouter: [], retirer: ['prêté'] });
+    assert.deepEqual([...une().etiquettes], ['à-relire']);
+    assert.ok(M.repondre('PUT', '/me/favorites/a/archive', { archive: true }).archivedAt); assert.ok(une().archivedAt);
+    M.repondre('PUT', '/me/favorites/a/archive', { archive: false }); assert.equal(une().archivedAt, null);
+});
