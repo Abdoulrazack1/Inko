@@ -56,8 +56,9 @@ async function dansLaPage() {
     if (!p) { console.error('aucun processus'); return; }
     adb('forward', 'tcp:9444', 'localabstract:webview_devtools_remote_' + p);
     try {
+        console.error('cibles : ' + JSON.stringify((await (await fetch('http://127.0.0.1:9444/json')).json()).map((x) => [x.type, x.url, x.title])));
         const c = await Promise.race([connecter(9444), dormir(8000).then(() => { throw new Error('pas de réponse'); })]);
-        console.error('page de fond : ' + await Promise.race([c.evaluer(() => JSON.stringify({ adresse: location.href, vu: document.visibilityState, veille: !!window.InkoVeilleSeule, attente: localStorage.getItem('inko_veille_attente') })), dormir(8000).then(() => 'la page ne répond pas')]));
+        console.error('page de fond : ' + await Promise.race([c.evaluer(() => JSON.stringify({ adresse: location.href, origine: location.origin, sure: window.isSecureContext, etat: document.readyState, vu: document.visibilityState, pont: !!window.InkoPont, veille: !!window.InkoVeilleSeule, corps: document.documentElement.outerHTML.slice(0, 300) })), dormir(8000).then(() => 'la page ne répond pas')]));
     } catch (x) { console.error('page de fond injoignable : ' + x.message); }
 }
 
@@ -119,7 +120,8 @@ if (require.main === module) {
         capturer('veille-echec');
         await dansLaPage();
         console.error(essayer('shell', 'dumpsys', 'jobscheduler', PAQUET).split('\n').filter((l) => /inko|Required|Unsatisfied|Ready|Run time/i.test(l)).slice(0, 60).join('\n'));
-        console.error(essayer('logcat', '-d', '-t', '6000').split('\n').filter((l) => /inko|WM-|AndroidRuntime|chromium|cr_|sandboxed|libc|DEBUG|lowmemorykiller/i.test(l)).slice(-120).join('\n'));
+        console.error(essayer('shell', 'dumpsys', 'activity', 'processes').split('\n').filter((l) => /\*APP\*|oom adj|oom: max/.test(l)).join('\n').split('*APP*').filter((l) => /inko|sandboxed/.test(l)).join(''));
+        console.error(essayer('logcat', '-d', '-t', '20000').split('\n').filter((l) => /inko|WM-|AndroidRuntime|chromium|cr_|sandboxed|DEBUG|lowmemorykiller/i.test(l) && !/executeRunCommand/.test(l)).slice(-160).join('\n'));
         process.exit(1);
     });
 }
