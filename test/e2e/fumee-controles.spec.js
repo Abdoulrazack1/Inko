@@ -125,6 +125,9 @@ for (const nom of PAGES) {
                 // défilement) n'attend pas de toucher : rien ne le recouvre.
                 if (getComputedStyle(el).pointerEvents === 'none') return '';
                 const r = el.getBoundingClientRect();
+                // Masqué depuis l'inventaire (la flèche d'un rayon qui s'est vidé, source
+                // coupée) : sans boîte, on lirait ce qui se trouve au coin de la fenêtre.
+                if (!r.width || !r.height) return '';
                 const x = r.left + r.width / 2, y = r.top + r.height / 2;
                 if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return '';
                 const h = document.elementFromPoint(x, y);
