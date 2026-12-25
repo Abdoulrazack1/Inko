@@ -12,6 +12,7 @@
 'use strict';
 
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 const { PAQUET, adb, essayer, dormir, jusqua, ouvrir, capturerDans } = require('./emulateur-gestes');
@@ -76,6 +77,20 @@ function telecharges(id) {
     return window.__t || null;
 }
 
+/** Huit images lentes, puis un fichier de l'app : le délai de ce fichier. */
+function sousImagesLentes(source, base) {
+    window.__v = null;
+    const cles = Array.from({ length: 8 }, (_, i) => btoa(`${base}/${i}.png`).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
+    const images = cles.map((k) => Object.assign(new Image(), { src: `/_inko_mihon_/couverture/${source}/${k}` }));
+    setTimeout(() => {
+        const debut = performance.now();
+        fetch('/assets/js/aide.js?essai=' + Date.now()).then((r) => r.text()).then(() => { window.__v = { fichier: Math.round(performance.now() - debut) }; });
+    }, 500);
+    window.__lentes = images;
+    return true;
+}
+function lentesArrivees() { return window.__v && window.__lentes.every((i) => i.complete && i.naturalWidth === 1) ? window.__v : null; }
+
 /** Ce que la page montrait quand l'essai s'est arrêté. */
 function etat() {
     return {
@@ -134,6 +149,15 @@ async function essai() {
     await dormir(2000);
     capturer('mihon-lecture');
     console.log('✔ chapitre rouvert après l’arrêt de l’app, page affichée');
+
+    // Un site d'images lent ne doit pas retenir les fichiers de l'app.
+    const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+    const lent = http.createServer((q, r) => setTimeout(() => { r.writeHead(200, { 'Content-Type': 'image/png' }); r.end(PIXEL); }, 6000));
+    await new Promise((f) => { lent.listen(0, '0.0.0.0', () => f()); });
+    await c.evaluer(sousImagesLentes, m.source.replace(/^tel-/, ''), `http://10.0.2.2:${/** @type {any} */ (lent.address()).port}`);
+    const v = await jusqua(() => c.evaluer(lentesArrivees), 'les images lentes', 90000);
+    lent.close();
+    console.log(`fichier de l'app pendant huit images lentes : ${v.fichier} ms`);
 
     essayer('shell', 'pm', 'grant', PAQUET, 'android.permission.POST_NOTIFICATIONS');
     await c.evaluer(telecharger, m);
