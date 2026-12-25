@@ -303,7 +303,10 @@ html[data-theme="contrast"] .st-panel, html[data-encre] .st-panel { border: 1px 
 /* Au téléphone, l'affiche tient dans le premier écran. */
 @media (max-width: 640px) {
   .st-une { min-height: 398px; gap: var(--sp-5); padding: var(--sp-5) var(--sp-4) var(--sp-4); --decor-texte: 100%; }
-  .st-cards { gap: var(--sp-4) var(--sp-2); }
+  .st-cards { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-2); }
+  .st-card:first-child { flex: 1 0 100%; }
+  .st-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2) var(--sp-4); }
+  .st-head p { flex: 1 1 160px; }
   .st-card .v { font-size: var(--t-2xl); }
   .st-card .l { font-size: var(--t-xs); line-height: 1.3; margin-top: var(--sp-1); max-width: 12ch; }
   .st-card:first-child .l { max-width: none; margin-top: var(--sp-2); font-size: var(--t-m); }

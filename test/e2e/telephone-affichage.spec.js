@@ -48,6 +48,28 @@ test('en grand texte, les six mots de la barre du bas restent entiers', async ({
     expect(await page.locator('.mnav-label').first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(11);
 });
 
+// MOB-34 : 320 px et un texte à 150 %. Le titre se coupait, et prenait la place du bouton « Retour ».
+test('en grand texte, le titre de l’écran reste entier et « Retour » garde sa taille', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await figer(page, 'dark');
+    await page.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+        const s = document.createElement('style');
+        s.textContent = '.appbar .appbar-titre{font-size:calc(var(--t-l) * 1.5 * var(--titre-part, 1))}.results-count,.sort-select{font-size:calc(var(--t-s) * 1.5)}';
+        document.head.append(s);
+    }));
+    for (const p of ['parametres', 'historique', 'downloads', 'catalogue']) {
+        await page.goto(`/${p}.html`);
+        const titre = page.locator('.appbar-titre');
+        await expect(titre).toBeVisible();
+        await expect.poll(() => titre.evaluate((t) => t.scrollWidth <= t.clientWidth && t.scrollHeight <= t.clientHeight + 2 && t.getBoundingClientRect().top >= 0), p).toBe(true);
+        if (p !== 'catalogue') expect((await page.locator('.appbar-retour').boundingBox()).width).toBe(40);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth), p).toBeLessThanOrEqual(320);
+    }
+    // Le nombre de séries passe au-dessus des boutons au lieu de finir en « 8 sé… ».
+    await expect(page.locator('#resultsCount')).toContainText('série');
+    expect(await page.locator('#resultsCount').evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);
+});
+
 test('la fiche d’une série tient dans l’écran pendant qu’elle charge', async ({ page }) => {
     await figer(page, 'dark');
     await page.route(/\/api\/.*mangas\/ref-1/, () => { /* sans réponse : l'attente reste à l'écran */ });

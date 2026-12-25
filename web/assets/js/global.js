@@ -2420,8 +2420,7 @@
      *
      * Tout ce qui s'ancre au-dessus d'elle la suit : elle grandit en grand texte
      * et en langue plus longue. Mesurée sans l'encoche, que chaque règle ajoute par
-     * env() — et republiée à chaque changement. Barre masquée (grand écran) :
-     * la variable est retirée, les feuilles reprennent leur valeur.
+     * env() — et republiée à chaque changement. Retirée quand la barre est masquée.
      */
     // Grand texte d'Android : il grossit après les feuilles de style. Six mots coupés se lisent moins bien que six mots un peu plus petits.
     function ajusterOnglets(nav) {
@@ -2429,10 +2428,11 @@
         nav.style.removeProperty('--onglets-part'); nav.classList.remove('serree'); let part = mesurer(); if (part < 1) { nav.classList.add('serree'); part = mesurer(); }   // d'abord, « Plus » cède de la place à « Bibliothèque »
         if (part > 0 && part < 1) nav.style.setProperty('--onglets-part', Math.max(.7, part).toFixed(3));
     }
+    /** MOB-34 : le titre rapetisse un peu pour tenir ; au-delà, coquille.css le met sur deux lignes. */ function ajusterTitre(t) { if (!t) return; t.style.removeProperty('--titre-part'); t.classList.add('une-ligne'); const p = t.clientWidth / t.scrollWidth; if (p < 1) t.style.setProperty('--titre-part', Math.max(.8, p - .01).toFixed(3)); t.classList.toggle('une-ligne', p > .8); }
     function reserverHauteurBarre(nav) {
         const racine = document.documentElement;
         const mesurer = () => {
-            ajusterOnglets(nav); const s = getComputedStyle(nav), h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
+            ajusterOnglets(nav); ajusterTitre(document.querySelector('.appbar-titre')); const s = getComputedStyle(nav), h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
             if (h > 0 && s.display !== 'none') racine.style.setProperty('--mh-barre-onglets', Math.ceil(h) + 'px');
             else racine.style.removeProperty('--mh-barre-onglets');
         };

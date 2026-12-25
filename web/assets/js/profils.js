@@ -151,34 +151,9 @@
         return MH.parental.regler({ id, nom: p.username, apres: () => charger() });
     };
 
-    /** Sans PC : un nom suffit, et « Profil enfant » ouvre ses limites dans la foulée. */
     async function creer() {
         await MH.charger('assets/js/profils-seul.js');
-        const form = document.createElement('form');
-        form.className = 'pc';
-        form.noValidate = true;
-        form.innerHTML = MH.html`
-            <label class="pc-groupe pc-code"><span>Son nom</span>
-                <input name="nom" class="set-input" type="text" maxlength="50" autocomplete="off" autocapitalize="words"></label>
-            <label class="pc-choix"><input type="checkbox" name="enfant">
-                <span><strong>Profil enfant</strong><small>Sources, âge et heures de lecture limités. Un code est demandé pour en sortir.</small></span></label>
-            <p class="pc-erreur" role="alert" hidden></p>`;
-        let envoi = false;
-        const envoyer = async (f) => {
-            if (envoi) return;
-            envoi = true;
-            const d = new FormData(form), p = form.querySelector('.pc-erreur');
-            try {
-                const cree = await window.InkoProfilsSeul.creer(d.get('nom'));
-                f.fermer();
-                await charger();
-                if (d.get('enfant')) limiter(cree.id);
-            } catch (e) { p.textContent = e.message; p.hidden = false; } finally { envoi = false; }
-        };
-        const f = MH.feuille({ titre: 'Ajouter un profil', hauteur: 'edition', contenu: form,
-            actions: [{ libelle: 'Annuler', onClick: (x) => x.fermer() }, { libelle: 'Ajouter', principal: true, onClick: envoyer }] });
-        form.addEventListener('submit', (e) => { e.preventDefault(); envoyer(f); });
-        form.querySelector('input').focus();
+        window.InkoProfilsSeul.ouvrirCreation(async (id, enfant) => { await charger(); if (enfant) limiter(id); });
     }
 
     async function ajouter() {

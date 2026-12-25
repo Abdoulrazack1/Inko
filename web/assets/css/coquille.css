@@ -154,7 +154,14 @@
 
 /* Téléphone : un libellé trop long passe à la ligne au lieu d'élargir la page. */
 @media (max-width: 480px) {
-  .btn { max-width: 100%; height: auto; min-height: 34px; padding-block: var(--sp-1); white-space: normal; }
+  .btn { max-width: 100%; height: auto; min-height: 34px; padding-block: var(--sp-1); white-space: normal; text-align: center; }
+}
+/* MOB-34 : en grand texte, le titre de l'écran passe sur deux lignes au lieu de
+   se couper, et il ne prend plus sa place au bouton « Retour ». */
+@media (max-width: 768px) {
+  .appbar-retour { flex: none; }
+  .appbar-titre { display: -webkit-box; min-width: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: calc(var(--t-l) * var(--titre-part, 1)); line-height: 1.1; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+  .appbar-titre.une-ligne { white-space: nowrap; }
 }
 
 /* UXD-33 : au téléphone, les actions secondaires d'une page sont dans « ⋯ »

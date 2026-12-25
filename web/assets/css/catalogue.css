@@ -371,7 +371,7 @@
 
 /* 320 px : sans cela, la rangée « compte, vue, tri » élargissait la page. */
 .catalogue-main { min-width: 0; }
-@media (max-width: 360px) { .results-header { flex-wrap: wrap; } }
+@media (max-width: 480px) { .results-header { flex-wrap: wrap; } .results-count { flex-basis: auto; } }
 
 /* Sur PC, le titre, le champ et « Lecture aléatoire » partagent une rangée ;
    les sources viennent dessous. */
