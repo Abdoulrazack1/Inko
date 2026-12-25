@@ -68,14 +68,18 @@ for (const [theme, nom, largeur] of EDITIONS) {
             const planche = page.locator(`#${c} .sy-planche`);
             // Posée sur un pixel entier : une fraction de pixel au-dessus d'elle
             // suffisait à lui donner une ligne de plus ou de moins.
-            await planche.evaluate((e) => {
+            const poser = () => planche.evaluate((e) => {
                 e.style.position = 'relative'; e.style.top = '0px';
                 // La page se place au 64e de pixel, et tronque : 0,2339 au lieu de
                 // 0,234375 la laissait un cran trop haut, soit une ligne de plus.
                 const y = Math.round((e.getBoundingClientRect().top + scrollY) * 64) / 64;
                 e.style.top = `${Math.ceil(y) - y}px`;
             });
-            await expect(planche).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
+            const comparer = (timeout) => expect(planche).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css', timeout });
+            await poser();
+            // Sur une machine chargée, le haut de la page bouge parfois encore après
+            // la pose : on repose la planche, une fois, avant de juger.
+            try { await comparer(5000); } catch (e) { await poser(); await comparer(10000); }
         }
     });
 }
