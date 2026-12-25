@@ -185,6 +185,7 @@ final class PageDeFond {
             if (essai != null) u = new URL(essai + u.getFile());
             if (!"https".equals(u.getProtocol()) && !"http".equals(u.getProtocol())) throw new IOException("Adresse refusée");
             c = (HttpURLConnection) u.openConnection();
+            c.setInstanceFollowRedirects(d.optBoolean("suivre", true));
             c.setConnectTimeout(20000);
             c.setReadTimeout(d.optInt("delai", 20000));
             c.setRequestMethod(d.optString("methode", "GET"));

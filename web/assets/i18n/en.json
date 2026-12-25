@@ -20,6 +20,11 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Le titre et le texte de chaque notification. L’adresse et la clé du canal restent chiffrées sur le hub, ou dans la mémoire privée de l’application si tu n’as pas de PC, et ne voyagent pas dans l’export.": "The title and text of each notification. The channel's address and key stay encrypted on the hub, or in the app's private storage if you have no PC, and do not travel in the export.",
+    "Inko est relié": "Inko is connected",
+    "Tes notifications arriveront ici.": "Your notifications will arrive here.",
+    "Telegram ne trouve pas la conversation : écris un message à ton robot, puis réessaie.": "Telegram can't find the conversation: send your bot a message, then try again.",
+    "Discord, Telegram, ntfy, Gotify ou un webhook peuvent recevoir aussi les nouveaux chapitres que ce téléphone trouve.": "Discord, Telegram, ntfy, Gotify or a webhook can also receive the new chapters this phone finds.",
     "En Wi-Fi, ce téléphone cherche lui-même dans tes sources, plusieurs fois par jour, même quand Inko est fermé.": "On Wi-Fi, this phone checks your sources itself, several times a day, even when Inko is closed.",
     "Ce téléphone cherche lui-même dans tes sources, plusieurs fois par jour, même quand Inko est fermé.": "This phone checks your sources itself, several times a day, even when Inko is closed.",
     "Cette source demande un PC.": "This source needs a PC.",
@@ -5821,6 +5826,11 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^et (\\d+) de plus$", "and $1 more"],
+      ["^(\\d+) nouveautés sur Inko$", "$1 new things on Inko"],
+      ["^(.+) demande d’attendre un peu avant le prochain message\\.$", "$1 asks to wait a little before the next message."],
+      ["^(.+) refuse la clé\\.$", "$1 rejects the key."],
+      ["^(.+) redirige ailleurs : donne l’adresse finale\\.$", "$1 redirects elsewhere: enter the final address."],
       ["^(.+) reprend : chap\\. (.+) — tu l’avais mise de côté$", "$1 is back: ch. $2 — you had set it aside"],
       ["^(.+) reprend : chap\\. (.+)$", "$1 is back: ch. $2"],
       ["^(\\d+) nouveaux chapitres$", "$1 new chapters"],

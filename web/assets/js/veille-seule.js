@@ -75,7 +75,8 @@
         return u;
     }
 
-    // ── L'annonce, dans la cloche ──────────────────────────────
+    // ── L'annonce, dans la cloche et les canaux reliés (MOB-30) ─
+    function deposer(n) { if (moi().deposerNotification(n)) window.InkoCanauxSeul?.ajouter(n); }
     function annonceur() {
         const autres = [], groupe = 'reste|' + Date.now();
         let faites = 0;
@@ -86,12 +87,12 @@
             if (s.notifications.some((n) => n.link === link)) return;
             if (faites < R.DISTINCTES) {
                 faites++;
-                moi().deposerNotification({ type: 'new_chapter', ...R.contenu(u), link, image: u.cover, mangaId: u.mangaId, cle: 'chap|' + link });
+                deposer({ type: 'new_chapter', ...R.contenu(u), link, image: u.cover, mangaId: u.mangaId, cle: 'chap|' + link });
                 return;
             }
             autres.push(u.title);
             s.notifications = s.notifications.filter((n) => n.groupe !== groupe);
-            moi().deposerNotification({ type: 'new_chapter_resume', ...R.resumer(autres), groupe, cle: groupe + '|' + autres.length });
+            deposer({ type: 'new_chapter_resume', ...R.resumer(autres), groupe, cle: groupe + '|' + autres.length });
         };
     }
 
@@ -150,8 +151,8 @@
             if (!j.annule) prochaine(e);
             moi()._ecrire();
             window.MH?.refreshNotifBadge?.();
-            return j;
-        });
+            return window.InkoCanauxSeul?.vider();
+        }).then(() => j);
         return j;
     }
     /** Quand revenir : l'intervalle choisi, ou jamais. */
@@ -190,6 +191,7 @@
 
     /** De lui-même, à l'ouverture d'une page : ce qui est dû, sans rien afficher. */
     function passer() {
+        window.InkoCanauxSeul?.vider();   // ce qu'une page quittée n'a pas eu le temps d'envoyer
         const s = moi()._etat(), h = s.notifPrefs.everyHours;
         if (!h || navigator.onLine === false || window.MH?.modeStrict?.() || /** @type {any} */ (navigator).connection?.saveData) return null;
         if (!aVoir(s, { seul: true, age: h * HEURE }).length) { prochaine(s); return null; }

@@ -451,7 +451,7 @@ function injecterHub(dir) {
 
     // MOB-29 : la page invisible qu'Android ouvre application fermée. Les
     // sources, les règles, et rien de ce qui s'affiche.
-    const fond = ['compat', 'storage', 'veille-retour', 'cheerio-navigateur', 'extensions-navigateur', 'sources-embarquees', 'nouveautes-regles', 'veille-seule', 'veille-fond'];
+    const fond = ['compat', 'storage', 'veille-retour', 'cheerio-navigateur', 'extensions-navigateur', 'sources-embarquees', 'nouveautes-regles', 'canaux-regles', 'canaux-seul', 'veille-seule', 'veille-fond'];
     fs.mkdirSync(path.join(dir, 'fond'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'fond', 'veille.html'), `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><title>Inko</title>
 <script>window.INKO_FOND_SEUL = true; window.onerror = function (m) { InkoPont.fini(JSON.stringify({ erreur: String(m), annonces: [] })); };</script>
