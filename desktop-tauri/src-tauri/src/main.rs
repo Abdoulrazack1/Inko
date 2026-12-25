@@ -229,6 +229,41 @@ fn lire_fichier(etat: tauri::State<Ouvertures>, chemin: String) -> Result<tauri:
     std::fs::read(&p).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
 }
 
+/// Ce que l'interface donne à annoncer : un titre, un texte, et le lien inko://
+/// de la page à ouvrir au clic. Un lien d'une autre sorte est ignoré : le clic
+/// montre alors simplement Inko.
+fn lien_annonce(lien: Option<String>) -> Vec<(String, String)> {
+    ouvertures_de(lien).into_iter().filter(|(genre, _)| genre == "lien").collect()
+}
+
+// MBW-09 : cliquer une notification Windows ouvre la série. Le clic passe par
+// la même file qu'un lien inko:// : la page vérifie où il mène.
+#[tauri::command]
+fn annoncer(app: tauri::AppHandle, titre: String, texte: String, lien: Option<String>) -> Result<(), String> {
+    let liste = lien_annonce(lien);
+    #[cfg(windows)]
+    {
+        use tauri_winrt_notification::Toast;
+        // Lancée depuis target/, l'app n'a pas de raccourci à son nom : Windows
+        // refuserait d'afficher sous son identifiant.
+        let id = if tauri::is_dev() { Toast::POWERSHELL_APP_ID.to_string() } else { app.config().identifier.clone() };
+        let au_clic = app.clone();
+        Toast::new(&id).title(&titre).text1(&texte)
+            .on_activated(move |_| {
+                fenetres::montrer(&au_clic, fenetres::PRINCIPALE);
+                recevoir_ouvertures(&au_clic, liste.clone());
+                Ok(())
+            })
+            .show().map_err(|e| e.to_string())
+    }
+    #[cfg(not(windows))]
+    {
+        use tauri_plugin_notification::NotificationExt;
+        let _ = liste;
+        app.notification().builder().title(titre).body(texte).show().map_err(|e| e.to_string())
+    }
+}
+
 /// Le serveur Node que l'app a lancé, et l'ordre de ne plus le relancer.
 #[derive(Default)]
 struct Serveur {
@@ -399,7 +434,7 @@ fn main() {
         // decider tout seul qu'un logiciel se lance a l'ouverture de session
         // n'est pas une amelioration, c'est une intrusion.
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
-        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site, ouvertures_en_attente, lire_fichier,
+        .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site, ouvertures_en_attente, lire_fichier, annoncer,
             fenetres::ouvrir_lecteur, fenetres::lecteur_a_part, fenetres::definir_lecteur_a_part])
         .setup(|app| {
             // PLT-06 / PLT-07 : lancé par un double-clic sur un fichier ou par un lien.
@@ -502,13 +537,22 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
-    use super::{attente_relance, ouvertures_de, RELANCES_MAX};
+    use super::{attente_relance, lien_annonce, ouvertures_de, RELANCES_MAX};
 
     #[test]
     fn relances_de_plus_en_plus_espacees() {
         let s = |n| attente_relance(n).map(|d| d.as_secs());
         assert_eq!([s(1), s(2), s(3), s(6), s(8)], [Some(1), Some(2), Some(4), Some(30), Some(30)]);
         assert_eq!(s(RELANCES_MAX + 1), None);
+    }
+
+    #[test]
+    fn une_notification_n_ouvre_qu_un_lien_inko() {
+        let l = |s: &str| lien_annonce(Some(s.to_string()));
+        assert_eq!(l("inko://serie?id=1"), vec![("lien".to_string(), "inko://serie?id=1".to_string())]);
+        assert!(l("https://exemple.fr/").is_empty());
+        assert!(l("/etc/hostname").is_empty());
+        assert!(lien_annonce(None).is_empty());
     }
 
     #[test]

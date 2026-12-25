@@ -17,6 +17,12 @@
      *
      * `choisirAnnonces` est pure : elle décide, le reste ne fait qu'appeler.
      */
+    /** « /serie.html?id=12 » → « inko://serie?id=12 », que l'app sait rouvrir (ouvrir-bureau.js). */
+    function lienInko(adresse) {
+        const m = /^\/?([a-z-]+)\.html(\?[^#]*)?/.exec(String(adresse || ''));
+        // Les Paramètres ne s'ouvrent pas par un lien : la cloche y mène.
+        return m && m[1] !== 'parametres' ? `inko://${m[1]}${m[2] || ''}` : 'inko://notifications';
+    }
     function choisirAnnonces(items, dejaVu) {
         const neuves = (items || []).filter(n => n && !n.read && Number(n.id) > dejaVu)
             .sort((a, b) => Number(a.id) - Number(b.id));
@@ -24,8 +30,8 @@
         if (!neuves.length) return { vu, annonces: [] };
         // Au-delà de trois, une seule annonce qui résume : pas une rafale.
         const annonces = neuves.length > 3
-            ? [{ title: 'Inko', body: `${neuves.length} nouveautés dans ta bibliothèque` }]
-            : neuves.map(n => ({ title: n.title || 'Inko', body: n.body || '' }));
+            ? [{ title: 'Inko', body: `${neuves.length} nouveautés dans ta bibliothèque`, lien: 'inko://notifications' }]
+            : neuves.map(n => ({ title: n.title || 'Inko', body: n.body || '', lien: lienInko(n.link) }));
         return { vu, annonces };
     }
     window.MH._choisirAnnonces = choisirAnnonces;   // exposé pour les tests
@@ -34,9 +40,8 @@
         const T = window.__TAURI__;
         if (!T || window.MH._notifBureau) return;
         window.MH._notifBureau = true;
-        const envoyer = (o) => (T.notification?.sendNotification
-            ? T.notification.sendNotification(o)
-            : T.core?.invoke?.('plugin:notification|notify', { options: o }));
+        // MBW-09 : « annoncer » (main.rs) rend le clic, que le greffon perd sous Windows.
+        const envoyer = ({ title, body, lien }) => T.core?.invoke?.('annoncer', { titre: title, texte: body, lien });
         let vu = -1;   // -1 : pas encore de point de départ
         const lire = async () => {
             if (!window.API?.isLoggedIn?.()) return null;

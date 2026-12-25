@@ -12,7 +12,7 @@ const { loadGlobal } = require('../../helpers/dom');
 function bureau({ tauri = true, items = [] } = {}) {
     const etat = { items, envoyees: [], minuteries: [] };
     const w = loadGlobal({ api: { isLoggedIn: () => true, notifications: { list: async () => ({ items: etat.items }), unread: async () => ({ unread: 0 }) } } });
-    if (tauri) w.__TAURI__ = { notification: { sendNotification: (o) => etat.envoyees.push(o) } };
+    if (tauri) w.__TAURI__ = { core: { invoke: async (nom, o) => { assert.strictEqual(nom, 'annoncer'); etat.envoyees.push(o); } } };
     w.setInterval = (f) => { etat.minuteries.push(f); return 1; };
     w.eval(lire('web', 'assets', 'js', 'notifs-systeme.js'));
     etat.visible = (v) => Object.defineProperty(w.document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') });
@@ -37,7 +37,7 @@ test('une notification déjà lue n’est pas annoncée', () => {
 
 test('au-delà de trois, une seule annonce qui résume', () => {
     const r = choisir()([n(1), n(2), n(3), n(4), n(5)], 0);
-    egal(r.annonces, [{ title: 'Inko', body: '5 nouveautés dans ta bibliothèque' }]);
+    egal(r.annonces, [{ title: 'Inko', body: '5 nouveautés dans ta bibliothèque', lien: 'inko://notifications' }]);
     assert.strictEqual(r.vu, 5);
 });
 
@@ -51,9 +51,18 @@ test('fenêtre masquée : seules les nouveautés sont annoncées, une seule fois
     egal(e.envoyees, [], 'fenêtre visible : la cloche suffit');
     e.visible(false);
     await e.minuteries[0]();
-    egal(e.envoyees, [{ title: 'Série 3', body: 'Chapitre 3' }]);
+    egal(e.envoyees, [{ titre: 'Série 3', texte: 'Chapitre 3', lien: 'inko://notifications' }]);
     await e.minuteries[0]();
     assert.strictEqual(e.envoyees.length, 1);
+});
+
+test('MBW-09 : le clic mène à la page de la notification', () => {
+    const w = bureau().w;
+    w.eval(lire('web', 'assets', 'js', 'ouvrir-bureau.js'));
+    const cible = (link) => w.MH._cibleLien(w.MH._choisirAnnonces([n(1, { link })], 0).annonces[0].lien);
+    assert.strictEqual(cible('/serie.html?id=12&source=mangadex'), 'serie.html?id=12&source=mangadex');
+    assert.strictEqual(cible('chapitre.html?manga=a%2Fb&chapter=3'), 'chapitre.html?manga=a%2Fb&chapter=3');
+    for (const ailleurs of [null, '', '/parametres.html#backupCard', 'https://exemple.fr/serie.html', '//exemple.fr/serie.html']) assert.strictEqual(cible(ailleurs), 'notifications.html');
 });
 
 test('hors de l’app de bureau, rien ne se met en route', () => {
