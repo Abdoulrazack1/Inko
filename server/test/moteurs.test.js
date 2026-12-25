@@ -52,7 +52,7 @@ const regler = (body) => appeler(M.regler, body, { type: 'traduction' });
 const traduire = (textes, de = 'en', vers = 'fr') => appeler(M.traduire, { de, vers, textes });
 
 test('sans moteur : la page le sait, et traduire le dit', async () => {
-    assert.deepEqual(await appeler(M.ouverts), { statut: 200, traduction: null, voix: null, texte: null });
+    assert.deepEqual(await appeler(M.ouverts), { statut: 200, traduction: null, voix: null, texte: null, sens: null });
     assert.equal((await traduire(['Hello'])).statut, 404);
 });
 

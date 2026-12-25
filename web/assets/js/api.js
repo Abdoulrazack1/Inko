@@ -872,6 +872,8 @@
             ouverts: () => get('/moteurs'), traduire: (d) => post('/traduire', d), lire: (d) => request('POST', '/lire-texte', d, { sansFile: true, timeout: 60000 }), lister: () => get('/instance/moteurs').then((r) => r.moteurs),
             regler: (type, d) => put('/instance/moteurs/' + type, d), retirer: (type) => del('/instance/moteurs/' + type),
         },
+        // DEC-11 : chercher par l'histoire.
+        sens: { etat: () => get('/recherche-sens'), chercher: (q) => post('/recherche-sens', { q }), preparer: () => post('/instance/recherche-sens', {}), arreter: () => post('/instance/recherche-sens', { arreter: true }) },
         ficheCouvertures: ({ source, id, titre }) => get(`/fiche/couvertures?source=${encodeURIComponent(source || '')}&id=${encodeURIComponent(id || '')}&titre=${encodeURIComponent(titre || '')}`),   // FIC-12
         reseau: () => get('/instance/reseau'),
         enregistrerReseau: (r) => put('/instance/reseau', r),

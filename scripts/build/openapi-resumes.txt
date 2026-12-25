@@ -441,6 +441,9 @@ GET /instance/serveurs  Tes serveurs de livres : Komga, Kavita…  | Your book s
 POST /instance/serveurs/essai  Essaie la connexion à un serveur  | Tests the connection to a server
 POST /instance/serveurs  Ajoute un serveur de livres, ou le modifie  | Adds a book server, or edits it
 DELETE /instance/serveurs/:id  Retire un serveur de livres  | Removes a book server
+GET /recherche-sens  Si la recherche par l’histoire est prête, et combien d’œuvres elle connaît  | Whether story search is ready, and how many works it knows
+POST /recherche-sens  Les œuvres dont l’histoire ressemble à une phrase  | Works whose story resembles a sentence
+POST /instance/recherche-sens  Relève les résumés des œuvres, ou arrête ce relevé  | Collects the works’ summaries, or stops doing so
 GET /moteurs  Ce que les moteurs du hub savent faire  | What the hub's engines can do
 POST /traduire  Traduit des paragraphes avec le moteur du hub  | Translates paragraphs with the hub's engine
 POST /voix  Dit une phrase avec le moteur de voix du hub, et rend le son  | Speaks a sentence with the hub's voice engine and returns the audio

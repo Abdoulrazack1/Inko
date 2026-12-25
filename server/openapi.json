@@ -17120,6 +17120,135 @@
         }
       }
     },
+    "/recherche-sens": {
+      "get": {
+        "summary": "Si la recherche par l’histoire est prête, et combien d’œuvres elle connaît",
+        "x-summary-en": "Whether story search is ready, and how many works it knows",
+        "operationId": "Sens_etat",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "Les œuvres dont l’histoire ressemble à une phrase",
+        "x-summary-en": "Works whose story resembles a sentence",
+        "operationId": "Sens_chercher",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "searchLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "q": {
+                    "type": "string",
+                    "maxLength": 400
+                  }
+                },
+                "required": [
+                  "q"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/instance/recherche-sens": {
+      "post": {
+        "summary": "Relève les résumés des œuvres, ou arrête ce relevé",
+        "x-summary-en": "Collects the works’ summaries, or stops doing so",
+        "operationId": "Sens_regler",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "arreter": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/moteurs": {
       "get": {
         "summary": "Ce que les moteurs du hub savent faire",

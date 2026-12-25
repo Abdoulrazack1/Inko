@@ -265,6 +265,11 @@ router.get   ('/moteurs',                auth.authRequired, Moteurs.ouverts);
 router.post  ('/traduire',               auth.authRequired, relayLimiter, schema({ de: T.texte(10).requis(), vers: T.texte(10).requis(), textes: T.liste(T.texte(8000), 40).requis() }), Moteurs.traduire);
 router.post  ('/voix',                   auth.authRequired, relayLimiter, schema({ texte: T.texte(1000).requis(), voix: T.texte(80).requis() }), Moteurs.parler);
 router.post  ('/lire-texte',             auth.authRequired, relayLimiter, schema({ image: T.texte(1500000).requis(), langue: T.texte(10).requis(), vertical: T.booleen(), epars: T.booleen() }), Moteurs.lireTexte);   // LEC-15
+// DEC-11 : chercher par l'histoire. Le relevé est un geste d'administrateur.
+const Sens = require('../lib/recherche-sens');
+router.get   ('/recherche-sens',          auth.authRequired, Sens.etat);
+router.post  ('/recherche-sens',          auth.authRequired, searchLimiter, parental.garde('partout'), schema({ q: T.texte(400).requis() }), Sens.chercher);
+router.post  ('/instance/recherche-sens', auth.authRequired, adminRequired, schema({ arreter: T.booleen() }), Sens.regler);
 router.get   ('/instance/moteurs',       auth.authRequired, adminRequired, Moteurs.lister);
 router.put   ('/instance/moteurs/:type', auth.authRequired, adminRequired, relayLimiter, schema({ url: T.texte(2048).requis(), cle: T.texte(1024) }), Moteurs.regler);
 router.delete('/instance/moteurs/:type', auth.authRequired, adminRequired, Moteurs.oublier);
