@@ -88,7 +88,7 @@ window.MHLecteur.planche = function (L) {
 
     // ── Le menu d'une planche ───────────────────────────────
     async function octets(img) {
-        const r = await fetch(img.currentSrc || img.src);
+        const r = await fetch(img.dataset.origine || img.currentSrc || img.src);      // jamais la version redessinée (LEC-14)
         if (!r.ok) throw new Error('Cette image ne peut pas être récupérée.');
         return r.blob();
     }
@@ -189,6 +189,11 @@ window.MHLecteur.planche = function (L) {
         try { await demanderMoteur(); if (moteurTexte) (await ecouter()).pageAffichee(); } catch (e) { MH.err?.('lecteur-planche.js', e); }
     }
 
+    // ── Les petits scans redessinés (LEC-14) ────────────────
+    let net = null;
+    const nettete = () => (net = net || MH.charger('assets/js/lecteur-nettete.js').then(() => window.MHLecteur.nettete(L)));
+    const petite = (img) => img.tagName === 'IMG' && img.naturalWidth > 0 && (!!img.dataset.origine || img.naturalWidth <= 1300) && !!window.WebGL2RenderingContext;
+
     const fermer = () => document.getElementById('menuPlanche')?.remove();
     function ouvrir(img, x, y) {
         fermer();
@@ -202,6 +207,7 @@ window.MHLecteur.planche = function (L) {
             !!window.ClipboardItem && !!navigator.clipboard?.write && ['Copier l’image', copier],
             window.API.isLoggedIn() && ['Noter cette page', (im) => L.noterPage(numero(im))],
             window.API.isLoggedIn() && ['Définir comme couverture', enCouverture],
+            petite(img) && ['Netteté : avant et après', async (im) => (await nettete()).comparer(im, { x, y })],
             ['Recharger la planche', recharger],
             ['Copier le diagnostic', copierDiagnostic],
         ].filter(Boolean);
@@ -233,6 +239,7 @@ window.MHLecteur.planche = function (L) {
     function installer(zone) {
         if (!zone || zone.dataset.menuPlanche) return;
         zone.dataset.menuPlanche = '1';
+        if (window.Storage?.getPref?.('reader_net') === '1') nettete().then((n) => n.suivre()).catch((e) => MH.err?.('lecteur-planche.js', e));
         zone.addEventListener('contextmenu', (e) => {
             // Maj + clic droit : le menu du navigateur, comme partout.
             if (e.shiftKey && e.button === 2) return;
@@ -276,5 +283,5 @@ window.MHLecteur.planche = function (L) {
         window.addEventListener('scroll', fermer, { passive: true });
     }
 
-    return { afficherEchec, imageDePage, installer, diagnostic, reagir, lirePage, boutonLire, pageTournee };
+    return { afficherEchec, imageDePage, installer, diagnostic, reagir, lirePage, boutonLire, pageTournee, nettete };
 };

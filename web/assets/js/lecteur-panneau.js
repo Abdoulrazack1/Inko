@@ -70,6 +70,7 @@ window.MHLecteur.panneau = function (L, R) {
             ${curseur('rsBright', 'Luminosité', 40, 100, 1, L.rs.brightness, ' %')}
             ${curseur('rsWarm', 'Lumière chaude', 0, 100, 1, L.rs.warm || 0, ' %')}
             ${bascule('rsNuitAuto', L.rs.nuitAuto === '1', 'Nuit progressive', 'Plus chaud et plus sombre à partir de 20 h')}
+            ${window.WebGL2RenderingContext ? bascule('rsNet', window.Storage?.getPref('reader_net') === '1', 'Redessiner les petits scans', 'Traits plus nets, calculés sur cet appareil') : ''}
             <p class="rs-note" id="rsNuitNote" aria-live="polite"></p>
             ${groupe('Couleurs', MH.html`
                 ${curseur('rsContraste', 'Contraste', 50, 200, 5, L.rs.contraste, ' %', 'contraste')}
@@ -170,6 +171,7 @@ window.MHLecteur.panneau = function (L, R) {
         // Audit AMEL-17 : le cache de mesures est vidé à chaque changement, sinon
         // désactiver puis réactiver resservirait des marges calculées pour
         // d'autres pages.
+        quand('rsNet', 'change', async (c) => { try { if (!(await (await L.nettete()).basculer(c.checked))) c.checked = false; } catch (e) { c.checked = false; MH.toastErreur(e); } });   // LEC-14
         quand('rsAutoCrop', 'change', (c) => {
             window.Storage?.setPref(L.CROP_KEY, c.checked ? '1' : '0');
             L.cropCache.clear();

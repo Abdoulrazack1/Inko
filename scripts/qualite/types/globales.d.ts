@@ -76,6 +76,7 @@ interface Window {
     INKO_TOKEN?: string;
     INKO_AUTONOME?: boolean;
     INKO_NATIF?: any;
+    INKO_ANIME4K_X2?: string;
     INKO_HORS_LIGNE?: any;
     INKO_SOURCES_EMBARQUEES?: any;
     INKO_FICHIERS_LOCAUX?: any;

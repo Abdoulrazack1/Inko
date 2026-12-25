@@ -1164,6 +1164,21 @@ champ, où tu peux corriger une lettre mal lue, puis **Copier**, **Traduire** ou
 **Chercher sur le web**. Seul ce que le cadre entoure est lu. La langue choisie
 est retenue pour la série.
 
+## Rendre un vieux scan plus net
+<!-- thème : Lire -->
+
+Une petite image étirée sur un grand écran est floue. Dans le lecteur,
+**Réglages › Image › Redessiner les petits scans** retrace les traits deux fois
+plus finement et efface les carrés des images trop compressées. Les planches déjà
+assez grandes ne changent pas.
+
+Pour juger d'abord, ouvre le menu d'une planche (appui long, ou clic droit) à
+l'endroit qui t'intéresse et touche **Netteté : avant et après**.
+
+Tout se calcule sur ton appareil, avec sa carte graphique. Sur un vieux
+téléphone, chaque page peut demander quelques secondes et un peu de batterie.
+L'image d'origine n'est pas modifiée : c'est elle qu'on enregistre ou partage.
+
 ## Faire lire le texte des planches
 <!-- thème : Lire -->
 
