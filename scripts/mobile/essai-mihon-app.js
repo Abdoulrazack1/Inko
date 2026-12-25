@@ -18,7 +18,9 @@ const path = require('path');
 const { PAQUET, adb, essayer, dormir, jusqua, ouvrir, capturerDans } = require('./emulateur-gestes');
 
 const { DEPOT_MIHON: DEPOT, EXTENSION_MIHON: EXTENSION, RECHERCHE } = process.env;
-const DOSSIER = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'inko-mihon-'));
+// L'app d'avant la mise à jour : on l'ouvre, son service worker s'installe, et c'est tout.
+const ANCIENNE = process.argv[2] === '--ancienne';
+const DOSSIER = (!ANCIENNE && process.argv[2]) || fs.mkdtempSync(path.join(os.tmpdir(), 'inko-mihon-'));
 const capturer = capturerDans(DOSSIER);
 
 // ── Dans la page. Syntaxe de 2017. ──────────────────────────
@@ -91,6 +93,16 @@ function sousImagesLentes(source, base, combien) {
 }
 function lentesArrivees() { return window.__v && window.__lentes.every((i) => i.complete && i.naturalWidth === 1) ? window.__v : null; }
 
+/** Le worker qui tient la page est-il celui d'avant (`ancien`), ou le nouveau, seul ? */
+function workerEnPlace(ancien) {
+    const sw = navigator.serviceWorker;
+    Promise.all([sw.getRegistration(), caches.keys()]).then(([r, k]) => {
+        const avant = k.some((n) => n.indexOf('-ancien-') > 0);
+        window.__p = !!(sw.controller && r && r.active && r.active.state === 'activated' && !r.installing && avant === ancien);
+    });
+    return !!window.__p;
+}
+
 /** Les couvertures du catalogue, et si le service worker est là pour les garder. */
 function couvertures() {
     const visibles = Array.from(document.images).filter((i) => i.currentSrc.indexOf('/_inko_mihon_/couverture') > 0 && i.getBoundingClientRect().top < innerHeight && i.getBoundingClientRect().height > 0);
@@ -118,9 +130,10 @@ async function essai() {
     c = await ouvrir('/sources.html', pret);
     await c.evaluer(preparer);
     // Tant que le worker n'est pas là, rien n'espace les images et rien ne les garde.
-    await jusqua(() => c.evaluer(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)), 'le service worker', 60000);
+    await jusqua(() => c.evaluer(workerEnPlace, ANCIENNE), `le service worker ${ANCIENNE ? 'd’avant' : 'de cette version'}`, 90000);
     console.log(`service worker prêt ${await c.evaluer(() => Math.round(performance.now()))} ms après l'ouverture de la page`);
     c.fermer();
+    if (ANCIENNE) { adb('shell', 'am', 'force-stop', PAQUET); return; }
     c = await ouvrir('/sources.html', pret);
     await jusqua(() => c.evaluer(toucher, '#mihonActions .btn-primary'), 'le bouton « Parcourir les extensions »', 30000);
     await jusqua(() => c.evaluer(ajouterDepot, DEPOT), 'la feuille des extensions', 30000);

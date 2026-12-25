@@ -27,5 +27,10 @@ if ! grep -qE "^OK \([0-9]+ tests?\)" <<< "$sortie"; then
 fi
 
 adb uninstall app.inko.mihon.test || true
+# L'app est mise à jour, pas installée à neuf : c'est ce que vit une personne.
+if [[ -f /tmp/ancienne.apk ]]; then
+    adb install -r /tmp/ancienne.apk
+    node scripts/mobile/essai-mihon-app.js --ancienne
+fi
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 node scripts/mobile/essai-mihon-app.js /tmp
