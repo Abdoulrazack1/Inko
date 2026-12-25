@@ -384,5 +384,6 @@ html[data-encre] .sources-entretien > section, html[data-theme="contrast"] .sour
 .mihon-depots { padding: var(--sp-3) var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-carte); }
 .mihon-depots summary { min-height: 32px; cursor: pointer; font-weight: 600; }
 .mihon-commun { margin: var(--sp-3) 0; padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
+.mihon-commun .serveur-aide { margin-top: var(--sp-2); }
 .mihon-depots form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); margin: var(--sp-3) 0; }
 .mihon-depots label { flex: 1 1 240px; min-width: 0; display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
