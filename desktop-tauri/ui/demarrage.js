@@ -12,7 +12,16 @@ const pct  = document.getElementById('pct');
 
 // Étapes affichées selon le temps écoulé (le splash ne peut pas interroger
 // le serveur avant qu'il n'écoute : la pédagogie est calée sur l'horloge).
-const STEPS = [
+// La base ne s'installe qu'une fois : l'annoncer à chaque démarrage un peu long
+// faisait croire que tout recommençait.
+let dejaLance = false;
+try { dejaLance = localStorage.getItem('inko_deja_lance') === '1'; } catch (e) { /* stockage bloqué */ }
+const STEPS = dejaLance ? [
+  [0,   'Démarrage d’Inko…',            ''],
+  [3,   'Lancement du serveur…',        ''],
+  [9,   'Ouverture de ta bibliothèque…', ''],
+  [25,  'Encore un instant…',           'Ton PC prend son temps, mais tout va bien.'],
+] : [
   [0,   'Démarrage d’Inko…',                              ''],
   [3,   'Lancement du serveur…',                               ''],
   [9,   'Premier lancement : préparation de ta base de données…', 'Ça n’arrive qu’une seule fois — environ 30 secondes.'],
@@ -62,7 +71,7 @@ function tick() {
   const p = progressFor(sec);
   fill.style.width = p.toFixed(1) + '%';
   // Estimation honnête du temps restant (budget premier lancement : 45 s)
-  if (sec > 8) {
+  if (sec > 8 && !dejaLance) {
     const left = Math.max(5, Math.round(45 - sec));
     pct.textContent = sec < 70 ? Math.round(p) + ' % · ≈ ' + left + ' s restantes' : Math.round(p) + ' %';
   } else {
@@ -140,6 +149,19 @@ async function estInko(r) {
   return true;
 }
 
+// Un autre programme ne nous autorise pas à lire sa réponse : la sonde échoue comme si
+// rien n'écoutait, et l'attente durait 150 s sans parler du port. Une demande sans
+// lecture (`no-cors`) aboutit dès que quelque chose répond.
+async function etranger() {
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const minuteur = ctrl && setTimeout(() => ctrl.abort(), 2000);
+  try {
+    await fetch(APP + '/', { mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+    intrus++; dernierIntrus = 'un autre programme';
+  } catch (e) { /* rien n'écoute : le serveur démarre encore */ }
+  finally { clearTimeout(minuteur); }
+}
+
 let tries = 0;
 let fini = false;          // `done()` ne doit basculer qu'une fois
 (function poll() {
@@ -147,7 +169,7 @@ let fini = false;          // `done()` ne doit basculer qu'une fois
     // `retry` n'est appelé QUE sur l'échec de la sonde. Avant, un `.catch`
     // unique couvrait aussi `done()` : la moindre erreur pendant la bascule
     // relançait l'attente en silence, au lieu de la signaler.
-    .then(r => estInko(r).then(oui => { if (oui) done(); else retry(); }, retry), retry);
+    .then(r => estInko(r).then(oui => { if (oui) done(); else retry(); }, retry), () => etranger().then(retry, retry));
   function done() {
     if (fini) return;
     fini = true;
@@ -155,6 +177,7 @@ let fini = false;          // `done()` ne doit basculer qu'une fois
     // répond, donc l'app doit s'ouvrir même si une de ces lignes échoue.
     // Faire l'inverse ferait dépendre le démarrage de la décoration.
     setTimeout(() => location.replace(APP + '/accueil.html'), 350);
+    try { localStorage.setItem('inko_deja_lance', '1'); } catch (e) { /* stockage bloqué */ }
     try {
       bascule = true;          // neutralise un fondu encore en attente
       clearInterval(clock);

@@ -69,3 +69,10 @@ test('DOCX : styles de titre, gras, italique, listes, paragraphes vides ignorés
     assert.strictEqual(b[1].html, '<p>Un <strong>gros</strong><em> mot &lt;b&gt;</em></p>');
     assert.strictEqual(b[2].html, '<ul><li>point</li></ul>');
 });
+
+test('le titre du livre : pas « Chapitre 1 », mais « Livre de la jungle » oui', () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'texte-vers-epub.js'), 'utf8');
+    const re = new RegExp(/NUMERO_SEUL = \/(.+)\/i;/.exec(src)[1], 'i');
+    for (const t of ['Chapitre 1', 'CHAPTER IV : Départ', 'Prologue', 'Épilogue']) assert.ok(re.test(t), t);
+    for (const t of ['Livre de la jungle', 'Livre e2e', 'Partie de campagne', 'La Traversée']) assert.ok(!re.test(t), t);
+});
