@@ -49,6 +49,7 @@ internal class Chargeur(
     ): List<CatalogueSource> {
         val classes = info.applicationInfo?.metaData?.getString("tachiyomi.extension.class") ?: error("Cette extension n’annonce aucune source.")
         val chargeur = EnfantDabord(apk.path, contexte.classLoader)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) synchronized(gardes) { gardes.add(chargeur) }
         return classes.split(';').map { it.trim() }.filter { it.isNotEmpty() }.flatMap { nom ->
             val classe = if (nom.startsWith(".")) info.packageName + nom else nom
             when (val o = Class.forName(classe, false, chargeur).getDeclaredConstructor().newInstance()) {
@@ -79,6 +80,13 @@ internal class Chargeur(
     }
 
     companion object {
+        /**
+         * Android 8 s'arrête net (« GC tried to mark invalid reference ») quand il
+         * jette les classes d'une extension retirée puis en charge une autre. On les
+         * garde jusqu'à la fermeture de l'app : quelques Mo, et seulement là.
+         */
+        private val gardes = mutableListOf<ClassLoader>()
+
         const val LIB_MIN = 1.3
         const val LIB_MAX = 1.6
     }
