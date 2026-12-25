@@ -2432,7 +2432,7 @@
     function reserverHauteurBarre(nav) {
         const racine = document.documentElement;
         const mesurer = () => {
-            ajusterOnglets(nav); ajusterTitre(document.querySelector('.appbar-titre')); const s = getComputedStyle(nav), h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
+            ajusterOnglets(nav); const s = getComputedStyle(nav), h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
             if (h > 0 && s.display !== 'none') racine.style.setProperty('--mh-barre-onglets', Math.ceil(h) + 'px');
             else racine.style.removeProperty('--mh-barre-onglets');
         };
@@ -3060,8 +3060,8 @@
             + '<span class="appbar-titre"></span>';
         h.querySelector('.header-logo')?.after(el);
         const titre = el.querySelector('.appbar-titre');
-        const maj = () => { titre.textContent = titreCourant(nom); };
-        maj();
+        const maj = () => { titre.textContent = titreCourant(nom); ajusterTitre(titre); };
+        maj(); if (typeof ResizeObserver === 'function') { const r = new ResizeObserver(() => requestAnimationFrame(() => ajusterTitre(titre))); r.observe(el); r.observe(titre); } else window.addEventListener('resize', maj, { passive: true });   // la police et les boutons « ⋯ » arrivent après
         // Les fiches posent leur titre après chargement (« Inko — One Piece »).
         const t = document.querySelector('title');
         if (t) new MutationObserver(maj).observe(t, { childList: true, characterData: true, subtree: true });
