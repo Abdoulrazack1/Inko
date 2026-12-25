@@ -20,6 +20,7 @@
     let panneauOuvert = F.actifs(filtres) > 0;
     let reqSeq = 0;           // garde anti-concurrence (une réponse tardive ne remplace pas une plus récente)
     let liveTimer = null;
+    let sensVoulu = new URLSearchParams(location.search).get('sens') === '1';
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('recherche');
@@ -43,7 +44,9 @@
 
         const input = document.getElementById('seInput');
         prochainesSources();
-        window.MHSens?.installer(() => { const v = input.value.trim(); if (v) run(v); });   // DEC-11
+        // DEC-11 : « Par l'histoire » ne pèse que s'il sert ; sans lui, on cherche par titre.
+        const relancer = () => { const v = input.value.trim(); if (v) run(v); };
+        MH.charger('assets/js/recherche-sens.js').then(() => window.MHSens.installer(relancer)).catch(() => { if (sensVoulu) { sensVoulu = false; relancer(); } });
         document.getElementById('seArreter')?.addEventListener('click', () => arreter());
 
         // Les ECOUTEURS D'ABORD, les donnees ensuite.
@@ -364,7 +367,7 @@
         const sub = document.getElementById('seSub');
         const my = ++reqSeq;
         // DEC-11 : l'adresse dit comment on cherche, le hub n'a pas encore répondu.
-        const parSens = !!window.MHSens?.voulu;
+        const parSens = window.MHSens ? window.MHSens.voulu : sensVoulu;
         history.replaceState({}, '', 'recherche.html?q=' + encodeURIComponent(q) + (parSens ? '&sens=1' : ''));
         sub.textContent = `Recherche de « ${q} »…`;
         MH.squelette(out, { n: 12, type: 'carte' });
@@ -374,7 +377,7 @@
         boutonArret(false);   // reparaît dès que les sources sont interrogées
         if (parSens) {
             rechercheLocale('', my);
-            if (!window.MHSens.actif) return;      // `installer` relance dès que le hub a répondu
+            if (!window.MHSens?.actif) return;      // `installer` relance dès que le hub a répondu
             try {
                 const r = await window.MHSens.chercher(q);
                 if (my !== reqSeq) return;
