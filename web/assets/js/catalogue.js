@@ -595,7 +595,8 @@
             const data = await API.mangas.search(params);
             if (myReq !== inFlight) return; // requête plus récente en cours
             lastResults = sansMasques(data.results || []);
-            lastTotal   = data.total || 0;
+            // Certaines sources annoncent un total avec une liste vide : « Charger la suite » tournait alors sans fin.
+            lastTotal   = (data.results || []).length ? data.total || 0 : (currentPage - 1) * PER_PAGE;
             surEtatRecherche('pret');
             saveCtx();   // mémorise le contexte courant pour la prochaine visite
             syncURL();   // audit AMEL-06 : l'URL décrit ce qui est affiché
@@ -1132,7 +1133,8 @@
             // page, une source honnete renvoie un total plus PETIT que la borne
             // precedente (offset + ce qui reste). Garder le maximum proposerait
             // alors une page qui n'existe pas.
-            if (Number.isFinite(data.total) && data.total > 0) lastTotal = data.total;
+            if (!(data.results || []).length) lastTotal = lastResults.length;
+            else if (Number.isFinite(data.total) && data.total > 0) lastTotal = data.total;
             currentPage += 1;
             if (grid && nouveaux.length) {
                 grid.insertAdjacentHTML('beforeend', nouveaux.map(m => mangaCardHTML(m)).join(''));
