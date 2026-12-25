@@ -42,7 +42,7 @@ test('le réglage : langue téléchargée au besoin, micro essayé, jamais de se
     await expect(page.locator('#segCommandesVoixAide')).toContainText('Ta voix reste sur cet appareil');
     expect(await page.evaluate(() => localStorage.getItem('inko_commandes_voix'))).toBe('1');
     const demandes = await page.evaluate(() => window.__demandes);
-    expect(demandes.map((d) => d[0]).slice(-3)).toEqual(['available', 'install', 'start']);
+    expect(demandes.map((d) => d[0])).toEqual(['available', 'install', 'start']);
     expect(demandes.every((d) => d[1] === 'fr-FR' && d[2] === true)).toBe(true);
     // L'essai suffit : Paramètres n'écoute pas.
     await expect.poll(() => page.evaluate(() => window.__ecoute())).toBe(false);
@@ -72,10 +72,10 @@ test('sans reconnaissance sur l’appareil, le réglage n’apparaît pas', asyn
 
 test('l’API est là mais pas la reconnaissance (application Windows) : le réglage n’apparaît pas', async ({ page }) => {
     await fausseVoix(page, { etat: 'unavailable' });
+    await page.addInitScript(() => { window.__TAURI__ = {}; });
     await figer(page, 'light');
     await page.goto('/parametres.html#lecture');
     await expect(page.locator('#segDir')).toBeVisible();
-    await expect.poll(() => page.evaluate(() => window.__demandes.length)).toBeGreaterThan(0);
     await expect(page.locator('#rowCommandesVoix')).toBeHidden();
 });
 

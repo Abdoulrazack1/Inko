@@ -1163,9 +1163,9 @@
         const choixVoix = /** @type {HTMLInputElement|null} */ (document.getElementById('segCommandesVoix'));
         if (choixVoix && typeof window.SpeechRecognition?.available === 'function') {
             const aide = document.getElementById('segCommandesVoixAide'), phrase = aide.textContent;
-            // L'app Windows a l'API sans la reconnaissance : on ne propose que ce qui marchera.
-            window.SpeechRecognition.available({ langs: [MH.lang && MH.lang !== 'fr' ? 'en-GB' : 'fr-FR'], processLocally: true })
-                .then((etat) => { document.getElementById('rowCommandesVoix').hidden = etat === 'unavailable'; }, () => { /* réponse refusée : la ligne reste masquée */ });
+            // L'app Windows a l'API sans la reconnaissance. On ne le demande pas à `available()` au
+            // chargement : là où le service manque, l'appel peut fermer la page entière.
+            document.getElementById('rowCommandesVoix').hidden = !!window.__TAURI__;
             try { choixVoix.checked = localStorage.getItem('inko_commandes_voix') === '1'; } catch (e) { /* stockage bloqué */ }
             choixVoix.onchange = async () => {
                 const voulu = choixVoix.checked;
