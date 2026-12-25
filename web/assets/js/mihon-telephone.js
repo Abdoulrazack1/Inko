@@ -69,7 +69,7 @@
     function source(x) {
         const lire = decoupeur(x.id);
         return {
-            id: PREFIXE + x.id, name: x.nom, lang: x.lang, type: 'manga', unit: 'chapter', version: x.version, baseUrl: x.adresse,
+            id: PREFIXE + x.id, name: x.lang === 'multi' ? x.nom : `${x.nom} (${x.lang.toUpperCase()})`, lang: x.lang, type: 'manga', unit: 'chapter', version: x.version, baseUrl: x.adresse,
             nsfw: x.contenu === 'adulte', contenu: x.contenu, description: 'Par les extensions Mihon, sur ce téléphone.',
             capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'pages'],
             sorts: x.recents ? ['popularity', 'latest'] : ['popularity'], filters: [],
@@ -112,20 +112,27 @@
         return { ok: true };
     }
 
-    /** Sans PC qui répond, c'est la carte « Extensions Mihon » du téléphone que la page Sources montre. */
-    const seul = () => !window.INKO_HUB || !!window.INKO_HORS_LIGNE;
     const sources = async () => (await demander('sources')).sources.map((x) => ({ id: x.id, nom: x.nom, lang: x.lang, nsfw: x.contenu === 'adulte', choisie: x.visible }));
     const montrer = async (visibles) => { await demander('montrer', { visibles }); await brancher(); };
 
-    /** Rien à installer avant : le téléphone charge lui-même les extensions. */
+    /**
+     * La carte de la page Sources, dans l'app. Rien à installer avant : le
+     * téléphone charge lui-même les extensions. Celles du PC s'installent sur
+     * le PC : un appareil relié n'y fait pas entrer de programme (SEC-27).
+     */
     async function peindre(bouton, ouvrir) {
         const toutes = await sources().catch(() => []), n = toutes.filter((x) => x.choisie).length;
         document.getElementById('mihonDetail').textContent = n ? `${n} source${n > 1 ? 's' : ''} dans ton catalogue, sur ce téléphone.`
             : 'Les mêmes sources que Mihon et Komikku, à partir des dépôts que tu ajoutes. Sans PC.';
+        if (window.INKO_HUB) {
+            const pc = document.createElement('span');
+            pc.textContent = 'Celles de ton PC s’installent depuis le PC, sur cette même page.';
+            document.getElementById('mihonDetail').append(' ', pc);
+        }
         document.getElementById('mihonActions').innerHTML = '';
         bouton('Parcourir les extensions', () => ouvrir('telephone'));
         if (toutes.length) bouton('Gérer', async () => window.MHServeurs.choisir({ interne: true, garder: montrer }, await sources()), 'btn-ghost');
     }
 
-    window.INKO_MIHON = { brancher, repondre, seul, peindre, attendue: (id) => String(id).startsWith(PREFIXE) };
+    window.INKO_MIHON = { brancher, repondre, peindre, attendue: (id) => String(id).startsWith(PREFIXE) };
 })();

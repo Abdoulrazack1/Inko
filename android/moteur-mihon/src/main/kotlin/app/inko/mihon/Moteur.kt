@@ -260,6 +260,7 @@ class Moteur private constructor(
             val m = serie(source, url)
             uneALaFois(source, url) { s.getMangaUpdate(m, emptyList(), fetchDetails = false, fetchChapters = true) }.chapters.distinctBy { it.url }.onEach {
                 (s as? HttpSource)?.prepareNewChapter(it, m)
+                it.chapter_number = NumeroChapitre.lire(m.title, it.name, it.chapter_number)
                 memos["$source ${it.url}"] = it.memo
                 noms["$source ${it.url}"] = it.name
             }

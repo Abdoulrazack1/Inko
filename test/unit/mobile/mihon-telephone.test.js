@@ -100,7 +100,7 @@ test('reliée à un PC, l’app montre aussi ses sources et sa recherche ; PC é
         '/search-all': { groups: [{ source: 'mangadex', items: [] }, { source: 'srvabc123-7', items: [{ id: '1', title: 'T', cover: 'https://srvabc123.inko.invalid/c' }] }] },
     };
     const { w } = telephone({ hub: 'http://192.168.1.5:8088', pc });
-    assert.deepEqual(simple(await w.API.sources.list()).map((s) => s.name), ['MangaDex', 'Site', 'Mihon du PC']);
+    assert.deepEqual(simple(await w.API.sources.list()).map((s) => s.name), ['MangaDex', 'Site (FR)', 'Mihon du PC']);
     const g = simple(await w.API.mangas.searchAll('t')).groups;
     assert.deepEqual(g.map((x) => x.source), ['mangadex', 'tel--42', 'srvabc123-7']);
     assert.match(g[2].items[0].cover, /^http:\/\/192\.168\.1\.5:8088\/api\/img\?u=/, 'une image que seul le PC sait servir passe par lui');
@@ -109,4 +109,23 @@ test('reliée à un PC, l’app montre aussi ses sources et sa recherche ; PC é
     eteint.w.INKO_HORS_LIGNE = true;
     assert.deepEqual(simple(await eteint.w.API.sources.list()).map((s) => s.id), ['mangadex', 'tel--42']);
     assert.equal(eteint.distants.includes('/sources'), false);
+});
+
+test('la carte de la page Sources gère le téléphone, et reliée elle renvoie au PC pour les siennes', async () => {
+    const carte = async (hub) => {
+        const { w } = telephone({ hub }), boutons = [];
+        w.document.body.insertAdjacentHTML('beforeend', '<p id="mihonDetail"></p><div id="mihonActions"></div>');
+        await w.INKO_MIHON.peindre((nom) => boutons.push(nom), () => {});
+        return [w.document.getElementById('mihonDetail').textContent, boutons];
+    };
+    const [seule, boutons] = await carte(null), [reliee] = await carte('http://192.168.1.5:8088');
+    assert.deepEqual(boutons, ['Parcourir les extensions', 'Gérer']);
+    assert.doesNotMatch(seule, /PC/);
+    assert.match(reliee, /1 source dans ton catalogue, sur ce téléphone\. Celles de ton PC s’installent depuis le PC/);
+});
+
+test('le hub refuse qu’un appareil relié installe un moteur, une extension ou un dépôt (SEC-27)', () => {
+    const routes = lire('server', 'routes', 'index.js').split('\n').filter((l) => /^router\.post\s*\('\/instance\/(serveurs\/:id\/(extensions|depots)|moteur-mihon)'/.test(l));
+    assert.equal(routes.length, 3);
+    for (const l of routes) assert.match(l, /adminRequired, pasDepuisUnAppareil,/);
 });

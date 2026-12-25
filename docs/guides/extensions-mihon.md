@@ -25,7 +25,7 @@ Ajoute `suwayomi:` sous `volumes:`. L'adresse à donner est `http://suwayomi:456
 
 ## Sur le téléphone (Android)
 
-**Relié au PC**, il voit les mêmes sources et les gère de la même façon. **Gérer › Extensions de ce téléphone** ouvre en plus les siennes.
+**Relié au PC**, il voit aussi les sources du PC. Leurs extensions s'installent seulement depuis le PC : c'est un programme que le PC exécute, et le hub refuse qu'un appareil relié l'y installe. La page Sources du téléphone gère les siennes.
 
 **Seul**, il charge les extensions lui-même, sans Suwayomi ni PC : **Sources › Extensions Mihon › Parcourir les extensions**, puis l'adresse d'un dépôt. C'est le module `android/moteur-mihon` qui les lit. À savoir :
 

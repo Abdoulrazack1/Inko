@@ -28,6 +28,16 @@ class ExtensionReelleTest {
     private val dossier = File(contexte.filesDir, "extensions-mihon")
 
     @Test
+    fun numeroLuDansLeTitre() {
+        fun lire(nom: String) = NumeroChapitre.lire("20 Rêves", nom, -1f)
+        assertEquals(5f, lire("Ch.5 - Encounter"))
+        assertEquals(10.5f, lire("Vol.2 Ch.10.5 - Suite"))
+        assertEquals(7f, lire("20 Rêves 7 : Départ"))
+        assertEquals(-1f, lire("Oneshot"))
+        assertEquals(3f, NumeroChapitre.lire("X", "Ch.9", 3f))
+    }
+
+    @Test
     fun parcoursEntier() =
         runBlocking {
             val depot = args.getString("depot").orEmpty()
