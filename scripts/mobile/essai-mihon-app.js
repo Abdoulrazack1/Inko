@@ -91,6 +91,18 @@ function sousImagesLentes(source, base, combien) {
 }
 function lentesArrivees() { return window.__v && window.__lentes.every((i) => i.complete && i.naturalWidth === 1) ? window.__v : null; }
 
+/** Les couvertures du catalogue, et si le service worker est là pour les garder. */
+function couvertures() {
+    const visibles = Array.from(document.images).filter((i) => i.currentSrc.indexOf('/_inko_mihon_/couverture') > 0 && i.getBoundingClientRect().top < innerHeight && i.getBoundingClientRect().height > 0);
+    if (!window.__w) {
+        window.__w = {};
+        const sw = navigator.serviceWorker;
+        if (sw) sw.getRegistration().then((r) => { window.__w = { pilote: !!sw.controller, installe: !!(r && r.installing), actif: r && r.active ? r.active.state : null }; });
+        caches.keys().then((k) => Promise.all(k.map((n) => caches.open(n).then((c) => c.keys()).then((l) => n.split('-').pop() + ':' + l.length)))).then((l) => { window.__k = l.join(' '); });
+    }
+    return { depuis: Math.round(performance.now()), attendues: visibles.length, vues: visibles.filter((i) => i.complete && i.naturalWidth > 100).length, worker: window.__w, caches: window.__k };
+}
+
 /** Ce que la page montrait quand l'essai s'est arrêté. */
 function etat() {
     return {
@@ -140,6 +152,14 @@ async function essai() {
     capturer('mihon-serie');
     c.fermer();
     console.log('✔ couvertures du catalogue et de la fiche');
+
+    // Rouvrir le catalogue : les couvertures déjà vues reviennent sans le site.
+    for (const fois of [2, 3]) {
+        c = await ouvrir('/catalogue.html', pret);
+        const etat = await jusqua(async () => { const e = await c.evaluer(couvertures); return e.attendues && e.vues === e.attendues && e.caches ? e : null; }, `les couvertures, ouverture ${fois}`, 60000);
+        console.log(`ouverture ${fois} du catalogue : ${JSON.stringify(etat)}`);
+        c.fermer();
+    }
 
     // Tuée : le moteur, ses listes et ses pages en mémoire disparaissent.
     adb('shell', 'am', 'force-stop', PAQUET);

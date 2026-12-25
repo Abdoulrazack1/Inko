@@ -69,7 +69,7 @@
     function source(x) {
         const lire = decoupeur(x.id);
         return {
-            id: PREFIXE + x.id, name: x.lang === 'multi' ? x.nom : `${x.nom} (${x.lang.toUpperCase()})`, lang: x.lang, type: 'manga', unit: 'chapter', version: x.version, baseUrl: x.adresse,
+            id: PREFIXE + x.id, name: `${x.nom} (${x.lang === 'multi' ? 'ALL' : x.lang.toUpperCase()})`, lang: x.lang, type: 'manga', unit: 'chapter', version: x.version, baseUrl: x.adresse,
             nsfw: x.contenu === 'adulte', contenu: x.contenu, description: 'Par les extensions Mihon, sur ce téléphone.',
             capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'pages'],
             sorts: x.recents ? ['popularity', 'latest'] : ['popularity'], filters: [],
