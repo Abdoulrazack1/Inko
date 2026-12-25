@@ -29,7 +29,7 @@ const SRC = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'telecommande
  * garde la main : c'est lui qui nous laissera livrer un message comme le
  * ferait le serveur.
  */
-function charger({ hub = false } = {}) {
+function charger({ hub = false, autonome = false } = {}) {
     const dom = new JSDOM('<!doctype html><html><body></body></html>',
         { url: 'http://localhost/chapitre.html', runScripts: 'outside-only' });
     const w = dom.window;
@@ -50,6 +50,7 @@ function charger({ hub = false } = {}) {
     }
     w.EventSource = FauxEventSource;
     if (hub) w.INKO_HUB = true;
+    if (autonome) w.INKO_AUTONOME = true;
     w.API = { base: '/api' };
 
     w.eval(SRC);
@@ -151,4 +152,10 @@ test('le lecteur branche les huit actions du serveur, et rien d’autre', () => 
     for (const a of cotePage) {
         assert.ok(serveur.includes(a), `le lecteur branche « ${a} » que le serveur refusera`);
     }
+});
+
+test('un téléphone sans PC n’ouvre pas de flux vers lui-même', () => {
+    const { MH, flux } = charger({ autonome: true });
+    assert.equal(MH.telecommande.ecouter({ suivant() {} }), false);
+    assert.equal(flux.length, 0);
 });
