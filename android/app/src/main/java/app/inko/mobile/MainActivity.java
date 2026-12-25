@@ -89,6 +89,21 @@ public class MainActivity extends BridgeActivity {
         getBridge().getWebView().post(() -> getBridge().reload());
     }
 
+    /** Application à l'écran : la veille de fond n'a rien à faire (MOB-29). */
+    static volatile boolean visible;
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        visible = true;
+    }
+
+    @Override
+    public void onStop() {
+        visible = false;
+        super.onStop();
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);

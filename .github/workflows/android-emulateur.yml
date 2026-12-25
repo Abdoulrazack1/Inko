@@ -19,6 +19,11 @@ name: APK — démarrage sur émulateur
 
 on:
   workflow_dispatch:
+    inputs:
+      essai:
+        description: "Un seul essai (fond, veille, widgets, voix…) au lieu de tout"
+        required: false
+        default: ''
   schedule:
     - cron: '23 5 * * 1'    # tous les lundis, avec le contrôle des sources
   push:
@@ -34,6 +39,7 @@ on:
       - 'scripts/mobile/mesure-webview.js'
       - 'scripts/mobile/captures-webview.js'
       - 'scripts/mobile/essai-fond.js'
+      - 'scripts/mobile/essai-veille.js'
       - 'scripts/mobile/essai-widgets.js'
       - 'scripts/mobile/essai-voix.js'
       - 'scripts/mobile/emulateur-gestes.js'
@@ -98,6 +104,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Démarrer l'app sur un émulateur
+        env:
+          ESSAI: ${{ inputs.essai }}
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           # Vérifier d'abord sur le plancher (API 26), là où ça casse en

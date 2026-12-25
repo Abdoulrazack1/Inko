@@ -2,6 +2,7 @@ package app.inko.mobile;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 
 import androidx.work.Constraints;
 import androidx.work.ExistingPeriodicWorkPolicy;
@@ -102,9 +103,30 @@ public class VeillePlugin extends Plugin {
         call.resolve(o);
     }
 
+    /** MOB-29 : sans PC, le téléphone cherche lui-même, quelques fois par jour. */
+    @PluginMethod
+    public void configurerSeule(PluginCall call) {
+        Context ctx = getContext();
+        SharedPreferences p = ctx.getSharedPreferences(VeilleWorker.PREFS, Context.MODE_PRIVATE);
+        boolean avant = p.getBoolean(VeilleWorker.CLE_WIFI, false);
+        boolean wifi = Boolean.TRUE.equals(call.getBoolean("wifi", avant));
+        SharedPreferences.Editor e = p.edit().putBoolean(VeilleWorker.CLE_WIFI, wifi).putBoolean(VeilleSeuleWorker.CLE_ACTIVE, true);
+        // Un serveur d'essai, sur une compilation de débogage et nulle part ailleurs.
+        String essai = (ctx.getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0 ? call.getString("essai", null) : null;
+        if (essai != null) e.putString(VeilleSeuleWorker.CLE_ESSAI, essai);
+        e.apply();
+        VeilleSeuleWorker.programmer(ctx, wifi, wifi != avant);
+        if (essai != null) VeilleSeuleWorker.essayer(ctx);
+        JSObject o = new JSObject();
+        o.put("actif", true);
+        o.put("wifi", wifi);
+        call.resolve(o);
+    }
+
     @PluginMethod
     public void arreter(PluginCall call) {
         Context ctx = getContext();
+        VeilleSeuleWorker.arreter(ctx);
         WorkManager.getInstance(ctx).cancelUniqueWork(TRAVAIL);
         // Le jeton part avec : garder un jeton d'appareil pour un service
         // désactivé n'a aucune utilité, et tout secret conservé sans raison est
@@ -121,6 +143,7 @@ public class VeillePlugin extends Plugin {
                 .getSharedPreferences(VeilleWorker.PREFS, Context.MODE_PRIVATE);
         JSObject o = new JSObject();
         o.put("configure", p.getString(VeilleWorker.CLE_JETON, null) != null);
+        o.put("seule", p.getBoolean(VeilleSeuleWorker.CLE_ACTIVE, false));
         o.put("dernierId", p.getInt(VeilleWorker.CLE_DERNIER, 0));
         o.put("wifi", p.getBoolean(VeilleWorker.CLE_WIFI, false));
         call.resolve(o);

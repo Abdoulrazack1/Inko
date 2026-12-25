@@ -287,6 +287,34 @@ test('sans PC, le téléphone cherche lui-même les nouveaux chapitres et les an
     await ctx.close();
 });
 
+test('application fermée : la page invisible cherche, et la première page ouverte range', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    // Le côté Java de PageDeFond, imité : mêmes réponses que le pont de l'application.
+    await ctx.addInitScript(() => {
+        if (!location.pathname.startsWith('/fond/')) return;
+        const pontWeb = /** @type {any} */ (window).Capacitor.Plugins.CapacitorHttp;
+        /** @type {any} */ (window).InkoPont = {
+            http: (id, j) => { const d = JSON.parse(j); pontWeb.request({ url: d.url, method: d.methode }).then((r) => window.InkoPontRendre(id, r.status, r.headers, JSON.stringify(r.data)), (e) => window.InkoPontRendre(id, 0, {}, e.message)); },
+            fini: (j) => { window.__fini = JSON.parse(j); },
+        };
+    });
+    await page.goto(base + '/aide.html');
+    await page.evaluate(async () => {
+        await API.ready;
+        await API.me.addFavorite('11', { title: 'Candide', source: 'wikisource' });
+        window.INKO_MOI_LOCAL._etat().favorites[0].lastChapter = 0;
+        window.INKO_MOI_LOCAL._ecrire();
+    });
+    // `loadDataWithBaseURL` donne la racine pour adresse ; ici, la balise base fait de même.
+    await page.route('**/fond/veille.html', async (r) => { const t = await (await r.fetch()).text(); await r.fulfill({ contentType: 'text/html', body: t.replace('<head>', '<head><base href="/">') }); });
+    await page.goto(base + '/fond/veille.html');
+    await expect.poll(() => page.evaluate(() => window.__fini), { timeout: 20000 }).toEqual({ vues: 1, echecs: 0, annonces: [{ titre: 'Nouveau chapitre', corps: 'Candide · Chap. 1', lien: '/chapitre.html?manga=11&chapter=11%3A11&source=wikisource', type: 'new_chapter' }] });
+    await page.goto(base + '/notifications.html');
+    await expect(page.locator('main')).toContainText(/Candide\s+Chap\. 1/);
+    expect(await page.evaluate(() => window.INKO_MOI_LOCAL._etat().favorites[0].lastChapter)).toBe(1);
+    await ctx.close();
+});
+
 test('un service de suivi se connecte sans PC : la série s’associe, et le chapitre lu part', async ({ browser }) => {
     const ctx = await ouvrir(browser), page = await ctx.newPage();
     await page.goto(base + '/parametres.html#compte');

@@ -39,7 +39,8 @@ function monde(series, { favorites, ...reste } = {}) {
 }
 
 test('un chapitre sorti se compte, s’annonce une fois, et mène au premier non lu', async () => {
-    const m = monde({ a: [ch(8), ch(7), ch(6), ch(5)] }, { progress: { a: { chapter: 6 } } });
+    // MangaDex rend le premier chapitre d'abord : l'ordre reçu ne compte pas.
+    const m = monde({ a: [ch(5), ch(6), ch(7), ch(8)] }, { progress: { a: { chapter: 6 } } });
     const r = await m.scan({ force: true });
     assert.deepEqual([r.updates[0].unreadCount, r.updates[0].hasNew, r.updates[0].resume.chapter], [2, true, 7]);
     assert.deepEqual([m.etat.favorites[0].lastChapter, m.etat.favorites[0].unreadCount], [8, 2]);

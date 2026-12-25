@@ -473,7 +473,7 @@ connecté.
 
 Dans l'application Android, ouvre **Paramètres › Appareils** et allume **Notifications de nouveaux chapitres**. Le téléphone demande alors lui-même à ton hub ce qui est sorti, au plus toutes les quinze minutes, même application fermée.
 
-Sans PC, il cherche tout seul dans tes sources quand tu ouvres l'application, et range les nouveautés sous la cloche. Le rythme se choisit dans **Notifications**, menu **⋯**, **Quand me prévenir**. Pour faire taire une série, ouvre sa fiche.
+Sans PC, il cherche tout seul dans tes sources, quand tu ouvres l'application puis plusieurs fois par jour quand elle est fermée. Android choisit le moment, et attend si la batterie est faible. Le rythme se choisit dans **Notifications**, menu **⋯**, **Quand me prévenir**. Pour faire taire une série, ouvre sa fiche.
 
 Pour épargner ton forfait, allume **Vérifier seulement en Wi-Fi** : en données mobiles, il attend. Un partage de connexion depuis un autre téléphone ne compte pas comme du Wi-Fi.
 

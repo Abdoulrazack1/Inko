@@ -23,6 +23,8 @@ public class Context {
     public Context createConfigurationContext(android.content.res.Configuration c) { return this; }
     public java.util.concurrent.Executor getMainExecutor() { return null; }
     public android.content.pm.PackageManager getPackageManager() { return null; }
+    public android.content.pm.ApplicationInfo getApplicationInfo() { return null; }
+    public android.content.res.AssetManager getAssets() { return null; }
     public String getPackageName() { return null; }
     public final String getString(int resId) { return null; }
     public final int getColor(int id) { return 0; }

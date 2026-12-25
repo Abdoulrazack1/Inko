@@ -63,6 +63,12 @@ if journal | grep -E "FATAL EXCEPTION|AndroidRuntime.*${PAQUET}"; then
 fi
 echo "✔ aucune exception fatale"
 
+# Lancé à la main sur un seul essai : une demi-heure de moins pour le corriger.
+if [[ "${ESSAI:-}" =~ ^[a-z]+$ ]]; then
+    echo "── un seul essai : $ESSAI ──"
+    exec node "scripts/mobile/essai-$ESSAI.js" /tmp
+fi
+
 # ── Le WebView s'est-il seulement construit ? ───────────────
 # Premier passage de ce contrôle : il annonçait « processus vivant, aucune
 # exception fatale » pendant que logcat contenait une pile `WebViewFactory`
@@ -197,6 +203,10 @@ avec_lien node scripts/mobile/mesure-webview.js --port 9333 --budget
 # ── Téléchargement en tâche de fond (DL-07) ─────────────────
 echo "── le telechargement survit-il a l'application ? ──"
 node scripts/mobile/essai-fond.js /tmp
+
+# ── Nouveaux chapitres sans PC, application fermée (MOB-29) ──
+echo "── le telephone cherche-t-il les nouveaux chapitres, application fermee ? ──"
+node scripts/mobile/essai-veille.js /tmp
 
 # ── Les widgets (PLT-12) ────────────────────────────────────
 echo "── les widgets se posent-ils sur l'ecran d'accueil ? ──"
