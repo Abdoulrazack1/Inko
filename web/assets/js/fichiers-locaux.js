@@ -83,7 +83,8 @@
     async function lister() {
         try {
             const m = await transaction('readonly');
-            const tout = await promesse(m.getAll());
+            const L = window.InkoLecteurSeul, gardes = await promesse(m.getAll());
+            const tout = L ? await L.visibles('fichiers', gardes, (e) => e.id) : gardes;   // MOB-32
             return tout.sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || '')).map(fiche);
         } catch (e) {
             // Une base qui ne s'ouvre pas ne doit pas empêcher la page de

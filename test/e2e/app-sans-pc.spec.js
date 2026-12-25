@@ -214,7 +214,7 @@ test('la copie faite par le téléphone se restaure sur le téléphone', async (
 
 test('une page qui demande un PC le dit, et mène à l’écran qui le connecte', async ({ browser }) => {
     const ctx = await ouvrir(browser), page = await ctx.newPage();
-    for (const nom of ['clubs', 'profils', 'reference-api']) {
+    for (const nom of ['clubs', 'reference-api']) {
         await page.goto(`${base}/${nom}.html`);
         await expect(page.getByText('Il faut un PC connecté')).toBeVisible();
     }
@@ -471,5 +471,71 @@ test('tendances et séries proches viennent sans PC', async ({ browser }) => {
     await expect(page.locator('#rateHint')).toContainText('Ta note : 4,0/5');
     await expect(page.locator('#reviewText')).toHaveValue('Un conte qui pique.');
     if (process.env.PHOTO) await page.locator('#ratingCard').screenshot({ path: '/tmp/m3.png' });
+    await ctx.close();
+});
+
+test('sans PC, deux profils sur le téléphone, dont un profil enfant qui demande son code', async ({ browser }) => {
+    test.setTimeout(90000);
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    const photo = async (n) => { if (process.env.PHOTO) await page.screenshot({ path: `/tmp/p${n}.png` }); };
+    await page.goto(`${base}/accueil.html`);
+    await page.evaluate(() => window.API.me.addFavorite('11', { title: 'Candide', source: 'wikisource' }));
+
+    // Le chemin d'une personne : Paramètres, puis « Qui lit ? ».
+    await page.goto(`${base}/parametres.html#cardProfils`);
+    await expect(page.locator('#profilsEtat')).toContainText('Seulement le tien');
+    await page.goto(`${base}/profils.html`);
+    await expect(page.locator('.pf-profil')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Ajouter un profil' }).click();
+    await page.getByLabel('Son nom').fill('Tom');
+    await page.locator('input[name="enfant"]').check();
+    await photo(1);
+    await page.getByRole('button', { name: 'Ajouter', exact: true }).click();
+    await expect(page.getByText('Profil enfant — Tom')).toBeVisible();
+    await page.locator('input[name="toutes"]').uncheck();
+    await page.locator('input[name="source"][value="wikisource"]').check();
+    await page.locator('input[name="code"]').fill('4321');
+    await photo(2);
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(page.locator('.pf-enfant')).toHaveText('Profil enfant');
+    await page.getByRole('button', { name: 'Gérer' }).click();
+    await expect(page.getByRole('button', { name: 'Régler les limites' })).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await photo(3);
+    await page.getByRole('button', { name: 'Terminé' }).click();
+
+    // Tom arrive dans une bibliothèque vide, avec sa seule source.
+    await page.locator('.pf-profil', { hasText: 'Tom' }).click();
+    await page.waitForURL(/accueil\.html/);
+    const vu = () => page.evaluate(async () => { await window.API.ready; return [window.API.user.username, (await window.API.me.favorites()).length, (await window.API.sources.list()).map((s) => s.id).join()]; });
+    expect(await vu()).toEqual(['Tom', 0, 'wikisource']);
+    await page.goto(`${base}/catalogue.html`);
+    await expect(page.locator('#main')).toContainText('Candide');
+
+    // Les réglages passent par un autre profil, et en sortir demande le code.
+    await page.goto(`${base}/parametres.html`);
+    await page.waitForURL(/profils\.html\?reserve=1/);
+    await expect(page.locator('#pfChapeau')).toContainText('depuis un autre profil');
+    await expect(page.locator('#pfAjouter')).toBeHidden();
+    await expect(page.locator('#pfGerer')).toBeHidden();
+    await photo(4);
+    const autre = page.locator('.pf-profil[aria-current="false"]');
+    await autre.click();
+    await page.locator('input[name="code"]').fill('0000');
+    await page.getByRole('button', { name: 'Valider' }).click();
+    await expect(page.getByText('Code incorrect. Réessaie.')).toBeVisible();
+    await expect(page.locator('input[name="code"]')).toHaveCount(1);   // la première feuille s'est refermée
+    await page.locator('input[name="code"]').fill('4321');
+    await page.getByRole('button', { name: 'Valider' }).click();
+    await page.waitForURL(/accueil\.html/);
+    const [, favoris, sources] = await vu();
+    expect(favoris).toBe(1);
+    expect(sources.split(',').length).toBeGreaterThan(5);
+
+    // Une nouvelle ouverture demande qui lit.
+    await page.evaluate(() => sessionStorage.removeItem('inko_profil_ok'));
+    await page.goto(`${base}/accueil.html`);
+    await page.waitForURL(/profils\.html\?retour=/);
+    await expect(page.locator('.pf-profil')).toHaveCount(2);
     await ctx.close();
 });

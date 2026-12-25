@@ -22,6 +22,8 @@
     };
 
     let profils = [], gerer = false, localMode = false;
+    // MOB-32 : sans PC, le téléphone tient les profils ; il n'y a ni compte ni mot de passe.
+    const seul = () => !!window.InkoLecteurSeul && !window.INKO_HUB;
 
     function erreur(e) {
         const p = $('pfErreur');
@@ -39,7 +41,7 @@
         const image = p.photo || /[\u2190-\u{1FAFF}]/u.test(a);
         // La lettre est un décor, le nom la dit déjà : la feuille de style la pose.
         if (!image) return MH.html`<span class="pf-avatar${a.length > 1 ? ' pf-avatar--deux' : ''}" data-lettre="${a}" aria-hidden="true"></span>`;
-        return MH.html`<span class="pf-avatar pf-avatar--image" aria-hidden="true">${p.photo ? MH.html`<img src="${(API.base || '/api') + p.photo}" alt="" data-repli="cacher">` : a}</span>`;
+        return MH.html`<span class="pf-avatar pf-avatar--image" aria-hidden="true">${p.photo ? MH.html`<img src="${API.auth.photoDe(p.photo)}" alt="" data-repli="cacher">` : a}</span>`;
     };
 
     function peindre() {
@@ -51,21 +53,26 @@
                 ${p.enfant ? MH.html`<span class="pf-enfant">Profil enfant</span>` : ''}
                 ${p.actuel ? MH.html`<span class="pf-actuel">Profil ouvert</span>` : ''}
             </button>
-            ${gerer ? MH.html`<button type="button" class="btn btn-ghost btn-sm pf-oublier" data-oublier="${p.id}">${p.actuel ? 'Se déconnecter' : 'Retirer de cet appareil'}</button>` : ''}
+            ${gerer && seul() && !p.actuel ? MH.html`<button type="button" class="btn btn-ghost btn-sm pf-oublier" data-enfant="${p.id}">${p.enfant ? 'Régler les limites' : 'Faire un profil enfant'}</button>` : ''}
+            ${gerer && !(seul() && p.actuel) ? MH.html`<button type="button" class="btn btn-ghost btn-sm pf-oublier" data-oublier="${p.id}">${p.actuel ? 'Se déconnecter' : seul() ? 'Retirer' : 'Retirer de cet appareil'}</button>` : ''}
         </li>`)}`;
         liste.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => choisir(Number(b.dataset.id))));
         liste.querySelectorAll('[data-oublier]').forEach((b) => b.addEventListener('click', () => oublier(Number(b.dataset.oublier))));
-        $('pfGerer').hidden = !profils.length || localMode;
+        liste.querySelectorAll('[data-enfant]').forEach((b) => b.addEventListener('click', () => limiter(Number(b.dataset.enfant))));
+        // Depuis un profil enfant du téléphone, on ne peut que changer de profil.
+        const enfantOuvert = seul() && profils.some((p) => p.actuel && p.enfant);
+        const fige = localMode || enfantOuvert;
+        $('pfGerer').hidden = !profils.length || fige || (seul() && profils.length < 2);
         $('pfGerer').setAttribute('aria-pressed', String(gerer));
         $('pfGerer').textContent = gerer ? 'Terminé' : 'Gérer';
-        $('pfAjouter').hidden = localMode;
+        $('pfAjouter').hidden = fige;
         // À cinq cartes, elles s'affinent pour tenir sur une rangée ; au téléphone,
         // un nombre pair laisserait « Ajouter » seul devant un vide.
         const grille = liste.parentElement;
-        grille.classList.toggle('pf-grille--serree', profils.length + Number(!localMode) > 4);
+        grille.classList.toggle('pf-grille--serree', profils.length + Number(!fige) > 4);
         grille.classList.toggle('pf-grille--paire', profils.length % 2 === 0);
         $('pfLocal').hidden = !localMode;
-        $('pfDemanderLigne').hidden = profils.length < 2;
+        $('pfDemanderLigne').hidden = profils.length < 2 || enfantOuvert;
         $('pfDemander').checked = API.profils.local().demander !== false;
     }
 
@@ -119,7 +126,8 @@
         if (!p) return;
         const ok = await MH.confirm(p.actuel
             ? `Se déconnecter de « ${p.username} » sur cet appareil ?`
-            : `Retirer « ${p.username} » de cet appareil ? Il faudra se reconnecter avec son mot de passe.`,
+            : seul() ? `Retirer « ${p.username} » ? Sa bibliothèque et sa progression seront effacées de ce téléphone.`
+                : `Retirer « ${p.username} » de cet appareil ? Il faudra se reconnecter avec son mot de passe.`,
         { okText: p.actuel ? 'Se déconnecter' : 'Retirer', title: p.actuel ? 'Se déconnecter' : 'Retirer le profil' });
         if (!ok) return;
         try {
@@ -134,11 +142,48 @@
                 }
             }
         } catch (e) { erreur(e); return; }
+        if (profils.length === 2) gerer = false;   // il ne reste que le sien : plus rien à gérer
         await charger();
+    }
+
+    const limiter = (id) => {
+        const p = profils.find((x) => x.id === id);
+        return MH.parental.regler({ id, nom: p.username, apres: () => charger() });
+    };
+
+    /** Sans PC : un nom suffit, et « Profil enfant » ouvre ses limites dans la foulée. */
+    async function creer() {
+        await MH.charger('assets/js/profils-seul.js');
+        const form = document.createElement('form');
+        form.className = 'pc';
+        form.noValidate = true;
+        form.innerHTML = MH.html`
+            <label class="pc-groupe pc-code"><span>Son nom</span>
+                <input name="nom" class="set-input" type="text" maxlength="50" autocomplete="off" autocapitalize="words"></label>
+            <label class="pc-choix"><input type="checkbox" name="enfant">
+                <span><strong>Profil enfant</strong><small>Sources, âge et heures de lecture limités. Un code est demandé pour en sortir.</small></span></label>
+            <p class="pc-erreur" role="alert" hidden></p>`;
+        let envoi = false;
+        const envoyer = async (f) => {
+            if (envoi) return;
+            envoi = true;
+            const d = new FormData(form), p = form.querySelector('.pc-erreur');
+            try {
+                const cree = await window.InkoProfilsSeul.creer(d.get('nom'));
+                f.fermer();
+                await charger();
+                if (d.get('enfant')) limiter(cree.id);
+            } catch (e) { p.textContent = e.message; p.hidden = false; } finally { envoi = false; }
+        };
+        const f = MH.feuille({ titre: 'Ajouter un profil', hauteur: 'edition', contenu: form,
+            actions: [{ libelle: 'Annuler', onClick: (x) => x.fermer() }, { libelle: 'Ajouter', principal: true, onClick: envoyer }] });
+        form.addEventListener('submit', (e) => { e.preventDefault(); envoyer(f); });
+        form.querySelector('input').focus();
     }
 
     async function ajouter() {
         erreur(null);
+        if (seul()) { creer().catch(erreur); return; }
         const retour = encodeURIComponent(param('retour') || 'accueil.html');
         try {
             if (profils.some((p) => p.actuel)) await API.profils.garder();
@@ -148,6 +193,7 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         document.querySelector('[data-icone]').innerHTML = MH.icon('plus', 24);
+        if (param('reserve')) $('pfChapeau').textContent = 'Les réglages et les sources se changent depuis un autre profil.';
         $('pfAjouter').addEventListener('click', ajouter);
         $('pfGerer').addEventListener('click', () => { gerer = !gerer; peindre(); });
         $('pfDemander').addEventListener('change', (e) => API.profils.demander(e.target.checked));

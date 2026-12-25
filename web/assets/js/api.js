@@ -1007,6 +1007,7 @@
             async choisir(id, code) {
                 const avant = _user && _user.id;
                 const r = await profilsAppel('/auth/profils/choisir', code ? { id, code } : { id });
+                if (r.local) return r;   // sans PC : profils-seul.js a déjà tout rangé
                 if (avant !== r.user.id) {
                     clearLocalUserData({ garder: GARDES_APPAREIL });
                     window.INKO_NATIF?.widgets?.oublier();

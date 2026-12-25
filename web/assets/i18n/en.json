@@ -20,6 +20,18 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Plus assez de place sur cet appareil.": "Not enough space on this device.",
+    "Chacun a sa bibliothèque, sa progression et ses réglages sur ce téléphone, et choisit son profil à l’ouverture.": "Everyone has their own library, progress and settings on this phone, and picks their profile when the app opens.",
+    "Ce profil n’est plus sur cet appareil.": "This profile is no longer on this device.",
+    "Ouvre d’abord un profil sans limite.": "Open a profile without limits first.",
+    "Plus assez de place sur cet appareil pour changer de profil. Rien n’a été changé.": "Not enough space on this device to switch profiles. Nothing was changed.",
+    "Ouvre un autre profil pour retirer celui-ci.": "Open another profile to remove this one.",
+    "Le profil ouvert ne peut pas devenir un profil enfant. Ouvre-en un autre d’abord.": "The open profile can’t become a child profile. Open another one first.",
+    "Régler les limites": "Set limits",
+    "Faire un profil enfant": "Make it a child profile",
+    "Sources, âge et heures de lecture limités. Un code est demandé pour en sortir.": "Limited sources, age rating and reading hours. A code is needed to leave it.",
+    "Les réglages et les sources se changent depuis un autre profil.": "Settings and sources are changed from another profile.",
+    "Son nom": "Their name",
     "Image enregistrée dans tes photos": "Image saved to your photos",
     "Le fichier n’a pas pu être enregistré": "The file could not be saved",
     "Rien à partager": "Nothing to share",
@@ -5812,6 +5824,10 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^La lecture est ouverte de (\\d+) h à (\\d+) h sur ce profil\\.$", "Reading is open from $1:00 to $2:00 on this profile."],
+      ["^Trop d’essais\\. Réessaie dans (\\d+) s\\.$", "Too many attempts. Try again in $1 s."],
+      ["^(\\d+) profils au plus sur un appareil\\.$", "$1 profiles at most on one device."],
+      ["^Retirer « (.+) » \\? Sa bibliothèque et sa progression seront effacées de ce téléphone\\.$", "Remove “$1”? Their library and progress will be erased from this phone."],
       ["^« (.+) » est dans Téléchargements, dossier Inko$", "“$1” is in Downloads, Inko folder"],
       ["^Réponse (\\d+)$", "Response $1"],
       ["^et (\\d+) de plus$", "and $1 more"],

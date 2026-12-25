@@ -482,6 +482,7 @@
         // MOB-27 : les services de suivi. Avec un PC, les comptes sont chez lui.
         if (seg[0] === 'me' && seg[1] === 'suivi') return window.INKO_HUB ? ABSENT : suiviSeul().then((S) => S.repondre(method, seg.slice(2).map(decodeURIComponent), q, corps));
 
+        if (!window.INKO_HUB && /^\/(?:auth\/profils(?:\/\w+)?|me\/parental|admin\/users\/\d+\/parental)$/.test(p)) return window.MH.charger('assets/js/profils-seul.js').then(() => window.InkoProfilsSeul.repondre(method, p, corps || {}));   // MOB-32
         if (seg[0] === 'me' && seg[1] === 'notif-canaux') return window.INKO_HUB ? ABSENT : canauxSeul().then((C) => C.repondre(method, seg[2], seg[3], corps));   // MOB-30
 
         if (seg[0] !== 'me') return ABSENT;

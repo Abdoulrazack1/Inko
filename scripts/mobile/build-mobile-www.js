@@ -431,6 +431,9 @@ function injecterHub(dir) {
         // MOB-29 : range ce qui a été vérifié application fermée, AVANT que moi-local ne lise.
         '<script src="assets/js/veille-retour.js"></script>',
         '<script src="assets/js/moi-local.js"></script>',
+        // MOB-32 : après les sources, dont il filtre les réponses sur un profil enfant.
+        '<script src="assets/js/parental-regles.js"></script>',
+        '<script src="assets/js/lecteur-seul.js"></script>',
         // Après moi-local : la synchronisation enveloppe ses écritures.
         '<script src="assets/js/synchro.js"></script>',
         '<script src="assets/js/fichiers-locaux.js"></script>',
