@@ -10,6 +10,7 @@ const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
 const CP = require('../lib/controle-parental');
 const { fuseauValide } = require('../lib/notif-horaires');
+const { lireReglage } = require('../lib/du-site')('assets/js/parental-regles.js');
 
 const CODE = /^\d{4,8}$/;
 const vue = (c) => (c ? { actif: true, classification: c.classification, sources: c.sources, plage: c.plage, fuseau: c.fuseau } : { actif: false });
@@ -39,22 +40,12 @@ async function regler(req, res, next) {
         if (!u) return;
         if (u.role === 'admin') return res.status(400).json({ error: 'Retire d’abord l’administration à ce compte : un administrateur pourrait lever ses propres limites.', code: 'ADMIN' });
         const b = req.body || {};
-        const classification = CP.NIVEAUX.includes(b.classification) ? b.classification : null;
-        if (!classification) return res.status(400).json({ error: 'Classification invalide', champ: 'classification' });
-        let sources = null;
-        if (b.sources != null) {
-            if (!Array.isArray(b.sources) || b.sources.length > 200 || b.sources.some((s) => typeof s !== 'string' || s.length > 64)) {
-                return res.status(400).json({ error: 'Liste de sources invalide', champ: 'sources' });
-            }
-            sources = JSON.stringify([...new Set(b.sources)]);
-        }
-        const plage = b.plage ? CP.plageValide(b.plage) : null;
-        if (b.plage && !plage) return res.status(400).json({ error: 'Horaires invalides', champ: 'plage' });
-        const fuseau = b.fuseau ? fuseauValide(b.fuseau) : null;
-        const code = b.code == null || b.code === '' ? null : String(b.code);
-        if (code && !CODE.test(code)) return res.status(400).json({ error: 'Le code fait de 4 à 8 chiffres.', champ: 'code' });
         const [[avant]] = await pool.query('SELECT code_hash FROM controle_parental WHERE user_id = ?', [u.id]);
-        if (!avant && !code) return res.status(400).json({ error: 'Choisis un code pour quitter ce profil.', champ: 'code' });
+        const { faute, reglage, code } = lireReglage(b, !!avant);
+        if (faute) return res.status(400).json(faute);
+        const { classification, plage } = reglage;
+        const sources = reglage.sources && JSON.stringify(reglage.sources);
+        const fuseau = b.fuseau ? fuseauValide(b.fuseau) : null;
         const hash = code ? await bcrypt.hash(code, 10) : avant.code_hash;
         await pool.query(
             `INSERT INTO controle_parental (user_id, classification, sources, plage, fuseau, code_hash, regle_par)

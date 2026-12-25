@@ -876,8 +876,33 @@ enfant**. On y règle :
 
 Le hub applique ces limites lui-même : une adresse tapée à la main ne les
 contourne pas. Tant qu'un profil enfant existe, lire demande d'être connecté.
-Un administrateur ne peut pas être un profil enfant. L'application Android en
-mode autonome, sans hub, n'est pas concernée.
+Un administrateur ne peut pas être un profil enfant. Sur un téléphone sans PC,
+c'est le téléphone qui les applique : voir **Partager son téléphone à plusieurs**.
+
+## Partager son téléphone à plusieurs
+<!-- thème : Comptes et foyer -->
+
+Dans l'application Android, sans PC, plusieurs personnes peuvent lire sur le même
+téléphone. **Paramètres › Profils sur cet appareil › Changer de profil** ouvre
+« Qui lit ? », et **Ajouter un profil** demande seulement un nom.
+
+- Chacun a sa bibliothèque, sa progression, ses notes et ses réglages.
+- « Qui lit ? » revient à chaque ouverture. **Demander qui lit à chaque
+  ouverture** l'enlève.
+- **Gérer** permet de retirer un profil : sa bibliothèque est alors effacée du
+  téléphone.
+- Les chapitres téléchargés et les fichiers importés sont communs à l'appareil.
+
+Coche **Profil enfant** à la création, ou **Gérer › Faire un profil enfant**,
+pour limiter les sources, l'âge et les heures de lecture. Sur un profil enfant :
+
+- le **code** est demandé pour passer à un autre profil. Personne ne peut le
+  retrouver à ta place : note-le ;
+- les Paramètres et les Sources se changent depuis un autre profil ;
+- les chapitres et les fichiers gardés par les autres ne se voient pas.
+
+Ces limites tiennent dans Inko. Elles ne remplacent pas le contrôle parental
+d'Android, qui protège tout le téléphone.
 
 ## Aller à un chapitre précis
 <!-- thème : Lire -->

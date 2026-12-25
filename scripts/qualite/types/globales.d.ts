@@ -107,6 +107,9 @@ interface Window {
     InkoVeilleSeule?: any;
     InkoVeilleRetour?: any;
     InkoCanaux?: any;
+    InkoLecteurSeul?: any;
+    InkoParental?: any;
+    InkoProfilsSeul?: any;
     InkoCanauxSeul?: any;
     INKO_FOND_SEUL?: boolean;
     InkoSuiviSeul?: any;

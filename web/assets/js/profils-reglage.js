@@ -15,6 +15,7 @@
         document.getElementById('profilsEtat').textContent = n > 1
             ? `${n} profils : toi, et ${autres.join(', ')}.`
             : 'Seulement le tien. « Changer de profil » permet d’en ajouter un.';
+        if (r.seul) carte.querySelector('.sub').textContent = 'Chacun a sa bibliothèque, sa progression et ses réglages sur ce téléphone, et choisit son profil à l’ouverture.';
         carte.hidden = false;
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
