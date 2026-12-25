@@ -246,7 +246,7 @@
             if (e.status === 404) {
                 MH.poserEtatVide(zone, id ? { niveau: 1, titre: 'Ce club n’est plus là', texte: 'Il a été supprimé, ou tu n’en fais plus partie.', actions: [{ libelle: 'Mes clubs', href: 'clubs.html' }] }
                     : { niveau: 1, signe: ['輪', 160], titre: 'Les clubs se lisent à plusieurs', texte: 'Il faut un PC qui héberge Inko, et un compte pour chacun.', actions: [{ libelle: 'Relier mon PC', href: 'parametres.html#cardTonPc' }] });
-            } else MH.poserEtatErreur(zone, e, { onRetry: demarrer });
+            } else MH.poserEtatErreur(zone, e, { niveau: 1, onRetry: demarrer });
         }
     }
 

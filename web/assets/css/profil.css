@@ -325,6 +325,7 @@
   /* Les couvertures défilent d'un doigt, et la suivante dépasse. */
   .favs-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 108px; gap: var(--sp-3); overflow-x: auto; margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); scrollbar-width: none; }
   .favs-grid::-webkit-scrollbar { display: none; }
+  .favs-grid--vide { display: block; }
   .history-options-row { grid-template-columns: 1fr; }
   /* Une année en 52 colonnes faisait des points de 2 px : cinq mois lisibles. */
   .heatmap-cell:nth-child(-n + 217) { display: none; }

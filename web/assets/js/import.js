@@ -284,6 +284,8 @@
             // Audit AMEL-25 : on lit titre et couverture AVANT d'envoyer, pour
             // que l'entrée arrive déjà nommée et illustrée.
             const meta = await extraireMeta(e.fichier, cheminDe(e.fichier));
+            // MOB-15 : annoncé « importé », puis refusé à l'ouverture.
+            if (meta.abime) { e.etat = 'echec'; e.message = 'Fichier abîmé ou incomplet'; renderQueue(entrees); continue; }
             e.message = 'Import…'; renderQueue(entrees);
             try {
                 const rep = await API.local.upload(e.fichier, { title: meta.titre || '', cover: meta.cover || null, meta: { ...(meta.meta || {}), ...e.origine } }, (p) => {
@@ -327,6 +329,10 @@
     // retombe sur l'icône de type, exactement comme avant.
     const VIGNETTE_LARGEUR = 220;
 
+    // Les plaintes de JSZip devant un fichier coupé ou qui n'est pas un ZIP. Une
+    // autre erreur (mémoire, lecture) ne dit rien du fichier : on l'importe.
+    const ZIP_CASSE = /zip file|end of data|corrupted|encrypted/i;
+
     async function extraireMeta(file, chemin) {
         const nom = file.name.toLowerCase();
         if (AUDIO.test(nom)) return metaAudio(file, chemin);
@@ -334,8 +340,9 @@
         if (!/\.(epub|cbz|zip)$/.test(nom)) return {};       // PDF : pas d'extraction ici
         try {
             const zip = await JSZip.loadAsync(await file.arrayBuffer());
+            if (/\.epub$/.test(nom) ? !zip.file('META-INF/container.xml') : !zip.file(/\.(jpe?g|png|webp|gif|avif|bmp)$/i).length) return { abime: true };
             return /\.epub$/.test(nom) ? await metaEpub(zip) : await metaCbz(zip);
-        } catch (e) { return {}; }
+        } catch (e) { return ZIP_CASSE.test(e?.message || '') ? { abime: true } : {}; }
     }
 
     /** Titre, auteur, lecteur, durée et couverture d'un livre audio (FMT-08) ; le dossier nomme un livre en parties. */

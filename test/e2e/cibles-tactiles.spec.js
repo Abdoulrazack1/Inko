@@ -54,12 +54,14 @@ test('les pastilles de la visite guidée se visent au doigt', async ({ page }) =
     }
 
     // 3. Le visuel n'a pas changé : seule la cible a grandi.
-    const peint = await pastilles.first().evaluate(el => ({
-        clip: getComputedStyle(el).backgroundClip,
-        hauteurPeinte: getComputedStyle(el).height,
+    //    Le point est dessiné à part : au doigt, les boutons ont une taille
+    //    minimale, et les pastilles devenaient de gros carrés gris (MOB-15).
+    const peint = await pastilles.last().evaluate((el) => ({
+        bouton: getComputedStyle(el).backgroundColor,
+        point: ['width', 'height'].map((c) => getComputedStyle(el, '::before')[c]),
     }));
-    expect(peint.clip, 'le fond doit rester borné à la boîte de contenu').toBe('content-box');
-    expect(peint.hauteurPeinte, 'la pastille reste visuellement de 7 px').toBe('7px');
+    expect(peint.bouton, 'le bouton lui-même ne se peint pas').toBe('rgba(0, 0, 0, 0)');
+    expect(peint.point, 'la pastille reste visuellement de 7 px').toEqual(['7px', '7px']);
 
     // 4. Cliquer la dernière mène bien à la dernière étape.
     await pastilles.nth(n - 1).click();

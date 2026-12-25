@@ -102,6 +102,10 @@ body.lecture-eink *, body.lecture-eink *::before, body.lecture-eink *::after {
 .novel-content table { border-collapse: collapse; margin: 1em 0; max-width: 100%; }
 .novel-content td, .novel-content th { border: 1px solid currentColor; padding: 6px 10px; }
 .novel-content a:not(.btn) { color: var(--accent-text); }
+/* Un message d'Inko à la place du texte : la voix de l'application, pas celle du roman. */
+.novel-content .mh-etat-vide { font-family: var(--font-body); font-size: var(--t-m); line-height: 1.5; letter-spacing: 0; }
+.novel-content .mh-etat-vide:not(.mh-etat-vide--oeuvre) { text-align: center; }
+.novel-content .mh-etat-vide p { margin: 0; text-align: inherit; }
 .novel-content em { opacity: .95; }
 
 .novel-loading {

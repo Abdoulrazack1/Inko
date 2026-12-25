@@ -4,6 +4,7 @@
   "webDir": "mobile/www",
   "server": {
     "appStartPath": "/accueil.html",
+    "errorPath": "404.html",
     "androidScheme": "http",
     "cleartext": true
   },

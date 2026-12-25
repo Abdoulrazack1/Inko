@@ -76,9 +76,10 @@ for (const theme of ['light', 'dark', 'amoled', 'contrast']) {
                 expect(await pireContraste(page, sel), `${nom} en ${width} px`).toBeGreaterThanOrEqual(seuil);
             }
             await page.goto('/genre.html?nom=Adventure');
-            await expect(page.locator('#geSource')).not.toBeEmpty();
+            await expect(page.locator('#geSource')).toContainText('Sur ');
             await page.evaluate(() => document.fonts.ready);
-            for (const sel of ['.ge-affiche h1', '.ge-sur', '#geSource', '#geCatalogue']) {
+            // « Genre » ne se répète pas sous le bandeau du téléphone.
+            for (const sel of ['.ge-affiche h1', ...(width > 768 ? ['.ge-sur'] : []), '#geSource', '#geCatalogue']) {
                 expect(await pireContraste(page, sel), `${sel} en ${width} px`).toBeGreaterThanOrEqual(seuil);
             }
         }

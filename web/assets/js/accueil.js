@@ -112,9 +112,9 @@
                 : bloc(t.chapters_this_month,
                     (t.chapters_this_month === 1 ? 'chapitre' : 'chapitres') + ' ce mois', 'stats.html');
             el.className = 'home-chiffres';
-            el.innerHTML = bloc(t.chapters_read, 'chapitres lus', 'stats.html')
+            el.innerHTML = bloc(t.chapters_read, t.chapters_read === 1 ? 'chapitre lu' : 'chapitres lus', 'stats.html')
                 + milieu
-                + bloc(favoris.length, 'séries suivies', 'bibliotheque.html');
+                + bloc(favoris.length, favoris.length === 1 ? 'série suivie' : 'séries suivies', 'bibliotheque.html');
         } catch (e) { el.innerHTML = ''; }
     }
 

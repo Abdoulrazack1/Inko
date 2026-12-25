@@ -42,7 +42,7 @@ public class BarresPlugin extends Plugin {
         SharedPreferences m = activite.getSharedPreferences(MEMOIRE, Context.MODE_PRIVATE);
         if (!m.contains("fond")) return;
         int fond = m.getInt("fond", Color.BLACK);
-        colorer(activite.getWindow(), fond, m.getBoolean("sombre", true));
+        colorer(activite.getWindow(), m.getInt("barres", fond), m.getBoolean("sombre", true));
         if (vue != null) vue.setBackgroundColor(fond);
     }
 
@@ -60,9 +60,11 @@ public class BarresPlugin extends Plugin {
 
     @PluginMethod
     public void peindre(PluginCall call) {
-        final int fond;
+        final int fond, barres;
         try {
             fond = Color.parseColor(call.getString("fond", ""));
+            // Celle de l'en-tête et des onglets, que les barres prolongent.
+            barres = Color.parseColor(call.getString("barres", call.getString("fond", "")));
         } catch (IllegalArgumentException e) {
             call.reject("Couleur illisible");
             return;
@@ -70,11 +72,11 @@ public class BarresPlugin extends Plugin {
         final boolean sombre = Boolean.TRUE.equals(call.getBoolean("sombre", true));
         getActivity().runOnUiThread(() -> {
             Activity activite = getActivity();
-            colorer(activite.getWindow(), fond, sombre);
+            colorer(activite.getWindow(), barres, sombre);
             // Entre deux pages, la vue montre son propre fond : blanc, sans ceci.
             if (getBridge() != null) getBridge().getWebView().setBackgroundColor(fond);
             activite.getSharedPreferences(MEMOIRE, Context.MODE_PRIVATE).edit()
-                .putInt("fond", fond).putBoolean("sombre", sombre).apply();
+                .putInt("fond", fond).putInt("barres", barres).putBoolean("sombre", sombre).apply();
             choisirDemarrage(activite, sombre);
             call.resolve();
         });

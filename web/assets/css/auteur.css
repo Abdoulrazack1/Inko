@@ -44,3 +44,5 @@
   .au-outils .puce, .au-essais .puce, .au-tri { min-height: 44px; }
   .au-gestes .btn { flex: 1 1 100%; justify-content: center; }
 }
+/* Au téléphone, le bandeau du haut le dit déjà. */
+@media (max-width: 768px) { .au-sur { display: none; } }

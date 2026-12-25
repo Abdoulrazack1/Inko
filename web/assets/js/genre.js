@@ -136,7 +136,8 @@
         document.title = `Inko — ${nom}`;
         const ecrireSource = () => {
             const id = API.sources.current;
-            document.getElementById('geSource').textContent = id ? `Sur ${MH.sourceName ? MH.sourceName(id) : id}.` : '';
+            // Son nom, jamais son identifiant : « mangadex » s'écrivait le temps de le lire.
+            document.getElementById('geSource').textContent = MH._sourceNoms?.[id] ? `Sur ${MH.sourceName(id)}.` : '\u00a0';
         };
         ecrireSource();
         MH.loadSourceTypes?.().then(ecrireSource).catch(() => {});

@@ -68,11 +68,13 @@
 
     const CSS = `
     /* La zone de clic d'une pastille est plus grande que son dessin (WCAG 2.2 :
-       24 px au moins), et deux voisines ne se chevauchent pas. */
+       24 px au moins), et deux voisines ne se chevauchent pas. Le point est
+       dessiné à part : au doigt, un bouton grandit, et le point avec lui. */
     .itr-dots{display:flex;gap:12px;margin-right:auto}
-    .itr-dot{width:7px;height:7px;box-sizing:content-box;padding:18px 9px;background-clip:content-box;
-             border-radius:99px;background-color:var(--border2);border:none;cursor:pointer;transition:background-color var(--transition2),width var(--transition2)}
-    .itr-dot.on{width:22px;background-color:var(--accent)}
+    .itr-dot{display:flex;align-items:center;justify-content:center;width:25px;min-width:0;height:44px;padding:0;border:0;background:none;cursor:pointer}
+    .itr-dot::before{content:"";width:7px;height:7px;border-radius:var(--r-pastille);background:var(--border2);transition:background-color var(--transition2),width var(--transition2)}
+    .itr-dot.on{width:40px}
+    .itr-dot.on::before{width:22px;background:var(--accent)}
     .itr-dots{margin-left:-9px}
     .itr-skip,.itr-later{min-height:36px;padding:0 var(--sp-3);border:0;border-radius:var(--r-pastille);background:none;color:var(--text2);font:inherit;cursor:pointer}
     .itr-skip:hover,.itr-later:hover{background:var(--bg4);color:var(--text)}
@@ -234,6 +236,15 @@
         void el.offsetWidth; el.classList.add('on');
         // Se retire seule : une astuce lue qui reste devient un encombrement.
         setTimeout(fermer, 12000);
+        // Elle s'efface dès qu'on se sert de la page : elle couvrait les commandes (MOB-15).
+        const servie = (ev) => {
+            if (ev.type === 'pointerdown' ? el.contains(ev.target) : Math.abs(window.scrollY - depart) < 24) return;
+            window.removeEventListener('scroll', servie); document.removeEventListener('pointerdown', servie, true);
+            fermer();
+        };
+        const depart = window.scrollY;
+        window.addEventListener('scroll', servie, { passive: true });
+        document.addEventListener('pointerdown', servie, true);
         return true;
     }
 

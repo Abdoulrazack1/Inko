@@ -1035,9 +1035,9 @@ body.incognito-on::before {
    l'allure des liens voisins. */
 .footer-liens a, .footer-lien { padding: 0; border: 0; background: none; color: var(--text2); font: inherit; cursor: pointer; }
 .footer-liens :hover { color: var(--accent-text); }
-.footer-lang { display: flex; align-items: center; gap: var(--sp-2); }
+.footer-lang { display: flex; align-items: center; gap: var(--sp-2); max-width: 100%; }
 .footer-langue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }   /* sans bord, l'anneau seul se voit mal */
-.footer-langue { padding: var(--sp-1) var(--sp-2); border: 0; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font: inherit; cursor: pointer; }
+.footer-langue { min-width: 0; padding: var(--sp-1) var(--sp-2); border: 0; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font: inherit; cursor: pointer; }
 /* Au doigt, la zone grandit, pas le texte. */
 @media (pointer: coarse) {
   .footer-liens > *, .footer-langue { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
@@ -1401,7 +1401,7 @@ html[data-theme="contrast"] :is(.btn-ghost, .btn-danger) { box-shadow: inset 0 0
    Les confondre, c'etait condamner les deux a se ressembler a peu pres
    sans jamais se ressembler vraiment. */
 :root {
-  --pastille-taille:      10px;
+  --pastille-taille:      var(--t-xs);
   --pastille-rembourrage: 2px 7px;
   --pastille-rayon:       999px;
   --pastille-graisse:     700;
@@ -1760,12 +1760,14 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
     padding: 0 var(--zone-droite) var(--zone-bas) var(--zone-gauche);
   }
   .mnav-item {
-    flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
     padding: var(--sp-2) 0 var(--sp-2); text-decoration: none;
     /* 11 px ici, même au téléphone : six mots côte à côte sur 320 px. */
     color: var(--text3); font-size: .6875rem; line-height: 1.4; font-weight: 600;
     transition: color var(--transition);
   }
+  /* En grand texte, six mots ne tiennent pas : ils suivent alors la largeur de l'écran. */
+  .mnav-item { font-size: max(11px, min(.6875rem, 3.1vw)); }
   button.mnav-item { border: 0; background: none; font-family: inherit; cursor: pointer; }
   /* Meme defaut, et meme correctif que `.tag.active` plus haut : l'accent est
      une couleur de REMPLISSAGE (elle porte du texte blanc), pas une couleur de
@@ -1775,6 +1777,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
      oubliee. */
   /* Jeton calibré à 4,5:1 : le mélange calculé tombait à 3,65:1 sur Android 8. */
   .mnav-item.active { color: var(--accent-text); }
+  .mnav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mnav-icon { position: relative; display: flex; }
   .mnav-icon svg { width: 21px; height: 21px; }
   .mnav-icon .nav-badge { top: -5px; right: -10px; }
@@ -2226,7 +2229,7 @@ body:has(> .mh-hors-ligne) #mh-toasts { bottom: calc(112px + var(--mh-barre-ongl
    vide s'écarte tout seul. Sa taille vient de l'échelle, pas du niveau —
    un niveau de titre dit la structure, pas le corps. */
 .mh-vide-titre { font-family: var(--font-head, inherit); font-size: var(--t-l); font-weight: 700; color: var(--text); margin: 0; }
-.mh-vide-texte { font-size: var(--t-s); line-height: 1.6; color: var(--text2); max-width: 42ch; margin-top: var(--sp-1); }
+.mh-vide-texte { text-wrap: balance; font-size: var(--t-s); line-height: 1.6; color: var(--text2); max-width: 42ch; margin-top: var(--sp-1); }
 /* API-08 : la référence de la requête dans le journal du hub, à recopier. */
 .mh-vide-ref { font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-2); }
 .mh-vide-ref code { user-select: all; }
