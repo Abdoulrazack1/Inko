@@ -3,20 +3,29 @@ package app.inko.mobile;
 import android.content.Context;
 import android.net.Uri;
 import android.net.http.HttpResponseCache;
+import android.net.http.SslCertificate;
+import android.net.http.SslError;
+import android.os.Build;
 import android.util.Log;
 import android.webkit.ServiceWorkerClient;
 import android.webkit.ServiceWorkerController;
+import android.webkit.SslErrorHandler;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
+
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeWebViewClient;
+
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateException;
+import java.security.cert.CertificateFactory;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -75,6 +84,29 @@ final class ImagesSources extends BridgeWebViewClient {
             }
         }
         return super.shouldInterceptRequest(vue, demande);   // n'utilise pas la vue
+    }
+
+    /**
+     * CNF-10 : les images du hub sont demandées par la WebView elle-même, qui ne
+     * connaît pas son certificat. Seule la clé lue dans le QR passe, et seulement
+     * chez le hub ; tout le reste est refusé, comme d'habitude.
+     */
+    @Override
+    public void onReceivedSslError(WebView vue, SslErrorHandler suite, SslError erreur) {
+        String hote = Uri.parse(erreur.getUrl()).getHost();
+        if (Tls13.estLeHub(hote, certificat(erreur.getCertificate()))) suite.proceed();
+        else suite.cancel();
+    }
+
+    private static Certificate certificat(SslCertificate c) {
+        if (Build.VERSION.SDK_INT >= 29) return c.getX509Certificate();
+        byte[] brut = SslCertificate.saveState(c).getByteArray("x509-certificate");
+        if (brut == null) return null;
+        try {
+            return CertificateFactory.getInstance("X.509").generateCertificate(new ByteArrayInputStream(brut));
+        } catch (CertificateException e) {
+            return null;
+        }
     }
 
     /** DL-06 : une page lue directement dans le CBZ du dossier choisi. */

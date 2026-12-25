@@ -231,6 +231,11 @@ app.use(errorHandler);
         console.log(`   API base  → http://localhost:${PORT}/api`);
         console.log(`   Frontend  → http://localhost:${PORT}/accueil.html`);
 
+        // CNF-10 : la même porte accepte aussi le HTTPS. Avant l'annonce, pour
+        // qu'un téléphone qui accourt trouve les deux.
+        try { await require('./lib/tls-local').brancher(serveur); }
+        catch (e) { console.warn(`[https] le hub reste en http : ${e.message}`); }
+
         // P2.8 : le hub se fait trouver sur le réseau local. Annoncé APRÈS
         // l'ouverture du port, jamais avant : un service annoncé qui ne répond
         // pas encore envoie les téléphones sur une porte fermée, et l'échec

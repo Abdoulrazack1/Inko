@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "L’ordinateur qui répond n’est pas celui du QR code. Rien n’a été enregistré.": "The computer that answered is not the one from the QR code. Nothing was saved.",
     "Avant": "Before",
     "Après": "After",
     "Netteté : avant et après": "Sharpness: before and after",

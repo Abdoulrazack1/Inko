@@ -45,7 +45,6 @@ public class MainActivity extends BridgeActivity {
         // dès la première image, et SceneDemarrage prend la suite (UXD-131).
         BarresPlugin.pagePrete = false;
         SplashScreen.installSplashScreen(this);
-        Tls13.installer();   // avant la première requête de la page
         // Enregistré AVANT super.onCreate, et ce n'est pas un détail : c'est
         // `onCreate` qui construit le pont à partir du `Bridge.Builder`.
         // Enregistrer après reviendrait à ajouter le greffon à un constructeur
@@ -62,6 +61,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(VoixPlugin.class);
         registerPlugin(EmpreintePlugin.class);
         registerPlugin(FichiersPlugin.class);
+        registerPlugin(AncragePlugin.class);
         super.onCreate(savedInstanceState);
         SceneDemarrage.poser(this, !BarresPlugin.dernierSombre(this));
         annoncerTele();
