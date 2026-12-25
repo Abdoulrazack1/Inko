@@ -361,6 +361,14 @@ POST /me/a-deux/:code/rejoindre  Entre dans une lecture à deux avec son code  |
 GET /me/a-deux/:code  Attend le prochain changement de page  | Waits for the next page change
 PUT /me/a-deux/:code  Dit à l’autre écran où l’on est  | Tells the other screen where you are
 DELETE /me/a-deux/:code  Quitte la lecture à deux  | Leaves the shared reading
+GET /me/synchro  Dit quel hub et quel compte répondent  | Tells which hub and account answer
+GET /me/synchro/photo  Ta bibliothèque entière, pour un autre hub  | Your whole library, for another hub
+POST /me/synchro/appliquer  Écrit ce qu’un autre hub a de plus récent  | Writes what another hub has newer
+POST /me/synchro/sauvegarder  Sauvegarde ce hub avant une première synchronisation  | Backs up this hub before a first sync
+GET /me/synchro/lien  L’autre hub relié, et le dernier bilan  | The linked hub and the last summary
+POST /me/synchro/lien  Relie un autre hub et synchronise  | Links another hub and syncs
+DELETE /me/synchro/lien  Oublie l’autre hub  | Forgets the other hub
+POST /me/synchro/lien/passage  Synchronise maintenant  | Syncs now
 GET /me/remote/stream  Reçoit les ordres de la télécommande, en continu  | Receives remote control orders, continuously
 POST /me/remote  Tourne la page sur un autre écran  | Turns the page on another screen
 GET /me/remote/ecrans  Les écrans qu’on peut commander  | The screens you can control

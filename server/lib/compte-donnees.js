@@ -38,6 +38,7 @@ const EXCLUES = new Set([
     'connexions_journal',  // CPT-16 : adresses et appareils vus par CE hub
     'listes_suivies',      // PAGE-18 : des listes d'autres comptes de CE hub
     'liste_membres',       // SOC-05 : des listes d'autres comptes de CE hub
+    'synchro_hubs',        // SAU-09 : l'adresse et la clé d'un autre hub
     'club_membres', 'club_messages',   // SOC-09 : des clubs partagés avec d'autres comptes de CE hub
 ]);
 // Les fichiers importés vivent sur le disque du hub (server/uploads) : ils ne

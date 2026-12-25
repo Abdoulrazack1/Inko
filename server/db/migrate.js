@@ -1270,6 +1270,23 @@ const MIGRATIONS = [
             CONSTRAINT recherches_relances_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    { version: 70, name: 'synchro_hubs — garder deux hubs d’accord (SAU-09)', apply: async () => {
+        // `commun` : ce que les deux hubs avaient en commun à la dernière
+        // synchronisation (JSON compressé). C'est lui qui distingue une série
+        // retirée ici d'une série ajoutée là-bas (lib/synchro-fusion.js).
+        await run(`CREATE TABLE IF NOT EXISTS synchro_hubs (
+            user_id   INT NOT NULL PRIMARY KEY,
+            url       VARCHAR(255) NOT NULL,
+            hub       VARCHAR(64) NOT NULL,
+            compte    VARCHAR(120) NOT NULL,
+            jeton     TEXT NOT NULL,
+            commun    LONGBLOB DEFAULT NULL,
+            bilan     MEDIUMTEXT DEFAULT NULL,
+            erreur    VARCHAR(255) DEFAULT NULL,
+            reussi_le DATETIME DEFAULT NULL,
+            CONSTRAINT synchro_hubs_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

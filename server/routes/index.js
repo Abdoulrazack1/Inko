@@ -476,6 +476,19 @@ router.get   ('/me/api-tokens',           auth.authRequired, JetonsApi.lister);
 router.post  ('/me/api-tokens',           auth.authRequired, writeLimiter, schema({ nom: T.texte(1000), portee: T.texte(16), jours: T.numero() }), JetonsApi.creer);
 router.delete('/me/api-tokens/:id',       auth.authRequired, JetonsApi.revoquer);
 
+// ── SAU-09 : la même bibliothèque sur deux hubs ──
+// Les quatre premières répondent à l'autre hub, avec un jeton d'API ; les
+// suivantes se règlent ici. Donner une adresse à visiter est un geste d'administrateur.
+const SynchroHubs = require('../lib/synchro-hubs');
+router.get   ('/me/synchro',              auth.authRequired, SynchroHubs.qui);
+router.get   ('/me/synchro/photo',        auth.authRequired, relayLimiter, SynchroHubs.servirPhoto);
+router.post  ('/me/synchro/appliquer',    auth.authRequired, relayLimiter, schema({ table: T.texte(32).requis(), ecrire: T.liste(T.objet(), 50000), effacer: T.liste(T.objet(), 50000) }), SynchroHubs.servirAppliquer);
+router.post  ('/me/synchro/sauvegarder',  auth.authRequired, relayLimiter, schema({}), SynchroHubs.servirSauvegarde);
+router.get   ('/me/synchro/lien',         auth.authRequired, adminRequired, SynchroHubs.servirEtat);
+router.post  ('/me/synchro/lien',         auth.authRequired, adminRequired, relayLimiter, schema({ url: T.texte(255).requis(), jeton: T.texte(512).requis() }), SynchroHubs.servirRelier);
+router.delete('/me/synchro/lien',         auth.authRequired, adminRequired, SynchroHubs.servirOublier);
+router.post  ('/me/synchro/lien/passage', auth.authRequired, adminRequired, relayLimiter, schema({ force: T.booleen() }), SynchroHubs.servirPassage);
+
 // ── FEA-28, INT-01 : catalogue OPDS de la bibliothèque et des fichiers, pour les liseuses ──
 // L'accès se gère depuis l'application (session ordinaire). Le flux, lui,
 // n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce
