@@ -27,7 +27,8 @@ const crypto = require('crypto');
 
 const RACINE = path.join(__dirname, '..', '..');
 const WEB = path.join(RACINE, 'web');
-const SORTIE = path.join(RACINE, 'mobile', 'www');
+// Le site de présentation (gen-site.js) se construit ailleurs, sans toucher au paquet.
+const SORTIE = process.env.INKO_WWW_SORTIE || path.join(RACINE, 'mobile', 'www');
 
 // Ce qui part dans l'APK. Liste EXPLICITE : un glob attraperait un jour un
 // fichier qu'on ne voulait pas distribuer.
