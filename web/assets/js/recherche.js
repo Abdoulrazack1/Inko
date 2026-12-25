@@ -20,6 +20,7 @@
     let panneauOuvert = F.actifs(filtres) > 0;
     let reqSeq = 0;           // garde anti-concurrence (une réponse tardive ne remplace pas une plus récente)
     let liveTimer = null;
+    let sensVoulu = new URLSearchParams(location.search).get('sens') === '1';
 
     document.addEventListener('DOMContentLoaded', async () => {
         MH.initPage('recherche');
@@ -43,6 +44,9 @@
 
         const input = document.getElementById('seInput');
         prochainesSources();
+        // DEC-11 : « Par l'histoire » ne pèse que s'il sert ; sans lui, on cherche par titre.
+        const relancer = () => { const v = input.value.trim(); if (v) run(v); };
+        MH.charger('assets/js/recherche-sens.js').then(() => window.MHSens.installer(relancer)).catch(() => { if (sensVoulu) { sensVoulu = false; relancer(); } });
         document.getElementById('seArreter')?.addEventListener('click', () => arreter());
 
         // Les ECOUTEURS D'ABORD, les donnees ensuite.
@@ -82,7 +86,7 @@
                 renderSuggestions();
                 return;
             }
-            liveTimer = setTimeout(() => run(v), 300);
+            liveTimer = setTimeout(() => run(v), window.MHSens?.actif ? 900 : 300);   // une phrase s'écrit plus longtemps qu'un titre
         });
         input.addEventListener('keydown', e => {
             if (e.key === 'Enter') { clearTimeout(liveTimer); submit(input.value); }
@@ -362,13 +366,27 @@
         const out = document.getElementById('seResults');
         const sub = document.getElementById('seSub');
         const my = ++reqSeq;
-        history.replaceState({}, '', 'recherche.html?q=' + encodeURIComponent(q));
+        // DEC-11 : l'adresse dit comment on cherche, le hub n'a pas encore répondu.
+        const parSens = window.MHSens ? window.MHSens.voulu : sensVoulu;
+        history.replaceState({}, '', 'recherche.html?q=' + encodeURIComponent(q) + (parSens ? '&sens=1' : ''));
         sub.textContent = `Recherche de « ${q} »…`;
         MH.squelette(out, { n: 12, type: 'carte' });
         sourcesEnEchec = [];
         enRelance.clear();
         groupesRecus = [];
         boutonArret(false);   // reparaît dès que les sources sont interrogées
+        if (parSens) {
+            rechercheLocale('', my);
+            if (!window.MHSens?.actif) return;      // `installer` relance dès que le hub a répondu
+            try {
+                const r = await window.MHSens.chercher(q);
+                if (my !== reqSeq) return;
+                groupesRecus = r.groups || [];
+                lastMerged = mergeByTitle(groupesRecus);
+                renderResults(q, { sens: true });
+            } catch (e) { if (my === reqSeq) { sub.textContent = ''; MH.poserEtatErreur(out, e, { onRetry: () => run(q) }); } }
+            return;
+        }
 
         // Audit AMEL-12 : la bibliothèque est déjà en cache côté client. On
         // l'affiche IMMÉDIATEMENT, avant tout appel réseau — c'est souvent ce
@@ -497,6 +515,7 @@
     /** Le titre connu le plus proche de `q`, ou null si rien n'est assez proche. */
     function corrigerRequete(q) {
         const qn = normMots(q);
+        if (window.MHSens?.actif) return null;      // une histoire n'est pas un titre mal écrit
         if (qn.length < 4 || !window.MH?.distanceMots) return null;
         let meilleur = null;
         for (const f of titresConnus()) {
@@ -602,6 +621,7 @@
                 if (favSet.has(String(m.id))) { w.inLibrary = true; w.libSource = { source: g.source, id: m.id }; }
             });
         });
+        if (window.MHSens?.actif) return [...map.values()];   // déjà dans l'ordre du sens
         // Pertinence d'abord, nombre de sources ensuite, ordre d'apparition enfin.
         return [...map.values()]
             .map((w, i) => ({ w, s: scoreTitre(w.title, q), i }))
@@ -671,7 +691,7 @@
         }
         if (chips) chips = `<div class="se-puces">${chips}</div>`;
         chips += panneauFiltres();
-        if (window.MHRecherches && API.isLoggedIn() && !opts.enCours && !muettes) {
+        if (window.MHRecherches && API.isLoggedIn() && !opts.enCours && !opts.sens && !muettes) {
             chips += `<button type="button" class="se-enreg" data-se-enregistrer title="Enregistrer cette recherche">${MH.icon('bookmark', 18)}<span>Enregistrer</span></button>`;
         }
         // UXD-47 : une seule rangée d'outils, au lieu de quatre avant les résultats.
@@ -740,11 +760,11 @@
                 signe: muettes ? ['黙', 285] : ['探', 252],
                 titre: muettes ? 'Aucune source n’a répondu' : 'Aucun résultat',
                 texte: muettes ? 'Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.'
-                    : filtresPoses ? 'Rien ne correspond avec ces filtres.' : 'Essaie un autre titre, le titre original, ou une autre source.',
+                    : filtresPoses ? 'Rien ne correspond avec ces filtres.' : opts.sens ? 'Raconte l’histoire autrement, avec d’autres mots.' : 'Essaie un autre titre, le titre original, ou une autre source.',
                 actions: filtresPoses && !muettes ? [{ libelle: 'Retirer les filtres', onClick: () => { typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts); } }] : [...(muettes ? [{ libelle: 'Réessayer', onClick: () => run(q) }] : []), { libelle: 'Voir mes sources', href: 'sources.html' }],
             });
         } else {
-            const une = leMeilleur(works, q);
+            const une = opts.sens ? null : leMeilleur(works, q);
             out.innerHTML = chips + bandeauEchec + (une ? carteMeilleur(une) : '')
                 + `<div class="se-grid">${(une ? works.slice(1) : works).map(renderWorkCard).join('')}</div>` + bandeauEnCours;
             if (une) brancherMeilleur(out.querySelector('.se-meilleur'), une, q, opts);

@@ -20,6 +20,22 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "La recherche par l’histoire n’est pas prête sur ce hub.": "Story search isn’t ready on this hub.",
+    "Relie d’abord un moteur.": "Connect an engine first.",
+    "Par l’histoire": "By story",
+    "Raconte l’histoire que tu cherches": "Describe the story you’re looking for",
+    "Chercher par l’histoire ?": "Search by story?",
+    "Raconte l’histoire autrement, avec d’autres mots.": "Describe the story differently, in other words.",
+    "Recherche par l’histoire": "Search by story",
+    "Pas de moteur. La recherche se fait par titre.": "No engine. Search works by title.",
+    "Ollama compare des histoires entre elles, chez toi. Une fois lancé, ajoute-lui le modèle bge-m3, puis donne son adresse.": "Ollama compares stories with each other, at your place. Once it’s running, add the bge-m3 model, then enter its address.",
+    "Moteur relié. Il reste à relever les résumés.": "Engine connected. The summaries still need to be collected.",
+    "Il reste à relever les résumés des œuvres les plus suivies. Compte une demi-heure.": "The summaries of the most followed works still need to be collected. Allow half an hour.",
+    "Relever": "Collect",
+    "Le relevé s’est arrêté. Relance-le : ce qui est fait est gardé.": "Collection stopped. Start it again: what’s done is kept.",
+    "Aucune source installée ne donne de résumés à comparer.": "No installed source provides summaries to compare.",
+    "Cette adresse n’est pas celle d’un serveur Ollama.": "This address isn’t an Ollama server.",
+    "Ce serveur n’a pas de modèle pour comparer des textes. Lance d’abord « ollama pull bge-m3 ».": "This server has no model for comparing texts. First run “ollama pull bge-m3”.",
     "Texte de la page": "Text on the page",
     "Cette page n’est pas encore chargée.": "This page isn’t loaded yet.",
     "Aucun texte sur cette page.": "No text on this page.",
@@ -5992,6 +6008,9 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Ta phrase sera envoyée à un serveur choisi par l’administrateur : (.+)$", "Your sentence will be sent to a server chosen by the administrator: $1"],
+      ["^([\\d\\s]+) œuvres relevées, (.+)…$", "$1 works collected, $2…"],
+      ["^([\\d\\s]+) œuvres connues, relevées le (.+)$", "$1 works known, collected on $2"],
       ["^Lecture de la case (\\d+) sur (\\d+)…$", "Reading panel $1 of $2…"],
       ["^Ce qui change : (.+) Ferme Inko, puis remplace tout son dossier par le nouveau, sauf « Donnees » : ta bibliothèque y est\\.$", "What changes: $1 Close Inko, then replace its whole folder with the new one, except “Donnees”: your library is in it."],
       ["^Vitesse : (.+)$", "Speed: $1"],

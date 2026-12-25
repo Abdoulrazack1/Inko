@@ -18,6 +18,7 @@
 .se-bar.seule .se-input { --champ-rembourrage: 0 64px; }
 :is(.se-go, .se-vider, .se-image, .se-retirer):hover { color: var(--text); }
 .se-sub { flex: 1 1 auto; font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.se-modes { margin-bottom: var(--sp-4); }
 .se-group { margin-bottom: var(--sp-7); }
 .se-ghead { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-3); }
 .se-gname { margin: 0; font-family: var(--font-head); font-size: var(--t-xl); font-weight: 700; }

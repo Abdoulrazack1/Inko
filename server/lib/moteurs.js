@@ -1,5 +1,5 @@
 // ============================================================
-// lib/moteurs.js — les moteurs que le hub sait interroger (ROM-15, ROM-16, LEC-15)
+// lib/moteurs.js — les moteurs que le hub sait interroger (ROM-15, ROM-16, LEC-15, DEC-11)
 // ------------------------------------------------------------
 // Traduire un chapitre ou le dire avec une voix naturelle demande un programme
 // à part, que l'administrateur installe chez lui et dont il donne l'adresse. Le hub sert d'intermédiaire :
@@ -20,7 +20,7 @@ const coffre = require('./crypto');
 const sons = require('./sons-gardes');
 const { hoteLocal, normaliser } = require('./adresse-serveur');
 
-const TYPES = { traduction: require('./moteurs/libretranslate'), voix: require('./moteurs/voix'), texte: require('./moteurs/texte') };
+const TYPES = { traduction: require('./moteurs/libretranslate'), voix: require('./moteurs/voix'), texte: require('./moteurs/texte'), sens: require('./moteurs/sens') };
 const EN_MEME_TEMPS = 2;     // un petit hub peine déjà sur deux paragraphes à la fois
 const EN_ATTENTE = 40;
 
@@ -85,11 +85,7 @@ const garde = (f) => async (req, res, next) => {
     try { res.json(await f(req)); } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
 };
 /** Ce que chacun peut savoir : ce que le moteur sait faire, et son nom s'il est hors de la maison. */
-const ouverts = garde(() => Object.fromEntries(Object.keys(TYPES).map((type) => {
-    const m = lire()[type];
-    const hote = m && new URL(m.url).hostname;
-    return [type, m ? { ...m.infos, ailleurs: hoteLocal(hote) ? null : hote } : null];
-})));
+const ouverts = garde(() => Object.fromEntries(Object.keys(TYPES).map((type) => [type, infosDe(type)])));
 const publier = (m) => ({ url: m.url, cle: !!m.secret, ...TYPES[m.type].resumer(m.infos || {}) });
 const lister = garde(() => ({ moteurs: Object.fromEntries(Object.entries(lire()).map(([type, m]) => [type, publier(m)])) }));
 /** Rien n'est gardé avant que le moteur ait répondu. */
@@ -122,6 +118,12 @@ const lireTexte = garde(async (req) => {
     if (!/^(\x89PNG|\xff\xd8\xff)/.test(octets.subarray(0, 4).toString('latin1'))) throw erreur('Image illisible.', 415);
     return { texte: await TYPES.texte.lire(client(m), { octets, langue: req.body.langue, vertical: req.body.vertical === true, epars: req.body.epars === true }) };
 });
+/** Pour recherche-sens.js : ce que sait le moteur, et des textes changés en nombres. */
+function infosDe(type) {
+    const m = lire()[type], hote = m && new URL(m.url).hostname;
+    return m ? { ...m.infos, ailleurs: hoteLocal(hote) ? null : hote } : null;
+}
+const nombres = (textes, question) => TYPES.sens.nombres(client(exiger('sens')), textes, question);
 /** Une phrase dite : le son lui-même, relu du disque quand il a déjà été fait. */
 async function parler(req, res, next) {
     try {
@@ -132,4 +134,4 @@ async function parler(req, res, next) {
     } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); next(e); }
 }
 
-module.exports = { ouverts, lister, regler, oublier, traduire, parler, lireTexte, _internes: { reinitialiser: () => { cache = null; } } };
+module.exports = { ouverts, lister, regler, oublier, traduire, parler, lireTexte, infosDe, nombres, _internes: { reinitialiser: () => { cache = null; } } };

@@ -1135,6 +1135,26 @@ alors traduire un chapitre, même loin de la maison : c'est le hub qui parle au
 moteur. Compte un gigaoctet de mémoire pour trois langues ; sur un petit hub, un
 chapitre prend une à deux minutes.
 
+## Chercher par l'histoire
+<!-- thème : Services et autres applications -->
+
+« Une histoire de cuisine dans un monde de fantasy » : sur la page Recherche,
+touche **Par l'histoire** et raconte ce que tu cherches, dans ta langue. Inko
+compare ta phrase aux résumés des œuvres les plus suivies de tes sources.
+
+Les deux boutons apparaissent quand l'administrateur a relié un moteur. Ollama est
+libre et tourne chez toi :
+
+`docker run -d -p 11434:11434 --name ollama ollama/ollama`
+
+`docker exec ollama ollama pull bge-m3`
+
+Puis, dans **Paramètres › Hub**, carte **Moteurs du hub**, relie **Recherche par
+l'histoire** et touche **Relever** : le hub lit les résumés, sans se presser pour
+ne pas gêner les sources. Tu peux fermer la page. **Mettre à jour** ajoute les
+nouveautés plus tard. Seules les sources qui donnent un résumé dans leurs listes,
+comme MangaDex, y sont, et aucune œuvre adulte.
+
 ## Copier ou traduire le texte d'une bulle
 <!-- thème : Lire -->
 
