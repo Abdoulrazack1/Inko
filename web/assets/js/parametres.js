@@ -599,7 +599,7 @@
         carte.hidden = false;
         lectureAPart(invoke);
         let actif = false;
-        try { actif = await invoke('autostart_actif'); } catch (e) { return; }
+        try { actif = await invoke('autostart_actif'); } catch (e) { tgl.closest('.set-row').hidden = true; return; }   // PLT-09 : version portable
         tgl.classList.toggle('on', !!actif);
         tgl.addEventListener('click', async () => {
             const veut = !tgl.classList.contains('on');

@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Version portable : remplace le dossier d’Inko, sauf « Donnees ».": "Portable version: replace the Inko folder, except “Donnees”.",
+    "Télécharger la nouvelle version portable ?": "Download the new portable version?",
+    "Ferme Inko, puis remplace tout son dossier par le nouveau, sauf « Donnees » : ta bibliothèque y est.": "Close Inko, then replace its whole folder with the new one, except “Donnees”: your library is in it.",
     "par": "by",
     "Le son de ce passage est illisible": "The audio of this passage can’t be played",
     "Fin du livre": "End of the book",
@@ -5978,6 +5981,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Ce qui change : (.+) Ferme Inko, puis remplace tout son dossier par le nouveau, sauf « Donnees » : ta bibliothèque y est\\.$", "What changes: $1 Close Inko, then replace its whole folder with the new one, except “Donnees”: your library is in it."],
       ["^Vitesse : (.+)$", "Speed: $1"],
       ["^(\\d+) langues? : (.+)$", "$1 languages: $2"],
       ["^Relié au compte (.+)$", "Linked to account $1"],
