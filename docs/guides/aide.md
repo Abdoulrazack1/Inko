@@ -1106,6 +1106,13 @@ quand une œuvre qui n'y était pas arrive. Une œuvre déjà connue qui paraît
 une source de plus n'en fait pas. Dix auteurs au plus ; ils s'affichent avec tes
 recherches enregistrées, sur la page **Recherche**.
 
+## Demander un code ou mon empreinte à l'ouverture d'Inko
+<!-- thème : Comptes et foyer -->
+
+Dans **Paramètres › Compte et sécurité › Verrou de l'application**, touche **Choisir un code**. Inko le demande à l'ouverture, ou après le délai choisi. Sur un téléphone Android 9 ou plus récent, **Empreinte ou visage** évite de le taper : la fenêtre est celle du téléphone, Inko ne voit jamais ton empreinte.
+
+Code oublié ? Dans l'application Android, Inko demande le verrouillage du téléphone, puis retire le code. Dans un navigateur, il faut se reconnecter à son compte. Ce verrou cache la bibliothèque aux regards, il ne chiffre rien.
+
 ## Prêter mon téléphone ou reprendre en un geste
 <!-- thème : Comptes et foyer -->
 

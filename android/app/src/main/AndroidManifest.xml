@@ -157,6 +157,10 @@
          ne change avant que la feuille monte. Permission normale : elle ne
          provoque aucune demande à l'utilisateur. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Ouvrir Inko avec l'empreinte ou le visage (EmpreintePlugin.java).
+         Permission normale : le système montre sa propre fenêtre et ne dit
+         à l'application que oui ou non. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!-- P2.8 — découverte du hub par mDNS (`NsdManager`).
          Sans CHANGE_WIFI_MULTICAST_STATE, le Wi-Fi filtre les paquets

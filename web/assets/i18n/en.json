@@ -20,6 +20,15 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Ouvrir Inko avec l’empreinte ou le visage enregistrés sur ce téléphone. Le code reste possible.": "Open Inko with the fingerprint or face saved on this phone. The code still works.",
+    "Ouvrir Inko": "Open Inko",
+    "Utiliser le code": "Use the code",
+    "Empreinte non reconnue": "Fingerprint not recognised",
+    "Confirme avec le verrouillage de ton téléphone. Le code d’Inko sera retiré, et tu pourras en choisir un autre.": "Confirm with your phone’s screen lock. The Inko code will be removed, and you can choose a new one.",
+    "Ce téléphone n’a pas de verrouillage d’écran : Inko ne peut pas savoir que c’est toi. Réinstaller l’application retire le code, mais efface aussi ta bibliothèque.": "This phone has no screen lock, so Inko can’t tell it is you. Reinstalling the app removes the code, but also erases your library.",
+    "Confirmer avec le téléphone": "Confirm with the phone",
+    "Le téléphone n’a pas confirmé.": "The phone did not confirm.",
+    "Retirer le code d’Inko": "Remove the Inko code",
     "Livres en français": "Books in French",
     "Wikisource (anglais)": "Wikisource (English)",
     "Cette copie vient d’un téléphone. Relie ce téléphone à ton PC : tout y passera.": "This copy comes from a phone. Link that phone to your PC and everything will go across.",
