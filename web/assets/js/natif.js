@@ -576,6 +576,29 @@
         window.location.href = page;
     }
 
+    // ── Un livre reçu d'une autre application (MOB-23) ──────
+    // « Ouvrir avec Inko » ou « Partager » depuis Fichiers, un mail, WhatsApp.
+    // La page Importer fait le reste ; tant que personne n'est connecté, le
+    // fichier attend côté Android et rien ne se perd.
+    N.fichiersRecus = {
+        prendre: async () => (await P().InkoOuverture.prendre()).fichiers || [],
+        async lire(f) {
+            const r = await fetch(f.adresse);
+            if (!r.ok) throw new Error('L’application d’origine ne donne plus accès à ce fichier.');
+            return new File([await r.blob()], f.nom);
+        },
+    };
+    async function suivreOuvertures() {
+        const O = P().InkoOuverture;
+        if (!O) return;
+        const nombre = await sûr(async () => (await O.enAttente()).nombre, 0);
+        if (!nombre) return;
+        await sûr(() => window.API?.ready, null);
+        if (!window.API?.isLoggedIn?.()) return;
+        if (window.MH?.importerRecus) window.MH.importerRecus();
+        else if (!/\/import\.html$/.test(location.pathname)) window.location.href = 'import.html';
+    }
+
     // ── Barres du système à la couleur du thème ─────────────
     // Capacitor les accorde au thème du téléphone ; celui d'Inko se choisit
     // dans l'application. La couleur est LUE dans la page plutôt que recopiée
@@ -663,5 +686,10 @@
         // Au retour à l'écran aussi, si l'annonce est passée pendant la veille.
         sûr(() => P().InkoRaccourcis?.addListener?.('demande', suivreRaccourci), null);
         document.addEventListener('visibilitychange', () => { if (!document.hidden && document.readyState === 'complete') suivreRaccourci(); });
+        // Sans attendre « load » : la personne veut son livre, pas les images de l'accueil.
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', suivreOuvertures);
+        else suivreOuvertures();
+        // Inko déjà ouvert quand le livre arrive.
+        P().InkoOuverture?.addListener?.('ouverture', suivreOuvertures);
     }
 })();
