@@ -143,7 +143,8 @@
         // Au téléphone les cinq cartes se voient ensemble : celles dont la liste
         // ne dit que le titre sont complétées, une à la fois.
         (async () => { for (let i = 1; i < tete.length; i++) if (pauvre(tete[i].m)) await completer(i); })();
-        if (API.isLoggedIn()) MH.getFavSet().then((s) => { contexte.suivies = s; if (bloc.isConnected && !dit.contains(document.activeElement)) peindre(); });
+        // `getFavSet` attend la session : demandé avant, « Suivre » manquait à la première page ouverte.
+        MH.getFavSet().then((s) => { if (!API.isLoggedIn()) return; contexte.suivies = s; if (bloc.isConnected && !dit.contains(document.activeElement)) peindre(); });
     }
 
     window.MHCatTete = { prendre, html, attendre, brancher };

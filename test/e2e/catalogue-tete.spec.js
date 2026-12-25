@@ -69,6 +69,11 @@ test('« Suivre » ajoute la série montrée, puis le dit', async ({ page }) => 
     expect(recu.cover).toContain('couvertures.invalid');
 });
 
+test('« Suivre » est là même quand la session arrive après la grille', async ({ page }) => {
+    await ouvrir(page, { avant: () => page.route(/\/api\/auth\/local/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); return r.continue(); }) });
+    await expect(page.locator('.ct-dit').getByRole('button', { name: 'Suivre' })).toBeVisible();
+});
+
 test('un filtre, un autre tri ou trop peu de séries : la grille seule', async ({ page }) => {
     await ouvrir(page);
     await expect(tete(page)).toHaveCount(1);
