@@ -257,6 +257,8 @@
         for (const [k, e] of _ecrits) if (e.t >= t) recents[k] = e.v;
         return r && typeof r === 'object' ? { ...r, ...avant, ...attente(), ...recents } : r;
     }
+    /** @type {string | null} */
+    let _sourceDeLaPage = null;   // voir `API.sources.pourLaPage`
     let _sessionPrete = false;   // `API.ready` terminée
     async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false, apresDemarrage = false } = {}) {
         if (ecritureDHistorique(method, path) && invite()) {
@@ -1041,8 +1043,8 @@
             // (pages des titres populaires lisibles, contrairement à MangaDex
             //  qui en licencie beaucoup en externalUrl). Modifiable via /sources.
             get current() {
-                let choisie = null;
-                try { choisie = localStorage.getItem('mh_source'); } catch (e) { /* stockage refusé */ }
+                let choisie = _sourceDeLaPage;
+                try { choisie = choisie || localStorage.getItem('mh_source'); } catch (e) { /* stockage refusé */ }
 
                 // ── Mode autonome : la source doit être interrogeable ──
                 //
@@ -1067,7 +1069,11 @@
                 }
                 return choisie || 'weebcentral';
             },
+            /** La source d'une fiche ou d'un chapitre ouvert : elle vaut pour cette page, sans
+             *  remplacer celle choisie au catalogue. @param {string} id */
+            pourLaPage(id) { _sourceDeLaPage = id || null; },
             set current(id) {
+                _sourceDeLaPage = null;
                 try {
                     if (id) localStorage.setItem('mh_source', id);
                     else    localStorage.removeItem('mh_source');

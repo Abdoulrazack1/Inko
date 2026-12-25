@@ -2,8 +2,8 @@
 // premier-lancement.js — les conditions et le cadre de la visite (UXD-107)
 // ------------------------------------------------------------
 // Ce que voit quelqu'un qui n'a jamais ouvert Inko : les conditions, puis la
-// visite (onboarding.js). Les deux partagent ce cadre : une affiche avec son
-// signe d'un côté, le propos et les gestes de l'autre. Au téléphone il prend
+// visite (onboarding.js). Les deux partagent ce cadre : une affiche avec sa
+// scène d'un côté, le propos et les gestes de l'autre. Au téléphone il prend
 // tout l'écran, et les gestes restent en bas quelle que soit la longueur du
 // texte : ils étaient tombés hors d'atteinte sur les petits écrans.
 //
@@ -24,14 +24,7 @@
     .pl-carte{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:auto minmax(0,1fr) auto;width:100%;max-width:1000px;
       height:640px;max-height:calc(100vh - 40px);overflow:hidden;border-radius:var(--r-feuille);background:var(--bg2);color:var(--text);box-shadow:var(--shadow-3)}
     .pl-carte:focus{outline:none}
-    .pl-affiche{grid-column:1;grid-row:1 / -1;position:relative;overflow:hidden;isolation:isolate;padding:var(--sp-6);background:var(--bg3)}
-    .pl-affiche::before{position:absolute;z-index:-1;right:-.06em;bottom:-.14em;color:var(--bg4);font:400 var(--pl-signe,360px)/1 'Yuji Boku',serif;pointer-events:none;content:attr(data-signe);content:attr(data-signe) / ""}
-    @supports (color:oklch(.5 .1 20)){
-      .pl-affiche{background:oklch(.915 .05 var(--genre-h))}
-      .pl-affiche::before{color:oklch(.62 .15 var(--genre-h))}
-      html:is([data-theme="dark"],[data-theme="amoled"]) .pl-affiche{background:oklch(.3 .065 var(--genre-h))}
-      html:is([data-theme="dark"],[data-theme="amoled"]) .pl-affiche::before{color:oklch(.56 .14 var(--genre-h))}
-    }
+    .pl-affiche{grid-column:1;grid-row:1 / -1;position:relative;overflow:hidden;isolation:isolate;padding:var(--sp-6)}
     .pl-affiche h2{max-width:11ch;margin:0;font-family:var(--font-head);font-size:3rem;font-weight:700;letter-spacing:-.02em;line-height:1.04;text-wrap:balance}
     .pl-affiche p{max-width:26ch;margin:var(--sp-3) 0 0;font-size:var(--t-l);line-height:1.5;text-wrap:pretty}
     .pl-haut{grid-column:2;display:flex;align-items:center;gap:var(--sp-1);min-height:44px;padding:var(--sp-4) var(--sp-5) 0 var(--sp-6);color:var(--text2);font-size:var(--t-s)}
@@ -54,7 +47,7 @@
     @media (max-width:860px){
       .pl-voile{padding:0;background:var(--bg)}
       .pl-carte{display:flex;flex-direction:column;height:100%;max-height:none;overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:0;background:var(--bg);box-shadow:none}
-      .pl-affiche{--pl-signe:172px;flex:none;min-height:176px;padding:var(--sp-5) 38% var(--sp-5) var(--sp-4);padding-top:calc(var(--sp-5) + var(--zone-haut))}
+      .pl-affiche{flex:none;min-height:176px;padding:var(--sp-5) 38% var(--sp-5) var(--sp-4);padding-top:calc(var(--sp-5) + var(--zone-haut))}
       .pl-affiche h2{max-width:none;font-size:var(--t-3xl)}
       .pl-affiche p{margin-top:var(--sp-2);font-size:var(--t-m);line-height:1.4}
       .pl-haut{padding:var(--sp-3) var(--sp-2) 0 var(--sp-4)}
@@ -64,8 +57,7 @@
       .pl-accord{background:var(--bg2)}
     }
     html[data-theme="contrast"] .pl-carte,html[data-encre] .pl-carte{border:1px solid var(--text);background:var(--bg)}
-    html[data-theme="contrast"] .pl-affiche,html[data-encre] .pl-affiche{background:var(--bg);border-right:1px solid var(--text)}
-    html[data-theme="contrast"] .pl-affiche::before,html[data-encre] .pl-affiche::before{color:var(--signe-pale)}
+    html[data-theme="contrast"] .pl-affiche,html[data-encre] .pl-affiche{border-right:1px solid var(--text)}
     html[data-theme="contrast"] .pl-accord,html[data-encre] .pl-accord{border:1px solid var(--text)}
     html[data-encre] .pl-carte{box-shadow:none}
     @media (max-width:860px){
@@ -90,11 +82,10 @@
         let liberer = () => {};
         return {
             voile, carte,
-            /** @param {{ signe: [string, number], titre: string, sous: string, haut?: any, corps: any, bas: any, premier?: string }} e */
+            /** @param {{ scene: 'vague' | 'oies' | 'pont' | 'prunier', titre: string, sous: string, haut?: any, corps: any, bas: any, premier?: string }} e */
             remplir(e) {
-                carte.innerHTML = MH.html`<header class="pl-affiche" data-signe="${e.signe[0]}"><h2>${e.titre}</h2><p>${e.sous}</p></header>
+                carte.innerHTML = MH.html`<header class="pl-affiche scene-${e.scene}"><h2>${e.titre}</h2><p>${e.sous}</p></header>
                     ${e.haut || ''}<div class="pl-corps"><div>${e.corps}</div></div><footer class="pl-bas">${e.bas}</footer>`.toString();
-                /** @type {HTMLElement} */ (carte.firstElementChild).style.setProperty('--genre-h', String(e.signe[1]));
                 carte.scrollTop = 0;
                 // Le contenu a changé : le piège est reposé, sinon le focus tombe sur la page derrière.
                 liberer();
@@ -114,7 +105,7 @@
         const c = cadre({ id: 'mh-eula', etiquette: 'Conditions d’utilisation' });
         c.voile.style.zIndex = '99999';
         c.remplir({
-            signe: ['愛', 40], titre: 'Bienvenue dans Inko', sous: 'Quatre choses à savoir avant de commencer.',
+            scene: 'vague', titre: 'Bienvenue dans Inko', sous: 'Quatre choses à savoir avant de commencer.',
             corps: MH.html`${faits([
                 { ico: 'book', titre: 'Le projet n’héberge aucune œuvre',
                     texte: MH.html`Ni planche, ni chapitre, et aucune image de contenu côté serveur. Les extensions que tu choisis d’installer accèdent à des sites tiers : elles sont <strong>entièrement sous ta responsabilité</strong>.` },
@@ -141,7 +132,7 @@
         const c = cadre({ id: 'mh-eula-refus', etiquette: 'Conditions refusées' });
         c.voile.style.zIndex = '99999';
         c.remplir({
-            signe: ['待', 285], titre: 'Conditions refusées', sous: 'Inko reste fermé tant que ce choix n’a pas changé.',
+            scene: 'pont', titre: 'Conditions refusées', sous: 'Inko reste fermé tant que ce choix n’a pas changé.',
             corps: faits([
                 { ico: 'archive', titre: 'Rien n’a été supprimé', texte: 'Ta bibliothèque, ta progression et tes réglages sont intacts. Ils t’attendent si tu changes d’avis.' },
                 { ico: 'refresh', titre: 'Tu peux revenir quand tu veux', texte: 'Les conditions s’affichent de nouveau, et tu choisis.' },

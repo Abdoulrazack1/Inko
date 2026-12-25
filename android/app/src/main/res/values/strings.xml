@@ -53,7 +53,7 @@
     <string name="widget_objectif_serie">%1$d jours d\'affilée</string>
     <string name="widget_apercu_titre_a">Le Passeur de lune</string>
     <string name="widget_apercu_titre_b">Les Jardins de sel</string>
-    <string name="widget_apercu_compte" translatable="false">9</string>
+    <string name="widget_apercu_compte" translatable="false">9 / 15</string>
     <string name="widget_apercu_reste">Encore 6 pour ton objectif de la semaine</string>
     <string name="widget_apercu_serie">12 jours d\'affilée</string>
     <!-- DL-07 : le téléchargement en tâche de fond. -->

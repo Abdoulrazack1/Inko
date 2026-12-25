@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-7be519';
+const CACHE_VERSION = 'inko-2.9.0-5a1120';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -100,6 +100,11 @@ const STATIC_ASSETS = [
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',
     '/assets/img/icon.svg',
+    '/assets/img/scenes/oies.webp',
+    '/assets/img/scenes/planche-guerrier.webp',
+    '/assets/img/scenes/planche-lecteurs.webp',
+    '/assets/img/scenes/prunier.webp',
+    '/assets/img/scenes/vague.webp',
     '/assets/js/accueil-blocs.js',
     '/assets/js/accueil-clubs.js',
     '/assets/js/accueil-debut.js',
@@ -118,6 +123,7 @@ const STATIC_ASSETS = [
     '/assets/js/auteur.js',
     '/assets/js/barre-fenetre.js',
     '/assets/js/barre-lecteur.js',
+    '/assets/js/base-revenue.js',
     '/assets/js/bibliotheque-actions.js',
     '/assets/js/bibliotheque-categories.js',
     '/assets/js/bibliotheque-detail.js',
@@ -153,6 +159,7 @@ const STATIC_ASSETS = [
     '/assets/js/connexions.js',
     '/assets/js/controle-sources.js',
     '/assets/js/csv.js',
+    '/assets/js/defile.js',
     '/assets/js/demenager.js',
     '/assets/js/depuis-navigateur.js',
     '/assets/js/derniers.js',

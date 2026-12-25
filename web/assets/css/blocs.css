@@ -51,7 +51,7 @@
 .affiche {
   position: relative; z-index: 0; border-radius: var(--r-feuille); background: var(--affiche-fond); color: var(--text);
   --text: var(--affiche-texte); --text2: var(--affiche-texte2); --text3: var(--affiche-texte3);
-  --border: var(--affiche-trait); --voile: var(--affiche-voile); --voile2: var(--affiche-voile2);
+  --border: var(--affiche-trait); --voile: var(--affiche-voile); --voile2: var(--affiche-voile2); --bouton-trait: var(--affiche-bouton);
   --accent-text: var(--affiche-accent); --green-text: var(--affiche-vert); --amber-text: var(--affiche-ambre); --red-text: var(--affiche-rouge);
 }
 .affiche .skeleton { background: rgba(255,255,255,.12); }
@@ -59,6 +59,75 @@ html[data-theme="contrast"] .affiche, html[data-encre] .affiche { border: 1px so
 /* Contraste élevé et mode liseuse : plus d'image sous le texte. */
 html[data-theme="contrast"] .decor > img, html[data-theme="contrast"] .decor::after,
 html[data-encre] .decor > img, html[data-encre] .decor::after { display: none; }
+
+/* UXD-131 : de vraies œuvres. Un premier écran ou une attente montre une estampe
+   ou une planche ancienne, plus le sceau de la marque sur un aplat. Toutes sont
+   dans le domaine public ; leurs titres et leur provenance sont dans NOTICE.md. */
+:root {
+  --scene-guerrier: url("/assets/img/scenes/planche-guerrier.webp"); --scene-lecteurs: url("/assets/img/scenes/planche-lecteurs.webp");
+  --scene-vague: url("/assets/img/scenes/vague.webp"); --scene-oies: url("/assets/img/scenes/oies.webp");
+  --scene-pont: url("/assets/img/scenes/pont.webp"); --scene-prunier: url("/assets/img/scenes/prunier.webp");
+  --scene-papier: #e6d8bd; --scene-nuit: #273b4f; --scene-jour: #f3e2be; --scene-encre: #1b1a1c;
+}
+
+/* L'attente d'un lecteur : une planche de Hokusai, que le regard parcourt. Elle
+   n'apparaît qu'après un instant : une page déjà prête ne la fait pas clignoter. */
+.scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline {
+  position: relative; display: block; box-sizing: border-box; flex: none; width: 264px; height: 372px; margin: 0 auto; overflow: hidden; border: 0; border-radius: var(--r-carte);
+  background: var(--scene-papier) var(--scene-lecteurs) 50% 50% / 112% auto no-repeat; animation: scene-entre var(--transition2) .15s backwards, scene-parcourt 12s ease-in-out infinite alternate;
+}
+.reader-loading .scene-attente { background-image: var(--scene-guerrier); }
+/* La couverture de la série, dès qu'on la connaît (lecteur-barres.js). */
+.scene-attente > img { display: block; width: 100%; height: 100%; object-fit: cover; animation: scene-entre var(--transition2); }
+@keyframes scene-entre { from { opacity: 0; } }
+@keyframes scene-parcourt { from { background-position: 0 0; } to { background-position: 100% 100%; } }
+@media (max-height: 520px) { .scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline { width: 148px; height: 208px; } }
+
+/* Les affiches : le titre en blanc, sur la partie de l'estampe passée à l'encre. */
+.scene-vague, .scene-oies, .scene-pont, .scene-prunier { --scene-voile: linear-gradient(180deg, rgba(var(--ombre), .86) 0, rgba(var(--ombre), .72) 34%, rgba(var(--ombre), 0) 62%); color: var(--sur-couleur); }
+.scene-vague { background: var(--scene-voile), var(--scene-encre) var(--scene-vague) 34% 50% / cover no-repeat; }
+.scene-oies { background: var(--scene-voile), var(--scene-encre) var(--scene-oies) 62% 50% / cover no-repeat; }
+.scene-pont { background: var(--scene-voile), var(--scene-encre) var(--scene-pont) 70% 100% / cover no-repeat; }
+.scene-prunier { background: var(--scene-voile), var(--scene-encre) var(--scene-prunier) 50% 100% / cover no-repeat; }
+/* Au téléphone le titre est à gauche, sur l'encre, et l'œuvre à droite. */
+@media (max-width: 860px) {
+  .scene-vague, .scene-oies, .scene-pont, .scene-prunier { --scene-voile: linear-gradient(90deg, var(--scene-encre) 30%, rgba(var(--ombre), .76) 56%, rgba(var(--ombre), 0) 80%); }
+  .scene-vague { background-position: 0 0, 100% 30%; background-size: auto, max(76%, 320px) auto; }
+  .scene-oies { background-position: 0 0, 100% 0; background-size: auto, max(92%, 380px) auto; }
+  .scene-pont { background-position: 0 0, 100% 84%; background-size: auto, 58% auto; --scene-voile: linear-gradient(90deg, var(--scene-encre) 42%, rgba(var(--ombre), 0) 74%); }
+  .scene-prunier { background-position: 0 0, 100% 48%; background-size: auto, 50% auto; --scene-voile: linear-gradient(90deg, var(--scene-encre) 50%, rgba(var(--ombre), 0) 68%); }
+}
+html[data-theme="contrast"] :is(.scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline), html[data-encre] :is(.scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline) { border: 1px solid var(--text); }
+/* Une page encore vide (UXD-131) : une œuvre entière à droite, de quoi commencer à gauche, sur l'encre. */
+.mh-etat-vide--oeuvre { display: flex; align-items: flex-start; box-sizing: border-box; min-height: 400px; padding: var(--sp-6) 46% var(--sp-6) var(--sp-6); overflow: hidden; font-family: var(--font-body); text-align: left; }
+.mh-etat-vide--oeuvre .mh-vide-titre { max-width: 20ch; font-size: var(--t-3xl); line-height: 1.08; letter-spacing: -.02em; text-wrap: balance; }
+.mh-etat-vide--oeuvre .mh-vide-texte { margin-top: var(--sp-2); font-size: var(--t-l); line-height: 1.5; }
+.mh-etat-vide--oeuvre .mh-vide-actions { justify-content: flex-start; margin-top: var(--sp-5); }
+.mh-etat-vide--oeuvre .btn { height: 44px; padding-inline: 20px; }
+@media (max-width: 640px) {
+  .mh-etat-vide--oeuvre { justify-content: flex-start; min-height: 480px; padding: var(--sp-5) var(--sp-5) 230px; }
+  .mh-etat-vide--oeuvre .mh-vide-texte { font-size: var(--t-m); }
+}
+/* Une page vide, une adresse perdue : l'œuvre d'un côté, le texte de l'autre, à toutes les largeurs. */
+.scene-guerrier { --scene-image: var(--scene-guerrier); } .scene-lecteurs { --scene-image: var(--scene-lecteurs); }
+.scene-vague { --scene-image: var(--scene-vague); } .scene-oies { --scene-image: var(--scene-oies); }
+.scene-pont { --scene-image: var(--scene-pont); } .scene-prunier { --scene-image: var(--scene-prunier); }
+.mh-etat-vide--oeuvre, .intro-boite.affiche { --oeuvre-large: 46%; --oeuvre-haut: 20%; --scene-voile: linear-gradient(90deg, var(--scene-encre) 54%, rgba(var(--ombre), 0) 74%);
+  background: var(--scene-voile), var(--scene-encre) var(--scene-image) 100% var(--oeuvre-haut) / var(--oeuvre-large) auto no-repeat; }
+.mh-etat-vide--oeuvre:is(.scene-vague, .scene-oies), .intro-boite.affiche:is(.scene-vague, .scene-oies) { --oeuvre-large: max(62%, 660px); --scene-voile: linear-gradient(90deg, var(--scene-encre) 38%, rgba(var(--ombre), .72) 54%, rgba(var(--ombre), 0) 76%); }
+@media (max-width: 640px) {
+  .mh-etat-vide--oeuvre, .intro-boite.affiche { --oeuvre-large: 100%; background-image: linear-gradient(0deg, rgba(var(--ombre), 0) 150px, var(--scene-encre) 240px), var(--scene-image); background-size: auto, 100% auto; background-position: 0 0, 50% calc(100% + 210px); }
+  .mh-etat-vide--oeuvre:is(.scene-vague, .scene-oies), .intro-boite.affiche:is(.scene-vague, .scene-oies) { background-size: auto, auto 260px; background-position: 0 0, 40% 100%; }
+}
+html[data-theme="contrast"] :is(.scene-vague, .scene-oies, .scene-pont, .scene-prunier, .scene-guerrier, .scene-lecteurs), html[data-encre] :is(.scene-vague, .scene-oies, .scene-pont, .scene-prunier, .scene-guerrier, .scene-lecteurs) { background: var(--bg); color: var(--text); }
+/* Contraste élevé, liseuse : l'œuvre reste, coupée net ; rien n'est écrit dessus. */
+html[data-theme="contrast"] :is(.mh-etat-vide--oeuvre, .intro-boite.affiche)[class*="scene-"], html[data-encre] :is(.mh-etat-vide--oeuvre, .intro-boite.affiche)[class*="scene-"] {
+  --scene-encre: var(--affiche-fond); --scene-voile: linear-gradient(90deg, var(--affiche-fond) 60%, transparent 60%); color: var(--text); background: var(--scene-voile), var(--affiche-fond) var(--scene-image) 100% var(--oeuvre-haut) / var(--oeuvre-large) auto no-repeat; }
+@media (max-width: 640px) {
+  html[data-theme="contrast"] :is(.mh-etat-vide--oeuvre, .intro-boite.affiche)[class*="scene-"], html[data-encre] :is(.mh-etat-vide--oeuvre, .intro-boite.affiche)[class*="scene-"] { background: linear-gradient(0deg, transparent 210px, var(--affiche-fond) 210px), var(--affiche-fond) var(--scene-image) 50% calc(100% + 210px) / 100% auto no-repeat; }
+  html[data-theme="contrast"] :is(.mh-etat-vide--oeuvre, .intro-boite.affiche):is(.scene-vague, .scene-oies), html[data-encre] :is(.mh-etat-vide--oeuvre, .intro-boite.affiche):is(.scene-vague, .scene-oies) { background-size: auto, auto 260px; background-position: 0 0, 40% 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .scene-attente, .novel-loading > .spinner-inline, .lr-msg > .spinner-inline { animation: none; } }
 
 /* Un dessin posé par la feuille : la coche d'un choix, l'étoile d'une note. */
 :root {

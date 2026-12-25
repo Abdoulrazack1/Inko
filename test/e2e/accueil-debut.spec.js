@@ -15,7 +15,7 @@ test.use({ serviceWorkers: 'block', locale: 'fr-FR', timezoneId: 'Europe/Paris',
 const GENRES = ['Action', 'Aventure', 'Comédie', 'Romance', 'Fantasy', 'Drame', 'Tranche de vie', 'Surnaturel', 'Mystère', 'Horreur', 'Sport', 'Historique', 'Isekai'];
 
 /** Un compte qui n'a rien ouvert ; `favoris` : ce qu'il a déjà rangé dans sa bibliothèque. */
-async function ouvrir(page, { favoris = [], populaires = null, theme = 'light' } = {}) {
+async function ouvrir(page, { favoris = [], populaires = null, theme = 'light', avant = null } = {}) {
     await figer(page, theme);
     const json = (motif, corps) => page.route(motif, (r) => (r.request().method() === 'GET' ? r.fulfill({ json: corps }) : r.fulfill({ json: {} })));
     await json(/\/api\/me\/favorites(\?|$)/, favoris);
@@ -23,6 +23,7 @@ async function ouvrir(page, { favoris = [], populaires = null, theme = 'light' }
     await json(/\/api\/me\/stats(\?|$)/, { totals: { chapters_read: 0 } });
     await json(/mangas\/tags/, GENRES.map((name) => ({ id: name, name, group: 'genre' })));
     if (populaires) await json(/mangas\/popular/, { results: populaires });
+    await avant?.();
     await page.goto('/accueil.html');
     await expect(page.locator('.db-une')).toBeVisible();
 }
@@ -60,10 +61,32 @@ test('une bibliothèque déjà remplie invite à l’ouvrir, avec ses propres co
     await expect(page).toHaveURL(/bibliotheque\.html/);
 });
 
-test('sans aucune couverture à montrer, le sceau de la marque tient la place', async ({ page }) => {
+test('sans aucune couverture à montrer, l’éventail tient des œuvres anciennes', async ({ page }) => {
     await ouvrir(page, { populaires: [] });
-    await expect(page.locator('.ev-carte')).toHaveCount(0);
-    expect(await page.locator('.eventail').evaluate((e) => getComputedStyle(e, '::before').content)).toContain('愛');
+    await expect(page.locator('.ev-carte')).toHaveCount(5);
+    await expect(page.locator('.ev-carte img').nth(2)).toHaveAttribute('src', /scenes\/vague\.webp/);
+});
+
+test('une source lente laisse d’abord les œuvres, puis ses propres couvertures', async ({ page }) => {
+    let repondre;
+    const attente = new Promise((ok) => { repondre = ok; });
+    await ouvrir(page, { avant: () => page.route(/mangas\/popular/, async (r) => { await attente; r.fulfill({ json: { results: [0, 1, 2, 3, 4].map((i) => ({ id: `s-${i}`, title: `Série ${i}`, cover: `/assets/img/exemples/${['sabre', 'montagne', 'barque', 'fenetre', 'orchidee'][i]}.svg` })) } }); }) });
+    await expect(page.locator('.ev-carte img[src*="scenes/vague"]')).toHaveCount(1);
+    repondre();
+    await expect(page.locator('.ev-carte img[src*="exemples/barque"]')).toHaveCount(1);
+    // À la visite suivante, ces couvertures reviennent tout de suite, source muette ou non.
+    await page.unroute(/mangas\/popular/);
+    await page.route(/mangas\/popular/, () => {});
+    await page.reload();
+    await expect(page.locator('.ev-carte img[src*="exemples/barque"]')).toHaveCount(1);
+    await expect(page.locator('.ev-carte img[src*="scenes/"]')).toHaveCount(0);
+});
+
+test('des couvertures qui ne se chargent pas ne remplacent pas les œuvres', async ({ page }) => {
+    await ouvrir(page, { populaires: [0, 1, 2, 3, 4].map((i) => ({ id: `s-${i}`, title: `Série ${i}`, cover: `/assets/img/absente-${i}.jpg` })) });
+    await expect(page.locator('.ev-carte img').nth(2)).toHaveAttribute('src', /scenes\/vague\.webp/);
+    await page.waitForTimeout(1200);
+    await expect(page.locator('.ev-carte img[src*="scenes/"]')).toHaveCount(5);
 });
 
 for (const theme of ['light', 'dark', 'contrast']) test(`rien de bloquant pour l’accessibilité, thème ${theme}`, async ({ page }) => {

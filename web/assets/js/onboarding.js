@@ -38,7 +38,7 @@
     // cadre que les conditions (premier-lancement.js).
     const SLIDES = [
         {
-            signe: ['愛', 40], titre: 'Tout ce que tu lis, au même endroit', sous: 'Mangas, webtoons, romans et classiques.',
+            scene: 'oies', titre: 'Tout ce que tu lis, au même endroit', sous: 'Mangas, webtoons, romans et classiques.',
             faits: [
                 { ico: 'home', titre: 'Chez toi', texte: 'Ta bibliothèque et ta progression restent sur ton installation.' },
                 { ico: 'lock', titre: 'Sans pub ni abonnement', texte: 'Pas de compte à créer, rien à payer.' },
@@ -46,7 +46,7 @@
             ],
         },
         {
-            signe: ['棚', 150], titre: 'Trouve, range, suis', sous: 'Ta bibliothèque se remplit au fil de tes envies.',
+            scene: 'pont', titre: 'Trouve, range, suis', sous: 'Ta bibliothèque se remplit au fil de tes envies.',
             faits: [
                 { ico: 'search', titre: 'Cherche partout à la fois', texte: 'Un titre, et toutes tes sources répondent.' },
                 { ico: 'folder', titre: 'Range à ta façon', texte: 'Par statut, par catégorie, dans tes propres listes.' },
@@ -54,7 +54,7 @@
             ],
         },
         {
-            signe: ['読', 230], titre: 'Lis à ta façon', sous: 'Un lecteur pour les pages, un autre pour les mots.',
+            scene: 'prunier', titre: 'Lis à ta façon', sous: 'Un lecteur pour les pages, un autre pour les mots.',
             faits: [
                 { ico: 'book', titre: 'Page par page ou en continu', texte: 'Double page, sens manga, défilement webtoon, plein écran.' },
                 { ico: 'moon', titre: 'Les romans à ton goût', texte: 'Police, papier, taille du texte, et lecture à voix haute.' },
@@ -135,7 +135,7 @@
     function render() {
         const s = SLIDES[idx], MH = window.MH, dernier = idx === SLIDES.length - 1;
         cadre.remplir({
-            signe: s.signe, titre: s.titre, sous: s.sous, premier: '.itr-next',
+            scene: s.scene, titre: s.titre, sous: s.sous, premier: '.itr-next',
             haut: MH.html`<div class="pl-haut"><span>${`${idx + 1} sur ${SLIDES.length}`}</span>
                 <button type="button" class="itr-later" title="La visite reprendra ici au prochain lancement">Plus tard</button>
                 <button type="button" class="itr-skip">Passer la visite</button></div>`,
@@ -221,6 +221,8 @@
         // n'en font aucune.
         // Ni par-dessus une feuille, un menu ou une fenêtre qu'on vient d'ouvrir.
         if (veil || document.querySelector('dialog[open], .pl-voile, .mh-feuille, .mh-contexte, .novel-settings-pop, .reader-settings-pop')) return false;
+        // Ni sur une page d'erreur ou vide : elle en couvrait le bouton.
+        if ([...document.querySelectorAll('.mh-etat-vide--oeuvre, .mh-etat-vide[role="alert"]')].some((e) => /** @type {HTMLElement} */ (e).offsetParent)) return false;
         marquerAstuceVue(page);
         injecterStyles();
         const el = document.createElement('div');

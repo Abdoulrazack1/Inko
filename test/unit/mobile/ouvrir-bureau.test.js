@@ -56,3 +56,17 @@ test('la page Importer lit les fichiers par l’app, et seulement ceux mis de c�
     const conf = JSON.parse(lire('desktop-tauri', 'src-tauri', 'tauri.conf.json'));
     assert.deepStrictEqual(conf.bundle.fileAssociations.flatMap(a => a.ext).sort(), ['azw3', 'cb7', 'cbr', 'cbt', 'cbz', 'epub', 'fb2', 'mobi']);
 });
+
+test('le double-clic et le glisser prennent les mêmes fichiers que la page Importer, et le reste est dit', async () => {
+    const rs = lire('desktop-tauri', 'src-tauri', 'src', 'main.rs');
+    const app = /EXTENSIONS_OUVRABLES: \[&str; \d+\] = \[([^\]]+)\]/.exec(rs)[1].match(/\w+/g).sort();
+    const page = new RegExp(/const LISIBLE = \/(.+)\/i;/.exec(lire('web', 'assets', 'js', 'import.js'))[1], 'i');
+    for (const e of app) assert.ok(page.test('x.' + e), e);
+    for (const e of page.source.match(/\(([^)]+)\)/)[1].split('|').flatMap((x) => (x === 'azw3?' ? ['azw', 'azw3'] : [x]))) assert.ok(app.includes(e), e);
+    const e = bureau([['refus', 'photo.png', '']]);
+    let dit = '';
+    e.w.MH.toast = (m) => { dit = m; };
+    e.w.MH.ouvertureBureau();
+    await new Promise((r) => setTimeout(r, 10));
+    assert.match(dit, /photo\.png/);
+});

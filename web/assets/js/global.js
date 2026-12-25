@@ -1625,6 +1625,8 @@
      * remplit la PAGE est son `h1`. Mettre `h1` partout créerait autant
      * de titres de page qu'il y a de sections vides.
      */
+    const OEUVRES = { lecteurs: '書栞輪記語', pont: '探黙源', oies: '暦鈴熱', prunier: '待束棚守', vague: '済跡縁' };
+    const oeuvre = (signe) => Object.keys(OEUVRES).find((k) => signe && OEUVRES[k].includes(signe[0])) || 'guerrier';
     window.MH.etatVide = function (/** @type {any} */ { icone, signe, titre, texte, reference, actions = [], densite, grille, niveau = 2 } = {}) {
         const h = `h${Math.min(6, Math.max(1, Number(niveau) || 2))}`;
         const boutons = actions.map((a, i) => a.href
@@ -1632,15 +1634,13 @@
             : `<button class="btn ${i === 0 ? 'btn-primary' : 'btn-ghost'} btn-sm" data-vide-act="${i}">${esc(a.libelle)}</button>`
         ).join('');
 
-        const el = document.createElement('div');
+        const grand = densite !== 'compact' && (signe || niveau === 1), el = document.createElement('div');
         el.className = 'mh-etat-vide'
             + (densite === 'compact' ? ' mh-etat-vide--compact' : '')
             + (grille ? ' mh-etat-vide--grille' : '')
-            + (signe ? ' signe-genre mh-etat-vide--signe' : '');
-        // UXD-92 : un signe au pinceau et sa teinte, à la place de l'icône (coquille.css).
-        if (signe) { el.dataset.signe = signe[0]; el.style.setProperty('--genre-h', String(signe[1])); }
+            + (grand ? ` affiche mh-etat-vide--oeuvre scene-${oeuvre(signe)}` : '');   // UXD-131 : rien à montrer, donc une œuvre d'art
         el.innerHTML = `
-            ${icone && !signe ? `<div class="mh-vide-ico" aria-hidden="true">`
+            ${icone && !grand ? `<div class="mh-vide-ico" aria-hidden="true">`
                 // Un NOM d'icone, pas du balisage : `esc` transformerait un SVG
                 // en son propre code source, visible a l'ecran. Deux etats vides
                 // de la bibliotheque portaient donc leur icone a la main.
@@ -1957,7 +1957,7 @@
             };
         }
         // SOURCE_INDISPONIBLE — la panne est EN AMONT, pas chez nous
-        if (st === 502 || st === 503 || st === 504) {
+        if ([502, 503, 504].includes(st) && !/^(DB_UNAVAILABLE|BASE_INDISPONIBLE)$/.test(e.data?.code || '')) {   // la base de données du PC : cas suivant
             const enPause = e.data?.code === 'SOURCE_EN_PAUSE';
             return {
                 icone: 'globe', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE',
@@ -1996,9 +1996,8 @@
      * L'erreur en TOAST, sans code technique.
      *
      * La taxonomie P1.6 couvrait les états de page ; les toasts, eux, sont
-     * restés à « Erreur : » suivi du message technique — trente-neuf fois dans le dépôt.
-     * C'est le même défaut, en plus court et en plus fréquent : « Erreur :
-     * HTTP 504 » ou « Erreur : Failed to fetch » passent une seconde et demie
+     * restés à « Erreur : » suivi du message technique.
+     * « Erreur : HTTP 504 » ou « Erreur : Failed to fetch » passent une seconde et demie
      * à l'écran et n'apprennent rien à personne.
      *
      * On réutilise `messageErreur` : elle sait déjà distinguer le hub
@@ -2073,10 +2072,10 @@
         const m = window.MH.messageErreur(err, ctx);
         const { densite, grille, niveau } = ctx;
         const el = window.MH.poserEtatVide(cible, { ...m, densite, grille, niveau });
-        if (el) {
-            el.setAttribute('role', 'alert');
-            el.dataset.codeErreur = m.code;   // diagnostic, jamais affiché
-        }
+        el?.setAttribute('role', 'alert');
+        if (el) el.dataset.codeErreur = m.code;   // diagnostic, jamais affiché
+        // La base du PC était arrêtée : la page repart d'elle-même quand elle revient.
+        if (el && ctx.onRetry && /^(DB_UNAVAILABLE|BASE_INDISPONIBLE)$/.test(err?.data?.code || '')) window.MH.charger('assets/js/base-revenue.js').then(() => window.MH.quandLaBaseRevient(el, ctx.onRetry), () => {});
         return el;
     };
 
@@ -2113,8 +2112,7 @@
         let ms;
         try { ms = Math.round(performance.now()); } catch (e) { return null; }
         contenuDeja = { page: String(quoi || document.title || '?'), ms, le: Date.now() };
-        // Visible aussi dans l'onglet Performance du navigateur, sans
-        // avoir à lire le stockage.
+        // Visible aussi dans l'onglet Performance du navigateur.
         try { performance.measure('inko:contenu-utile:' + contenuDeja.page, { start: 0, end: performance.now() }); }
         catch (e) { /* API absente ou refusée : la mesure vit quand même */ }
         try {
@@ -2122,6 +2120,7 @@
             l.push(contenuDeja);
             localStorage.setItem(CLE_CONTENU, JSON.stringify(l.slice(-20)));
         } catch (e) { /* stockage refusé : on ne perd qu'un historique */ }
+        window.INKO_NATIF?.leverScene?.();   // la scène de démarrage du téléphone attendait
         return contenuDeja;
     };
 
@@ -2287,7 +2286,8 @@
         }
 
         window.addEventListener('offline', surPerte);
-        window.addEventListener('online', () => { if (bandeau) surRetour(); });
+        // Le Wi-Fi revenu ne dit pas que le PC répond : on le lui demande.
+        window.addEventListener('online', async () => { if (bandeau && (window.INKO_AUTONOME || await window.API.health().then(() => true, (e) => !e.network)) && bandeau) surRetour(); });
 
         // HL-SILENCE : deux cas restaient muets. Une page ouverte DÉJÀ hors
         // ligne (pas de transition, donc pas d'`offline`), et le hub seul

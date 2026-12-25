@@ -25,11 +25,4 @@
     <color name="widget_doux">#4c4940</color>
     <color name="widget_vif">#9d3f11</color>
     <color name="widget_creux">#e0dcd2</color>
-
-    <!-- UXD-19 : les fonds des quatre éditions (jeton « bg » de global.css), pour
-         l'écran de démarrage. BarresPlugin choisit celui du thème courant. -->
-    <color name="demarrage_sumi">#151518</color>
-    <color name="demarrage_noir">#000000</color>
-    <color name="demarrage_washi">#fdfcfa</color>
-    <color name="demarrage_clair">#ffffff</color>
 </resources>

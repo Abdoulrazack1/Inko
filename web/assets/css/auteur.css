@@ -22,12 +22,9 @@
   html:not([data-encre]):not([data-theme="contrast"]) .au-une { background: oklch(.3 .07 var(--nom-h, 326)); }
   html:not([data-encre]):not([data-theme="contrast"]) .au-une .eventail:empty::before { color: oklch(.58 .14 var(--nom-h, 326)); }
 }
-.au-rien { padding: var(--sp-5); border-radius: var(--r-feuille); background: var(--bg2); }
-.au-rien h2 { margin: 0; font-size: var(--t-xl); }
-.au-rien p { max-width: 60ch; margin: var(--sp-2) 0 0; color: var(--text2); }
-.au-rien .au-essais { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); }
+.au-essais { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); }
 .au-essais span { margin-right: var(--sp-1); font-size: var(--t-s); }
-.au-essais .puce { background: var(--bg4); color: var(--text); }
+.au-essais .puce { background: var(--affiche-plein); color: var(--affiche-encre); }
 .au-carte .se-sources { flex-wrap: wrap; gap: 0 var(--sp-2); }
 .au-carte .se-cover { display: block; position: relative; }
 

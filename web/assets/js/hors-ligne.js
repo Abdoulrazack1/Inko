@@ -11,5 +11,6 @@ window.addEventListener('online', () => location.reload());
     var t = '';
     try { t = JSON.parse(localStorage.getItem('mh_prefs') || '{}').theme || ''; } catch (e) { /* réglage illisible : sombre */ }
     var clair = t === 'light' || t === 'contrast' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: light)').matches);
+    if (t === 'contrast') document.documentElement.setAttribute('data-contraste', '');
     if (clair) document.documentElement.setAttribute('data-clair', '');
 })();

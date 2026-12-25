@@ -366,12 +366,21 @@
 
     window.INKO_SYNCHRO = { synchroniser: () => synchroniser({ manuel: true }), resume, conflits, resoudre, journal: () => lireJson(CLE_JOURNAL, []) };
 
+    // Chaque page ouverte et chaque retour au premier plan passent par ici : tout
+    // redemander au PC dix fois en une minute n'apprenait rien et usait la batterie.
+    const RECENT = 60 * 1000;
+    function rattraper() {
+        const age = Date.now() - (etat().derniere || 0);
+        if (!etat().erreur && age >= 0 && age < RECENT && !lireJson(CLE_BOITE, []).length) return;
+        synchroniser();
+    }
+
     // Démarrage et rattrapages.
     if (window.INKO_HUB) {
-        setTimeout(() => synchroniser(), 2500);
+        setTimeout(rattraper, 2500);
         setInterval(() => { if (document.visibilityState === 'visible') synchroniser(); }, 3 * 60 * 1000);
         window.addEventListener('online', () => planifier(1500));
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') planifier(1000); });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(rattraper, 1000); });
         window.INKO_NATIF?.surReseau?.((e) => { if (e.connecte) planifier(2000); });
     }
 })();

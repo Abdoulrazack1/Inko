@@ -190,7 +190,13 @@
                 window.addEventListener('offline', () => rappel({ connecte: false, type: 'aucun' }));
                 return false;
             }
+            // Android prévient à chaque variation du signal, toutes les deux ou trois secondes
+            // en Wi-Fi : sans ce tri, le téléphone relié se resynchronisait sans fin.
+            let dernier = '';
             Net.addListener('networkStatusChange', (s) => {
+                const cle = s.connected ? s.connectionType || 'inconnu' : 'aucun';
+                if (cle === dernier) return;
+                dernier = cle;
                 rappel({ connecte: !!s.connected, type: s.connectionType || 'inconnu' });
             });
             return true;
@@ -551,7 +557,7 @@
         // On ne se déroute pas si on y est déjà : toucher « Bibliothèque »
         // depuis la bibliothèque provoquerait un rechargement complet pour
         // rien, et ferait perdre le défilement.
-        if (location.pathname.endsWith('/' + page)) return;
+        if ((location.pathname + location.search).endsWith('/' + page)) return;
         window.location.href = page;
     }
 
@@ -570,6 +576,18 @@
             await B.peindre({ fond: bg, sombre: (r * 299 + v * 587 + b * 114) / 1000 < 128 });
             return true;
         }, false);
+    };
+
+    // ── La scène de démarrage (UXD-131) ─────────────────────
+    // Elle partait dès que le thème était connu : une page encore vide passait
+    // entre l'estampe et l'accueil. La page la lève quand son contenu est posé
+    // et peint (deux images plus tard).
+    let sceneLevee = false;
+    N.leverScene = function () {
+        const B = P().InkoBarres;
+        if (sceneLevee || !B?.lever) return;
+        sceneLevee = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => sûr(() => B.lever(), null)));
     };
 
     // ── Le clavier ouvert (UXD-15) ──────────────────────────
@@ -611,10 +629,16 @@
         // Les jetons viennent de la feuille de style : on attend qu'elle soit lue.
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', N.peindreBarres);
         else N.peindreBarres();
+        // Une page qui n'annonce pas son contenu, ou une source muette : on n'attend pas plus.
+        window.addEventListener('load', () => setTimeout(N.leverScene, 2500));
         new MutationObserver(N.peindreBarres).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
         // Après le chargement : avant, `location.href` serait écrasé par la
         // navigation en cours.
         if (document.readyState === 'complete') suivreRaccourci();
         else window.addEventListener('load', suivreRaccourci);
+        // Inko déjà ouvert : un widget, une notification ou l'icône demande une page.
+        // Au retour à l'écran aussi, si l'annonce est passée pendant la veille.
+        sûr(() => P().InkoRaccourcis?.addListener?.('demande', suivreRaccourci), null);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && document.readyState === 'complete') suivreRaccourci(); });
     }
 })();

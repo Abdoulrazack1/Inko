@@ -19,6 +19,6 @@
     android:updatePeriodMillis="0"
     android:description="@string/widget_description"
     android:initialLayout="@layout/widget_reprise"
-    android:previewLayout="@layout/widget_reprise"
+    android:previewLayout="@layout/widget_reprise_apercu"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

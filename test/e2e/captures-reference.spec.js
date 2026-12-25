@@ -51,13 +51,37 @@ for (const [theme, nom, largeur] of EDITIONS) {
         await figer(page, 'light');
         await page.goto('/systeme.html', { waitUntil: 'load' });
         await page.locator('#syThemes').getByRole('button', { name: /** @type {string} */ (nom) }).click();
-        await page.evaluate(() => document.fonts.ready);
         await expect(page.locator('#syFaits li')).toHaveCount(4);
+        // Les couvertures se chargent en approchant : la carte changeait de hauteur entre
+        // deux planches, et les images suivantes gagnaient ou perdaient une ligne.
+        await page.evaluate(() => Promise.all([...document.images].map((img) => {
+            img.loading = 'eager';
+            return img.complete ? null : new Promise((ok) => { img.onload = img.onerror = ok; });
+        })));
+        await page.waitForLoadState('networkidle');
+        await page.evaluate(() => document.fonts.ready);
         await page.mouse.move(0, 0);
         // Ce qui flotte passerait devant les planches les plus hautes.
         await page.evaluate(() => document.querySelectorAll('.site-header, .sy-barre, .mobile-nav, #btnBackTop').forEach((e) => { /** @type {HTMLElement} */ (e).style.display = 'none'; }));
+        // Chaque planche commence sur un pixel entier : à cheval sur deux, « vides » (811,7 px)
+        // en occupait 812 ou 813 selon l'arrondi du défilement.
+        await page.evaluate(() => document.querySelectorAll('.sy-planche').forEach((e) => {
+            const haut = e.getBoundingClientRect().top + scrollY;
+            /** @type {HTMLElement} */ (e).style.marginTop = `${parseFloat(getComputedStyle(e).marginTop) + Math.ceil(haut) - haut}px`;
+        }));
         const suffixe = largeur === 1440 ? '' : '-' + largeur;
         for (const c of COMPOSANTS) {
+            // « vides » mesure 811,7 px : à cheval sur deux pixels, elle en occupait 812 ou 813. La
+            // planche d'au-dessus change de hauteur quand on arrive : on s'y rend, puis on cale.
+            if (c === 'vides') await page.locator('#vides .sy-planche').evaluate(async (/** @type {HTMLElement} */ e) => {
+                e.style.position = 'relative';
+                for (let i = 0; i < 5; i++) {
+                    e.scrollIntoView();
+                    await new Promise((ok) => setTimeout(ok, 100));
+                    const haut = e.getBoundingClientRect().top + scrollY - (parseFloat(e.style.top) || 0);
+                    e.style.top = `${Math.ceil(haut) - haut}px`;
+                }
+            });
             await expect(page.locator(`#${c} .sy-planche`)).toHaveScreenshot(`composant-${c}-${theme}${suffixe}.png`, { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.005, scale: 'css' });
         }
     });

@@ -4,6 +4,7 @@
 
     let manga       = null;
     let chapters    = [];
+    let chapitresLus = false;   // la source a répondu, même par une liste vide
     // FIC-03 : la liste telle que la source la rend ; `chapters` est la
     // même, l'équipe préférée appliquée.
     let chapitresBruts = [];
@@ -50,8 +51,8 @@
         const params = new URLSearchParams(location.search);
         const id = params.get('id');
         const src = params.get('source');
-        if (src && API.sources.current !== src) API.sources.current = src; // contexte multi-sources
-        if (!id) { showError('ID manquant.'); return; }
+        if (src) API.sources.pourLaPage(src); // contexte multi-sources
+        if (!id) { showError('Série introuvable'); return; }
 
         showSkeleton(id);
         await MH.loadSourceTypes();   // pour router les liens de lecture (manga/novel)
@@ -202,7 +203,7 @@
         // `params` est local au gestionnaire DOMContentLoaded : on relit la
         // source depuis l'URL plutot que de la capturer.
         const src = new URLSearchParams(location.search).get('source') || undefined;
-        const ctx = { onRetry: () => location.reload(), source: src };
+        const ctx = { onRetry: () => location.reload(), source: src, niveau: 1 };
         const id = new URLSearchParams(location.search).get('id');
         if (err instanceof Error) {
             MH.poserEtatErreur(el, err, ctx);
@@ -212,7 +213,7 @@
         }
         // Cas sans erreur technique : un lien incomplet, par exemple.
         MH.poserEtatVide(el, {
-            icone: 'search',
+            niveau: 1,
             titre: String(err || 'Série introuvable'),
             texte: 'Le lien est peut-être incomplet, ou la série a changé de source.',
             actions: [
@@ -254,6 +255,7 @@
             const data = await API.mangas.chapters(manga.id, { lang: window.Storage?.getPref('readingLang') || 'fr,en' });
             chapitresBruts = window.MH.equipes.regrouper(data.results || []);
             chapters = appliquerEquipe();
+            chapitresLus = true;
             chapitresRecus = true;
             // Combien de chapitres la source REFERENCE sans les heberger.
             // MangaDex pointe vers le lecteur officiel pour les series des
@@ -516,7 +518,7 @@
         // Bouton "Lire depuis le début" — attendre le chargement des chapitres
         document.getElementById('btnReadStart')?.addEventListener('click', async () => {
             if (!chapters.length) {
-                MH.toast('Chargement des chapitres en cours…');
+                MH.toast(chapitresLus ? 'Aucun chapitre lisible ici. « Changer de source… » peut aider.' : 'Chargement des chapitres en cours…');
                 return;
             }
             const first = [...chapters].sort((a, b) => a.chapter - b.chapter)[0];
@@ -541,7 +543,7 @@
         }));
         document.getElementById('btnOuEnEtais')?.addEventListener('click', () => ouEnEtaisTu(true));
         document.getElementById('btnNextUnread')?.addEventListener('click', () => {
-            if (!chapters.length) { MH.toast('Chargement des chapitres en cours…'); return; }
+            if (!chapters.length) { MH.toast(chapitresLus ? 'Aucun chapitre lisible ici. « Changer de source… » peut aider.' : 'Chargement des chapitres en cours…'); return; }
             const asc = [...chapters].sort((a, b) => a.chapter - b.chapter);
             const next = asc.find(c => !readChapsSet.has(c.id));
             if (!next) { MH.toast('Tous les chapitres sont lus'); return; }

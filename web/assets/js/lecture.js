@@ -100,7 +100,7 @@
         const mangaId   = params.get('manga');
         const chapterId = params.get('chapter');
         const src       = params.get('source');
-        if (src && API.sources.current !== src) API.sources.current = src;
+        if (src) API.sources.pourLaPage(src);
 
         if (!mangaId || !chapterId) { showError('Lien invalide.'); return; }
         // ROM-08 : règles venues d'un autre appareil — sans retarder le texte plus d'une seconde.

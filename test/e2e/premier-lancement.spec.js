@@ -103,6 +103,8 @@ test('l’écran des conditions n’arrive pas : la page reste fermée, on peut 
 test('l’astuce d’une page : un mot, « Compris », et elle ne revient pas', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await neuf(page, 'light', ['mh_eula_v2', 'inko_consent', 'inko_tour_done']);
+    // Une source qui refuse affiche son erreur, et l'astuce se tait : ici, elle répond.
+    await page.route(/\/api\/.*mangas\/search/, (r) => r.fulfill({ json: { total: 1, results: [{ id: 'a1', title: 'Série', cover: '' }] } }));
     await page.goto('/catalogue.html');
     const astuce = page.locator('.itr-astuce');
     await expect(astuce).toContainText('Choisis une source');

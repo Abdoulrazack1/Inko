@@ -5,7 +5,8 @@
 Inko est un **framework de lecture** — un cadre logiciel qui charge des
 extensions de sources. Le code distribué **n'héberge, ne reproduit et ne
 met à disposition aucune œuvre** : ni image de planche, ni texte de
-chapitre, ni fichier de contenu.
+chapitre, ni fichier de contenu. Seule exception, le décor de l'application :
+six estampes et planches japonaises du domaine public, listées plus bas.
 
 ### Ce que la distribution contient réellement
 
@@ -98,6 +99,25 @@ embarqué.
 | Paquets npm du serveur | installeur Windows, image Docker | MIT pour l'essentiel ; `web-push` est sous MPL-2.0 |
 | Capacitor, AndroidX, Conscrypt, Cordova, Firebase Messaging | APK | MIT ou Apache-2.0 |
 | Polices Archivo Narrow, Bitter, IBM Plex Sans, Yuji Boku (réduite aux signes des genres) | partout | OFL-1.1 |
+
+### Estampes et planches du décor
+
+Les écrans d'attente, d'accueil et de démarrage montrent des œuvres du domaine
+public, recadrées. Les reproductions viennent du Metropolitan Museum of Art
+(New York), qui les publie sous [CC0](https://www.metmuseum.org/policies/image-resources).
+
+| Fichier (`web/assets/img/scenes/`) | Œuvre | Numéro au Met |
+|---|---|---|
+| `vague.webp` | Katsushika Hokusai, *Sous la vague au large de Kanagawa*, vers 1830-1832 | [JP1847](https://www.metmuseum.org/art/collection/search/45434) |
+| `oies.webp` | Utagawa Hiroshige, *Pleine lune à Takanawa*, vers 1831 | [JP1313](https://www.metmuseum.org/art/collection/search/45293) |
+| `pont.webp` | Utagawa Hiroshige, *Le quai aux bambous, pont Kyōbashi*, 1857 | [JP1548](https://www.metmuseum.org/art/collection/search/53682) |
+| `prunier.webp` | Suzuki Harunobu, *Femme admirant un prunier en fleur la nuit*, vers 1766 | [JP1506](https://www.metmuseum.org/art/collection/search/41057) |
+| `planche-guerrier.webp` | Katsushika Hokusai, *Hokusai Manga*, volume 15, 1878 | [JIB83](https://www.metmuseum.org/art/collection/search/57390) |
+| `planche-lecteurs.webp` | Katsushika Hokusai, *Manji-ō sōhitsu gafu*, 1843 | [2013.875](https://www.metmuseum.org/art/collection/search/78765) |
+
+L'écran de démarrage d'Android (`estampe_*`, `demarrage_icone*`) et la fenêtre
+d'attente de l'application PC reprennent la vague et le pont. Les widgets d'Android
+(`widget_*.webp`) reprennent la vague, les oies, le prunier et les deux planches.
 
 ### Bibliothèques tierces copiées dans le dépôt
 

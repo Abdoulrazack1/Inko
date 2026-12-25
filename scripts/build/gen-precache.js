@@ -40,6 +40,10 @@ const ALWAYS = [
     '/assets/aide.json',       // demandé par aide.js (HUB-02)
     '/assets/parcours.json',   // demandé par parcours-suivi.js, seul sur un téléphone (DEC-13)
     '/assets/img/icon.svg',
+    // UXD-131 : les œuvres des attentes et des affiches (blocs.css), visibles hors ligne aussi.
+    // `pont` ne sert qu'à la première ouverture : il se garde à l'usage.
+    '/assets/img/scenes/planche-guerrier.webp', '/assets/img/scenes/planche-lecteurs.webp',
+    '/assets/img/scenes/oies.webp', '/assets/img/scenes/vague.webp', '/assets/img/scenes/prunier.webp',
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',
     // ARC-01 : demandés par `MH.charger` (global.js).

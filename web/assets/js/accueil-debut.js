@@ -13,6 +13,7 @@
     const MH = window.MH, API = window.API;
 
     const FEUILLES = ['assets/css/genres.css', 'assets/css/eventail.css', 'assets/css/accueil-debut.css'];
+    /** Hokusai, Hiroshige et Harunobu (NOTICE.md) ; la vague au milieu. */
     /** Une feuille de style, une seule fois ; absente, la page reste lisible. */
     const feuille = (href) => new Promise((ok) => {
         if (document.querySelector(`link[href="${href}"]`)) { ok(); return; }
@@ -21,6 +22,27 @@
         l.onload = l.onerror = () => ok();
         document.head.appendChild(l);
     });
+
+    const apres = (ms, valeur) => new Promise((ok) => { setTimeout(ok, ms, valeur); });
+    /** Les cinq premières couvertures qui s'affichent vraiment, déjà chargées. */
+    async function chargees(series) {
+        const cadre = document.createElement('div');
+        const lot = series.slice(0, 8);
+        cadre.innerHTML = MH.html`${lot.map((s) => MH.html`<img src="${MH.brut(MH.cover(s.cover, s.coverThumb))}" alt="" data-repli="cacher">`)}`.toString();
+        const vues = await Promise.all([...cadre.querySelectorAll('img')].map((img, i) => Promise.race([img.decode().then(() => lot[i], () => null), apres(8000, null)])));
+        return vues.filter(Boolean).slice(0, 5);
+    }
+
+    // Les couvertures de la dernière visite, tant que la source et le filtre adulte n'ont pas changé.
+    const MEMOIRE = 'mh_eventail';
+    const cle = () => `${API.sources?.current || ''}|${MH.nsfwAllowed?.() ? 1 : 0}`;
+    function revoir() {
+        try { const m = JSON.parse(localStorage.getItem(MEMOIRE)); return m?.cle === cle() && Array.isArray(m.lot) ? m.lot.filter((s) => !MH.masquage?.masque(s, API.sources.current)) : []; } catch (e) { return []; }
+    }
+    function retenir(lot) {
+        if (lot.length < 3) return;
+        try { localStorage.setItem(MEMOIRE, JSON.stringify({ cle: cle(), lot: lot.map(({ id, cover, coverThumb }) => ({ id, cover, coverThumb })) })); } catch (e) { /* stockage plein ou interdit : la prochaine visite repartira des œuvres */ }
+    }
 
     const chemin = (href, icone, titre, detail) => MH.html`<li><a class="chemin" href="${href}">
         <span class="chemin-ico" aria-hidden="true">${MH.brut(MH.icon(icone, 22))}</span>
@@ -32,7 +54,22 @@
      * @param {{ favoris: any[], populaires: Promise<any[]>, source: string }} o
      */
     async function poser(zone, { favoris, populaires, source }) {
-        await Promise.all([...FEUILLES.map(feuille), MH.charger('assets/js/eventail.js').catch(() => {})]);
+        // Ses propres couvertures si elle en a assez, sinon les plus suivies.
+        // L'éventail ne reste jamais vide : une source lente ou muette laisse
+        // la main à cinq œuvres anciennes, le temps qu'elle réponde (UXD-131).
+        // Il ne change qu'une fois au plus par visite : les couvertures de la
+        // dernière visite reviennent tout de suite, et les nouvelles attendent
+        // d'être chargées pour prendre la place toutes ensemble.
+        const avec = (l) => l.filter((s) => s.cover || s.coverThumb);
+        const miennes = avec(favoris).length > 2 ? avec(favoris) : [];
+        const suivies = miennes.length ? Promise.resolve([]) : populaires.then(avec).then(chargees).catch(() => []);
+        const connues = miennes.length ? miennes : revoir();
+        // Chargées AVANT de poser la page : elle s'ouvre sur l'éventail, pas
+        // sur des cartes grises qui se remplissent.
+        const [lot] = await Promise.all([
+            connues.length > 2 ? Promise.race([chargees(connues), apres(1200)]).then(() => connues) : Promise.race([suivies, apres(700, [])]),
+            ...FEUILLES.map(feuille), MH.charger('assets/js/eventail.js').catch(() => {}),
+        ]);
         const n = favoris.length;
         zone.setAttribute('aria-label', 'Commencer à lire');
         zone.innerHTML = MH.html`
@@ -56,11 +93,11 @@
             </ul>`}`.toString();
         // Les trois chemins tiennent la place des lectures suivantes : le squelette la garde.
         try { localStorage.setItem('mh_reprises', n ? '0' : '1'); } catch (e) { /* stockage interdit : le bas de page bougera un peu */ }
+        MH.eventail?.(zone.querySelector('.db-une'), lot.length > 2 ? lot : MH.oeuvresAnciennes);
         if (!n) genres();
-        // Ses propres couvertures si elle en a assez, sinon les plus suivies.
-        const avec = (l) => l.filter((s) => s.cover || s.coverThumb);
-        const miennes = avec(favoris);
-        MH.eventail?.(zone.querySelector('.db-une'), miennes.length > 2 ? miennes : avec(await populaires.catch(() => [])));
+        if (miennes.length) return;
+        // Sans attendre : l'accueil est lisible dès maintenant.
+        suivies.then((l) => { if (l.length > 2 && connues.length < 3) MH.eventail?.(zone.querySelector('.db-une'), l); retenir(l); });
     }
 
     /** Les genres de la source, sous « Découvrir » : rien ne bouge au-dessus. */

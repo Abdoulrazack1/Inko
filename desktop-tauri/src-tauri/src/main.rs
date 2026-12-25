@@ -16,8 +16,10 @@ use tauri::tray::TrayIconBuilder;
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_shell::ShellExt;
-use tauri_plugin_shell::process::CommandEvent;
+use tauri_plugin_shell::process::{CommandChild, CommandEvent};
 use std::io::Write;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 // Audit DESK-03 : cet import était inconditionnel et faisait échouer la
 // compilation hors Windows dès la première ligne — le projet ne pouvait même
 // pas être *bâti* pour macOS ou Linux. Il n'est utilisé que par
@@ -82,7 +84,6 @@ struct JetonLancement(String);
 fn sauvegarder_avant_fermeture(jeton: &str) {
     use std::io::Read;
     use std::net::{SocketAddr, TcpStream};
-    use std::time::Duration;
     let adresse = SocketAddr::from(([127, 0, 0, 1], PORT));
     let mut flux = match TcpStream::connect_timeout(&adresse, Duration::from_secs(2)) {
         Ok(f) => f,
@@ -160,13 +161,16 @@ struct Ouvertures {
     permis: std::sync::Mutex<std::collections::HashSet<std::path::PathBuf>>,
 }
 
-const EXTENSIONS_OUVRABLES: [&str; 9] = ["cbz", "cbr", "cb7", "cbt", "epub", "pdf", "mobi", "azw3", "fb2"];
+// Les mêmes que la page Importer (import.js, LISIBLE) : un test les compare.
+const EXTENSIONS_OUVRABLES: [&str; 20] = ["epub", "pdf", "cbz", "zip", "cbr", "cb7", "cbt", "mobi", "azw", "azw3", "prc", "fb2", "fbz", "txt", "md", "markdown", "docx", "m4b", "m4a", "mp3"];
 const TAILLE_MAX_FICHIER: u64 = 1024 * 1024 * 1024;   // 1 Go : au-delà, on passe par Importer
 
 /// Trie les arguments reçus : liens inko://, fichiers lisibles. Le reste
-/// (options, chemins inconnus) est ignoré.
+/// (options, chemins inconnus) est ignoré. S'il n'y avait qu'un fichier que Inko
+/// ne sait pas lire, la page le dit (« refus ») au lieu de ne rien faire.
 fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String)> {
     let mut sortie = Vec::new();
+    let mut refus = None;
     for a in args {
         if a.len() <= 2048 && a.to_ascii_lowercase().starts_with("inko:") {
             sortie.push(("lien".to_string(), a));
@@ -178,8 +182,11 @@ fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String
             if let Ok(c) = std::fs::canonicalize(p) {
                 sortie.push(("fichier".to_string(), c.to_string_lossy().to_string()));
             }
+        } else if refus.is_none() && p.exists() {
+            refus = p.file_name().map(|n| ("refus".to_string(), n.to_string_lossy().to_string()));
         }
     }
+    if sortie.is_empty() { sortie.extend(refus); }
     sortie
 }
 
@@ -218,6 +225,154 @@ fn lire_fichier(etat: tauri::State<Ouvertures>, chemin: String) -> Result<tauri:
     std::fs::read(&p).map(tauri::ipc::Response::new).map_err(|e| e.to_string())
 }
 
+/// Le serveur Node que l'app a lancé, et l'ordre de ne plus le relancer.
+#[derive(Default)]
+struct Serveur {
+    enfant: std::sync::Mutex<Option<CommandChild>>,
+    arret: AtomicBool,
+}
+const RELANCES_MAX: u32 = 8;
+
+/// Attente avant la relance n° `essais` (1, 2, 4… 30 s au plus), ou rien s'il faut renoncer.
+fn attente_relance(essais: u32) -> Option<Duration> {
+    if essais > RELANCES_MAX { return None; }
+    Some(Duration::from_secs(1u64 << essais.saturating_sub(1).min(5)).min(Duration::from_secs(30)))
+}
+
+/// Quelqu'un écoute-t-il déjà sur ce port ? On s'y connecte au lieu de le prendre :
+/// un essai de prise aurait gêné le serveur qu'on s'apprête à lancer.
+fn port_pris(port: u16) -> bool {
+    std::net::TcpStream::connect_timeout(&([127, 0, 0, 1], port).into(), Duration::from_millis(400)).is_ok()
+}
+
+/// Lance le serveur Node (sidecar) avec l'environnement de l'app.
+///
+/// PLT-17 : s'il s'arrête sans qu'on l'ait demandé, il est relancé. L'app restait
+/// ouverte sur un serveur mort, et il fallait la quitter par l'icône.
+fn lancer_serveur(app: &tauri::AppHandle, essais: u32) {
+    let Ok(resources) = app.path().resource_dir() else { log("[inko] dossier des ressources introuvable"); return };
+    // resource_dir() renvoie un chemin « extended-length » (\\?\C:\…) que
+    // node ne sait PAS résoudre (EISDIR sur « C: ») → on retire le préfixe.
+    let strip = |p: std::path::PathBuf| {
+        let s = p.to_string_lossy().to_string();
+        s.strip_prefix(r"\\?\").map(|x| x.to_string()).unwrap_or(s)
+    };
+    let server_js = strip(resources.join("resources").join("server").join("server.js"));
+    let frontend = strip(resources.join("resources").join("frontend"));
+    log(&format!("[inko] server.js={server_js}"));
+
+    let sidecar = match app.shell().sidecar("node") {
+        Ok(c) => c,
+        Err(e) => { log(&format!("[inko] sidecar() error: {e}")); return; }
+    };
+    let var = |nom: &str, defaut: &str| std::env::var(nom).unwrap_or_else(|_| defaut.into());
+    let sidecar = sidecar
+        .args([server_js])
+        .env("APP_VERSION", env!("CARGO_PKG_VERSION"))
+        .env("INKO_LANCEMENT", app.state::<JetonLancement>().0.clone())
+        .env("PORT", PORT.to_string())
+        .env("LOCAL_MODE", "1")
+        .env("FRONTEND_DIR", frontend)
+        .env("DB_HOST", var("DB_HOST", "127.0.0.1"))
+        .env("DB_PORT", var("DB_PORT", "3306"))
+        .env("DB_USER", var("DB_USER", "root"))
+        .env("DB_PASSWORD", var("DB_PASSWORD", ""))
+        .env("DB_NAME", var("DB_NAME", "inko"));
+
+    let (mut rx, enfant) = match sidecar.spawn() {
+        Ok(r) => r,
+        Err(e) => { log(&format!("[inko] spawn error: {e}")); return; }
+    };
+    log("[inko] sidecar spawned OK");
+    let serveur = app.state::<Serveur>();
+    if let Ok(mut place) = serveur.enfant.lock() {
+        // « Quitter » a pu passer pendant le lancement.
+        if serveur.arret.load(Ordering::SeqCst) { let _ = enfant.kill(); return; }
+        *place = Some(enfant);
+    }
+    let app = app.clone();
+    let debut = Instant::now();
+    // Consomme le flux (sinon le pipe se remplit et bloque node) + journalise.
+    tauri::async_runtime::spawn(async move {
+        while let Some(ev) = rx.recv().await {
+            match ev {
+                CommandEvent::Stdout(b) => log(&format!("[node] {}", String::from_utf8_lossy(&b).trim_end())),
+                CommandEvent::Stderr(b) => log(&format!("[node!] {}", String::from_utf8_lossy(&b).trim_end())),
+                CommandEvent::Error(e)  => log(&format!("[node ERR] {e}")),
+                CommandEvent::Terminated(t) => { log(&format!("[node exit] {:?}", t.code)); break; }
+                _ => {}
+            }
+        }
+        if app.state::<Serveur>().arret.load(Ordering::SeqCst) { return; }
+        // Le port est pris par un autre programme : ce n'est pas le serveur qui ne
+        // tient pas. On attend qu'il se libère, sans user les relances.
+        if port_pris(PORT) {
+            log("[inko] port occupé par un autre programme : en attente");
+            std::thread::spawn(move || {
+                while port_pris(PORT) {
+                    std::thread::sleep(Duration::from_secs(2));
+                    if app.state::<Serveur>().arret.load(Ordering::SeqCst) { return; }
+                }
+                if !app.state::<Serveur>().arret.load(Ordering::SeqCst) { lancer_serveur(&app, 0); }
+            });
+            return;
+        }
+        // Un serveur qui a tenu une minute repart de zéro.
+        let essais = if debut.elapsed() > Duration::from_secs(60) { 1 } else { essais + 1 };
+        let Some(attente) = attente_relance(essais) else { log("[inko] le serveur ne tient pas : relances abandonnées"); return };
+        log(&format!("[inko] serveur arrêté sans demande : relance {essais} dans {attente:?}"));
+        std::thread::spawn(move || {
+            std::thread::sleep(attente);
+            if !app.state::<Serveur>().arret.load(Ordering::SeqCst) { lancer_serveur(&app, essais); }
+        });
+    });
+}
+
+/// Arrête le serveur, puis la MariaDB qu'il a lancée. Une seule fois : la
+/// fenêtre détruite et la sortie de l'app y passent toutes les deux.
+///
+/// La MariaDB embarquée survivrait au kill du sidecar (les handlers `exit` de
+/// node ne tournent pas sur TerminateProcess). On arrête UNIQUEMENT celle de
+/// nos resources, reconnue à son chemin (DESK-04) : jamais un MariaDB personnel
+/// de l'utilisateur. On attend la fin de la commande et on signale l'échec :
+/// sinon la base reste en mémoire et le port est occupé au lancement suivant.
+///
+/// Audit DESK-03 : elle n'est fournie que sur Windows (voir prep.js). Ailleurs
+/// l'app utilise une base externe qu'elle ne doit surtout pas arrêter.
+fn arreter_serveur(app: &tauri::AppHandle) {
+    let Some(serveur) = app.try_state::<Serveur>() else { return };
+    if serveur.arret.swap(true, Ordering::SeqCst) { return; }
+    let enfant = serveur.enfant.lock().ok().and_then(|mut g| g.take());
+    if let Some(Err(e)) = enfant.map(|e| e.kill()) { log(&format!("[inko] arrêt du serveur en échec : {e}")); }
+    #[cfg(windows)]
+    {
+        let Ok(resources) = app.path().resource_dir() else { return };
+        let base = resources.join("resources").join("mariadb").to_string_lossy().to_string();
+        // Une apostrophe se double dans une chaîne PowerShell ('C:\Users\L''ami\…').
+        let base = base.strip_prefix(r"\\?\").unwrap_or(&base).replace('\'', "''");
+        // Une base déjà fermée, ou qui se ferme pendant la commande, n'est pas un échec : seule
+        // compte celle qui tourne encore après.
+        let commande = format!(
+            "$l = @(Get-Process mariadbd -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -and $_.Path.StartsWith('{base}\\', 'OrdinalIgnoreCase') }}); \
+             if ($l.Count) {{ $l | Stop-Process -Force -ErrorAction SilentlyContinue; $l | Wait-Process -Timeout 5 -ErrorAction SilentlyContinue }}; \
+             $r = @($l | Where-Object {{ -not $_.HasExited }}); \
+             if ($r.Count) {{ [Console]::Error.WriteLine('toujours en marche : ' + ($r.Id -join ', ')); exit 1 }}; exit 0"
+        );
+        match std::process::Command::new("powershell")
+            .args(["-NoProfile", "-NonInteractive", "-Command", &commande])
+            .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+            .output()
+        {
+            Ok(out) if !out.status.success() => log(&format!(
+                "[inko] arrêt de la MariaDB embarquée en échec : {}",
+                String::from_utf8_lossy(&out.stderr).trim()
+            )),
+            Err(e) => log(&format!("[inko] impossible de lancer l'arrêt de la MariaDB embarquée ({e})")),
+            _ => {}
+        }
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         // Doit etre enregistre EN PREMIER : c'est lui qui decide si ce
@@ -232,6 +387,7 @@ fn main() {
             recevoir_ouvertures(app, ouvertures_de(args.into_iter().skip(1)));
         }))
         .manage(Ouvertures::default())
+        .manage(Serveur::default())
         .manage(fenetres::Lecteur::default())
         // UXD-25 : chaque fenêtre rouvre là où on l'a laissée. Le greffon ignore
         // une place gardée sur un écran débranché depuis.
@@ -255,17 +411,6 @@ fn main() {
         .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site, ouvertures_en_attente, lire_fichier,
             fenetres::ouvrir_lecteur, fenetres::lecteur_a_part, fenetres::definir_lecteur_a_part])
         .setup(|app| {
-            let resource_dir = app.path().resource_dir()?;
-            // resource_dir() renvoie un chemin « extended-length » (\\?\C:\…) que
-            // node ne sait PAS résoudre (EISDIR sur « C: ») → on retire le préfixe.
-            let strip = |p: std::path::PathBuf| {
-                let s = p.to_string_lossy().to_string();
-                s.strip_prefix(r"\\?\").map(|x| x.to_string()).unwrap_or(s)
-            };
-            let server_js = strip(resource_dir.join("resources").join("server").join("server.js"));
-            let frontend  = strip(resource_dir.join("resources").join("frontend"));
-            log(&format!("[inko] server.js={}", server_js));
-
             // PLT-06 / PLT-07 : lancé par un double-clic sur un fichier ou par un lien.
             if let Some(o) = app.try_state::<Ouvertures>() {
                 if let Ok(mut f) = o.file.lock() { f.extend(ouvertures_de(std::env::args().skip(1))); }
@@ -274,44 +419,8 @@ fn main() {
             fenetres::relire_choix(app.handle());
 
             let jeton = jeton_aleatoire();
-            app.manage(JetonLancement(jeton.clone()));
-
-            // Lance le backend Node (sidecar) avec l'environnement de l'app.
-            let sidecar = app
-                .shell()
-                .sidecar("node")
-                .map_err(|e| { log(&format!("[inko] sidecar() error: {e}")); e })?
-                .args([server_js])
-                .env("APP_VERSION", env!("CARGO_PKG_VERSION"))
-                .env("INKO_LANCEMENT", jeton)
-                .env("PORT", PORT.to_string())
-                .env("LOCAL_MODE", "1")
-                .env("FRONTEND_DIR", frontend)
-                .env("DB_HOST", std::env::var("DB_HOST").unwrap_or_else(|_| "127.0.0.1".into()))
-                .env("DB_PORT", std::env::var("DB_PORT").unwrap_or_else(|_| "3306".into()))
-                .env("DB_USER", std::env::var("DB_USER").unwrap_or_else(|_| "root".into()))
-                .env("DB_PASSWORD", std::env::var("DB_PASSWORD").unwrap_or_default())
-                .env("DB_NAME", std::env::var("DB_NAME").unwrap_or_else(|_| "inko".into()));
-
-            match sidecar.spawn() {
-                Ok((mut rx, child)) => {
-                    log("[inko] sidecar spawned OK");
-                    app.manage(std::sync::Mutex::new(Some(child)));
-                    // Consomme le flux (sinon le pipe se remplit et bloque node) + journalise.
-                    tauri::async_runtime::spawn(async move {
-                        while let Some(ev) = rx.recv().await {
-                            match ev {
-                                CommandEvent::Stdout(b) => log(&format!("[node] {}", String::from_utf8_lossy(&b).trim_end())),
-                                CommandEvent::Stderr(b) => log(&format!("[node!] {}", String::from_utf8_lossy(&b).trim_end())),
-                                CommandEvent::Error(e)  => log(&format!("[node ERR] {e}")),
-                                CommandEvent::Terminated(t) => log(&format!("[node exit] {:?}", t.code)),
-                                _ => {}
-                            }
-                        }
-                    });
-                }
-                Err(e) => log(&format!("[inko] spawn error: {e}")),
-            }
+            app.manage(JetonLancement(jeton));
+            lancer_serveur(app.handle(), 0);
             // ── Icone de zone de notification (audit AMEL-93) ──
             // Fermer la fenetre arretait le serveur : sur un hub, ca coupe la
             // lecture des autres appareils sans prevenir. On propose donc de
@@ -399,67 +508,34 @@ fn main() {
             }
             // Fermer une fenêtre de lecture ou de site n'arrête pas le serveur.
             if window.label() != fenetres::PRINCIPALE { return; }
-            if let tauri::WindowEvent::Destroyed = event {
-                // Arrête proprement le backend quand la fenêtre se ferme.
-                if let Some(state) = window
-                    .app_handle()
-                    .try_state::<std::sync::Mutex<Option<tauri_plugin_shell::process::CommandChild>>>()
-                {
-                    if let Ok(mut guard) = state.lock() {
-                        if let Some(child) = guard.take() {
-                            let _ = child.kill();
-                        }
-                    }
-                }
-                // La MariaDB embarquée survivrait au kill du sidecar (les
-                // handlers `exit` de node ne tournent pas sur TerminateProcess).
-                // On arrête UNIQUEMENT l'instance lancée depuis nos resources
-                // (jamais un MariaDB personnel de l'utilisateur).
-                //
-                // Audit DESK-04 : le filtrage par CHEMIN est essentiel — sans
-                // lui on tuerait le MariaDB personnel de l'utilisateur. Il
-                // reste donc, et PowerShell reste l'outil qui sait le faire
-                // simplement sur Windows.
-                // Ce qui changeait, c'est que le résultat était jeté (`let _ =`)
-                // ET que la commande était seulement `spawn()` : un échec ne
-                // laissait aucune trace, et la fenêtre pouvait se fermer avant
-                // que l'arrêt n'ait eu lieu. Conséquence : base encore en
-                // mémoire après fermeture, et port occupé au lancement suivant.
-                // On attend désormais la fin de la commande et on signale l'échec.
-                //
-                // Audit DESK-03 : la MariaDB embarquée n'est fournie que sur
-                // Windows (voir prep.js) — ce bloc n'a donc pas d'équivalent
-                // ailleurs, où l'app utilise une base externe qu'elle ne doit
-                // surtout pas arrêter.
-                #[cfg(windows)]
-                match std::process::Command::new("powershell")
-                    .args([
-                        "-NoProfile", "-NonInteractive", "-Command",
-                        "Get-Process mariadbd -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*\\Inko\\resources\\mariadb\\*' } | Stop-Process -Force",
-                    ])
-                    .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
-                    .output()
-                {
-                    Ok(out) if !out.status.success() => eprintln!(
-                        "[inko] arrêt de la MariaDB embarquée en échec : {}",
-                        String::from_utf8_lossy(&out.stderr).trim()
-                    ),
-                    Err(e) => eprintln!(
-                        "[inko] impossible de lancer l'arrêt de la MariaDB embarquée ({e}). \
-                         Si le prochain démarrage signale un port occupé, termine « mariadbd » \
-                         depuis le gestionnaire des tâches."
-                    ),
-                    _ => {}
-                }
-            }
+            if let tauri::WindowEvent::Destroyed = event { arreter_serveur(window.app_handle()); }
         })
-        .run(tauri::generate_context!())
-        .expect("erreur au lancement d'Inko");
+        .build(tauri::generate_context!())
+        .expect("erreur au lancement d'Inko")
+        // `app.exit` sort sans détruire la fenêtre : l'arrêt ne tient donc pas à
+        // elle, sinon node gardait son port et l'app ne se rouvrait plus.
+        .run(|app, event| if let tauri::RunEvent::Exit = event { arreter_serveur(app); });
 }
 
 #[cfg(test)]
 mod tests {
-    use super::ouvertures_de;
+    use super::{attente_relance, ouvertures_de, port_pris, RELANCES_MAX};
+
+    #[test]
+    fn port_occupe_puis_libre() {
+        let prise = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = prise.local_addr().unwrap().port();
+        assert!(port_pris(port));
+        drop(prise);
+        assert!(!port_pris(port));
+    }
+
+    #[test]
+    fn relances_de_plus_en_plus_espacees() {
+        let s = |n| attente_relance(n).map(|d| d.as_secs());
+        assert_eq!([s(1), s(2), s(3), s(6), s(8)], [Some(1), Some(2), Some(4), Some(30), Some(30)]);
+        assert_eq!(s(RELANCES_MAX + 1), None);
+    }
 
     #[test]
     fn trie_liens_et_fichiers_lisibles() {
@@ -467,7 +543,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let livre = dir.join("Tome 1.CBZ");
         std::fs::write(&livre, b"PK").unwrap();
-        let texte = dir.join("notes.txt");
+        let texte = dir.join("photo.png");
         std::fs::write(&texte, b"x").unwrap();
         let r = ouvertures_de(vec![
             "--flag".to_string(),
@@ -478,7 +554,10 @@ mod tests {
             "inko://serie?id=1".to_string(),
             format!("inko://{}", "x".repeat(3000)),
         ]);
+        let seul = ouvertures_de(vec!["--flag".to_string(), texte.to_string_lossy().to_string()]);
         std::fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(seul, vec![("refus".to_string(), "photo.png".to_string())]);
+        assert!(ouvertures_de(vec!["--flag".to_string()]).is_empty());
         assert_eq!(r.len(), 2);
         assert_eq!(r[0].0, "fichier");
         assert!(r[0].1.ends_with("Tome 1.CBZ"));

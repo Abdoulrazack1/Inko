@@ -48,6 +48,14 @@ test('les couches référencées existent vraiment', () => {
     }
 });
 
+test('rien ne passe devant les couches de l’icône', () => {
+    // `drawable-v24/` gagne sur `drawable/` dès Android 7. Le robot du gabarit
+    // Capacitor y restait : le kanji était juste, testé, et jamais affiché.
+    const devant = fs.readdirSync(RES).filter((d) => d.startsWith('drawable-'))
+        .flatMap((d) => fs.readdirSync(path.join(RES, d)).filter((f) => /^ic_launcher_/.test(f)).map((f) => `${d}/${f}`));
+    assert.deepEqual(devant, []);
+});
+
 test('aucun nom de ressource n’est ambigu entre drawable et color', () => {
     // `@drawable/x` et `@color/x` sont distincts pour Android, mais partager
     // le nom rend indéchiffrable ce que la chaîne de construction a retenu.
@@ -69,14 +77,19 @@ test('l’avant-plan porte le kanji, et il est visible', () => {
     assert.ok(trace[1].length > 1000, 'le tracé du kanji fait plusieurs milliers de caractères');
     assert.match(fg, /android:fillColor="#FFFFFFFF"/, 'le kanji doit être opaque, sinon invisible');
 
-    // La zone SÛRE d'une icône adaptative vaut 72/108 = 66,7 %. Mesuré au
-    // navigateur, le kanji occupe 65,9 % x 70,3 % du carré : la hauteur
-    // dépassait. L'échelle le ramène dedans — sans elle, un masque de lanceur
-    // agressif rogne le haut et le bas du caractère.
-    const echelle = /android:scaleX="([\d.]+)"/.exec(fg);
-    assert.ok(echelle, 'le groupe doit porter une échelle');
-    assert.ok(parseFloat(echelle[1]) <= 0.95,
-        `échelle ${echelle[1]} : le kanji déborderait de la zone sûre`);
+    // La zone SÛRE d'une icône adaptative est un rond de 66 dp sur 108. Mesurer
+    // une largeur et une hauteur ne suffit pas : ce sont les pointes, dans les
+    // coins, que le cercle du lanceur rognait.
+    const [, echelle, dx, dy] = /scaleX="([\d.]+)"[\s\S]*?translateX="([\d.]+)" android:translateY="([\d.]+)"/.exec(fg).map(Number);
+    const jetons = trace[1].match(/[MLQ]|-?\d+\.?\d*/g);
+    let loin = 0, n = 0;
+    for (let i = 0; i < jetons.length;) {
+        if (/[MLQ]/.test(jetons[i])) n = jetons[i++] === 'Q' ? 4 : 2;
+        const [x, y] = jetons.slice(i + n - 2, i + n).map(Number);
+        loin = Math.max(loin, Math.hypot(x * echelle + dx - 256, y * echelle + dy - 256) * 108 / 512);
+        i += n;
+    }
+    assert.ok(loin > 25 && loin <= 33, `la pointe la plus éloignée est à ${loin.toFixed(1)} dp du centre, 33 au plus`);
 });
 
 test('le fond est opaque — un kanji blanc sur rien est invisible', () => {
@@ -96,7 +109,7 @@ test('l’écran de démarrage ne porte plus le gabarit Capacitor', () => {
         .filter((d) => fs.existsSync(path.join(RES, d, 'splash.png')));
     assert.deepEqual(restants, [], `splash.png du gabarit : ${restants.join(', ')}`);
     // UXD-19 : le système dessine l'écran lui-même, d'après le thème de lancement.
-    assert.ok(fs.existsSync(path.join(RES, 'drawable', 'demarrage_icone.xml')));
+    assert.ok(fs.existsSync(path.join(RES, 'drawable-xxhdpi', 'demarrage_icone.webp')));
 });
 
 test('le code de version interne ne peut pas redescendre', () => {

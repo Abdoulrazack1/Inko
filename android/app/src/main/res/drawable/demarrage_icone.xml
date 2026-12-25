@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-  Le kanji de l'ecran de demarrage. Le systeme decoupe l'icone en cercle, aux
-  deux tiers de sa taille : sans cette marge, les traits du bord seraient coupes.
--->
-<inset xmlns:android="http://schemas.android.com/apk/res/android"
-    android:drawable="@drawable/splash_kanji"
-    android:inset="20%"/>

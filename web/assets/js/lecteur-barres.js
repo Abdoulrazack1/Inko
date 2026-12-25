@@ -11,9 +11,15 @@ window.MHLecteur.barres = function (L) {
         const el = document.getElementById('readerPagesArea');
         if (!el) return;
         el.innerHTML = `<div class="reader-loading">
-            <div class="reader-loading-spinner"></div>
+            <div class="scene-attente" aria-hidden="true"></div>
             <div class="reader-loading-info">${MH.esc(msg)}</div>
         </div>`;
+    }
+    /** La vraie couverture vient sur la planche, si les pages se font encore attendre. */
+    function couvrirAttente(m) {
+        const url = m.coverThumb || m.cover, planche = document.querySelector('.reader-loading .scene-attente');
+        // Absente ou cassée, elle laisse voir la planche.
+        if (url && planche) planche.innerHTML = MH.html`<img src="${MH.brut(MH.cover(url, ''))}" alt="" data-repli="cacher">`.toString();
     }
     /**
      * L'écran d'échec du lecteur.
@@ -172,5 +178,5 @@ window.MHLecteur.barres = function (L) {
         document.getElementById('btnNextChap')?.addEventListener('click', () => { if (nextChap) window.location.href = L.urlChapitre(nextChap, 1); });
     }
 
-    return { renderToolbar, showError, showLoader };
+    return { renderToolbar, showError, showLoader, couvrirAttente };
 };

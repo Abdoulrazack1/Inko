@@ -331,6 +331,7 @@
   --bouton:      #ffffff;
   --voile:       rgba(28,27,25,.055);
   --voile2:      rgba(28,27,25,.11);
+  --bouton-trait: rgba(28,27,25,.32);
   --bouton-arete: inset 0 1px 0 rgba(255,255,255,.22);
   --e-souleve:   0 4px 14px rgba(28,27,25,.08), 0 2px 6px rgba(28,27,25,.05);
   --e-flottant:  0 16px 40px rgba(28,27,25,.12), 0 6px 16px rgba(28,27,25,.07);
@@ -372,6 +373,7 @@
   --affiche-texte2: rgba(255,255,255,.86);
   --affiche-texte3: rgba(255,255,255,.78);
   --affiche-trait: rgba(255,255,255,.2);
+  --affiche-bouton: rgba(255,255,255,.46);
   --affiche-voile: rgba(255,255,255,.15);
   --affiche-voile2: rgba(255,255,255,.25);
   --affiche-accent: #ffa26b;
@@ -447,6 +449,7 @@ html[data-theme="dark"], html[data-theme="amoled"] {
   --bouton:       var(--bg4);
   --voile:        rgba(233,231,224,.075);
   --voile2:       rgba(233,231,224,.14);
+  --bouton-trait: rgba(233,231,224,.34);
   --bouton-arete: inset 0 1px 0 rgba(255,255,255,.14);
   --e-couverture: 0 0 0 1px rgba(255,255,255,.05), 0 14px 22px -14px #000000;
   --e-detache:  0 2px 8px rgba(0,0,0,.4);
@@ -609,6 +612,8 @@ html[data-theme="contrast"] {
   --affiche-trait: #ffffff;
   --sceau: #000000;
   --sceau2: #000000;
+  --affiche-bouton: #ffffff;
+  --bouton-trait: rgba(0,0,0,.65);
 }
 /* Le focus doit rester visible meme sur un aplat sombre : anneau double,
    clair a l'interieur, sombre a l'exterieur. */
@@ -1313,17 +1318,22 @@ html[data-densite="spacieux"] {
    pilules restent aux filtres, qui s'allument et s'éteignent.
      · plein   : ce qu'on est venu faire ;
      · neutre  : une face claire posée sur la page, pour le reste ;
-     · discret : un voile, qui prend la teinte de ce qui est dessous ;
+     · discret : un voile et son trait, qui prennent la teinte de ce qui est
+       dessous. Sans trait, il se confondait avec la page ;
      · danger  : le même voile, en rouge. */
 .btn-primary { background: var(--accent); color: var(--sur-couleur); box-shadow: var(--bouton-arete), 0 1px 2px rgba(0,0,0,.22); }
 .btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, black); box-shadow: var(--bouton-arete), 0 6px 16px -6px var(--accent); }
 .btn-primary:active { box-shadow: var(--bouton-arete); }
-.btn-secondary { background: var(--bouton); color: var(--text); border: 1px solid var(--border2); box-shadow: var(--e-pose); }
+/* La même clarté, donc le même contraste, mais une couleur plus franche. */
+@supports (color: oklch(from red l c h)) {
+  .btn-primary { background: oklch(from var(--accent) l calc(c * 1.22) h); }
+  .btn-primary:hover { background: oklch(from var(--accent) calc(l - .05) calc(c * 1.22) h); }
+}
+.btn-secondary { background: var(--bouton); color: var(--text); border: 1px solid var(--bouton-trait); box-shadow: var(--e-pose); }
 .btn-secondary:hover { background: var(--bg2); box-shadow: var(--e-souleve); }
-html:is([data-theme="dark"], [data-theme="amoled"]) .btn-secondary { border-color: var(--border); }
 html:is([data-theme="dark"], [data-theme="amoled"]) .btn-secondary:hover { background: var(--bg4); border-color: var(--text3); }
-.btn-ghost { background: var(--voile); color: var(--text); }
-.btn-ghost:hover { background: var(--voile2); }
+.btn-ghost { background: var(--voile); color: var(--text); box-shadow: inset 0 0 0 1px var(--bouton-trait); }
+.btn-ghost:hover { background: var(--voile2); box-shadow: inset 0 0 0 1px currentColor; }
 html[data-theme="contrast"] :is(.btn-ghost, .btn-danger) { box-shadow: inset 0 0 0 1px currentColor; }
 .btn-sm { height: 34px; padding: 0 14px; }
 
@@ -1373,6 +1383,7 @@ html[data-theme="contrast"] :is(.btn-ghost, .btn-danger) { box-shadow: inset 0 0
    survols un par un. */
 .btn[aria-disabled="true"]:hover { transform: none; box-shadow: none; }
 .btn-primary[aria-disabled="true"]:hover { background: var(--accent); }
+.btn-ghost[aria-disabled="true"]:hover { box-shadow: inset 0 0 0 1px var(--bouton-trait); }
 .btn-secondary[aria-disabled="true"]:hover { background: var(--bouton); }
 .btn-ghost[aria-disabled="true"]:hover { background: var(--voile); }
 .btn-danger[aria-disabled="true"]:hover { background: color-mix(in srgb, var(--red) 14%, transparent); }
@@ -1777,7 +1788,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   .mnav-item.active { color: var(--accent-text); }
   .mnav-icon { position: relative; display: flex; }
   .mnav-icon svg { width: 21px; height: 21px; }
-  .mnav-icon .nav-badge { top: -5px; right: -10px; }
+  .mnav-icon .nav-badge { top: -6px; right: auto; left: 60%; }
   /* Laisse la place à la barre (contenu + dock musique).
      MOB-10 : 62 px, quand la barre en mesure 64 plus l'encoche, laissait les
      derniers contrôles d'une page (cartes, « Gérer », « Importer ») sous
@@ -2539,12 +2550,10 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   51 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   49 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
-    .rep-ouvrir { height: 0; padding-top: 150%; }
-    .rep-ouvrir > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .shelf-cover { height: 0; padding-top: 150%; }
     .shelf-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .ac-couv { height: 90px; }
@@ -2625,7 +2634,6 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .vt-couv { height: 0; padding-top: 150%; }
     .vt-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
   @media (max-width: 640px) {
-      .rep-ouvrir { padding-top: 0; }
       .pf-grille--paire .pf-ajouter { padding-top: 0; }
   }
   @media (max-width: 700px) {

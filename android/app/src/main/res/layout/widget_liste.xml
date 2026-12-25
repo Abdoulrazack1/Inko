@@ -1,55 +1,107 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- « Nouveaux chapitres » : les rangées (widget_ligne) s'ajoutent selon la hauteur offerte. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+  « Nouveaux chapitres » : les oies en bandeau, les rangées (widget_ligne)
+  dessous selon la hauteur offerte. Vide, l'estampe prend toute la place.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/widget_fond"
-    android:orientation="vertical"
-    android:padding="14dp">
+    android:background="@drawable/widget_fond">
 
-    <LinearLayout
+    <LinearLayout android:id="@+id/widget_plein"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingBottom="6dp">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/widget_surtitre"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/widget_nouveautes"
-            android:textColor="@color/widget_texte"
-            android:textSize="14sp"
-            android:textStyle="bold"
-            android:maxLines="1"
-            android:ellipsize="end" />
+        <FrameLayout android:layout_width="match_parent"
+            android:layout_height="54dp">
 
-        <TextView
-            android:id="@+id/widget_compte"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:textColor="@color/widget_vif"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/widget_bandeau"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY"
+                android:contentDescription="@null" />
+
+            <LinearLayout android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/widget_surtitre"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="serif"
+                    android:textStyle="bold"
+                    android:textColor="@color/affiche_encre"
+                    android:textSize="18sp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="@string/widget_nouveautes" />
+
+                <TextView
+                    android:id="@+id/widget_compte"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textStyle="bold"
+                    android:textColor="@color/affiche_accent"
+                    android:textSize="16sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <LinearLayout
+            android:id="@+id/widget_entrees"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical" />
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_vide"
+    <FrameLayout android:id="@+id/widget_vide_bloc"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/widget_doux"
-        android:textSize="13sp"
-        android:maxLines="3"
-        android:ellipsize="end"
-        android:text="@string/widget_attente" />
+        android:layout_height="match_parent"
+        android:visibility="gone">
 
-    <LinearLayout
-        android:id="@+id/widget_entrees"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical" />
-</LinearLayout>
+        <ImageView
+            android:id="@+id/widget_affiche"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="fitXY"
+            android:contentDescription="@null" />
+
+        <LinearLayout android:id="@+id/widget_vide_texte"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/widget_vide_titre"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:textStyle="bold"
+                android:textColor="@color/affiche_encre"
+                android:textSize="18sp"
+                android:maxLines="1"
+                android:ellipsize="end"
+                android:text="@string/widget_nouveautes" />
+
+            <TextView
+                android:id="@+id/widget_vide"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/affiche_encre"
+                android:textSize="13sp"
+                android:maxLines="3"
+                android:ellipsize="end"
+                android:text="@string/widget_attente" />
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>
