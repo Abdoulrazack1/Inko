@@ -858,8 +858,8 @@
             file.id = 'mh-toasts';
             document.body.appendChild(file);
         }
-        // DS-08 : deux messages se recouvraient exactement, seul le dernier se
-        // lisait. Ils s'empilent, trois au plus ; le même, répété, repart à zéro.
+        if (!file.children.length) file.classList.toggle('en-haut', window.MH.dialogueOuvert());
+        // DS-08 : ils s'empilent, trois au plus ; le même, répété, repart à zéro.
         const pareil = [...file.children].find((x) => x.textContent === [].concat(msg).join(' '));
         pareil?.remove();
         while (file.children.length >= 3) file.firstElementChild.remove();
@@ -892,7 +892,7 @@
        Une seule à la fois : deux bandeaux empilés, on ne sait plus lequel
        « Annuler » annule. */
     window.MH.poserStyle('mh-bandeau-css', `
-        .mh-bandeau{position:fixed;left:12px;right:12px;z-index:2147482000;
+        .mh-bandeau{position:fixed;left:12px;right:12px;z-index:var(--plan-message);
             display:flex;align-items:center;gap:10px;
             background:var(--glass-bg);color:var(--text);
             -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
@@ -1114,7 +1114,7 @@
            dépend la visibilité). Fondu de sortie via .closing uniquement.
            Le voile assombrit la page : teinté du fond, il blanchissait tout
            dans l'édition claire. */
-        .mh-modal-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
+        .mh-modal-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:var(--plan-fenetre);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
           background:var(--rideau);opacity:1}
         .mh-modal-veil.closing{opacity:0;transition:opacity var(--transition)}
         /* Jamais plus haute que l'écran : elle défile, ses boutons restent en bas. */
@@ -1161,8 +1161,8 @@
      * Trois choses, donc, et toujours les trois ensemble : entrer dans le
      * dialogue, y retenir Tab, et rendre le focus à la fermeture.
      *
-     * Retourne la fonction qui libère — à appeler quand le dialogue part.
-     */
+     * Retourne la fonction qui libère, à appeler quand le dialogue part. */
+    window.MH.dialogueOuvert = () => !!window.MH.piegerFocus.pile?.some((d) => d.isConnected);
     window.MH.piegerFocus = function piegerFocus(dialogue, /** @type {any} */ { surEchap, origine } = {}) {
         if (!dialogue) return () => {};
         const venaitDe = origine || document.activeElement;
@@ -1707,7 +1707,7 @@
         window.MH.fermerAnnulation();
 
         const bar = document.createElement('div');
-        bar.className = 'undo-bar';
+        bar.className = window.MH.dialogueOuvert() ? 'undo-bar en-haut' : 'undo-bar';
         // `status` et non `alert` : on informe, on n'interrompt pas.
         bar.setAttribute('role', 'status');
         const texte = document.createElement('span');
@@ -2339,7 +2339,7 @@
         window.addEventListener('api:lent', () => {
             if (bloc || !attend()) return;
             bloc = document.createElement('div');
-            bloc.className = 'attente-longue';
+            bloc.className = 'attente-longue'; window.MH.poserStyle('mh-attente-css', '.attente-longue{position:fixed;left:50%;top:calc(72px + var(--zone-haut));transform:translateX(-50%);z-index:var(--plan-message);display:flex;align-items:center;gap:var(--sp-3);width:max-content;max-width:calc(100vw - 24px);padding:var(--sp-3) var(--sp-4);background:var(--bg2);color:var(--text);font-size:var(--t-s);border:1px solid var(--border2);border-radius:var(--radius);box-shadow:var(--shadow-3)}');
             bloc.setAttribute('role', 'status');
             bloc.innerHTML = '<span>C’est plus long que d’habitude.</span><button type="button" class="btn btn-primary btn-sm">Réessayer</button>';
             bloc.querySelector('button').addEventListener('click', () => location.reload());

@@ -39,10 +39,10 @@
 
     function styles() {
         window.MH.poserStyle('mh-feuille-css', `
-        .mh-feuille-fond{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:2147481000;
+        .mh-feuille-fond{position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:var(--plan-feuille);
             background:rgba(0,0,0,.4);opacity:0;transition:opacity var(--transition)}
         .mh-feuille-fond.ouverte{opacity:1}
-        .mh-feuille{position:fixed;left:0;right:0;bottom:0;z-index:2147481001;
+        .mh-feuille{position:fixed;left:0;right:0;bottom:0;z-index:var(--plan-feuille);
             /* Un fond plein : translucide à 46 %, la feuille laissait passer le
                voile sombre et virait au gris en thème clair. */
             background:var(--bg2);
@@ -53,9 +53,8 @@
             transform:translateY(100%);transition:transform var(--transition2),height var(--transition2);
             padding:0 var(--zone-droite) 0 var(--zone-gauche)}
         .mh-feuille.ouverte{transform:translateY(0)}
-        /* Une feuille ouverte depuis une autre : son voile couvre la première. */
-        .mh-feuille ~ .mh-feuille-fond{z-index:2147481002}
-        .mh-feuille ~ .mh-feuille-fond ~ .mh-feuille{z-index:2147481003}
+        /* Même plan pour toutes : ouverte depuis une autre, une feuille arrive
+           après elle dans la page, et son voile la couvre. */
         .mh-feuille.glisse,.mh-feuille-fond.glisse{transition:none}
         .mh-feuille-poignee{flex:0 0 auto;padding:10px 0 4px;display:flex;justify-content:center;
             cursor:grab;touch-action:none}

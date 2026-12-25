@@ -982,7 +982,7 @@ html[data-encre] .ser-planches a { border: 1px solid var(--text); box-shadow: no
 .couv-langues button { flex: none; min-height: 36px; padding: var(--puce-rembourrage); border: 1px solid transparent; border-radius: var(--puce-rayon); background: none; color: var(--text2); font: inherit; font-size: var(--puce-taille); cursor: pointer; }
 .couv-langues button[aria-pressed="true"] { background: var(--puce-on-fond); color: var(--puce-on-encre); font-weight: var(--puce-graisse-on); }
 /* Une couverture se regarde sur du noir, quel que soit le thème. */
-.couv-voile { --bg: #0b0b0d; --text: #f4f2ee; --text2: #b9b5ad; --border2: #55514b; position: fixed; inset: 0; z-index: 2147481000; background: var(--bg); }
+.couv-voile { --bg: #0b0b0d; --text: #f4f2ee; --text2: #b9b5ad; --border2: #55514b; position: fixed; inset: 0; z-index: var(--plan-feuille); background: var(--bg); }
 .couv-vue { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; height: 100dvh; color: var(--text); }
 .couv-piste { display: flex; min-height: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .couv-piste::-webkit-scrollbar { display: none; }

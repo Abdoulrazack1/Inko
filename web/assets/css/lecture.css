@@ -312,7 +312,7 @@ html[data-theme="contrast"] .voix-barre, html[data-encre] .voix-barre { border: 
    dès qu'on désélectionne — une action contextuelle qui reste à l'écran
    devient un encombrement. */
 .novel-sel-bar {
-  position: fixed; z-index: 9500;
+  position: fixed; z-index: var(--plan-menu);
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-0);
   width: max-content; max-width: min(460px, calc(100vw - var(--sp-4)));
   padding: var(--sp-1); border-radius: var(--r-feuille);

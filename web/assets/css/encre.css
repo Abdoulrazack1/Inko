@@ -57,4 +57,4 @@ html[data-encre] :focus-visible { outline: 3px solid var(--accent); outline-offs
 html[data-encre] img { filter: grayscale(1) contrast(1.12); }
 
 /* L'éclair qui efface la rémanence, posé par le lecteur à chaque page. */
-.encre-eclair { position: fixed; inset: 0; z-index: 99999; background: var(--text); pointer-events: none; }
+.encre-eclair { position: fixed; inset: 0; z-index: var(--plan-verrou); background: var(--text); pointer-events: none; }

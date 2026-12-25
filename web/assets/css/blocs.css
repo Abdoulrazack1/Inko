@@ -220,7 +220,7 @@ html[data-theme="contrast"] .annonce, html[data-encre] .annonce { border: 1px so
 }
 
 /* Rien ne s'utilise avant l'accord, pas même le temps d'un chargement (eula.js). */
-.eula-attente { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 99998; display: grid; place-items: center; background: var(--bg); }
+.eula-attente { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: var(--plan-menu); display: grid; place-items: center; background: var(--bg); }
 
 /* Le retour en haut, au-dessus des onglets et du lecteur de musique. `bottom`
    est doublé : le WebView d'Android 8 jette env(). */

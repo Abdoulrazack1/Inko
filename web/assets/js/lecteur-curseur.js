@@ -47,7 +47,7 @@
 
     function styles() {
         window.MH.poserStyle('mh-curseur-css', `
-        .mh-vignette{position:fixed;z-index:2147481500;
+        .mh-vignette{position:fixed;z-index:var(--plan-fenetre);
             width:${LARGEUR}px;
             background:var(--bg2);border:1px solid var(--border);
             border-radius:10px;padding:5px;

@@ -88,12 +88,8 @@
    LAYOUT PRINCIPAL
 ══════════════════════════════════════════════════════════ */
 .reader-viewer-wrap {
-    max-width: 1320px;
     margin: 0 auto;
-    padding: 20px 20px 60px;
     display: grid;
-    grid-template-columns: 1fr 280px;
-    gap: 20px;
     align-items: start;
 }
 .reader-main-content { min-width: 0; }
@@ -109,13 +105,10 @@
    C’est l’écran où cela compte le plus. */
 .reader-pages-area {
     position: relative;
-    background: var(--bg);
     overflow: hidden;
-    min-height: 600px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 10px;
     cursor: pointer;
     user-select: none;
 }
@@ -171,8 +164,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    min-height: 500px;
-    padding: var(--sp-3);
 }
 
 .reader-page-img {
@@ -183,7 +174,6 @@
     /* La transition d'opacite est posee avec le fondu, plus bas (« Fade-in des
        pages au chargement ») : la declarer ici aussi ne servait qu'a la voir
        ecrasee. */
-    animation: pageIn 0.25s ease;
 }
 @keyframes pageIn {
     from { opacity: 0; transform: scale(0.985); }
@@ -403,8 +393,7 @@
 .lecteur-paysage #readerPagesArea.paged .reader-page-wrapper:not(.reader-spread) .reader-page-img { width: min(100%, 860px) !important; height: auto !important; max-height: none !important; }
 
 /* ── Lecteur pro : ajustement des images ── */
-.fit-width  .reader-page-img { width: 100% !important; height: auto !important; max-width: 100% !important; }
-.fit-height .reader-page-img { max-height: calc(100vh - 120px) !important; width: auto !important; }
+.fit-width  .reader-page-img { height: auto !important; max-width: 100% !important; }
 .reader-onlight .modebar-info { color: var(--affiche-encre); }
 
 /* Note d'un signet : même habillage que les réglages, ancrée sous la barre. */
@@ -469,7 +458,7 @@
 }
 .reader-img-fail-msg { font-size: var(--t-s); }
 .reader-img-fail-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
-.menu-planche { position: fixed; z-index: 9500; display: flex; flex-direction: column; min-width: 220px; max-width: calc(100vw - 16px); padding: 6px; background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-carte); box-shadow: var(--shadow-3); }
+.menu-planche { position: fixed; z-index: var(--plan-menu); display: flex; flex-direction: column; min-width: 220px; max-width: calc(100vw - 16px); padding: 6px; background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r-carte); box-shadow: var(--shadow-3); }
 .menu-planche button { min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--r-controle); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .menu-planche button:hover, .menu-planche button:focus-visible { background: var(--bg3); }
 .reader-page-img { -webkit-touch-callout: none; }
@@ -509,7 +498,6 @@
 /* En plein écran, la planche occupe toute la hauteur */
 body.reader-fullscreen .reader-spread .reader-page-img { max-height: 100vh; }
 .fit-width .reader-spread .reader-page-img { width: 50% !important; height: auto !important; max-width: 50% !important; }
-.fit-height .reader-spread .reader-page-img { max-height: calc(100vh - 60px) !important; width: auto !important; }
 
 /* Mode immersif ET plein écran : on masque toute l'interface, on ne garde que les pages */
 body.reader-immersive #header-slot,
@@ -677,19 +665,16 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 .reader-viewer-wrap { grid-template-columns: 1fr; max-width: none; padding: 0 0 40px; gap: 0; }
 .reader-panel:empty { display: none; }
 .reader-pages-area {
-    border: 0; border-radius: 0; box-shadow: none; background: transparent;
+    min-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px));
     min-height: calc(100dvh - var(--reader-chrome) - var(--reader-tb, 0px));
-    margin-bottom: 0;
 }
 .reader-page-wrapper { padding: var(--sp-2) 0; min-height: 0; }
 .fit-height .reader-page-img {
+    max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px) !important;
     max-height: calc(100dvh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px) !important;
     width: auto !important; max-width: 100% !important;
 }
 .fit-width .reader-page-img { width: min(100%, 1100px) !important; }
-.fit-height .reader-spread .reader-page-img {
-    max-height: calc(100dvh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px) !important;
-}
 /* Le reste de la page (vignettes, navigation, chapitre suivant, détails)
    reste lisible sous la planche, dans une colonne de lecture normale. */
 .reader-thumbnails, .reader-navigation {

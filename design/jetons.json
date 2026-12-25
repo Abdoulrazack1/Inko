@@ -139,6 +139,17 @@
             "t-3xl": { "$value": { "value": 1.875, "unit": "rem" }, "$extensions": { "app.inko": { "fluide": { "min": 1.875, "pied": 1.4, "vw": 1.6, "max": 2.75 } } } },
             "t-4xl": { "$value": { "value": 2.125, "unit": "rem" }, "$extensions": { "app.inko": { "fluide": { "min": 2.125, "pied": 1.4, "vw": 2.4, "max": 3.5 } } } }
           },
+          "plan": {
+            "$type": "number",
+            "$description": "Ce qui passe devant quoi, au-dessus de la page. Un nom par étage ; sur le même, le dernier arrivé passe devant.",
+            "plan-menu": { "$value": 9500 },
+            "plan-accueil": { "$value": 15000 },
+            "plan-feuille": { "$value": 20000 },
+            "plan-fenetre": { "$value": 30000 },
+            "plan-message": { "$value": 40000 },
+            "plan-bulle": { "$value": 50000 },
+            "plan-verrou": { "$value": 60000 }
+          },
           "rayon": {
             "$type": "dimension",
             "$description": "Cinq pas, et trois anciens noms.",
