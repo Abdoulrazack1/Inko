@@ -1750,7 +1750,7 @@
         suivi: {
             liste:        ()                  => avecListes(get('/me/suivi'), 'services'),
             connecter:    (svc, champs)       => post('/me/suivi/' + encodeURIComponent(svc) + '/connecter', champs),
-            autoriser:    (svc, redirection)  => post('/me/suivi/' + encodeURIComponent(svc) + '/autoriser', { redirection }),
+            autoriser:    (svc, redirection, app) => post('/me/suivi/' + encodeURIComponent(svc) + '/autoriser', { redirection, app }),
             retour:       (etat, code)        => post('/me/suivi/retour', { etat, code }),
             deconnecter:  (svc)               => del('/me/suivi/' + encodeURIComponent(svc)),
             chercher:     (svc, titre)        => get('/me/suivi/' + encodeURIComponent(svc) + '/chercher?titre=' + encodeURIComponent(titre)),

@@ -111,7 +111,8 @@ async function connecter(uid, id, champs) {
 // OAuth : l'état et le vérificateur PKCE restent sur le hub, 10 minutes.
 const ETATS = new Map();
 const VIE_ETAT = 10 * 60 * 1000;
-function autoriser(uid, id, redirection) {
+/** `app` : la demande vient de l'application du téléphone ; suivi-retour.js y ramène grâce à l'état « app. ». */
+function autoriser(uid, id, redirection, app = false) {
     const a = service(id);
     if (a.connexion !== 'oauth') throw new C.ErreurSuivi('ENTREE', `${a.nom} ne passe pas par une page d’autorisation.`);
     const c = client(id);
@@ -120,7 +121,7 @@ function autoriser(uid, id, redirection) {
     try { u = new URL(String(redirection || '')); } catch (e) { u = null; }
     if (!u || !/^https?:$/.test(u.protocol) || u.pathname !== '/suivi-retour.html' || u.search || u.hash) throw new C.ErreurSuivi('ENTREE', 'Adresse de retour invalide.');
     for (const [k, v] of ETATS) if (v.expire < Date.now()) ETATS.delete(k);
-    const etat = crypto.randomBytes(18).toString('base64url');
+    const etat = (app ? 'app.' : '') + crypto.randomBytes(18).toString('base64url');
     const verificateur = crypto.randomBytes(48).toString('base64url');   // 64 caractères, dans la plage PKCE
     ETATS.set(etat, { uid, id, verificateur, redirection: u.href, expire: Date.now() + VIE_ETAT });
     return { url: a.autoriser({ client: c, etat, defi: verificateur, redirection: u.href }), etat };

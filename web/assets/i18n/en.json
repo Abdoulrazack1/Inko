@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Copier l’adresse": "Copy the address",
+    "Copie refusée par le navigateur : sélectionne le texte à la main": "Copy refused by the browser: select the text by hand",
+    "Relie ton PC pour avoir aussi des profils séparés à la maison, des limites pour les enfants et le partage avec le foyer.": "Connect your PC to also get separate profiles at home, limits for children and sharing with the household.",
+    "À configurer une fois.": "To set up once.",
+    "Une seule fois. Le service crée l’application gratuitement, depuis ton compte.": "Only once. The service creates the application for free, from your account.",
+    "Retour dans l’application": "Back to the app",
+    "Touche le bouton pour terminer la connexion dans Inko.": "Tap the button to finish connecting in Inko.",
     "Lis ta bibliothèque et tes fichiers depuis KOReader, Moon+ Reader, Librera, Panels, Thorium ou Mihon, sur le même réseau.": "Read your library and files from KOReader, Moon+ Reader, Librera, Panels, Thorium or Mihon, on the same network.",
     "Serveur Komga": "Komga server",
     "L’adresse OPDS 2.0 sert aux applications qui la demandent, comme Thorium. Le serveur Komga sert à Mihon et Komikku, avec leur extension « Komga ». Le serveur KOReader garde ta page dans un fichier téléchargé : extension « Synchronisation de la progression », serveur personnalisé, puis « Se connecter » avec le même nom et le même mot de passe.": "The OPDS 2.0 address is for apps that ask for it, such as Thorium. The Komga server is for Mihon and Komikku, with their “Komga” extension. The KOReader server keeps your page in a downloaded file: “Progress sync” plugin, custom server, then “Login” with the same name and password.",
@@ -5879,6 +5886,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Il manque l’identifiant de l’application (.+) : saisis-le dans Paramètres\\.$", "The $1 application ID is missing: enter it in Settings."],
+      ["^(.+) n’est pas encore configuré : saisis d’abord l’identifiant de ton application\\.$", "$1 is not set up yet: first enter your application’s ID."],
       ["^Nouvel essai dans (\\d+) s$", "Trying again in $1 s"],
       ["^Synchronisé avec (.+)$", "Synced with $1"],
       ["^Connecté à (.+)\\. Ouvre un livre de « Mes fichiers » pour reprendre ta page\\.$", "Connected to $1. Open a book from “My files” to pick up your page."],

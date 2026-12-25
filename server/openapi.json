@@ -10156,6 +10156,9 @@
                   "redirection": {
                     "type": "string",
                     "maxLength": 2048
+                  },
+                  "app": {
+                    "type": "boolean"
                   }
                 }
               }

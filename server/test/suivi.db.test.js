@@ -106,6 +106,7 @@ test('OAuth : l’état est à usage unique et lié à la personne ; l’adresse
     await assert.rejects(async () => S.autoriser(uid, 'myanimelist', 'https://ailleurs.example/vol'), /retour invalide/);
     const { url, etat } = S.autoriser(uid, 'myanimelist', 'http://hub.local/suivi-retour.html');
     assert.match(url, /client_id=client-mal-123/);
+    assert.match(S.autoriser(uid, 'myanimelist', 'http://hub.local/suivi-retour.html', true).etat, /^app\./, 'demandé depuis le téléphone : la page de retour y ramène');
     await assert.rejects(S.retour(uid + 1, etat, 'code'), /expiré/);
     await assert.rejects(S.retour(uid, etat, 'code'), /expiré/, 'un état ne sert qu’une fois');
     assert.throws(() => S.poserClient('shikimori', { clientId: 'client-shiki' }), /secret/);

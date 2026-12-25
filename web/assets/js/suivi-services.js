@@ -12,13 +12,17 @@
 (function () {
     'use strict';
     const $ = (id) => document.getElementById(id);
-    const estAdmin = () => window.API?.user?.role === 'admin';
+    /** Sans PC, chacun règle son propre téléphone. */
+    const seul = () => !!window.INKO_AUTONOME && !window.INKO_HUB;
+    const estAdmin = () => seul() || window.API?.user?.role === 'admin';
+    /** Où le service renvoie : cette page, celle du hub (depuis l'application), ou l'application elle-même (sans PC). */
+    const adresseRetour = () => (seul() ? 'inko://suivi-retour' : (window.INKO_HUB || location.origin).replace(/\/+$/, '') + '/suivi-retour.html');
 
     function etat(s) {
         if (s.compte && s.compte.etat === 'ok' && s.echecs) return `Connecté : ${s.compte.nom} · ${s.echecs} envoi${s.echecs > 1 ? 's' : ''} à revoir`;
         if (s.compte && s.compte.etat === 'ok') return `Connecté : ${s.compte.nom}` + (s.liens ? ` · ${s.liens} série${s.liens > 1 ? 's' : ''} associée${s.liens > 1 ? 's' : ''}` : '');
         if (s.compte) return 'La connexion a expiré : reconnecte le compte.';
-        if (!s.pret) return estAdmin() ? 'Pas encore configuré sur ce hub.' : 'L’administrateur du hub doit d’abord le configurer.';
+        if (!s.pret) return estAdmin() ? (seul() ? 'À configurer une fois.' : 'Pas encore configuré sur ce hub.') : 'L’administrateur du hub doit d’abord le configurer.';
         return 'Non connecté.';
     }
 
@@ -78,7 +82,7 @@
     async function connecter(s) {
         if (s.connexion === 'oauth') {
             try {
-                const r = await API.suivi.autoriser(s.id, location.origin + '/suivi-retour.html');
+                const r = await API.suivi.autoriser(s.id, adresseRetour(), !!window.INKO_HUB);
                 try { sessionStorage.setItem('inko_suivi_retour', 'parametres.html#cardComptes'); } catch (e) { /* noop */ }
                 location.assign(r.url);
             } catch (e) { MH.toastErreur(e); }
@@ -135,18 +139,25 @@
         catch (e) { MH.toastErreur(e); return; }
         const form = document.createElement('form');
         form.className = 'suivi-form';
-        const retour = location.origin + '/suivi-retour.html';
+        const retour = adresseRetour();
         const site = s.id === 'myanimelist' ? { href: 'https://myanimelist.net/apiconfig', texte: 'Créer l’application MyAnimeList' }
             : { href: 'https://shikimori.io/oauth/applications', texte: 'Créer l’application Shikimori' };
         const adresse = document.createElement('code');
         adresse.textContent = retour;
         const p = document.createElement('p');
         p.className = 'suivi-note';
-        p.append('Adresse de retour à déclarer dans l’application : ', adresse);
+        p.append('Adresse de retour à déclarer dans l’application : ', adresse, ' ');
+        const copier = document.createElement('button');
+        copier.type = 'button'; copier.className = 'btn btn-secondary btn-sm'; copier.textContent = 'Copier l’adresse';
+        copier.addEventListener('click', async () => {
+            try { await navigator.clipboard.writeText(retour); MH.toast('Adresse copiée'); }
+            catch (e) { MH.toast('Copie refusée par le navigateur : sélectionne le texte à la main'); }
+        });
+        p.append(copier);
         const cid = champ('Identifiant client', 'text', 'clientId');
         cid.querySelector('input').value = conf.clientId || '';
         const sec = champ(conf.secret ? 'Secret (laisser vide pour garder l’actuel)' : (conf.secretFacultatif ? 'Secret (facultatif)' : 'Secret'), 'password', 'secret');
-        form.append(note('Une seule fois par hub. Le service crée l’application gratuitement.', site), p, cid, sec);
+        form.append(note(seul() ? 'Une seule fois. Le service crée l’application gratuitement, depuis ton compte.' : 'Une seule fois par hub. Le service crée l’application gratuitement.', site), p, cid, sec);
         const err = document.createElement('p');
         err.className = 'suivi-erreur'; err.setAttribute('role', 'alert'); err.hidden = true;
         form.append(err);

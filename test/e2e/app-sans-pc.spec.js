@@ -70,6 +70,8 @@ function pont() {
         const u = new URL(url);
         if (u.hostname === 'covers.openlibrary.org') return { status: 200, headers: {}, data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' };
         if (u.hostname === 'openlibrary.org') return { status: 200, headers: {}, data: u.pathname.startsWith('/works/') ? { description: 'Des animaux qui parlent.' } : { docs: [{ key: '/works/OL1W', title: 'Fables', author_name: ['Jean de La Fontaine'], first_publish_year: 1668, cover_i: 7 }] } };
+        if (u.hostname === 'myanimelist.net') return { status: 200, headers: {}, data: { access_token: 'jeton-mal', refresh_token: 'r', expires_in: 99999 } };
+        if (u.hostname === 'api.myanimelist.net') return { status: 200, headers: {}, data: { id: 5, name: 'Lina' } };
         if (u.hostname === 'livres.test') return { status: 200, headers: { 'Content-Disposition': u.pathname === '/fable' ? 'attachment; filename="Les fables.pdf"' : '' }, data: '' };
         if (u.hostname === 'ntfy.sh') { localStorage.setItem('ntfyRecu', data); return { status: u.pathname === '/refuse' ? 403 : 200, headers: {}, data: '{}' }; }
         if (u.hostname === 'ko.test') {
@@ -372,7 +374,7 @@ test('un service de suivi se connecte sans PC : la série s’associe, et le cha
     const ctx = await ouvrir(browser), page = await ctx.newPage();
     await page.goto(base + '/parametres.html#compte');
     const ligne = page.locator('.suivi-ligne[data-service="mangaupdates"]');
-    await expect(page.locator('.suivi-ligne')).toHaveCount(4);
+    await expect(page.locator('.suivi-ligne')).toHaveCount(6);
     if (process.env.PHOTO) await page.locator('#cardComptes').screenshot({ path: '/tmp/m8.png' });
     await ligne.getByRole('button', { name: 'Connecter' }).click();
     const feuille = page.getByRole('dialog', { name: 'Connecter MangaUpdates' });
@@ -402,6 +404,33 @@ test('un service de suivi se connecte sans PC : la série s’associe, et le cha
     expect(garde.tout).toContain('jeton-mu');
     expect(garde.tout).not.toContain('"bon"');
     expect(garde.copie).not.toContain('jeton-mu');
+    await ctx.close();
+});
+
+test('MyAnimeList se relie sans PC : son application, sa page, puis le retour dans Inko', async ({ browser }) => {
+    const ctx = await ouvrir(browser), page = await ctx.newPage();
+    // Sur le téléphone, c'est le navigateur qui s'ouvre ; ici, on regarde où il irait.
+    let ouverte = '';
+    await ctx.route('https://myanimelist.net/**', (r) => { ouverte = r.request().url(); return r.abort(); });
+    await page.goto(base + '/parametres.html#compte');
+    const ligne = page.locator('.suivi-ligne[data-service="myanimelist"]');
+    await expect(ligne).toContainText('À configurer une fois.');
+    await ligne.getByRole('button', { name: 'Configurer' }).click();
+    const feuille = page.getByRole('dialog', { name: 'Application MyAnimeList' });
+    await expect(feuille).toContainText('inko://suivi-retour');
+    await expect(feuille.getByRole('button', { name: 'Copier l’adresse' })).toBeVisible();
+    if (process.env.PHOTO) { await page.waitForTimeout(700); await page.screenshot({ path: '/tmp/m38.png' }); }
+    await feuille.getByLabel('Identifiant client').fill('abcdef123456');
+    await feuille.getByRole('button', { name: 'Enregistrer' }).click();
+    await expect(ligne).toContainText('Non connecté.');
+    await ligne.getByRole('button', { name: 'Connecter' }).click();
+    await expect.poll(() => ouverte).toContain('redirect_uri=inko');
+    await page.goto(base + '/suivi-retour.html?code=bon&state=' + new URL(ouverte).searchParams.get('state'));
+    await expect(page.getByRole('heading', { name: 'Compte connecté' })).toBeVisible();
+    await page.waitForURL('**/parametres.html**');
+    await expect(page.locator('.suivi-ligne[data-service="myanimelist"]')).toContainText('Connecté : Lina');
+    await page.goto(base + '/suivi-retour.html?code=bon&state=inconnu');
+    await expect(page.getByRole('heading', { name: 'La connexion n’a pas abouti' })).toBeVisible();
     await ctx.close();
 });
 
