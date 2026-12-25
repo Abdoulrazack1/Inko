@@ -20,7 +20,7 @@
 .pc-tuile strong { max-width: 13.5ch; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; }
 .pc-tuile .pc-noms { max-width: min(26ch, 62%); margin: var(--sp-2) 0 var(--sp-4); font-size: var(--t-s); line-height: 1.45; }
 .pc-tuile .pc-ou { margin-top: auto; }
-.pc-tuile .pc-segments { max-width: 104px; }
+.pc-tuile .pc-segments { max-width: 72px; }
 .pc-sur { margin: 0 0 var(--sp-1); font-size: var(--t-s); font-weight: 600; }
 .pc-tuile::before { transition: transform var(--transition); }
 @media (hover: hover) { .pc-tuile:hover::before { transform: translate(-8px, -10px) rotate(-4deg); } }

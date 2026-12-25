@@ -17,7 +17,8 @@
     // hors-ligne lisent ces lignes.
     const SCRIPTS = new Map([
         ['compte', () => [
-            MH.charger('assets/js/profils-reglage.js'), MH.charger('assets/js/verrou-reglage.js'),
+            MH.charger('assets/js/profils-reglage.js'), // Le réglage lit verrou.js : sans l'attendre, il arrivait parfois avant lui et la carte restait muette.
+            MH.charger('assets/js/verrou.js').then(() => MH.charger('assets/js/verrou-reglage.js')),
             MH.charger('assets/js/cles-acces.js'), MH.charger('assets/js/oidc.js'), MH.charger('assets/js/double-auth.js'),
             MH.charger('assets/js/suivi-services.js'),
         ]],

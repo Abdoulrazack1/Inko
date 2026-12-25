@@ -150,7 +150,6 @@ html[data-encre] .im-r-couv { box-shadow: none; }
   .im-drop:not(.vide) .im-drop-texte, .im-wrap:has(.im-drop:not(.vide)) .im-head p { display: none; }
   .im-drop.vide { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0 var(--sp-4) var(--sp-4); }
   .im-drop.vide .im-rayon { grid-area: 1 / 1; justify-content: center; margin: var(--sp-5) calc(-1 * var(--sp-4)) var(--sp-5); border-bottom: 2px solid var(--border2); zoom: .82; }
-  .im-drop.vide .im-drop-texte { text-align: center; }
   .im-rien-encore .im-chemins { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 }
 @media (max-width: 600px) {

@@ -249,10 +249,9 @@
         if (nameEl)   nameEl.textContent   = u.username;
         // Audit P7 : le handle dérivé du pseudo n'était pas unique (deux
         // « John Doe » affichaient le même @john_doe). Suffixe #id = unique.
-        if (handleEl) handleEl.textContent = '@' + u.username.toLowerCase().replace(/\s+/g, '_') + (u.id && !u.local ? '#' + u.id : '');
-        if (sinceEl)  sinceEl.textContent  = u.createdAt
-            ? 'Membre depuis ' + MH.date(u.createdAt, 'moisCourt')
-            : '';
+        if (handleEl) handleEl.textContent = u.local ? 'Profil de cet appareil' : '@' + u.username.toLowerCase().replace(/\s+/g, '_') + (u.id ? '#' + u.id : '');
+        document.querySelector('.profil-dot').hidden = !u.createdAt;
+        if (sinceEl)  sinceEl.textContent  = u.createdAt ? 'Membre depuis ' + MH.date(u.createdAt, 'moisCourt') : '';
     }
 
     async function renderHeroAndStats() {
@@ -1208,9 +1207,9 @@
         // Hero : Partager. (Audit B5 : le bouton « Éditer » est câblé UNIQUEMENT
         // par renderHeroAndStats → openEditProfile — un second handler ici
         // ouvrait un MH.prompt concurrent par-dessus la modale au même clic.)
-        // Ce qu'on montre se compose et se partage sur le profil public (vitrine.js).
+        // Ce qu'on montre se partage sur le profil public (vitrine.js), qui demande un PC.
         const versPublic = /** @type {HTMLAnchorElement|null} */ (document.getElementById('lienProfilPublic'));
-        if (versPublic) versPublic.href = `u.html?u=${encodeURIComponent(API.user?.username || '')}`;
+        if (versPublic) Object.assign(versPublic, { hidden: !!API.user?.local, href: `u.html?u=${encodeURIComponent(API.user?.username || '')}` });
 
         // Le fourre-tout « Fonctionnalité à venir » a été retiré.
         //
