@@ -144,7 +144,7 @@
             <div class="migr-liste" role="group" aria-label="Sources candidates">
                 ${candidats.map((c, i) => `
                     <button type="button" class="migr-cand" data-i="${i}" aria-pressed="false">
-                        <img src="${esc(window.MH.cover(c.cover, window.MH.placeholderCover(c.id)))}" alt="" loading="lazy">
+                        <img src="${esc(window.MH.cover(c.cover, window.MH.placeholderCover(c.id)))}" alt="" loading="lazy" data-repli="${esc(window.MH.placeholderCover(c.id))}">
                         <span class="migr-cand-txt">
                             <span class="migr-cand-titre">${esc(c.titre)}</span>
                             <span class="migr-cand-meta">${esc(c.sourceNom || c.source)}${

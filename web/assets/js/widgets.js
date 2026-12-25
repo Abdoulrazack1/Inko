@@ -111,6 +111,9 @@
         if (enCours === texte) return;
         try { if (localStorage.getItem(FILE) === texte) return; } catch (e) { /* stockage refusé : on pousse à chaque fois */ }
         enCours = texte;
+        // Oubliée d'abord : si une couverture manque, l'ancienne file resterait notée
+        // comme affichée, et y revenir ne repeindrait plus le widget.
+        try { localStorage.removeItem(FILE); } catch (e) { /* idem */ }
         const complet = await pousser('file', donnees);
         if (enCours !== texte) return;
         enCours = '';
