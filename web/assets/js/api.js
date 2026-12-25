@@ -427,7 +427,7 @@
             }
             const err = new Error(data?.error || `HTTP ${res.status}`);
             err.status = res.status;
-            err.data = data;
+            err.retryAfter = +(res.headers?.get?.('Retry-After') || 0) || 0; err.data = data;
             // API-08 : la référence de la requête dans le journal du hub.
             err.rid = res.headers?.get?.('X-Request-Id') || data?.rid || null;
             // Réponse du service worker quand le réseau manque : c'est une
