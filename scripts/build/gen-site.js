@@ -65,9 +65,10 @@ function servir(port = 0, sortie = SORTIE) {
     const serveur = require('http').createServer((req, res) => {
         const nom = decodeURIComponent(req.url.split('?')[0]);
         const f = path.join(sortie, nom === '/' ? 'index.html' : nom);
-        if (!f.startsWith(sortie + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { res.writeHead(404); return res.end(); }
-        res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
-        res.end(fs.readFileSync(f));
+        let contenu = null;
+        if (f.startsWith(sortie + path.sep)) try { contenu = fs.readFileSync(f); } catch (e) { /* absent, ou un dossier */ }
+        res.writeHead(contenu ? 200 : 404, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+        res.end(contenu || '');
     });
     return new Promise((ok) => { serveur.listen(port, '127.0.0.1', () => ok(serveur)); });
 }
