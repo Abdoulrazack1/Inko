@@ -570,6 +570,13 @@ test('sans PC, une liste partagée s’ouvre par son lien, se suit et se copie',
     await expect(page.locator('#listsGrid')).toContainText('À lire cet été');
     await expect(page.locator('#listesSuivies')).toContainText('par Nora');
     if (process.env.PHOTO) await page.screenshot({ path: '/tmp/l3.png', fullPage: true });
+    // « Dupliquer » passe par la même route ; et à trois boutons, la tête ne déborde pas.
+    await page.locator('#listsGrid .df-plus').click();
+    await page.getByRole('menuitem', { name: 'Dupliquer' }).click();
+    await expect(page.locator('#listsGrid')).toContainText('À lire cet été (copie)');
+    await expect(page.locator('#btnFusionner')).toBeVisible();
+    expect(await page.evaluate(() => [...document.querySelectorAll('.ls-actions .btn')].every((b) => b.getBoundingClientRect().left >= 0 && b.getBoundingClientRect().right <= innerWidth))).toBe(true);
+    if (process.env.PHOTO) await page.screenshot({ path: '/tmp/l4.png' });
 
     // Jamais suivie, et son PC est éteint : on le dit, sans parler du sien.
     await page.goto(`${base}/liste.html?id=${encodeURIComponent('http://pc-de-nora.test:8088/liste.html?id=13')}`);
