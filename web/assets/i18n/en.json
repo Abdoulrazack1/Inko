@@ -20,6 +20,11 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Lis ta bibliothèque et tes fichiers depuis KOReader, Moon+ Reader, Librera, Panels, Thorium ou Mihon, sur le même réseau.": "Read your library and files from KOReader, Moon+ Reader, Librera, Panels, Thorium or Mihon, on the same network.",
+    "Serveur Komga": "Komga server",
+    "L’adresse OPDS 2.0 sert aux applications qui la demandent, comme Thorium. Le serveur Komga sert à Mihon et Komikku, avec leur extension « Komga ». Le serveur KOReader garde ta page dans un fichier téléchargé : extension « Synchronisation de la progression », serveur personnalisé, puis « Se connecter » avec le même nom et le même mot de passe.": "The OPDS 2.0 address is for apps that ask for it, such as Thorium. The Komga server is for Mihon and Komikku, with their “Komga” extension. The KOReader server keeps your page in a downloaded file: “Progress sync” plugin, custom server, then “Login” with the same name and password.",
+    "Copier : Serveur Komga": "Copy: Komga server",
+    "Inko ne sert pas cette adresse de Komga.": "Inko does not serve this Komga address.",
     "Le site reçoit trop de demandes pour le moment.": "The site is receiving too many requests right now.",
     "Plans": "Layers",
     "Qui passe devant qui, du menu au verrou. Un message reste toujours devant la feuille ou la fenêtre qui l’a provoqué.": "What sits in front of what, from the menu to the lock screen. A message always stays in front of the sheet or window that caused it.",

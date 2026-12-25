@@ -2,7 +2,7 @@
 const router  = require('express').Router();
 const auth    = require('../middleware/auth');
 const { adminRequired, pasDepuisUnAppareil } = require('../middleware/admin');
-const { apiLimiter, authLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
+const { apiLimiter, authLimiter, refusLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
 const { saisieSaine, champsTexte } = require('../middleware/saisie');
 const { schema, T } = require('../lib/schema');   // ING-06
 const Auth    = require('../controllers/auth.controller');
@@ -479,32 +479,32 @@ router.delete('/me/api-tokens/:id',       auth.authRequired, JetonsApi.revoquer)
 // ── FEA-28, INT-01 : catalogue OPDS de la bibliothèque et des fichiers, pour les liseuses ──
 // L'accès se gère depuis l'application (session ordinaire). Le flux, lui,
 // n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce
-// jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une
+// jeton n'ouvre rien d'autre. `refusLimiter` ne compte que les refus : une
 // liseuse qui parcourt son catalogue n'est jamais freinée, un essai de
 // jetons au hasard l'est après 12 refus.
 router.get   ('/me/opds',                 auth.authRequired, Opds.etat);
 router.post  ('/me/opds',                 auth.authRequired, schema({}), Opds.creer);
 router.put   ('/me/opds',                 auth.authRequired, writeLimiter, schema({ progression: T.booleen().requis() }), Opds.regler);
 router.delete('/me/opds',                 auth.authRequired, Opds.revoquer);
-router.get   ('/opds',                    authLimiter, Opds.authOpds, OpdsLecture.racine);
-router.get   ('/opds/recherche.xml',      authLimiter, Opds.authOpds, OpdsLecture.descriptionRecherche);
-router.get   ('/opds/rayon/:rayon',       authLimiter, Opds.authOpds, OpdsLecture.rayon);
-router.get   ('/opds/liste/:id',          authLimiter, Opds.authOpds, OpdsLecture.liste);
-router.get   ('/opds/serie/:source/:id',  authLimiter, Opds.authOpds, OpdsLecture.serie);
-router.get   ('/opds/chapitre/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.chapitre);
+router.get   ('/opds',                    refusLimiter, Opds.authOpds, OpdsLecture.racine);
+router.get   ('/opds/recherche.xml',      refusLimiter, Opds.authOpds, OpdsLecture.descriptionRecherche);
+router.get   ('/opds/rayon/:rayon',       refusLimiter, Opds.authOpds, OpdsLecture.rayon);
+router.get   ('/opds/liste/:id',          refusLimiter, Opds.authOpds, OpdsLecture.liste);
+router.get   ('/opds/serie/:source/:id',  refusLimiter, Opds.authOpds, OpdsLecture.serie);
+router.get   ('/opds/chapitre/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.chapitre);
 // Les mêmes rayons en OPDS 2.0 (JSON). Les fichiers, eux, n'ont qu'une adresse.
-router.get   ('/opds/v2',                 authLimiter, Opds.authOpds, OpdsLecture.racine);
-router.get   ('/opds/v2/rayon/:rayon',    authLimiter, Opds.authOpds, OpdsLecture.rayon);
-router.get   ('/opds/v2/liste/:id',       authLimiter, Opds.authOpds, OpdsLecture.liste);
-router.get   ('/opds/v2/serie/:source/:id', authLimiter, Opds.authOpds, OpdsLecture.serie);
-router.get   ('/opds/v2/chapitre/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.chapitre);
-router.get   ('/opds/page/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.page);
-router.get   ('/opds/manifeste/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.manifeste);
-router.get   ('/opds/cbz/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.cbz);
-router.get   ('/opds/epub/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.epub);
-router.get   ('/opds/couverture/:source/:serie', authLimiter, Opds.authOpds, OpdsLecture.couverture);
-router.get   ('/opds/fichier/:id',        authLimiter, Opds.authOpds, Opds.fichier);
-router.get   ('/opds/vignette/:id',       authLimiter, Opds.authOpds, Opds.vignette);
+router.get   ('/opds/v2',                 refusLimiter, Opds.authOpds, OpdsLecture.racine);
+router.get   ('/opds/v2/rayon/:rayon',    refusLimiter, Opds.authOpds, OpdsLecture.rayon);
+router.get   ('/opds/v2/liste/:id',       refusLimiter, Opds.authOpds, OpdsLecture.liste);
+router.get   ('/opds/v2/serie/:source/:id', refusLimiter, Opds.authOpds, OpdsLecture.serie);
+router.get   ('/opds/v2/chapitre/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.chapitre);
+router.get   ('/opds/page/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.page);
+router.get   ('/opds/manifeste/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.manifeste);
+router.get   ('/opds/cbz/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.cbz);
+router.get   ('/opds/epub/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.epub);
+router.get   ('/opds/couverture/:source/:serie', refusLimiter, Opds.authOpds, OpdsLecture.couverture);
+router.get   ('/opds/fichier/:id',        refusLimiter, Opds.authOpds, Opds.fichier);
+router.get   ('/opds/vignette/:id',       refusLimiter, Opds.authOpds, Opds.vignette);
 // MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties. Le jeton est
 // dans l'adresse (un lecteur de flux ne sait pas s'authentifier) et n'ouvre
 // que ces deux flux, en lecture (flux.controller.js).
@@ -520,6 +520,11 @@ router.get   ('/koreader/users/auth',     authLimiter, Koreader.authKo, Koreader
 router.get   ('/koreader/healthcheck',    Koreader.sante);
 router.put   ('/koreader/syncs/progress', authLimiter, Koreader.authKo, schema({ document: T.texte(64).requis(), progress: T.texte(512).requis(), percentage: T.nombre(), device: T.texte(100), device_id: T.texte(100) }), Koreader.envoyer);
 router.get   ('/koreader/syncs/progress/:document', authLimiter, Koreader.authKo, Koreader.lire);
+
+// INT-10 : la bibliothèque telle qu'une application Komga (Mihon, Komikku…)
+// la lit. Adresse à donner : …/api/komga. Même jeton que les liseuses. Ces
+// routes suivent la documentation de Komga, pas la nôtre : fichier à part.
+router.use('/komga', require('./komga'));
 
 // ── Profils publics ─────────────────────────────
 router.get   ('/users/profile/:username', auth.authOptional, Profile.publicProfile);
