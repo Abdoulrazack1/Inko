@@ -73,6 +73,7 @@ class Moteur private constructor(
 
     private val reseau = NetworkHelper(app)
     private val chargeur = Chargeur(app)
+    private val enCours = ConcurrentHashMap<String, Mutex>()
     private val lecteur = Depots { reseau.client }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     private val verrou = Mutex()
@@ -241,7 +242,7 @@ class Moteur private constructor(
     ): SManga =
         demander {
             val avant = serie(source, url)
-            val m = source(source).getMangaUpdate(avant, emptyList(), fetchDetails = true, fetchChapters = false).manga
+            val m = uneALaFois(source, url) { source(source).getMangaUpdate(avant, emptyList(), fetchDetails = true, fetchChapters = false) }.manga
             // Beaucoup d'extensions ne redonnent que ce que la fiche ajoute.
             runCatching { m.url }.onFailure { m.url = url }
             if (runCatching { m.title }.getOrDefault("").isBlank()) m.title = avant.title
@@ -257,7 +258,7 @@ class Moteur private constructor(
         demander {
             val s = source(source)
             val m = serie(source, url)
-            s.getMangaUpdate(m, emptyList(), fetchDetails = false, fetchChapters = true).chapters.distinctBy { it.url }.onEach {
+            uneALaFois(source, url) { s.getMangaUpdate(m, emptyList(), fetchDetails = false, fetchChapters = true) }.chapters.distinctBy { it.url }.onEach {
                 (s as? HttpSource)?.prepareNewChapter(it, m)
                 memos["$source ${it.url}"] = it.memo
                 noms["$source ${it.url}"] = it.name
@@ -335,6 +336,17 @@ class Moteur private constructor(
             ecrire("series.json", ListSerializer(Souvenir.serializer()), souvenirs.values.toList())
         }
     }
+
+    /**
+     * Une extension peut refuser deux demandes en même temps sur une série
+     * (MangaDex le fait), et la page d'une série demande sa fiche et ses
+     * chapitres ensemble : la seconde attend la première.
+     */
+    private suspend fun <T> uneALaFois(
+        source: String,
+        url: String,
+        quoi: suspend () -> T,
+    ): T = enCours.getOrPut("$source $url") { Mutex() }.withLock { quoi() }
 
     private suspend fun <T> demander(quoi: suspend () -> T): T =
         withContext(Dispatchers.IO) {

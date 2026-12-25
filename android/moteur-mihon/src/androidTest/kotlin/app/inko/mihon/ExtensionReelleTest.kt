@@ -4,6 +4,8 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -52,7 +54,10 @@ class ExtensionReelleTest {
             // Toutes les séries n'ont pas de chapitre dans une langue : on prend la première qui se lit.
             val (serie, lisible) = series.take(10).firstNotNullOfOrNull { s -> premierChapitreLisible(source.id, s.url)?.let { s to it } } ?: error("Aucun chapitre lisible")
             val (chapitre, pages) = lisible
+            // La page d'une série demande les deux ensemble, et MangaDex refuse deux demandes à la fois.
+            val ensemble = async(Dispatchers.IO) { moteur.chapitres(source.id, serie.url) }
             assertTrue(moteur.fiche(source.id, serie.url).title.isNotEmpty())
+            ensemble.await()
             val image = moteur.couverture(source.id, serie.thumbnail_url!!).use { it.body.bytes() }
             assertNotNull(BitmapFactory.decodeByteArray(image, 0, image.size))
 
