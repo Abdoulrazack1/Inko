@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Mode strict : sans PC, ce téléphone ne télécharge rien lui-même.": "Strict mode: without a PC, this phone downloads nothing by itself.",
+    "Le site n’a pas donné ce fichier. Vérifie l’adresse, ou télécharge-le puis choisis-le ici.": "The site did not hand over this file. Check the address, or download it and pick it here.",
+    "Téléchargement… 2 %": "Downloading… 2%",
     "(compte relié, tendances, séries proches, illustrations et couvertures disparues : seul le titre ou l’identifiant de l’œuvre part),": "(linked account, trends, similar series, artwork and missing covers: only the title or ID of the work is sent),",
     "(titres, auteurs et édition : le titre de l’œuvre),": "(titles, authors and publishing: the title of the work),",
     "Mode strict : sans PC, ce téléphone ne contacte pas ce service.": "Strict mode: without a PC, this phone does not contact this service.",
@@ -5785,6 +5788,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Téléchargement… (\\d+) %$", "Downloading… $1%"],
       ["^(AniList|MangaDex|MangaUpdates) limite les demandes\\. Réessaie dans une minute\\.$", "$1 is limiting requests. Try again in a minute."],
       ["^(AniList|MangaDex|MangaUpdates) ne répond pas pour le moment\\.$", "$1 is not responding right now."],
       ["^(.+) · (\\d+) chapitres? lus?$", "$1 · chapters read: $2"],

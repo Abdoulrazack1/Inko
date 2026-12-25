@@ -687,6 +687,9 @@ Les images et les tableaux d'un document Word ne le sont pas. Dans un dossier
 importé en entier, les .txt et .md sont laissés de côté (ce sont souvent des
 « lisez-moi ») : choisis-les un par un.
 
+**Une adresse** va chercher un livre à partir de son lien (celui du fichier, pas
+de la page qui le présente). Ça marche aussi sur le téléphone sans PC.
+
 **Importer un dossier entier** prend tous les fichiers lisibles d’un dossier,
 sous-dossiers compris (on peut aussi le glisser sur la zone d’import). Ceux qui
 sont déjà dans Inko sont passés : si l’import s’est arrêté en route, relance

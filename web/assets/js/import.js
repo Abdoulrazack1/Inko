@@ -19,7 +19,6 @@
             body.innerHTML = `<div class="im-empty">${MH.guestNotice()}</div>`;
             return;
         }
-        const parAdresse = !(window.INKO_AUTONOME && !window.INKO_HUB);
         body.innerHTML = MH.html`
             <div class="im-haut">
             <div id="imReprise"></div>
@@ -32,7 +31,7 @@
                 <div class="im-drop-gestes">
                     <button type="button" class="btn btn-primary" id="imChoisir">Choisir des fichiers</button>
                     <button type="button" class="btn btn-ghost" id="imChoisirDossier">Un dossier</button>
-                    ${parAdresse ? MH.html`<button type="button" class="btn btn-ghost" id="imParAdresse" aria-expanded="false" aria-controls="imAdresse">Une adresse</button>` : ''}
+                    <button type="button" class="btn btn-ghost" id="imParAdresse" aria-expanded="false" aria-controls="imAdresse">Une adresse</button>
                 </div>
                 <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.txt,.md,.markdown,.docx,.m4b,.m4a,.mp3,application/x-mobipocket-ebook,application/vnd.amazon.ebook,application/x-fictionbook+xml" multiple hidden>
                 <input type="file" id="imDossier" webkitdirectory multiple hidden>
@@ -75,10 +74,10 @@
         dossier.addEventListener('change', () => { handleFiles(dossier.files); dossier.value = ''; });
         const montrerAdresse = (oui) => {
             document.getElementById('imAdresse').hidden = !oui;
-            document.getElementById('imParAdresse')?.setAttribute('aria-expanded', String(oui));
+            document.getElementById('imParAdresse').setAttribute('aria-expanded', String(oui));
             if (oui) document.getElementById('imLien').focus();
         };
-        document.getElementById('imParAdresse')?.addEventListener('click', () => montrerAdresse(document.getElementById('imAdresse').hidden));
+        document.getElementById('imParAdresse').addEventListener('click', () => montrerAdresse(document.getElementById('imAdresse').hidden));
         document.getElementById('imQueue').addEventListener('click', (e) => {
             if (/** @type {HTMLElement} */ (e.target).closest('#imQFermer')) renderQueue([]);
         });
@@ -99,7 +98,7 @@
             if (fichiers.length) { e.preventDefault(); handleFiles(fichiers); return; }
             const texte = (e.clipboardData?.getData('text/plain') || '').trim();
             const champ = document.getElementById('imLien');
-            if (/^https?:\/\/\S+$/i.test(texte) && parAdresse) { e.preventDefault(); champ.value = texte; montrerAdresse(true); }
+            if (/^https?:\/\/\S+$/i.test(texte)) { e.preventDefault(); champ.value = texte; montrerAdresse(true); }
         });
 
         const premiereListe = loadList();
@@ -253,7 +252,7 @@
             if (e.fichier.adresse) {
                 e.etat = 'encours'; e.message = 'Téléchargement…'; renderQueue(entrees);
                 try {
-                    e.fichier = await API.local.depuisAdresse(e.fichier.adresse);
+                    e.fichier = await API.local.depuisAdresse(e.fichier.adresse, (p) => { e.message = `Téléchargement… ${Math.round(p * 100)} %`; renderQueue(entrees); });
                     e.nom = e.fichier.name;
                     if (e.fichier.size > placeRestante()) throw new Error(`Quota insuffisant — ${fmtSize(placeRestante())} restants`);
                 } catch (err) { e.etat = 'echec'; e.message = err.message || 'Échec'; renderQueue(entrees); continue; }
