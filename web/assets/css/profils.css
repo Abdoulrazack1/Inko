@@ -53,6 +53,9 @@
   .pf-chapeau { font-size: var(--t-m); }
   .pf-grille.pf-grille { --pf-large: calc((100vw - 2 * var(--page-cote) - var(--sp-3)) / 2); justify-content: flex-start; gap: var(--sp-3); }
   .pf-profil, .pf-ajouter { padding: var(--sp-3) var(--sp-4); }
+  /* En grand texte, la carte grandit : le nom et « Profil ouvert » restent au-dessus de l'avatar. */
+  .pf-profil { height: auto; min-height: calc(var(--pf-large) * 4 / 3); aspect-ratio: auto; }
+  .pf-profil .pf-avatar--image { position: static; order: 1; align-self: flex-end; margin-top: auto; }
   .pf-grille--paire .pf-ajouter { grid-auto-flow: column; align-items: center; width: 100%; min-height: 84px; aspect-ratio: auto; }
   .pf-actions { flex-direction: column; align-items: stretch; width: 100%; margin-top: auto; }
   .pf-demander { justify-content: space-between; }

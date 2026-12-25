@@ -100,11 +100,16 @@ async function candidats(req, res, next) {
         // l'utilisateur, pas un chargement de page : la rafale est bornée et
         // consentie.
         const variantes = appariement.variantesDeTitre(titre).slice(0, 3);
+        const motCle = appariement.motCle(titre);
 
         const trouves = [];
         const dejaVu = new Set();          // source+id : une œuvre trouvée deux fois reste une œuvre
         await Promise.all(autres.map(async s => {
-            for (const q of variantes) {
+            let rendus = 0;
+            for (const q of [...variantes, motCle]) {
+                // Le mot seul ne sert qu'à une source que le titre entier a laissée muette.
+                const secours = q === motCle;
+                if (secours && (!q || rendus)) continue;
                 try {
                     // Par l'ordonnanceur : une migration en masse enchaîne des
                     // dizaines de recherches, elles ne doivent pas bannir la
@@ -113,6 +118,8 @@ async function candidats(req, res, next) {
                         () => avecDelai(s.search({ q, limit: 6 }), DELAI_SOURCE_MS, s.id), { patient: true });
                     health.recordOk(s.id);
                     for (const m of (r.results || []).slice(0, 6)) {
+                        if (secours && !appariement.porteLeMot(m.title, q)) continue;
+                        rendus++;
                         const cle = JSON.stringify([s.id, m.id]);   // clé composite lisible, sans séparateur invisible
                         if (dejaVu.has(cle)) continue;
                         dejaVu.add(cle);

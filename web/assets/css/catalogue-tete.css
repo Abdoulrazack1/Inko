@@ -59,13 +59,14 @@
   .ct-attente .ct-scene { height: 168px; margin-top: 30px; }
   .ct-cinq { display: flex; gap: var(--sp-3); margin: 0 calc(-1 * var(--page-cote)); padding: 0 var(--page-cote); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--page-cote); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .ct-cinq::-webkit-scrollbar { display: none; }
-  .ct-une { flex: 0 0 min(86%, 340px); overflow: hidden; scroll-snap-align: start; }
-  .ct-une a { display: grid; grid-template-columns: minmax(0, 1fr) 112px; align-items: center; height: 168px; }
+  .ct-une { display: grid; flex: 0 0 min(86%, 340px); overflow: hidden; scroll-snap-align: start; }
+  /* Le rang et le titre ont chacun leur rangée : en grand texte, la carte grandit au lieu de les superposer. */
+  .ct-une a { display: grid; grid-template-columns: minmax(0, 1fr) 112px; grid-template-rows: auto 1fr; align-items: center; min-height: 168px; }
   .ct-une b { grid-area: 1 / 1; align-self: start; padding: var(--sp-5) 0 0 var(--sp-4); font-size: 3.5rem; }
-  .ct-mot { grid-area: 1 / 1; align-self: end; min-width: 0; padding: 0 var(--sp-3) var(--sp-4) var(--sp-4); }
+  .ct-mot { grid-area: 2 / 1; align-self: end; min-width: 0; padding: var(--sp-1) var(--sp-3) var(--sp-4) var(--sp-4); }
   .ct-mot strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-family: var(--font-head); font-size: var(--t-xl); line-height: 1.1; overflow-wrap: anywhere; }
   .ct-mot small { display: block; margin-top: var(--sp-1); overflow: hidden; color: var(--text2); font-size: var(--t-s); text-overflow: ellipsis; white-space: nowrap; }
-  .ct-couv { grid-area: 1 / 2; align-self: stretch; border-radius: 0; }
+  .ct-couv { grid-area: 1 / 2 / span 2; align-self: stretch; border-radius: 0; }
 }
 @media (max-width: 768px) {
   @supports (color: oklch(50% 0.1 40)) {

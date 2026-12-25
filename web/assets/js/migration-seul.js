@@ -66,6 +66,13 @@
             .map((x) => x.v);
     }
 
+    /** Le mot qui porte le titre, pour une source que le titre entier laisse muette (« Yotsuba to! » / « Yotsuba&! »). */
+    function motCle(titre) {
+        const m = mots(titre).split(' ');
+        const long = m.length < 2 ? '' : m.reduce((a, b) => (b.length > a.length ? b : a), '');
+        return long.length >= 5 ? long : '';
+    }
+
     const moteur = () => window.INKO_SOURCES_EMBARQUEES;
     const favoriDe = (s, id) => s.favorites.find((f) => String(f.mangaId) === String(id)) || null;
     function avecDelai(promesse) {
@@ -85,12 +92,17 @@
         const type = moteur().parId(source)?.type || null;
         const autres = moteur().liste.filter((x) => x.id !== source && x.capabilities.includes('search')
             && (!type || (x.type || 'manga') === type) && window.MH?.isSourceEnabled?.(x.id) !== false);
-        const formes = variantes(titre).slice(0, 3), trouves = [], vus = new Set();
+        const formes = variantes(titre).slice(0, 3), mot = motCle(titre), trouves = [], vus = new Set();
         await Promise.all(autres.map(async (x) => {
-            for (const v of formes) {
+            let rendus = 0;
+            for (const v of [...formes, mot]) {
+                const secours = v === mot;
+                if (secours && (!v || rendus)) continue;
                 let r;
                 try { r = await avecDelai(x.search({ q: v, limit: 6, offset: 0 })); } catch (e) { return; }   // une source en panne est une source de moins
                 for (const m of (r.results || []).slice(0, 6)) {
+                    if (secours && !mots(m.title).split(' ').includes(v)) continue;
+                    rendus++;
                     const cle = JSON.stringify([x.id, m.id]);
                     if (vus.has(cle)) continue;
                     vus.add(cle);
@@ -248,6 +260,6 @@
             if (method === 'POST' && sous === 'annuler') return annuler(s, arg, ecrire);
             throw erreur(404, 'Adresse inconnue.');
         },
-        _calculs: { score, numero, apparier, variantes },
+        _calculs: { score, numero, apparier, variantes, motCle },
     };
 })();
