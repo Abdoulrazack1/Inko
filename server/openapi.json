@@ -13751,6 +13751,270 @@
         }
       }
     },
+    "/me/a-deux": {
+      "post": {
+        "summary": "Commence une lecture à deux, et rend son code",
+        "x-summary-en": "Starts reading together, and returns its code",
+        "operationId": "ADeux_ouvrir",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mangaId": {
+                    "type": "string",
+                    "maxLength": 191
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "chapitre": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 191
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 191
+                      }
+                    ]
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                },
+                "required": [
+                  "mangaId",
+                  "chapitre"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/a-deux/{code}/rejoindre": {
+      "post": {
+        "summary": "Entre dans une lecture à deux avec son code",
+        "x-summary-en": "Joins a shared reading with its code",
+        "operationId": "ADeux_rejoindre",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/a-deux/{code}": {
+      "get": {
+        "summary": "Attend le prochain changement de page",
+        "x-summary-en": "Waits for the next page change",
+        "operationId": "ADeux_attendre",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "put": {
+        "summary": "Dit à l’autre écran où l’on est",
+        "x-summary-en": "Tells the other screen where you are",
+        "operationId": "ADeux_aller",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "moi": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "chapitre": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 191
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 191
+                      }
+                    ]
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                },
+                "required": [
+                  "moi",
+                  "chapitre"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Quitte la lecture à deux",
+        "x-summary-en": "Leaves the shared reading",
+        "operationId": "ADeux_quitter",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
     "/me/remote/stream": {
       "get": {
         "summary": "Reçoit les ordres de la télécommande, en continu",

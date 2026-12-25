@@ -356,6 +356,11 @@ GET /devices  Tes appareils reliés  | Your paired devices
 DELETE /devices/:id  Retire un appareil  | Removes a device
 POST /devices/push-token  Enregistre où prévenir cet appareil  | Saves where to notify this device
 DELETE /devices/push-token  Oublie où prévenir cet appareil  | Forgets where to notify this device
+POST /me/a-deux  Commence une lecture à deux, et rend son code  | Starts reading together, and returns its code
+POST /me/a-deux/:code/rejoindre  Entre dans une lecture à deux avec son code  | Joins a shared reading with its code
+GET /me/a-deux/:code  Attend le prochain changement de page  | Waits for the next page change
+PUT /me/a-deux/:code  Dit à l’autre écran où l’on est  | Tells the other screen where you are
+DELETE /me/a-deux/:code  Quitte la lecture à deux  | Leaves the shared reading
 GET /me/remote/stream  Reçoit les ordres de la télécommande, en continu  | Receives remote control orders, continuously
 POST /me/remote  Tourne la page sur un autre écran  | Turns the page on another screen
 GET /me/remote/ecrans  Les écrans qu’on peut commander  | The screens you can control

@@ -1799,6 +1799,16 @@
             ecrans()                  { return get('/me/remote/ecrans'); },
         },
 
+        // ── SOC-08 : lire à deux ──
+        // `attendre` reste ouverte jusqu'au prochain changement, 25 s au plus.
+        aDeux: {
+            ouvrir:    (lieu)       => request('POST', '/me/a-deux', lieu, { sansFile: true }),
+            rejoindre: (code)       => request('POST', '/me/a-deux/' + encodeURIComponent(code) + '/rejoindre', {}, { sansFile: true }),
+            attendre:  (code, moi, v) => request('GET', '/me/a-deux/' + encodeURIComponent(code) + '?moi=' + encodeURIComponent(moi) + '&v=' + v, null, { timeout: 40000 }),
+            aller:     (code, d)    => request('PUT', '/me/a-deux/' + encodeURIComponent(code), d, { sansFile: true }),
+            quitter:   (code, moi)  => request('DELETE', '/me/a-deux/' + encodeURIComponent(code) + '?moi=' + encodeURIComponent(moi), undefined, { sansFile: true }),
+        },
+
         // ── Migration entre sources (audit XIII.1) ──
         // Trois sources ne répondent plus et 13 séries en dépendent. Ces
         // appels ne passent PAS par le cache partagé : `candidats` interroge
