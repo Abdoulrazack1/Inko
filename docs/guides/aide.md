@@ -595,7 +595,7 @@ plutôt une sauvegarde automatique et restaure-la là-bas.
 MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
 
 - **MangaUpdates, Kitsu** : identifiant et mot de passe. Le mot de passe sert
-  une fois, à ouvrir la session ; le hub ne le garde pas.
+  une fois, à ouvrir la session ; Inko ne le garde pas.
 - **Bangumi, MangaBaka** : un jeton personnel, créé dans ton compte sur le
   service, à coller dans Inko.
 - **MyAnimeList, Shikimori** : la page du service s'ouvre, tu acceptes, et tu
@@ -604,6 +604,10 @@ MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
   ligne explique quoi faire.
 
 Les jetons restent chiffrés sur le hub et ne partent pas dans l'export.
+
+**Sur le téléphone, sans PC**, MangaUpdates, Kitsu, Bangumi et MangaBaka se
+relient de la même façon. Les envois partent quand Inko est ouvert. Si tu relies
+ensuite un PC, connecte tes services sur le PC : c'est lui qui s'en charge.
 
 ### Ce que je lis part tout seul
 

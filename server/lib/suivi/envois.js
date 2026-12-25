@@ -16,10 +16,9 @@
 'use strict';
 const { pool } = require('../../config/db');
 const S = require('./index');
+const { aEnvoyer, DELAIS } = require('../du-site')('assets/js/suivi-regles.js');
 
 const CHAMPS = ['statut', 'chapitre', 'note'];
-// 1 min, 5 min, 30 min, 2 h, 6 h, puis deux fois par jour.
-const DELAIS = [60, 300, 1800, 7200, 21600, 43200, 43200];
 const LOT = 60;
 // Un envoi fait jusqu'à trois requêtes (session, lecture, écriture) : une série
 // toutes les trois secondes reste sous les limites publiées des services.
@@ -66,27 +65,7 @@ async function envoyer(uid, service, series) {
     return n;
 }
 
-// ── Que faut-il envoyer ? ──
-const memeNote = (a, b) => Math.round((a ?? 0) * 2) === Math.round((b ?? 0) * 2);
-/**
- * Les champs à écrire, d'après l'état d'Inko et l'entrée du service. Pure.
- * @param {{statut?:string|null, chapitre?:number|null, note?:number|null}} inko
- * @param {object|null} distante  l'entrée du service, ou null s'il n'a pas la série
- * @param {string[]} champs       ce qui a changé dans Inko
- */
-function aEnvoyer(inko, distante, champs, force = false) {
-    const d = distante || {}, e = {};
-    const veut = (c) => champs.includes(c) && inko[c] != null;
-    if (veut('chapitre') && (force ? inko.chapitre !== (d.chapitre ?? 0) : inko.chapitre > (d.chapitre ?? 0))) e.chapitre = inko.chapitre;
-    if (veut('note') && !memeNote(inko.note, d.note)) e.note = inko.note;
-    if (veut('statut') && inko.statut !== d.statut) e.statut = inko.statut;
-    // Lire fait passer « à lire » ou « en pause » en « en cours » ; une série
-    // terminée ou abandonnée là-bas ne change que si on le dit dans Inko.
-    else if (e.chapitre !== undefined && !['reading', 'completed', 'dropped'].includes(d.statut)) e.statut = inko.statut === 'completed' ? 'completed' : 'reading';
-    if (!distante && Object.keys(e).length && !e.statut) e.statut = inko.statut || 'reading';
-    return e;
-}
-
+// Ce qu'il faut envoyer se décide dans suivi-regles.js (aEnvoyer), comme sur le téléphone sans PC.
 async function etatInko(uid, mangaId) {
     const [[f]] = await pool.query('SELECT status FROM favorites WHERE user_id = ? AND manga_id = ? LIMIT 1', [uid, mangaId]);
     const [[c]] = await pool.query('SELECT MAX(chapter_number) AS n FROM read_chapters WHERE user_id = ? AND manga_id = ?', [uid, mangaId]);

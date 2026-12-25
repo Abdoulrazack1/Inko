@@ -479,6 +479,9 @@
             return noteLocale(s, method, decodeURIComponent(seg[1]), corps || {});
         }
 
+        // MOB-27 : les services de suivi. Avec un PC, les comptes sont chez lui.
+        if (seg[0] === 'me' && seg[1] === 'suivi') return window.INKO_HUB ? ABSENT : suiviSeul().then((S) => S.repondre(method, seg.slice(2).map(decodeURIComponent), q, corps));
+
         if (seg[0] !== 'me') return ABSENT;
         const quoi = seg[1];
         const arg = seg[2] ? decodeURIComponent(seg[2]) : null;
@@ -1151,10 +1154,22 @@
         return true;
     }
 
+    // ── Suivi sans PC (suivi-seul.js), chargé seulement s'il sert ──
+    const suiviSeul = () => window.MH.charger('assets/js/suivi-regles.js').then(() => window.MH.charger('assets/js/suivi-seul.js')).then(() => window.InkoSuiviSeul);
+    const suiviGarde = () => { try { return (!window.INKO_HUB && localStorage.getItem('inko_suivi_seul')) || ''; } catch (e) { return ''; } };
+    /** Un chapitre lu, un statut ou une note : la série associée part vers son service. */
+    function suivre(method, chemin, c) {
+        const seg = String(chemin).split('?')[0].split('/').filter(Boolean);
+        const lu = method === 'POST' && seg[1] === 'read-chapters' && seg[2] !== 'unmark-bulk' && c?.read !== false;
+        const champ = lu ? 'chapitre' : method !== 'PUT' ? null : seg[0] === 'ratings' ? 'note' : seg[1] === 'library' ? 'statut' : null;
+        if (champ && suiviGarde()) suiviSeul().then((S) => S.signaler(lu ? c.mangaId : decodeURIComponent(seg[seg.length - 1]), champ)).catch((e) => window.MH?.err?.('moi-local.js', e));
+    }
+    if (suiviGarde().includes('"attente"')) setTimeout(() => { suiviSeul().then((S) => S.tourner()).catch(() => { /* au prochain lancement */ }); }, 4000);
+
     window.INKO_MOI_LOCAL = {
         disponible: true,
         deposerNotification,
-        repondre,
+        repondre(method, chemin, corps) { const r = repondre(method, chemin, corps); suivre(method, chemin, corps); return r; },
         personne: () => personne(lire()),
         ABSENT,
         place,

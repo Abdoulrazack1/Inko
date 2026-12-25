@@ -90,7 +90,7 @@
             form.append(
                 champ(s.id === 'kitsu' ? 'Adresse e-mail' : 'Identifiant', s.id === 'kitsu' ? 'email' : 'text', 'identifiant', 'username'),
                 champ('Mot de passe', 'password', 'motDePasse', 'current-password'),
-                note(`Le mot de passe sert une fois, à ouvrir la session ${s.nom} ; le hub ne le garde pas.`));
+                note(`Le mot de passe sert une fois, à ouvrir la session ${s.nom} ; Inko ne le garde pas.`));
         } else {
             form.append(champ('Jeton personnel', 'password', 'jeton'),
                 note(`Crée un jeton dans ton compte ${s.nom}, puis colle-le ici.`, s.aideJeton ? { href: s.aideJeton, texte: 'Créer le jeton' } : null));
@@ -167,7 +167,7 @@
     async function lancer() {
         if (!$('suiviServices')) return;
         await (window.API?.ready || Promise.resolve());
-        if (!window.API?.isLoggedIn?.() || (window.INKO_AUTONOME && !window.INKO_HUB)) return;   // les jetons vivent sur le hub
+        if (!window.API?.isLoggedIn?.()) return;
         $('suiviServicesBloc').hidden = false;
         peindre();
     }
