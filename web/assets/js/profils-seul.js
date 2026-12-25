@@ -228,5 +228,34 @@
         return window.INKO_MOI_LOCAL.ABSENT;
     }
 
-    window.InkoProfilsSeul = { repondre, creer };
+    /** Sans PC : un nom suffit, et « Profil enfant » ouvre ses limites dans la foulée. */
+    function ouvrirCreation(apres) {
+        const { MH } = window;
+        const form = document.createElement('form');
+        form.className = 'pc';
+        form.noValidate = true;
+        form.innerHTML = MH.html`
+            <label class="pc-groupe pc-code"><span>Son nom</span>
+                <input name="nom" class="set-input" type="text" maxlength="50" autocomplete="off" autocapitalize="words"></label>
+            <label class="pc-choix"><input type="checkbox" name="enfant">
+                <span><strong>Profil enfant</strong><small>Sources, âge et heures de lecture limités. Un code est demandé pour en sortir.</small></span></label>
+            <p class="pc-erreur" role="alert" hidden></p>`;
+        let envoi = false;
+        const envoyer = async (f) => {
+            if (envoi) return;
+            envoi = true;
+            const d = new FormData(form), p = form.querySelector('.pc-erreur');
+            try {
+                const cree = await creer(d.get('nom'));
+                f.fermer();
+                await apres(cree.id, !!d.get('enfant'));
+            } catch (e) { p.textContent = e.message; p.hidden = false; } finally { envoi = false; }
+        };
+        const f = MH.feuille({ titre: 'Ajouter un profil', hauteur: 'edition', contenu: form,
+            actions: [{ libelle: 'Annuler', onClick: (x) => x.fermer() }, { libelle: 'Ajouter', principal: true, onClick: envoyer }] });
+        form.addEventListener('submit', (e) => { e.preventDefault(); envoyer(f); });
+        form.querySelector('input').focus();
+    }
+
+    window.InkoProfilsSeul = { repondre, creer, ouvrirCreation };
 })();

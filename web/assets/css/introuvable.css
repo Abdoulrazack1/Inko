@@ -7,8 +7,8 @@
 .intro-boite { --signe-taille: 400px; display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; width: 100%; max-width: 860px; min-height: 460px; padding: var(--sp-6) 40% var(--sp-6) var(--sp-6); border-radius: var(--r-feuille); }
 .intro-boite h1 { margin: 0; font-family: var(--font-head); font-size: var(--t-4xl); letter-spacing: -.02em; line-height: 1.02; text-wrap: balance; }
 .intro-boite p { margin: var(--sp-3) 0 var(--sp-5); font-size: var(--t-l); line-height: 1.5; }
-.intro-recherche { display: flex; gap: var(--sp-2); margin-bottom: var(--sp-3); }
-.intro-recherche .champ { --champ-fond: var(--bg); --champ-bordure: transparent; flex: 1; min-width: 0; height: 50px; font-size: var(--t-l); }
+.intro-recherche { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-3); }
+.intro-recherche .champ { --champ-fond: var(--bg); --champ-bordure: transparent; flex: 1 1 140px; min-width: 0; height: 50px; font-size: var(--t-l); }
 /* Sur une affiche, claire ou sombre selon l’œuvre et non selon le thème : le champ aussi. */
 .affiche .intro-recherche .champ { --champ-fond: var(--affiche-plein); color: var(--affiche-encre); }
 .intro-recherche .btn { min-height: 50px; }

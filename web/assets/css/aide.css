@@ -24,7 +24,7 @@ html[data-theme="contrast"] .ai-recherche input, html[data-encre] .ai-recherche 
 /* Les quatre portes d'entrée. */
 .ai-debut { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-3) 0 0; padding: 0; list-style: none; }
 .ai-debut a { --signe-taille: 116px; height: 100%; min-height: 204px; padding: var(--sp-4) var(--sp-4) var(--sp-7); box-sizing: border-box; }
-.ai-debut b { display: block; font-family: var(--font-head); font-size: var(--t-xl); line-height: 1.12; text-wrap: balance; }
+.ai-debut b { display: block; hyphens: auto; font-family: var(--font-head); font-size: var(--t-xl); line-height: 1.12; text-wrap: balance; }
 .ai-debut small { display: block; max-width: 24ch; margin-top: var(--sp-2); font-size: var(--t-s); line-height: 1.45; text-wrap: pretty; }
 .ai-debut a:hover { text-decoration: none; }
 .ai-debut a:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
