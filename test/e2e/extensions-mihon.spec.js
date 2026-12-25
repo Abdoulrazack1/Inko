@@ -17,7 +17,8 @@ test.beforeAll(async () => {
         q.on('end', () => {
             const { query, variables: x } = JSON.parse(corps || '{}');
             let data = { sources: { nodes: paquets.filter((p) => p.isInstalled).map((p) => ({ id: String(paquets.indexOf(p) + 1), displayName: p.name, lang: p.lang, supportsLatest: true, contentWarning: p.contentWarning, extension: { pkgName: p.pkgName } })) } }, errors;
-            if (/addExtensionStore/.test(query)) { if (/depot\.exemple/.test(x.i.indexUrl)) { depots.push({ name: 'Dépôt d’essai', indexUrl: x.i.indexUrl, signingKey: 'ab' }); data = { addExtensionStore: {} }; } else errors = [{ message: 'HTTP 404' }]; }
+            if (/addExtensionStore/.test(query)) { if (/depot\.exemple|keiyoushi/.test(x.i.indexUrl)) { depots.push({ name: /keiyoushi/.test(x.i.indexUrl) ? 'Catalogue' : 'Dépôt d’essai', indexUrl: x.i.indexUrl, signingKey: 'ab' }); data = { addExtensionStore: {} }; } else errors = [{ message: 'HTTP 404' }]; }
+            else if (/removeExtensionStore/.test(query)) { depots = depots.filter((s) => s.indexUrl !== x.i.indexUrl); data = { removeExtensionStore: {} }; }
             else if (/fetchExtensions/.test(query)) data = { fetchExtensions: { extensions: depots.length ? paquets : [], extensionStores: depots } };
             else if (/updateExtensions/.test(query)) { const l = paquets.filter((p) => x.i.ids.includes(p.pkgName)); l.forEach((p) => { p.isInstalled = !!x.i.patch.install; }); data = { updateExtensions: { extensions: l } }; }
             else if (/extensions \{/.test(query)) data = { extensions: { nodes: depots.length ? paquets : [] }, extensionStores: { nodes: depots } };
@@ -60,15 +61,31 @@ for (const [ecran, viewport] of Object.entries({ ordinateur: { width: 1280, heig
         await expect(zone.getByRole('status')).toHaveText('Téléchargement : 114 Mo sur 328');
         await expect(zone.getByRole('progressbar')).toBeVisible();
 
-        // La suite s'ouvre d'elle-même : aucun dépôt, donc le champ pour en donner un.
+        // La suite s'ouvre d'elle-même, avec le catalogue de Mihon : aucune adresse à donner.
         const feuille = page.getByRole('dialog', { name: 'Extensions' });
-        await expect(feuille).toBeVisible();
+        const liste = feuille.locator('.mihon-liste li');
+        await expect(liste).toHaveCount(60);
+        await capture(page, `mihon-${ecran}-3`);
+        // Retiré, il ne revient pas tout seul ; un clic le remet.
+        const commun = feuille.getByRole('button', { name: 'Ajouter le catalogue de Mihon' });
+        await feuille.locator('.mihon-depots summary').click();
+        await expect(commun).toBeHidden();
+        await feuille.getByRole('button', { name: 'Retirer Catalogue' }).click();
+        await expect(commun).toBeVisible();
+        await feuille.getByRole('button', { name: 'Terminer' }).click();
+        await expect(feuille).toBeHidden();
+        await zone.getByRole('button', { name: 'Parcourir les extensions' }).click();
+        await expect(feuille.locator('.mihon-etat')).toHaveText('Ajoute un dépôt pour voir ses extensions.');
+        await commun.click();
+        await expect(liste).toHaveCount(60);
+        await feuille.locator('.mihon-depots summary').click();
+        await feuille.getByRole('button', { name: 'Retirer Catalogue' }).click();
+        await expect(liste).toHaveCount(0);
         await feuille.getByLabel('Adresse du dépôt').fill('https://ailleurs.exemple/');
-        await feuille.getByRole('button', { name: 'Ajouter' }).click();
+        await feuille.getByRole('button', { name: 'Ajouter', exact: true }).click();
         await expect(feuille.getByRole('alert')).toContainText('Aucun dépôt d’extensions Mihon');
         await feuille.getByLabel('Adresse du dépôt').fill('https://depot.exemple/index.pb');
         await page.keyboard.press('Enter');
-        const liste = feuille.locator('.mihon-liste li');
         await expect(liste).toHaveCount(60);
         await expect(feuille.locator('.mihon-etat')).toHaveText('83 extensions');
         // Les icônes viennent du moteur, par le hub.

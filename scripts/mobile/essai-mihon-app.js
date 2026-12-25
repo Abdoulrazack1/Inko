@@ -2,10 +2,10 @@
 // ============================================================
 // essai-mihon-app.js — les extensions Mihon dans l'app, sans PC (SRC-13)
 // ------------------------------------------------------------
-//   DEPOT_MIHON=… EXTENSION_MIHON=… RECHERCHE=… node scripts/mobile/essai-mihon-app.js [dossier]
+//   EXTENSION_MIHON=… RECHERCHE=… node scripts/mobile/essai-mihon-app.js [dossier]
 //   (émulateur démarré, APK de debug) ; [dossier] : où vont les captures.
 //
-// Le même parcours qu'une personne, par la page Sources : ajouter un dépôt,
+// Le même parcours qu'une personne, par la page Sources : ouvrir le catalogue,
 // installer une extension, l'ouvrir dans le catalogue, chercher, lire. Puis
 // l'app est tuée et rouverte : le chapitre doit se rouvrir, et se télécharger.
 // ============================================================
@@ -17,7 +17,7 @@ const os = require('os');
 const path = require('path');
 const { PAQUET, adb, essayer, dormir, jusqua, ouvrir, capturerDans } = require('./emulateur-gestes');
 
-const { DEPOT_MIHON: DEPOT, EXTENSION_MIHON: EXTENSION, RECHERCHE } = process.env;
+const { EXTENSION_MIHON: EXTENSION, RECHERCHE } = process.env;
 // L'app d'avant la mise à jour : on l'ouvre, son service worker s'installe, et c'est tout.
 const ANCIENNE = process.argv[2] === '--ancienne';
 const DOSSIER = (!ANCIENNE && process.argv[2]) || fs.mkdtempSync(path.join(os.tmpdir(), 'inko-mihon-'));
@@ -36,13 +36,6 @@ function toucher(selecteur) {
     return true;
 }
 function texteDe(s) { const e = document.querySelector(s); return e ? e.innerText.replace(/\s+/g, ' ').trim() : null; }
-function ajouterDepot(url) {
-    const f = document.querySelector('.mihon-depots form');
-    if (!f) return false;
-    f.querySelector('input').value = url;
-    f.querySelector('button').click();
-    return true;
-}
 function existe(s) { return !!document.querySelector(s); }
 function filtrer(nom) {
     const i = document.querySelector('.mihon-filtres input');
@@ -136,9 +129,8 @@ async function essai() {
     if (ANCIENNE) { adb('shell', 'am', 'force-stop', PAQUET); return; }
     c = await ouvrir('/sources.html', pret);
     await jusqua(() => c.evaluer(toucher, '#mihonActions .btn-primary'), 'le bouton « Parcourir les extensions »', 30000);
-    await jusqua(() => c.evaluer(ajouterDepot, DEPOT), 'la feuille des extensions', 30000);
-    await jusqua(async () => /\d+ extensions/.test(await c.evaluer(texteDe, '.mihon-etat') || ''), 'les extensions du dépôt', 90000);
-    console.log('✔ dépôt ajouté : ' + await c.evaluer(texteDe, '.mihon-etat'));
+    await jusqua(async () => /\d+ extensions/.test(await c.evaluer(texteDe, '.mihon-etat') || ''), 'le catalogue, sans adresse à donner', 90000);
+    console.log('✔ catalogue ouvert : ' + await c.evaluer(texteDe, '.mihon-etat'));
     await dormir(3000);
     capturer('mihon-extensions');
     await c.evaluer(filtrer, EXTENSION.split('.').pop());

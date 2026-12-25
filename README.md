@@ -354,19 +354,21 @@ toute écriture sur le disque.
 
 ### Les extensions Mihon et Komikku
 
-Mihon et Komikku n'ont pas de sources à eux : ils lisent des **dépôts d'extensions**
-que tu ajoutes. Inko sait lire les mêmes. Dans **Sources › Extensions Mihon** :
+Mihon et Komikku n'ont pas de sources à eux : ils lisent des **dépôts d'extensions**.
+Inko sait lire les mêmes. Dans **Sources › Extensions Mihon** :
 
 1. **Installer** télécharge une fois le moteur libre
    [Suwayomi](https://github.com/Suwayomi/Suwayomi-Server) (environ 330 Mo), vérifié par
    empreinte, qui tourne sur ton PC et s'arrête avec Inko.
-2. Colle l'adresse d'un dépôt, la même que dans Mihon.
-3. Choisis tes extensions : leurs sources rejoignent le catalogue, sur le PC comme sur
+2. Le catalogue public de Mihon s'ouvre. Un autre dépôt s'ajoute par son adresse.
+3. **Installer** devant chaque extension voulue : leurs sources rejoignent le catalogue, sur le PC comme sur
    le téléphone relié à lui.
 
 Sur Android, sans PC, l'app lit ces extensions elle-même : même écran, rien à installer avant.
 
-Inko ne fournit aucun dépôt. Docker, NAS, limites : [guide des extensions Mihon](docs/guides/extensions-mihon.md).
+Inko n'héberge aucune extension : ce catalogue est celui du dépôt public
+[Keiyoushi](https://github.com/keiyoushi/extensions), sans lien avec Inko, et se retire dans
+**Dépôts**. Docker, NAS, limites : [guide des extensions Mihon](docs/guides/extensions-mihon.md).
 
 > **L'état d'une source dépend d'un site tiers**, qui peut changer sa structure,
 > limiter les accès ou se placer derrière un anti-bot du jour au lendemain. Aucune

@@ -13,7 +13,8 @@
 //   · le moteur n'écoute que sur cette machine, avec un mot de passe tiré au
 //     hasard, passé par l'environnement et non sur la ligne de commande ;
 //   · il s'arrête avec Inko (gardien-moteur.js) ;
-//   · aucun dépôt n'est fourni : c'est la personne qui donne une adresse ;
+//   · le hub n'ajoute aucun dépôt de lui-même : la page Sources propose celui de
+//     Mihon, et chaque extension s'installe par un clic de l'administrateur ;
 //   · son navigateur intégré, qui sert à passer les vérifications anti-robot,
 //     reste coupé : Inko ne contourne pas les protections d'un site.
 //

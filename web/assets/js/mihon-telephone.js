@@ -123,7 +123,7 @@
     async function peindre(bouton, ouvrir) {
         const toutes = await sources().catch(() => []), n = toutes.filter((x) => x.choisie).length;
         document.getElementById('mihonDetail').textContent = n ? `${n} source${n > 1 ? 's' : ''} dans ton catalogue, sur ce téléphone.`
-            : 'Les mêmes sources que Mihon et Komikku, à partir des dépôts que tu ajoutes. Sans PC.';
+            : 'Toutes les extensions de Mihon et Komikku, à installer d’un clic. Sans PC.';
         if (window.INKO_HUB) {
             const pc = document.createElement('span');
             pc.textContent = 'Celles de ton PC s’installent depuis le PC, sur cette même page.';

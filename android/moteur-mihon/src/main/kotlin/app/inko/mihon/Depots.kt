@@ -35,7 +35,7 @@ data class Proposee(
 
 /**
  * Les dépôts d'extensions, dans leurs deux formes : `index.pb` (Mihon récent) et
- * `index.min.json` avec `repo.json` à côté (tous les autres). Aucun n'est fourni.
+ * `index.min.json` avec `repo.json` à côté (tous les autres). La page Sources ajoute celui de Mihon.
  */
 @OptIn(ExperimentalSerializationApi::class)
 internal class Depots(

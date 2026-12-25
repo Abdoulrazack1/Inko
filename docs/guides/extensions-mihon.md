@@ -4,7 +4,7 @@ Mihon et Komikku lisent des dépôts d'extensions. Une extension est un programm
 
 ## Sur un PC (Windows, macOS, Linux)
 
-**Sources › Extensions Mihon › Installer**, puis l'adresse d'un dépôt et les extensions voulues. Il faut environ 1,2 Go libres pendant l'installation, 500 Mo ensuite, et 300 à 800 Mo de mémoire quand le moteur tourne.
+**Sources › Extensions Mihon › Installer**. Le catalogue public de Mihon ([Keiyoushi](https://github.com/keiyoushi/extensions)) s'ouvre ensuite : **Installer** devant chaque extension voulue. **Dépôts** sert à le retirer ou à en ajouter d'autres. Inko n'héberge aucune de ces extensions. Il faut environ 1,2 Go libres pendant l'installation, 500 Mo ensuite, et 300 à 800 Mo de mémoire quand le moteur tourne.
 
 Quand une extension existe en plusieurs langues, Inko garde celles que tu lis (langue de l'app, français, anglais). **Gérer › Choisir les sources visibles** change ce choix. 300 sources au plus.
 
@@ -27,7 +27,7 @@ Ajoute `suwayomi:` sous `volumes:`. L'adresse à donner est `http://suwayomi:456
 
 **Relié au PC**, il voit aussi les sources du PC. Leurs extensions s'installent seulement depuis le PC : c'est un programme que le PC exécute, et le hub refuse qu'un appareil relié l'y installe. La page Sources du téléphone gère les siennes.
 
-**Seul**, il charge les extensions lui-même, sans Suwayomi ni PC : **Sources › Extensions Mihon › Parcourir les extensions**, puis l'adresse d'un dépôt. C'est le module `android/moteur-mihon` qui les lit. À savoir :
+**Seul**, il charge les extensions lui-même, sans Suwayomi ni PC : **Sources › Extensions Mihon › Parcourir les extensions**, puis **Installer** devant celles que tu veux. C'est le module `android/moteur-mihon` qui les lit. À savoir :
 
 - Les extensions du téléphone et celles du PC sont distinctes : une série suivie par l'une ne se rouvre pas par l'autre.
 - Les réglages propres à une extension ne s'affichent pas encore ; ses valeurs d'origine s'appliquent.
