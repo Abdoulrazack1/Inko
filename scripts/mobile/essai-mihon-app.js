@@ -157,7 +157,8 @@ async function essai() {
     await c.evaluer(sousImagesLentes, m.source.replace(/^tel-/, ''), `http://10.0.2.2:${/** @type {any} */ (lent.address()).port}`);
     const v = await jusqua(() => c.evaluer(lentesArrivees), 'les images lentes', 90000);
     lent.close();
-    console.log(`fichier de l'app pendant huit images lentes : ${v.fichier} ms`);
+    if (v.fichier > 3000) throw new Error(`un fichier de l'app a attendu ${v.fichier} ms derrière des images lentes`);
+    console.log(`✔ fichier de l'app pendant huit images lentes : ${v.fichier} ms`);
 
     essayer('shell', 'pm', 'grant', PAQUET, 'android.permission.POST_NOTIFICATIONS');
     await c.evaluer(telecharger, m);

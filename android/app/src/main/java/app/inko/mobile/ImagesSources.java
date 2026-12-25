@@ -18,9 +18,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLConnection;
 import java.util.HashMap;
 import java.util.Map;
-import okhttp3.Response;
 
 /**
  * Les images de MangaDex, demandées par l'application et non par la WebView.
@@ -70,13 +70,7 @@ final class ImagesSources extends BridgeWebViewClient {
         String chemin = demande.getUrl().getPath();
         if (chemin != null && chemin.startsWith(PAGE_CBZ) && "localhost".equals(demande.getUrl().getHost()) && "GET".equals(demande.getMethod())) return pageRangee(chemin.substring(PAGE_CBZ.length()));
         if (chemin != null && chemin.startsWith(Pont.IMAGES) && "localhost".equals(demande.getUrl().getHost()) && "GET".equals(demande.getMethod())) return imageMihon(chemin);
-        if (concerne(demande)) {
-            try {
-                return chercher(demande.getUrl().toString());
-            } catch (IOException | RuntimeException e) {
-                Log.w("Inko", "Image injoignable : " + demande.getUrl().getHost(), e);
-            }
-        }
+        if (concerne(demande)) return tardive(demande.getUrl().toString());
         return super.shouldInterceptRequest(vue, demande);   // n'utilise pas la vue
     }
 
@@ -100,16 +94,16 @@ final class ImagesSources extends BridgeWebViewClient {
 
     /** SRC-13 : couverture ou page d'une extension Mihon, demandée par l'extension elle-même. */
     private WebResourceResponse imageMihon(String chemin) {
-        try {
-            Response r = Pont.image(contexte, chemin);
-            Map<String, String> entetes = new HashMap<>();
-            entetes.put("Cache-Control", "max-age=86400");
-            String type = r.header("Content-Type");
-            return new WebResourceResponse(type == null || !type.startsWith("image/") ? "image/*" : type.split(";")[0].trim(), null, 200, "OK", entetes, r.body().byteStream());
-        } catch (IOException | RuntimeException e) {
-            Log.w("Inko", "Image d'une extension Mihon : " + e.getMessage());
-            return new WebResourceResponse("text/plain", "UTF-8", 502, "Refus", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
-        }
+        Map<String, String> entetes = new HashMap<>();
+        entetes.put("Cache-Control", "max-age=86400");
+        return new WebResourceResponse("image/*", null, 200, "OK", entetes, new ImageTardive(() -> {
+            try {
+                return Pont.image(contexte, chemin).body().byteStream();
+            } catch (IOException | RuntimeException e) {
+                Log.w("Inko", "Image d'une extension Mihon : " + e.getMessage());
+                throw e;
+            }
+        }));
     }
 
     private static boolean concerne(WebResourceRequest demande) {
@@ -120,23 +114,33 @@ final class ImagesSources extends BridgeWebViewClient {
         return Telechargeur.seNomme(url.getHost());
     }
 
-    private static WebResourceResponse chercher(String url) throws IOException {
+    /** Le type se lit dans l'adresse : la réponse part avant celle du site. */
+    private static WebResourceResponse tardive(String url) {
+        Map<String, String> entetes = new HashMap<>();
+        entetes.put("Access-Control-Allow-Origin", "*");   // enregistrement hors ligne : lu par un canvas
+        entetes.put("Cache-Control", "max-age=86400");
+        String type = URLConnection.guessContentTypeFromName(Uri.parse(url).getPath());
+        return new WebResourceResponse(type == null ? "image/*" : type, null, 200, "OK", entetes, new ImageTardive(() -> {
+            try {
+                return chercher(url);
+            } catch (IOException | RuntimeException e) {
+                Log.w("Inko", "Image injoignable : " + Uri.parse(url).getHost(), e);
+                throw e;
+            }
+        }));
+    }
+
+    private static InputStream chercher(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
         c.setRequestProperty("User-Agent", Telechargeur.AGENT);
         c.setRequestProperty("Accept", "image/*");
         int statut = c.getResponseCode();
-        String type = c.getContentType();
-        InputStream corps = statut >= 400 ? c.getErrorStream() : c.getInputStream();
-        // WebResourceResponse refuse les 3xx et une raison vide.
-        if (corps == null || statut < 200 || (statut >= 300 && statut < 400)) throw new IOException("Réponse " + statut);
-        Map<String, String> entetes = new HashMap<>();
-        entetes.put("Access-Control-Allow-Origin", "*");   // enregistrement hors ligne : lu par un canvas
-        String garde = c.getHeaderField("Cache-Control");
-        if (garde != null) entetes.put("Cache-Control", garde);
-        return new WebResourceResponse(
-                type == null ? "application/octet-stream" : type.split(";")[0].trim(), null,
-                statut, statut < 300 ? "OK" : "Refus", entetes, corps);
+        if (statut < 200 || statut >= 300) {
+            c.disconnect();
+            throw new IOException("Réponse " + statut);
+        }
+        return c.getInputStream();
     }
 }
