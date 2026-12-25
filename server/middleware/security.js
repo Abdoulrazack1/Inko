@@ -16,6 +16,7 @@
 // ============================================================
 const helmet    = require('helmet');
 const rateLimit = require('express-rate-limit');
+const BoundedCache = require('../lib/bounded-cache');
 
 const IS_PROD = process.env.NODE_ENV === 'production';
 // Mode desktop (app Tauri installée) : le sidecar Node tourne en http local
@@ -276,6 +277,19 @@ const authLimiter = rateLimit({
     message: { error: 'Trop de tentatives. Réessaie dans quelques minutes.' },
 });
 
+// Une application qui lit (liseuse, Mihon) demande vingt couvertures d'un coup,
+// en abandonne la moitié et tombe sur des 404 : `authLimiter`, qui compte tout
+// ce qui n'a pas réussi, la bloquait un quart d'heure. Seul un jeton refusé
+// (401) compte ici, une fois la réponse partie. Une demande SANS identifiants
+// n'essaie rien : beaucoup d'applications commencent par là.
+const refus = new BoundedCache({ max: 5000, ttl: 15 * 60 * 1000 });
+function refusLimiter(req, res, next) {
+    const ip = String(req.ip || ''), cle = ip.includes(':') && !ip.includes('.') ? ip.split(':').slice(0, 4).join(':') : ip;
+    if ((refus.get(cle) || 0) >= parseInt(process.env.AUTH_RATE_MAX || '12', 10)) return res.status(429).set('Retry-After', '900').json({ error: 'Trop de tentatives. Réessaie dans quelques minutes.' });
+    res.on('finish', () => { if (res.statusCode === 401 && req.headers.authorization) refus.set(cle, (refus.get(cle) || 0) + 1); });
+    next();
+}
+
 // La connexion automatique du mode local n'a aucun secret à deviner : elle
 // n'existe que depuis cet ordinateur (`auth.localOnly`). Chaque page l'appelle,
 // et une page quittée avant la réponse n'envoie jamais de « succès » : avec
@@ -407,4 +421,4 @@ const apiLimiter = rateLimit({
     message: { error: 'Trop de requêtes. Patiente quelques secondes.' },
 });
 
-module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, protectionCsrf, apiLimiter, authLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };
+module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, protectionCsrf, apiLimiter, authLimiter, refusLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };

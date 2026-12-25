@@ -12291,7 +12291,7 @@
       "get": {
         "summary": "L’état de ton accès OPDS",
         "x-summary-en": "The state of your OPDS access",
-        "description": "L'accès se gère depuis l'application (session ordinaire). Le flux, lui, n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une liseuse qui parcourt son catalogue n'est jamais freinée, un essai de jetons au hasard l'est après 12 refus.",
+        "description": "L'accès se gère depuis l'application (session ordinaire). Le flux, lui, n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce jeton n'ouvre rien d'autre. `refusLimiter` ne compte que les refus : une liseuse qui parcourt son catalogue n'est jamais freinée, un essai de jetons au hasard l'est après 12 refus.",
         "operationId": "Opds_etat",
         "tags": [
           "Liseuses et flux"
@@ -12429,7 +12429,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [],
         "responses": {
           "200": {
@@ -12451,7 +12451,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [],
         "responses": {
           "200": {
@@ -12473,7 +12473,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "rayon",
@@ -12504,7 +12504,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "id",
@@ -12535,7 +12535,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12574,7 +12574,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12622,7 +12622,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [],
         "responses": {
           "200": {
@@ -12644,7 +12644,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "rayon",
@@ -12675,7 +12675,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "id",
@@ -12706,7 +12706,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12745,7 +12745,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12792,7 +12792,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12839,7 +12839,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12886,7 +12886,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12933,7 +12933,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12980,7 +12980,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -13019,7 +13019,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "id",
@@ -13050,7 +13050,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "id",

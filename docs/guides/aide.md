@@ -795,6 +795,23 @@ coupe **Garder ma page**, sur la même carte.
 Les limites d’un profil s’appliquent aussi sur la liseuse : sources permises,
 classification, horaires.
 
+## Lire ma bibliothèque dans Mihon ou Komikku
+<!-- thème : Services et autres applications -->
+
+Inko répond comme un serveur **Komga**. Dans **Paramètres › Liseuses (OPDS)**,
+**Ouvrir l’accès** (ou **Nouveau jeton**) donne l’adresse **Serveur Komga** : elle
+finit par `/api/komga`. Dans Mihon ou Komikku, installe l’extension **Komga**,
+ouvre ses réglages, puis recopie cette adresse, ton nom, et le jeton comme mot
+de passe. Le téléphone doit être sur le même réseau que ton hub.
+
+Tu y trouves les mangas, webtoons et BD de ta bibliothèque, sauf les séries
+archivées ; tes listes y sont des **collections**. Les romans n’ont pas de
+planches : lis-les par OPDS.
+
+Avec le suivi **Komga** de l’application, ce que tu y lis est marqué lu dans
+Inko. Un suivi en retard n’efface jamais une lecture. **Garder ma page**, sur la
+même carte, coupe ce retour.
+
 ## Garder ma page avec KOReader
 <!-- thème : Services et autres applications -->
 

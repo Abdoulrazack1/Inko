@@ -1776,6 +1776,7 @@
                 $('opdsAdresse').textContent = adresseOpds(r.liens);
                 $('opdsAdresse2').textContent = adresseOpds(r.liens) + '/v2';
                 $('opdsKoreader').textContent = adresseOpds(r.liens).replace(/\/opds$/, '/koreader');
+                $('opdsKomga').textContent = adresseOpds(r.liens).replace(/\/opds$/, '/komga');   // INT-10
                 $('opdsUtilisateur').textContent = r.utilisateur;
                 $('opdsJeton').textContent = r.jeton;
                 $('opdsFiche').hidden = false;

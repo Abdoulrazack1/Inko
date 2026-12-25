@@ -61,9 +61,8 @@ const manifeste = route(async (req, res) => {
     res.type('application/divina+json').send(JSON.stringify(F.manifeste(r.entrees[0], base(req))));
 });
 
-// GET /opds/page/… ?page=N — une planche, comptée à partir de 0 (OPDS-PSE)
-const page = route(async (req, res) => {
-    const { source, serie: s, id } = req.params, n = /^\d{1,5}$/.test(String(req.query.page)) ? Number(req.query.page) : -1;
+/** Envoie la planche `n` (à partir de 0) d'un chapitre ; rend le nombre de planches. */
+async function envoyerPlanche(req, res, { source, serie: s, id, n }) {
     await C.verifierSerie(req.user, source, s);
     let urls = await C.pagesDe(req.user, source, id);
     if (n < 0 || n >= urls.length) throw new C.ErreurOpds(404, 'Cette page n’existe pas.');
@@ -75,10 +74,17 @@ const page = route(async (req, res) => {
     }
     if (!img) throw new C.ErreurOpds(502, 'La source ne donne pas cette page.');
     res.set('Cache-Control', 'private, max-age=86400').type(img.type).send(img.buf);
+    return urls.length;
+}
+
+// GET /opds/page/… ?page=N — une planche, comptée à partir de 0 (OPDS-PSE)
+const page = route(async (req, res) => {
+    const { source, serie: s, id } = req.params, n = /^\d{1,5}$/.test(String(req.query.page)) ? Number(req.query.page) : -1;
+    const total = await envoyerPlanche(req, res, { source, serie: s, id, n });
     if (!req.suivre || req.method !== 'GET') return;
     // Après la réponse : tourner la page ne doit rien attendre.
     const l = await C.lireChapitre(req.user, source, s, id).catch(() => null), numero = l && parseFloat(l.chapitre.chapter);
-    if (l) progression.noter({ user: req.user, source: l.src.id, serie: s, chapitre: id, numero: Number.isFinite(numero) ? numero : null, page: n, total: urls.length });
+    if (l) progression.noter({ user: req.user, source: l.src.id, serie: s, chapitre: id, numero: Number.isFinite(numero) ? numero : null, page: n, total });
 });
 
 const attache = (res, type, titre, format) => {
@@ -152,12 +158,13 @@ const epub = route(async (req, res) => {
     res.send(octets);
 });
 
-const couverture = route(async (req, res) => {
-    const adresse = await C.couvertureDe(req.user, req.params.source, req.params.serie);
+async function envoyerCouverture(req, res, source, s) {
+    const adresse = await C.couvertureDe(req.user, source, s);
     const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(adresse || '');
     const img = m ? { type: m[1], buf: Buffer.from(m[2], 'base64') } : adresse ? await Image.obtenir(adresse) : null;
     if (!img) return res.status(404).end();
     res.set('Cache-Control', 'private, max-age=86400').type(img.type).send(img.buf);
-});
+}
+const couverture = route((req, res) => envoyerCouverture(req, res, req.params.source, req.params.serie));
 
-module.exports = { racine, rayon, liste, serie, chapitre, descriptionRecherche, manifeste, page, cbz, epub, couverture };
+module.exports = { envoyerPlanche, envoyerCouverture, racine, rayon, liste, serie, chapitre, descriptionRecherche, manifeste, page, cbz, epub, couverture };
