@@ -122,10 +122,12 @@
         let connu = true;
         try { document.querySelector(':focus-visible'); } catch (e) { connu = false; }
         if (!connu) {
-            [[Element, 'matches'], [Element, 'closest'], [Element, 'querySelector'], [Element, 'querySelectorAll'], [window.Document, 'querySelector'], [window.Document, 'querySelectorAll']].forEach(([P, nom]) => {
-                const natif = P.prototype[nom];
-                P.prototype[nom] = function (s) { return natif.call(this, String(s).replace(/:focus-visible/g, ':focus')); };
+            const chercher = (proto, noms) => noms.forEach((nom) => {
+                const natif = proto[nom];
+                proto[nom] = function (s) { return natif.call(this, String(s).replace(/:focus-visible/g, ':focus')); };
             });
+            chercher(window.Element.prototype, ['matches', 'closest', 'querySelector', 'querySelectorAll']);
+            chercher(window.Document.prototype, ['querySelector', 'querySelectorAll']);
         }
     }
     // Chrome 71
