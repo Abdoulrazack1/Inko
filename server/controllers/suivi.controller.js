@@ -14,7 +14,7 @@ const uid = (req) => req.user.id;
 module.exports = {
     liste:       envelopper(async (req) => ({ services: await S.services(uid(req)) })),
     connecter:   envelopper((req) => S.connecter(uid(req), req.params.service, req.body || {})),
-    autoriser:   envelopper((req) => S.autoriser(uid(req), req.params.service, (req.body || {}).redirection)),
+    autoriser:   envelopper((req) => S.autoriser(uid(req), req.params.service, (req.body || {}).redirection, (req.body || {}).app === true)),
     retour:      envelopper((req) => S.retour(uid(req), (req.body || {}).etat, (req.body || {}).code)),
     deconnecter: envelopper((req) => S.deconnecter(uid(req), req.params.service)),
     chercher:    envelopper(async (req) => ({ resultats: await S.chercher(uid(req), req.params.service, req.query.titre) })),

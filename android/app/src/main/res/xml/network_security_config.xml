@@ -66,6 +66,8 @@
         <domain includeSubdomains="true">kitsu.app</domain>
         <domain includeSubdomains="true">bgm.tv</domain>
         <domain includeSubdomains="true">mangabaka.org</domain>
+        <domain includeSubdomains="true">myanimelist.net</domain>
+        <domain includeSubdomains="true">shikimori.io</domain>
         <domain includeSubdomains="true">discord.com</domain>
         <domain includeSubdomains="true">telegram.org</domain>
         <domain includeSubdomains="true">ntfy.sh</domain>

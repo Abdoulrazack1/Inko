@@ -321,7 +321,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .suivi-champ { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .suivi-champ .set-input { min-height: 44px; }
 .suivi-note { font-size: var(--t-xs); color: var(--text3); line-height: 1.5; margin: 0; }
-.suivi-note code { word-break: break-all; }
+.suivi-note code { overflow-wrap: anywhere; }
 .suivi-erreur { color: var(--red-text); font-size: var(--t-s); margin: 0; }
 
 /* FMT-02 : dossiers surveillés */

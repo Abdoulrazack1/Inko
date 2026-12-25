@@ -1,11 +1,12 @@
 // ============================================================
-// suivi-seul.js — Kitsu, MangaUpdates, Bangumi et MangaBaka, sans PC (MOB-27)
+// suivi-seul.js — les services de suivi, sans PC (MOB-27, MOB-38)
 // ------------------------------------------------------------
 // Avec un PC, c'est lui qui garde les comptes et envoie les lectures
 // (server/lib/suivi). Seul, le téléphone le fait lui-même, avec les mêmes
 // règles (suivi-regles.js) et les mêmes réponses : les pages ne voient pas la
-// différence. MyAnimeList et Shikimori demandent une application enregistrée
-// à une adresse fixe : ils restent au PC.
+// différence. MyAnimeList et Shikimori demandent une application enregistrée :
+// la personne crée la sienne, une fois. Leur page s'ouvre dans le navigateur du
+// téléphone, qui rend la main par l'adresse inko://suivi-retour.
 //
 // Les jetons vivent dans une clé à part, jamais dans la bibliothèque : une
 // copie exportée ne les emporte pas. Un mot de passe sert à ouvrir la session
@@ -18,10 +19,11 @@
     const AGENT = 'Inko (+https://github.com/Abdoulrazack1/Inko)';
 
     // ── Ce qu'on garde ─────────────────────────────────────
-    const vide = () => ({ comptes: {}, liens: [], envois: [], n: 0 });
+    const RETOUR = 'inko://suivi-retour', VIE_ETAT = 10 * 60000;
+    const vide = () => ({ comptes: {}, liens: [], envois: [], n: 0, clients: {}, attente: null });
     function lire() { try { return { ...vide(), ...JSON.parse(localStorage.getItem(CLE) || '{}') }; } catch (e) { return vide(); } }
     function ecrire(m) {
-        if (!Object.keys(m.comptes).length && !m.liens.length) { localStorage.removeItem(CLE); return; }
+        if (!Object.keys(m.comptes).length && !m.liens.length && !Object.keys(m.clients).length) { localStorage.removeItem(CLE); return; }
         localStorage.setItem(CLE, JSON.stringify(m));
     }
     /** Relit, change, écrit : une réponse arrivée tard ne remplace pas ce qui a changé entre-temps. */
@@ -34,15 +36,16 @@
         const Http = window.Capacitor?.Plugins?.CapacitorHttp;
         const params = new URLSearchParams(Object.entries(o.params || {}).map(([k, v]) => [k, String(v)])).toString();
         const url = o.url + (params ? '?' + params : ''), method = o.methode || 'GET';
+        const texte = o.corps instanceof URLSearchParams ? String(o.corps) : null;   // un formulaire part tel quel
         const headers = { Accept: 'application/json', ...(o.corps ? { 'Content-Type': 'application/json' } : {}), ...(o.entetes || {}) };
         let r;
         try {
             if (Http) {
                 // Le pont n'écrit un objet que pour application/json ; ailleurs, on lui donne le texte.
-                const data = o.corps && (headers['Content-Type'] === 'application/json' ? o.corps : JSON.stringify(o.corps));
+                const data = texte ?? (o.corps && (headers['Content-Type'] === 'application/json' ? o.corps : JSON.stringify(o.corps)));
                 r = await Http.request({ url, method, headers: { ...headers, 'User-Agent': AGENT }, data, connectTimeout: DELAI, readTimeout: DELAI });
             } else {
-                const brut = await fetch(url, { method, headers, body: o.corps && JSON.stringify(o.corps) });
+                const brut = await fetch(url, { method, headers, body: texte ?? (o.corps && JSON.stringify(o.corps)) });
                 r = { status: brut.status, headers: Object.fromEntries(brut.headers), data: await brut.text() };
             }
         } catch (e) { throw new R.ErreurSuivi('DISTANT', `${nom} est injoignable. Vérifie ta connexion internet.`); }
@@ -66,7 +69,7 @@
         const a = service(id), garde = lire().comptes[id];
         if (!garde) throw new R.ErreurSuivi('RECONNECTER', `Aucun compte ${a.nom} n’est connecté.`, 409);
         const s = { ...garde };
-        const rafraichir = async () => { Object.assign(s, await a.rafraichir(s)); poserCompte(id, s); };
+        const rafraichir = async () => { Object.assign(s, await a.rafraichir(s, { client: lire().clients[id] })); poserCompte(id, s); };
         try {
             if (a.rafraichir && s.expire && s.expire - Date.now() < 3600000) await rafraichir();
             return await fn(s, a);
@@ -84,11 +87,46 @@
         return Object.values(SERVICES).map((a) => {
             const c = m.comptes[a.id];
             return {
-                id: a.id, nom: a.nom, site: a.site, connexion: a.connexion, capacites: a.capacites, aideJeton: a.aideJeton || null, pret: true,
+                id: a.id, nom: a.nom, site: a.site, connexion: a.connexion, capacites: a.capacites, aideJeton: a.aideJeton || null, pret: a.connexion !== 'oauth' || !!m.clients[a.id],
                 compte: c ? { nom: c.compte.nom, etat: c.etat, auto: c.auto !== false } : null,
                 liens: m.liens.filter((l) => l.service === a.id).length, echecs: m.envois.filter((e) => e.service === a.id && e.etat === 'echec').length,
             };
         });
+    }
+
+    // ── MyAnimeList et Shikimori : l'application de la personne (MOB-38) ──
+    const config = () => { const c = lire().clients; return { clients: Object.values(SERVICES).filter((a) => a.connexion === 'oauth').map((a) => ({ id: a.id, nom: a.nom, clientId: c[a.id]?.id || '', secret: !!c[a.id]?.secret, secretFacultatif: !!a.secretFacultatif })) }; };
+    function poserConfig(id, d) {
+        const a = service(id), cid = String(d.clientId || '').trim();
+        if (a.connexion !== 'oauth') throw new R.ErreurSuivi('ENTREE', `${a.nom} n’a pas besoin d’application.`);
+        if (cid && !/^[\w.-]{6,200}$/.test(cid)) throw new R.ErreurSuivi('ENTREE', 'Cet identifiant client n’a pas la bonne forme.');
+        changer((m) => {
+            const secret = d.secret === undefined ? m.clients[id]?.secret || null : String(d.secret || '').trim() || null;
+            if (cid && !secret && !a.secretFacultatif) throw new R.ErreurSuivi('ENTREE', `${a.nom} demande aussi le secret de l’application.`);
+            if (cid) m.clients[id] = { id: cid, secret }; else delete m.clients[id];
+        });
+        return config();
+    }
+    const alea = (n) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (x) => x.toString(16).padStart(2, '0')).join('');
+    /** L'adresse à ouvrir. Android peut fermer Inko pendant ce temps : ce qu'on attend est gardé. */
+    function autoriser(id) {
+        const a = service(id), client = lire().clients[id];
+        if (a.connexion !== 'oauth') throw new R.ErreurSuivi('ENTREE', `${a.nom} ne passe pas par une page d’autorisation.`);
+        if (!client) throw new R.ErreurSuivi('CONFIG', `${a.nom} n’est pas encore configuré : saisis d’abord l’identifiant de ton application.`, 409);
+        const etat = alea(18), verificateur = alea(32);
+        changer((m) => { m.attente = { id, etat, verificateur, expire: Date.now() + VIE_ETAT }; });
+        return { url: a.autoriser({ client, etat, defi: verificateur, redirection: RETOUR }), etat };
+    }
+    async function retour(etat, code) {
+        // Ne sert qu'une fois. Une autre application peut fabriquer cette adresse : sans le bon état, rien.
+        const { attente: e, clients } = lire();
+        if (!e || !etat || e.etat !== etat || e.expire < Date.now()) throw new R.ErreurSuivi('ENTREE', 'Cette autorisation a expiré : recommence depuis Paramètres.');
+        changer((m) => { m.attente = null; });
+        if (!code) throw new R.ErreurSuivi('IDENTIFIANTS', 'L’autorisation a été refusée.');
+        const s = await service(e.id).connecter({ code: String(code), verificateur: e.verificateur, redirection: RETOUR, client: clients[e.id] });
+        poserCompte(e.id, s);
+        reveiller(1000);
+        return { service: e.id, nom: s.compte.nom };
     }
 
     // ── Séries associées ───────────────────────────────────
@@ -190,10 +228,14 @@
     // ── Les routes de /me/suivi, comme le PC (server/controllers/suivi.controller.js) ──
     async function repondre(method, seg, q, c) {
         const [un, deux, trois] = seg, d = c || {};
-        const route = `${method.toLowerCase()}:${un === undefined ? '' : un === 'liens' || un === 'envois' ? un + (deux ? '/' + (deux === 'rejouer' ? deux : ':id') : '') : '*' + (deux ? '/' + deux : '')}`;
+        const route = `${method.toLowerCase()}:${un === undefined ? '' : un === 'retour' || un === 'config' ? un : un === 'liens' || un === 'envois' ? un + (deux ? '/' + (deux === 'rejouer' ? deux : ':id') : '') : '*' + (deux ? '/' + deux : '')}`;
         const ok = { ok: true };
         switch (route) {
         case 'get:': return { services: services() };
+        case 'get:config': return config();
+        case 'put:config': return poserConfig(deux, d);
+        case 'post:retour': return retour(d.etat, d.code);
+        case 'post:*/autoriser': return autoriser(un);
         case 'get:liens': return { liens: lire().liens.filter((l) => !q.get('mangaId') || (l.manga_id === q.get('mangaId') && l.source === (q.get('source') || ''))) };
         case 'get:envois': return { envois: envois() };
         case 'post:envois/rejouer': {
@@ -207,6 +249,7 @@
         }
         case 'delete:envois/:id': changer((m) => { m.envois = m.envois.filter((e) => e.id !== Number(deux)); }); return ok;
         case 'post:*/connecter': {
+            if (service(un).connexion === 'oauth') throw new R.ErreurSuivi('ENTREE', `${service(un).nom} se connecte par sa propre page.`);
             const s = await service(un).connecter({ identifiant: String(d.identifiant || '').trim(), motDePasse: String(d.motDePasse || ''), jeton: String(d.jeton || '').trim() });
             poserCompte(un, s);
             reveiller(1000);

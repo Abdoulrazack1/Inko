@@ -4,8 +4,7 @@
 // En un seul exemplaire : le hub s'en sert (server/lib/suivi), et le téléphone
 // sans PC aussi (suivi-seul.js). Il y a ici ce qui ne dépend ni de la base ni
 // de la façon de joindre un site : la forme d'une entrée, la lecture d'une
-// réponse, les quatre services qui n'ont pas besoin d'application enregistrée,
-// ce qu'il faut envoyer, et ce qui diffère.
+// réponse, les six services, ce qu'il faut envoyer, et ce qui diffère.
 //
 // Une entrée de suivi a la même forme pour tous les services :
 //   { statut, chapitre, volume, note, debut, fin, relectures }
@@ -97,6 +96,176 @@
     /** Statut d'un service → statut Inko, par table. */
     const traduire = (table, v, defaut = null) => (v != null && Object.prototype.hasOwnProperty.call(table, v) ? table[v] : defaut);
     const inverser = (table) => Object.fromEntries(Object.entries(table).map(([a, b]) => [b, a]));
+
+    /** Sans l'identifiant de l'application, MyAnimeList et Shikimori n'accordent rien. */
+    function exiger(client, nom) {
+        if (!client || !client.id) throw new ErreurSuivi('CONFIG', `Il manque l’identifiant de l’application ${nom} : saisis-le dans Paramètres.`, 409);
+        return client;
+    }
+
+    // MyAnimeList (API v2, OAuth 2 avec PKCE).
+    // Pas de clé commune : la personne (l'administrateur, sur un PC) crée une
+    // application gratuite et en saisit l'identifiant client.
+    function myanimelist(C) {
+        const API = 'https://api.myanimelist.net/v2';
+        const OAUTH = 'https://myanimelist.net/v1/oauth2';
+        const NOM = 'MyAnimeList';
+        const STATUTS = { reading: 'reading', completed: 'completed', plan_to_read: 'planned', on_hold: 'paused', dropped: 'dropped' };
+        const VERS = C.inverser(STATUTS);
+        const CHAMPS = 'status,num_chapters_read,num_volumes_read,score,start_date,finish_date,num_times_reread,is_rereading';
+
+        const req = (o, s) => C.requete({ ...o, url: API + o.url, entetes: { ...(o.entetes || {}), ...(s ? { Authorization: 'Bearer ' + s.jeton } : {}) } }, NOM);
+        const formulaire = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v != null).map(([k, v]) => [k, String(v)]));
+        const entree = (l) => ({
+            statut: C.traduire(STATUTS, l.status, 'reading'), chapitre: C.entier(l.num_chapters_read), volume: C.entier(l.num_volumes_read),
+            note: l.score ? C.nombre(l.score) : null, debut: C.jour(l.start_date), fin: C.jour(l.finish_date), relectures: C.entier(l.num_times_reread),
+        });
+        function jetons(r) {
+            if (!r || !r.access_token) throw new C.ErreurSuivi('IDENTIFIANTS', 'MyAnimeList n’a pas accordé l’accès.');
+            return { jeton: r.access_token, rafraichir: r.refresh_token || null, expire: r.expires_in ? Date.now() + r.expires_in * 1000 : null };
+        }
+        const POST_FORM = { 'Content-Type': 'application/x-www-form-urlencoded' };
+
+        return {
+            id: 'myanimelist', nom: NOM, site: 'https://myanimelist.net',
+            connexion: 'oauth', pkce: true, secretFacultatif: true,
+            capacites: ['statut', 'chapitre', 'volume', 'note', 'debut', 'fin', 'relectures'],
+            autoriser({ client, etat, defi, redirection }) {
+                const q = new URLSearchParams({ response_type: 'code', client_id: client.id, state: etat, code_challenge: defi, code_challenge_method: 'plain', redirect_uri: redirection });
+                return `${OAUTH}/authorize?${q}`;
+            },
+            async connecter({ code, verificateur, redirection, client }) {
+                exiger(client, NOM);
+                const t = jetons(await C.requete({ methode: 'POST', url: `${OAUTH}/token`, auth: false, entetes: POST_FORM, corps: formulaire({
+                    client_id: client.id, client_secret: client.secret || undefined, grant_type: 'authorization_code', code, code_verifier: verificateur, redirect_uri: redirection,
+                }) }, NOM));
+                const moi = await req({ url: '/users/@me' }, t);
+                return { ...t, compte: { id: String(moi && moi.id || ''), nom: (moi && moi.name) || NOM } };
+            },
+            async rafraichir(s, { client }) {
+                exiger(client, NOM);
+                if (!s.rafraichir) throw new C.ErreurSuivi('RECONNECTER', 'MyAnimeList ne reconnaît plus la connexion : reconnecte le compte.', 409);
+                return jetons(await C.requete({ methode: 'POST', url: `${OAUTH}/token`, auth: false, entetes: POST_FORM, corps: formulaire({
+                    client_id: client.id, client_secret: client.secret || undefined, grant_type: 'refresh_token', refresh_token: s.rafraichir,
+                }) }, NOM));
+            },
+            async chercher(titre, s) {
+                const r = await req({ url: '/manga', params: { q: titre.slice(0, 64), limit: 10, fields: 'start_date' } }, s);
+                return ((r && r.data) || []).map(x => x.node).filter(Boolean).map(x => ({
+                    id: String(x.id), titre: x.title, annee: x.start_date ? Number(String(x.start_date).slice(0, 4)) : null,
+                    url: `https://myanimelist.net/manga/${x.id}`, couverture: (x.main_picture && x.main_picture.medium) || null,
+                }));
+            },
+            async lire(s, id) {
+                const r = await req({ url: `/manga/${encodeURIComponent(id)}`, params: { fields: 'my_list_status' }, absentNul: true }, s);
+                return r && r.my_list_status ? entree(r.my_list_status) : null;
+            },
+            async ecrire(s, id, e) {
+                const f = {};
+                if (e.statut !== undefined) f.status = VERS[e.statut];
+                if (e.chapitre !== undefined) f.num_chapters_read = e.chapitre ?? 0;
+                if (e.volume !== undefined) f.num_volumes_read = e.volume ?? 0;
+                if (e.note !== undefined) f.score = e.note == null ? 0 : Math.round(e.note);
+                if (e.debut !== undefined) f.start_date = e.debut || '';
+                if (e.fin !== undefined) f.finish_date = e.fin || '';
+                if (e.relectures !== undefined) f.num_times_reread = e.relectures ?? 0;
+                await req({ methode: 'PATCH', url: `/manga/${encodeURIComponent(id)}/my_list_status`, entetes: POST_FORM, corps: formulaire(f) }, s);
+            },
+            async liste(s) {
+                const tout = [];
+                let offset = 0;
+                for (let i = 0; i < 20; i++) {
+                    const r = await req({ url: '/users/@me/mangalist', params: { fields: 'list_status', limit: 1000, offset, nsfw: true } }, s);
+                    const l = (r && r.data) || [];
+                    for (const x of l) if (x.node) tout.push({ id: String(x.node.id), titre: x.node.title, entree: entree(x.list_status || {}) });
+                    if (!(r && r.paging && r.paging.next)) break;
+                    offset += l.length;
+                }
+                return tout;
+            },
+            STATUTS,
+        };
+    }
+
+    // Shikimori (OAuth 2, application de la personne). Notes sur 10 ; pas de dates.
+    function shikimori(C) {
+        const SITE = 'https://shikimori.io';
+        const NOM = 'Shikimori';
+        const STATUTS = { watching: 'reading', rewatching: 'reading', completed: 'completed', planned: 'planned', on_hold: 'paused', dropped: 'dropped' };
+        const VERS = { reading: 'watching', completed: 'completed', planned: 'planned', paused: 'on_hold', dropped: 'dropped' };
+
+        const req = (o, s) => C.requete({ ...o, url: SITE + o.url, entetes: s ? { Authorization: 'Bearer ' + s.jeton } : {} }, NOM);
+        const entree = (r) => ({
+            statut: C.traduire(STATUTS, r.status, 'reading'), chapitre: C.entier(r.chapters), volume: C.entier(r.volumes),
+            note: r.score ? C.nombre(r.score) : null, debut: null, fin: null, relectures: C.entier(r.rewatches),
+        });
+        function jetons(r) {
+            if (!r || !r.access_token) throw new C.ErreurSuivi('IDENTIFIANTS', 'Shikimori n’a pas accordé l’accès.');
+            return { jeton: r.access_token, rafraichir: r.refresh_token || null, expire: r.expires_in ? Date.now() + r.expires_in * 1000 : null };
+        }
+
+        return {
+            id: 'shikimori', nom: NOM, site: SITE,
+            connexion: 'oauth', pkce: false,
+            capacites: ['statut', 'chapitre', 'volume', 'note', 'relectures'],
+            autoriser({ client, etat, redirection }) {
+                const q = new URLSearchParams({ client_id: client.id, redirect_uri: redirection, response_type: 'code', scope: 'user_rates', state: etat });
+                return `${SITE}/oauth/authorize?${q}`;
+            },
+            async connecter({ code, redirection, client }) {
+                exiger(client, NOM);
+                const t = jetons(await C.requete({ methode: 'POST', url: `${SITE}/oauth/token`, auth: false, corps: {
+                    grant_type: 'authorization_code', client_id: client.id, client_secret: client.secret, code, redirect_uri: redirection,
+                } }, NOM));
+                const moi = await req({ url: '/api/users/whoami' }, t);
+                if (!moi || !moi.id) throw new C.ErreurSuivi('IDENTIFIANTS', 'Shikimori n’a pas rendu de compte.');
+                return { ...t, compte: { id: String(moi.id), nom: moi.nickname || NOM } };
+            },
+            async rafraichir(s, { client }) {
+                exiger(client, NOM);
+                if (!s.rafraichir) throw new C.ErreurSuivi('RECONNECTER', 'Shikimori ne reconnaît plus la connexion : reconnecte le compte.', 409);
+                return jetons(await C.requete({ methode: 'POST', url: `${SITE}/oauth/token`, auth: false, corps: {
+                    grant_type: 'refresh_token', client_id: client.id, client_secret: client.secret, refresh_token: s.rafraichir,
+                } }, NOM));
+            },
+            async chercher(titre) {
+                const r = await req({ url: '/api/mangas', params: { search: titre, limit: 10 } });
+                return (Array.isArray(r) ? r : []).map(x => ({
+                    id: String(x.id), titre: x.name || x.russian || '', annee: x.aired_on ? Number(String(x.aired_on).slice(0, 4)) : null,
+                    url: x.url ? SITE + x.url : null, couverture: x.image && x.image.preview ? SITE + x.image.preview : null,
+                }));
+            },
+            async _brute(s, id) {
+                const r = await req({ url: '/api/v2/user_rates', params: { user_id: s.compte.id, target_id: id, target_type: 'Manga' } }, s);
+                return (Array.isArray(r) && r[0]) || null;
+            },
+            async lire(s, id) { const r = await this._brute(s, id); return r ? entree(r) : null; },
+            async ecrire(s, id, e) {
+                const u = {};
+                if (e.statut !== undefined) u.status = VERS[e.statut];
+                if (e.chapitre !== undefined) u.chapters = e.chapitre ?? 0;
+                if (e.volume !== undefined) u.volumes = e.volume ?? 0;
+                if (e.note !== undefined) u.score = e.note == null ? 0 : Math.round(e.note);
+                if (e.relectures !== undefined) u.rewatches = e.relectures ?? 0;
+                const r = await this._brute(s, id);
+                if (r) await req({ methode: 'PATCH', url: `/api/v2/user_rates/${encodeURIComponent(r.id)}`, corps: { user_rate: u } }, s);
+                else await req({ methode: 'POST', url: '/api/v2/user_rates', corps: { user_rate: { status: 'watching', ...u, user_id: Number(s.compte.id), target_id: Number(id), target_type: 'Manga' } } }, s);
+            },
+            async liste(s) {
+                const r = await req({ url: '/api/v2/user_rates', params: { user_id: s.compte.id, target_type: 'Manga' } }, s);
+                const lignes = Array.isArray(r) ? r : [];
+                // Les taux ne portent pas le titre : la liste des mangas du compte le donne.
+                const titres = {};
+                for (let page = 1; page <= 20; page++) {
+                    const m = await req({ url: `/api/users/${encodeURIComponent(s.compte.id)}/manga_rates`, params: { limit: 5000, page } }, s).catch(() => []);
+                    for (const x of Array.isArray(m) ? m : []) if (x.manga) titres[x.manga.id] = x.manga.name;
+                    if (!Array.isArray(m) || m.length < 5000) break;
+                }
+                return lignes.map(x => ({ id: String(x.target_id), titre: titres[x.target_id] || '', entree: entree(x) }));
+            },
+            STATUTS,
+        };
+    }
 
     // MangaUpdates (API v1, identifiant et mot de passe).
     // Le mot de passe sert une fois, à ouvrir la session ; seul le jeton est gardé.
@@ -502,8 +671,8 @@
         return { champs, lignes, identiques, nonAssociees };
     }
 
-    /** Les quatre services, avec la `requete` de celui qui appelle. */
-    const services = (requete) => { const C = { requete, ErreurSuivi, entier, nombre, jour, versEchelle, depuisEchelle, traduire, inverser }; return { mangaupdates: mangaupdates(C), kitsu: kitsu(C), bangumi: bangumi(C), mangabaka: mangabaka(C) }; };
+    /** Les six services, avec la `requete` de celui qui appelle. */
+    const services = (requete) => { const C = { requete, ErreurSuivi, entier, nombre, jour, versEchelle, depuisEchelle, traduire, inverser }; return { myanimelist: myanimelist(C), mangaupdates: mangaupdates(C), kitsu: kitsu(C), shikimori: shikimori(C), bangumi: bangumi(C), mangabaka: mangabaka(C) }; };
 
     return { STATUTS, CHAMPS, ErreurSuivi, analyser, delaiDemande, entier, nombre, jour, versEchelle, depuisEchelle, entreeValide, traduire, inverser, services, DELAIS, aEnvoyer, ressemblance, proposer, ecarts };
 });

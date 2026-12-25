@@ -44,6 +44,16 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
 
+            <!-- MOB-38 : MyAnimeList et Shikimori rendent la main par
+                 inko://suivi-retour, depuis le navigateur du téléphone. Cette
+                 adresse et aucune autre : voir RaccourcisPlugin.retourDeSuivi. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="inko" android:host="suivi-retour" />
+            </intent-filter>
+
         
             <!-- Sans cette meta-data, le fichier shortcuts.xml est ignore : un
                  appui long sur l'icone ne montre rien, et rien ne le signale.

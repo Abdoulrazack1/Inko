@@ -678,7 +678,7 @@ router.delete('/me/suivi/envois/:id',                 auth.authRequired, Suivi.r
 router.post  ('/me/suivi/:service/envoyer',           auth.authRequired, writeLimiter, schema({ series: T.liste(T.objet(), 1000) }), Suivi.envoyer);
 router.put   ('/me/suivi/:service/auto',              auth.authRequired, schema({ auto: T.booleen() }), Suivi.regler);
 router.post  ('/me/suivi/:service/connecter',         auth.authRequired, authLimiter, schema({ identifiant: T.texte(255), motDePasse: T.texte(1024), jeton: T.texte(8192) }), Suivi.connecter);
-router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, schema({ redirection: T.texte(2048) }), Suivi.autoriser);
+router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, schema({ redirection: T.texte(2048), app: T.booleen() }), Suivi.autoriser);
 router.delete('/me/suivi/:service',                   auth.authRequired, Suivi.deconnecter);
 router.get   ('/me/suivi/:service/chercher',          auth.authRequired, relayLimiter, Suivi.chercher);
 router.put   ('/me/suivi/:service/lien',              auth.authRequired, schema({ mangaId: T.id(), source: T.texte(64), distantId: T.ou(T.id(64), T.texte(64)), distantTitre: T.texte(2000) }), Suivi.lier);

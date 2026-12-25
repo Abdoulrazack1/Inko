@@ -623,8 +623,10 @@ MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
 
 Les jetons restent chiffrés sur le hub et ne partent pas dans l'export.
 
-**Sur le téléphone, sans PC**, MangaUpdates, Kitsu, Bangumi et MangaBaka se
-relient de la même façon. Les envois partent quand Inko est ouvert. Si tu relies
+**Sur le téléphone, sans PC**, tout se relie de la même façon. Pour MyAnimeList
+et Shikimori, touche **Configurer**, crée ton application (gratuite) sur le site
+du service avec l'adresse de retour affichée, `inko://suivi-retour`, puis colle
+son identifiant dans Inko. Les envois partent quand Inko est ouvert. Si tu relies
 ensuite un PC, connecte tes services sur le PC : c'est lui qui s'en charge.
 
 ### Ce que je lis part tout seul

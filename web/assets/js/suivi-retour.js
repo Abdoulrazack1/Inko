@@ -20,6 +20,16 @@
         $('srRetour').href = lien;
         // Le code ne doit pas rester dans l'historique.
         try { history.replaceState(null, '', location.pathname); } catch (e) { /* noop */ }
+        // MOB-38 : la demande venait de l'application du téléphone, et on est dans
+        // son navigateur, qui n'est pas connecté au hub. L'application finit.
+        if (/^app\./.test(q.get('state') || '') && !window.INKO_HUB && !window.INKO_AUTONOME) {
+            const p = new URLSearchParams();
+            for (const c of ['code', 'state', 'error']) if (q.get(c)) p.set(c, q.get(c));
+            dire('', 'Retour dans l’application', 'Touche le bouton pour terminer la connexion dans Inko.');
+            $('srRetour').href = 'inko://suivi-retour?' + p;
+            $('srRetour').textContent = 'Ouvrir Inko';
+            return;
+        }
         if (q.get('error')) {
             dire('refus', 'Connexion annulée', 'Le service n’a pas donné l’accès. Tu peux réessayer depuis les paramètres.');
             return;

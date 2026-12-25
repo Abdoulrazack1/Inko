@@ -37,9 +37,9 @@ async function pret(repondre, biblio = lecture) {
     return m;
 }
 
-test('quatre services, aucun qui demande une application enregistrée', async () => {
+test('les six services du hub ; deux attendent l’application de la personne', async () => {
     const { services } = await monde(() => ({})).appeler('GET', '');
-    assert.deepEqual(plat(services.map((s) => [s.id, s.connexion, s.pret])), [['mangaupdates', 'motdepasse', true], ['kitsu', 'motdepasse', true], ['bangumi', 'jeton', true], ['mangabaka', 'jeton', true]]);
+    assert.deepEqual(plat(services.map((s) => [s.id, s.connexion, s.pret])), [['myanimelist', 'oauth', false], ['mangaupdates', 'motdepasse', true], ['kitsu', 'motdepasse', true], ['shikimori', 'oauth', false], ['bangumi', 'jeton', true], ['mangabaka', 'jeton', true]]);
 });
 
 test('un chapitre lu part une fois, avec les valeurs du moment, et ne fait pas reculer le service', async () => {
@@ -109,5 +109,48 @@ test('écarts, dissociation et déconnexion', async () => {
     assert.equal((await m.file()).length, 0, 'ce qui attendait ne vaut plus');
     await m.appeler('DELETE', 'bangumi');
     assert.equal(m.garde.size, 0, 'plus rien à garder');
-    await assert.rejects(m.appeler('POST', 'myanimelist/connecter', {}), /inconnu/);
+    await assert.rejects(m.appeler('POST', 'myanimelist/connecter', {}), /sa propre page/);
+    await assert.rejects(m.appeler('POST', 'autre/connecter', {}), /inconnu/);
+});
+
+test('MyAnimeList sans PC : application, autorisation à usage unique, formulaire, jeton rafraîchi (MOB-38)', async () => {
+    const m = monde((o) => {
+        if (o.url.endsWith('/oauth2/token')) return { status: 200, data: { access_token: new URLSearchParams(o.data).get('grant_type') === 'refresh_token' ? 'deux' : 'un', refresh_token: 'r', expires_in: 60 } };
+        if (o.url.endsWith('/users/@me')) return { status: 200, data: { id: 5, name: 'Lina' } };
+        return { status: 200, data: o.method === 'GET' ? { my_list_status: { status: 'reading', num_chapters_read: 2, score: 0 } } : {} };
+    });
+    await assert.rejects(m.appeler('POST', 'myanimelist/autoriser', {}), (e) => e.code === 'CONFIG' && /application/.test(e.message));
+    await assert.rejects(m.appeler('PUT', 'config/myanimelist', { clientId: 'a b' }), /bonne forme/);
+    await m.appeler('PUT', 'config/myanimelist', { clientId: 'abcdef123456' });
+    assert.deepEqual(plat((await m.appeler('GET', 'config')).clients[0]), { id: 'myanimelist', nom: 'MyAnimeList', clientId: 'abcdef123456', secret: false, secretFacultatif: true });
+    const { url, etat } = await m.appeler('POST', 'myanimelist/autoriser', {}), q = new URL(url).searchParams;
+    assert.deepEqual([q.get('redirect_uri'), q.get('state'), q.get('code_challenge').length], ['inko://suivi-retour', etat, 64]);
+    await assert.rejects(m.appeler('POST', 'retour', { etat: 'autre', code: 'c' }), /expiré/, 'une adresse fabriquée ne connecte rien');
+    assert.equal((await m.appeler('POST', 'retour', { etat, code: 'c' })).nom, 'Lina');
+    await assert.rejects(m.appeler('POST', 'retour', { etat, code: 'c' }), /expiré/, 'un état ne sert qu’une fois');
+    assert.equal(new URLSearchParams(m.appels[0].data).get('code_verifier'), q.get('code_challenge'));
+    await m.appeler('PUT', 'myanimelist/entree/3', { entree: { chapitre: 12 } });
+    const envoi = m.appels.find((o) => o.method === 'PATCH');
+    assert.deepEqual([envoi.data, envoi.headers['Content-Type'], envoi.headers.Authorization], ['num_chapters_read=12', 'application/x-www-form-urlencoded', 'Bearer deux']);
+});
+
+test('Shikimori sans PC demande aussi le secret, et l’application survit à la déconnexion', async () => {
+    const m = monde((o) => (o.url.endsWith('/oauth/token') ? { status: 200, data: { access_token: 'un', expires_in: 99999 } } : { status: 200, data: { id: 11, nickname: 'Lina' } }));
+    await assert.rejects(m.appeler('PUT', 'config/shikimori', { clientId: 'abcdef123456' }), /secret/);
+    await m.appeler('PUT', 'config/shikimori', { clientId: 'abcdef123456', secret: 's' });
+    const { etat } = await m.appeler('POST', 'shikimori/autoriser', {});
+    assert.equal((await m.appeler('POST', 'retour', { etat, code: 'c' })).nom, 'Lina');
+    assert.equal(m.appels[0].data.client_secret, 's');
+    await m.appeler('DELETE', 'shikimori');
+    const s = (await m.appeler('GET', '')).services.find((x) => x.id === 'shikimori');
+    assert.ok(s.pret && !s.compte);
+});
+
+test('l’adresse de retour : la même des deux côtés, et rien d’autre n’entre', () => {
+    const android = path.join(__dirname, '../../../android/app/src/main');
+    assert.match(fs.readFileSync(path.join(android, 'AndroidManifest.xml'), 'utf8'), /android:scheme="inko" android:host="suivi-retour"/);
+    const java = fs.readFileSync(path.join(android, 'java/app/inko/mobile/RaccourcisPlugin.java'), 'utf8');
+    const forme = new RegExp('^(?:' + /adresse\.matches\("(inko:.+)"\)/.exec(java)[1].replaceAll('\\\\', '\\') + ')$');
+    for (const bon of ['inko://suivi-retour?code=a-B_9.%2F&state=ff', 'inko://suivi-retour/?error=access_denied&state=ff']) assert.match(bon, forme);
+    for (const non of ['inko://suivi-retour', 'inko://suivi-retour?code=a#b', 'inko://suivi-retour?page=reglages.html', 'inko://autre?code=a', 'inko://suivi-retour?code=<b>']) assert.doesNotMatch(non, forme);
 });
