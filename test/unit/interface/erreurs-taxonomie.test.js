@@ -50,7 +50,7 @@ test('le message propre du serveur est PRÉFÉRÉ à toute reformulation', () =>
 test('une source en panne se distingue d’un catalogue vide (SRC-02)', () => {
     const m = MH.messageErreur(err({ status: 504 }), { source: 'weebcentral' });
     assert.strictEqual(m.code, 'SOURCE_INDISPONIBLE');
-    assert.match(m.titre, /Weebcentral ne répond pas/);
+    assert.match(m.titre, /Weeb Central ne répond pas/);
     // Et la panne est située EN AMONT : sans cette phrase, l'utilisateur
     // soupçonne sa propre connexion ou Inko, et va chercher au mauvais endroit.
     assert.match(m.texte, /Ce n’est pas ta connexion|momentan/i);

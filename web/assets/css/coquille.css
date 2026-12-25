@@ -175,11 +175,20 @@
   /* Un champ se vise au pouce, comme un bouton. */
   main :is(select, .champ, .set-input, .lib2-search, .jr-search, .chap-search-input):not(textarea, .champ--compact) { min-height: 44px; }
 }
+/* C15 : en grand texte, chaque onglet prend la place de son mot. */
+.mobile-nav.serree .mnav-item { flex: 1 1 auto; }
+/* C17 : au doigt, le cœur se voit d'aussi loin que les autres icônes. */
+@media (hover: none) { .card-fav-btn svg { width: 20px; height: 20px; } }
 #notifDropdown > .nt-item + .nt-item { border-top: 1px solid var(--border); }
 #notifDropdown > .nt-item.unread::before { left: 9px; }
 .nt-cloche-attente { margin: 0; padding: var(--sp-5); text-align: center; color: var(--text2); font-size: var(--t-s); }
 .nt-cloche-tout { position: sticky; bottom: 0; z-index: 2; display: grid; place-items: center; min-height: 44px; background: var(--bg2); border-top: 1px solid var(--border); color: var(--text); font-size: var(--t-s); font-weight: 600; text-decoration: none; }
 .nt-cloche-tout:hover { background: var(--bg3); }
+
+/* C19 : une seule forme pour filtrer dans une page, le champ droit et sa loupe ;
+   la pastille reste à la recherche de l'accueil et de l'en-tête. Gris moyen : il se lit sur les deux fonds. */
+main :not(.db-champ):not(.intro-recherche) > input[type="search"]:is(.champ, .lib2-search, .jr-search, .chap-search-input, .set-input) { padding-left: 38px; background-repeat: no-repeat; background-position: 13px 50%; background-size: 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23807a72' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E"); }
 
 /* La croix d'un champ de recherche : celle du navigateur est bleue. */
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-left: var(--sp-2); background: currentColor; opacity: .6; cursor: pointer;

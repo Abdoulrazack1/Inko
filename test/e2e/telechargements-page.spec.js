@@ -24,6 +24,20 @@ test('téléphone : la liste passe avant les réglages, rien ne déborde', async
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('en grand texte sur petit écran, aucun mot ne se coupe', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await figer(page, 'light');
+    await page.addInitScript(() => addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '150%'; }));
+    await page.goto('/downloads.html', { waitUntil: 'load' });
+    await page.evaluate(() => window.Downloads.downloadText({ mangaId: 'ile', mangaTitle: 'L’île', chapterId: 'ile-1', chapterNum: 1, chapterTitle: '', source: 'gutenberg', cover: '' }, '<p>Texte.</p>'));
+    await page.reload();
+    const titre = page.locator('#dlStorage strong');
+    await expect(titre).toHaveText('1 chapitre');
+    expect(await titre.evaluate((e) => e.getClientRects().length && e.offsetHeight < 2 * parseFloat(getComputedStyle(e).lineHeight || '40') || e.offsetHeight)).toBe(true);
+    await expect.poll(() => page.locator('.mnav-label').evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('un réglage se change au clavier, comme une case', async ({ page }) => {
     await figer(page, 'light');
     await page.goto('/downloads.html', { waitUntil: 'load' });
