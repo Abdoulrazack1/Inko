@@ -11,15 +11,19 @@ test('les dossiers se lisent, s’ouvrent par leur nom, et rien ne dépasse au t
         { cle: 'sauvegardes', chemin: 'C:\\Users\\ines\\AppData\\Roaming\\Inko\\backups', existe: true },
         { cle: 'imports', chemin: 'C:\\Users\\ines\\AppData\\Roaming\\Inko\\uploads', existe: false },
     ] } }));
+    await page.route('**/api/app/emplacements/chiffrement', (r) => r.fulfill({ json: { etat: 'non', ou: ['C:'], reglable: true } }));   // CNF-09
     await page.route('**/api/app/emplacements/*/ouvrir', (r) => { ouvert = new URL(r.request().url()).pathname; return r.fulfill({ json: { ok: true } }); });
     await page.goto('/parametres.html#donnees');
     const lignes = page.locator('#emplacementsListe .emplacement');
-    await expect(lignes).toHaveCount(3, { timeout: 20000 });
+    await expect(lignes).toHaveCount(4, { timeout: 20000 });
     await expect(lignes.nth(0)).toContainText('Arrête Inko avant de copier');
     await expect(lignes.nth(2)).toContainText('Pas encore créé');
     await expect(lignes.nth(2).locator('[data-ouvrir]')).toHaveCount(0);
     await lignes.nth(1).locator('[data-ouvrir]').click();
     await expect.poll(() => ouvert).toBe('/api/app/emplacements/sauvegardes/ouvrir');
+    await expect(lignes.nth(3)).toContainText('n’est pas chiffré');
+    await lignes.nth(3).getByRole('button', { name: 'Ouvrir le réglage' }).click();
+    await expect.poll(() => ouvert).toBe('/api/app/emplacements/chiffrement/ouvrir');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (process.env.INKO_CAPTURE) await page.locator('#emplacementsCard').screenshot({ path: process.env.INKO_CAPTURE });
 });

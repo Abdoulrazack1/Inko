@@ -9,6 +9,7 @@ GET /health  Dit si le hub et sa base répondent  | Tells whether the hub and it
 GET /app/version-precedente  La version installée avant celle-ci  | The version installed before this one
 POST /app/update  Installe la dernière version, sur l’application de bureau  | Installs the latest version, on the desktop app
 POST /app/avant-fermeture  Fait la sauvegarde du jour avant que l’application ferme  | Makes the daily backup before the app closes
+GET /app/emplacements/chiffrement  Le disque qui porte les données est-il chiffré ?  | Is the disk holding the data encrypted?
 GET /app/emplacements  Où Inko range ses fichiers sur cette machine  | Where Inko keeps its files on this machine
 POST /app/emplacements/:cle/ouvrir  Ouvre un de ces dossiers dans l’explorateur  | Opens one of these folders in the file explorer
 GET /docs  Mène à cette page  | Leads to this page

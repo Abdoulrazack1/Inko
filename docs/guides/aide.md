@@ -534,6 +534,10 @@ complète.
 - Les fichiers que tu as importés toi-même (EPUB, CBZ, PDF) ne sont **pas**
   dans ces sauvegardes. **Paramètres › Où sont mes données** indique leur
   dossier : copie-le à part.
+- **Paramètres › Où sont mes données** dit aussi si le disque est chiffré. S'il
+  ne l'est pas, qui prend l'ordinateur peut lire ta bibliothèque. Windows sait le
+  chiffrer : **Ouvrir le réglage** y mène. Garde sa clé de récupération ailleurs
+  que sur cet ordinateur : sans elle, plus personne ne lit le disque, toi compris.
 - **Paramètres › Où sont mes données** montre aussi la place libre sur le
   disque de chaque dossier. Sous 2 Go libres (ou 5 % du disque), la carte
   l'écrit en rouge et les administrateurs reçoivent une notification, au plus

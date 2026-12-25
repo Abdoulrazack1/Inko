@@ -735,6 +735,7 @@ router.post  ('/me/backups/:file/verifier', auth.authRequired, adminRequired, pa
 // HUB-07 : où sont les données, et les montrer dans l'explorateur.
 const Emplacements = require('../controllers/emplacements.controller');
 router.get   ('/app/emplacements',              auth.authRequired, adminRequired, pasDepuisUnAppareil, Emplacements.lire);
+router.get   ('/app/emplacements/chiffrement',  auth.authRequired, adminRequired, pasDepuisUnAppareil, Emplacements.chiffrement);
 router.post  ('/app/emplacements/:cle/ouvrir',  auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Emplacements.ouvrir);
 // INT-08 : Discord tourne sur l'ordinateur qui héberge Inko, le réglage s'y fait.
 const Discord = require('../controllers/presence-discord.controller');

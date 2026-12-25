@@ -1545,6 +1545,7 @@
                 request('POST', '/me/backups/' + encodeURIComponent(file) + '/revenir', { passphrase }, { timeout: 120000, sansFile: true }),
             // HUB-07 : où sont les données (administrateur).
             emplacements:      ()    => get('/app/emplacements'),
+            disqueChiffre:     ()    => get('/app/emplacements/chiffrement'),
             emplacementOuvrir: (cle) => request('POST', '/app/emplacements/' + encodeURIComponent(cle) + '/ouvrir', {}, { sansFile: true }),
             // INT-08 : ce que Discord montre de la lecture (administrateur).
             discord:           ()  => get('/app/discord'),
