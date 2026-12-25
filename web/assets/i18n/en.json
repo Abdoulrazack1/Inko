@@ -48,6 +48,7 @@
     "Sources des extensions": "Extension sources",
     "Sources mises à jour": "Sources updated",
     "Par les extensions Mihon.": "Through Mihon extensions.",
+    "Le moteur des extensions Mihon démarre encore. Réessaie dans un instant.": "The Mihon extensions engine is still starting. Try again in a moment.",
     "Le moteur des extensions Mihon ne répond pas encore. Réessaie dans un instant, ou relance-le depuis la page Sources.": "The Mihon extensions engine isn’t answering yet. Try again in a moment, or restart it from the Sources page.",
     "Ce moteur se retire depuis « Extensions Mihon ».": "Remove this engine from “Mihon extensions”.",
     "Le fichier reçu n’est pas celui attendu.": "The file received is not the expected one.",
