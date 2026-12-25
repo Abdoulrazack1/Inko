@@ -168,3 +168,40 @@ test('hors de l’application Android, rien ne parle de dossier', async ({ page 
     await page.goto('/downloads.html', { waitUntil: 'load' });
     await expect(page.locator('#dlDossier')).toBeHidden();
 });
+
+// MBW-08 : Tab fait le tour de la page et passe par chaque commande visible.
+for (const [nom, largeur] of [['PC', 1440], ['téléphone', 360]]) test(`${nom} : tout ce qui se voit s’atteint au clavier, page vide ou remplie`, async ({ page }) => {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    await figer(page, 'dark');
+    /** Les commandes visibles que Tab n'atteint pas. Un groupe de boutons radio n'est qu'un arrêt. */
+    const oubliees = async () => {
+        await page.evaluate(() => {
+            document.querySelectorAll('[data-vu]').forEach((e) => e.removeAttribute('data-vu'));
+            addEventListener('focusin', (e) => e.target.setAttribute('data-vu', ''), true);
+            document.activeElement?.blur();
+            const m = document.querySelector('main'); m.setAttribute('tabindex', '-1'); m.focus();
+        });
+        const combien = await page.locator('main :is(a[href], button, input, select, summary, [role="button"], [role="switch"])').count();
+        for (let i = 0; i < combien + 5; i++) await page.keyboard.press('Tab');
+        return page.evaluate(() => [...document.querySelectorAll('main :is(a[href], button, input, select, summary, [role="button"], [role="switch"], [role="tab"])')]
+            .filter((e) => e.checkVisibility?.({ visibilityProperty: true }) && !e.matches(':disabled, [data-vu], input[type="hidden"], input[type="file"]') && e.getBoundingClientRect().width > 1)
+            .filter((e) => !(e.type === 'radio' && document.querySelector(`[name="${e.name}"][data-vu]`)))
+            .map((e) => `${e.tagName} ${e.id || e.className} « ${(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 40)} »`));
+    };
+    await page.goto('/downloads.html', { waitUntil: 'load' });
+    await page.locator('#dlRegles').evaluate((d) => { if (d instanceof HTMLDetailsElement) d.open = true; });
+    expect(await oubliees()).toEqual([]);
+
+    await page.evaluate(async () => {
+        for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) await window.Downloads.downloadText({ mangaId: n < 4 ? 'ile' : 'serie-' + n, mangaTitle: 'Série ' + n, chapterId: 'ile-' + n, chapterNum: n, chapterTitle: '', source: 'gutenberg', cover: '' }, '<p>Texte.</p>');
+    });
+    await page.reload();
+    await page.locator('.dl-gtitle button').first().click();
+    expect(await oubliees()).toEqual([]);
+    // La file en pause, et la sélection ouverte.
+    await page.evaluate(() => localStorage.setItem('inko_dl_file_v1', JSON.stringify({ pause: true, items: [1, 2].map((n) => ({ chapterId: 'f' + n, mangaId: 'm1', chapterNum: n, mangaTitle: 'Le Passeur de lune', source: 'mangadex', cover: '', echecs: 0 })) })));
+    await page.reload();
+    await expect(page.locator('#dlQueue')).toContainText('Le Passeur de lune');
+    await page.locator('#dlChoisir').click();
+    expect(await oubliees()).toEqual([]);
+});
