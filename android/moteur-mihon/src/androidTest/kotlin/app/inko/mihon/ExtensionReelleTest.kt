@@ -81,7 +81,7 @@ class ExtensionReelleTest {
                     runCatching {
                         moteur.installer(p.id)
                         check(moteur.installees().first { it.id == p.id }.sources.isNotEmpty()) { "aucune source" }
-                    }.exceptionOrNull()?.let { "${p.id} : ${it.message} ${it.cause ?: ""}" }.also { moteur.retirer(p.id) }
+                    }.exceptionOrNull()?.let { "${p.id} : ${it.message} ${generateSequence(it.cause) { c -> c.cause }.take(6).joinToString(" < ")}" }.also { moteur.retirer(p.id) }
                 }
             echecs.forEach(::dire)
             dire("chargées : ${choix.size - echecs.size} sur ${choix.size}")

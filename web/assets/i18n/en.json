@@ -7861,6 +7861,10 @@
       "This extension doesn’t work in Inko ($1)."
     ],
     [
+      "^(.+) demande une vérification anti-robot : Inko ne la contourne pas\\.$",
+      "$1 asks for an anti-robot check: Inko doesn’t bypass it."
+    ],
+    [
       "^Le site refuse les applications \\((\\d+)\\)\\.$",
       "The site refuses apps ($1)."
     ],

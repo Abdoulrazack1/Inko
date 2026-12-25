@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.WebSettings
+import eu.kanade.tachiyomi.network.interceptor.CloudflareInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UncaughtExceptionInterceptor
 import eu.kanade.tachiyomi.network.interceptor.UserAgentInterceptor
 import okhttp3.Cache
@@ -45,6 +46,7 @@ class NetworkHelper(context: Context) {
             .cache(Cache(File(context.cacheDir, "mihon-reseau"), 5L * 1024 * 1024))
             .addInterceptor(UncaughtExceptionInterceptor())
             .addInterceptor(UserAgentInterceptor(::defaultUserAgentProvider))
+            .addInterceptor(CloudflareInterceptor())
             .apply { tls13() }
             .build()
     }

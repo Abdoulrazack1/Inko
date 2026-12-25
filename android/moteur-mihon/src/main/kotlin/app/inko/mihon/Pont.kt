@@ -1,6 +1,7 @@
 package app.inko.mihon
 
 import android.content.Context
+import eu.kanade.tachiyomi.network.interceptor.VerificationDemandee
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -46,7 +47,8 @@ object Pont {
                 }
             r.fold(rappel::fini) { e ->
                 android.util.Log.w("Inko", "Extensions Mihon : $action", e)
-                rappel.rate(if (e is IOException) "Le site est injoignable pour l’instant." else e.message?.take(200) ?: "L’extension a échoué.")
+                val verif = generateSequence(e) { it.cause }.take(8).firstOrNull { it is VerificationDemandee }
+                rappel.rate(verif?.message ?: if (e is IOException) "Le site est injoignable pour l’instant." else e.message?.take(200) ?: "L’extension a échoué.")
             }
         }
     }

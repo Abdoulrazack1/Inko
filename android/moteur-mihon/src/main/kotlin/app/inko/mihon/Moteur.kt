@@ -165,7 +165,8 @@ class Moteur private constructor(
                 val sources =
                     try {
                         chargeur.charger(cible, info)
-                    } catch (e: Throwable) {
+                    } catch (brut: Throwable) {
+                        val e = (brut as? java.lang.reflect.InvocationTargetException)?.targetException ?: brut
                         if (installees().none { fichier(it) == cible }) cible.delete()
                         throw IllegalStateException("Cette extension ne marche pas dans Inko (${e.javaClass.simpleName}).", e)
                     }
