@@ -25,6 +25,22 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "Liseuse introuvable": "Reader nicht gefunden",
+    "Elle ne recevra plus rien d’Inko. Remets l’ancienne ligne api_endpoint pour retrouver la boutique Kobo.": "Er erhält nichts mehr von Inko. Setze die alte Zeile api_endpoint wieder ein, um den Kobo-Shop zu nutzen.",
+    "Retirer cette Kobo ?": "Diesen Kobo entfernen?",
+    "Pas encore synchronisée": "Noch nicht synchronisiert",
+    "Tant qu’elle est reliée, tes achats de la boutique Kobo n’y arrivent plus.": "Solange er verbunden ist, kommen deine Käufe aus dem Kobo-Shop nicht mehr an.",
+    "Cinq liseuses au plus : retires-en une d’abord.": "Höchstens fünf Reader: Entferne zuerst einen.",
+    "Cette ligne ne sera plus affichée.": "Diese Zeile wird nicht noch einmal angezeigt.",
+    "Ligne à copier": "Zeile zum Kopieren",
+    "Éjecte la Kobo, puis touche Synchroniser.": "Wirf den Kobo aus und tippe auf Synchronisieren.",
+    "Sous [OneStoreServices], remplace la ligne api_endpoint par celle-ci. Garde l’ancienne pour revenir en arrière.": "Ersetze unter [OneStoreServices] die Zeile api_endpoint durch diese. Bewahre die alte auf, um zurückkehren zu können.",
+    "Ouvre ce fichier, dans un dossier masqué :": "Öffne diese Datei in einem versteckten Ordner:",
+    "Branche la Kobo à un ordinateur.": "Schließe den Kobo an einen Computer an.",
+    "Tes EPUB arrivent sur la Kobo quand elle se synchronise, et ta page suit dans les deux sens.": "Deine EPUBs kommen beim Synchronisieren auf den Kobo, und deine Seite folgt in beide Richtungen.",
+    "Liseuse Kobo": "Kobo-Reader",
+    "Copier : Ligne à copier": "Kopieren: Zeile zum Kopieren",
+    "Relier une Kobo": "Kobo verbinden",
     "Chez l’éditeur": "Beim Verlag",
     "Chapitres ·": "Kapitel ·",
     "Rien de sorti ce mois-ci": "Diesen Monat nichts erschienen",
@@ -6051,6 +6067,10 @@
     "avant un retour en arrière": "vor einer Rückkehr zu früher"
   },
   "patterns": [
+    [
+      "^Dernière synchronisation (.+)$",
+      "Zuletzt synchronisiert $1"
+    ],
     [
       "^(\\d+) chapitres? à lire sur le site de l’éditeur : Inko ne peut pas les ouvrir\\.$",
       "$1 Kapitel auf der Website des Verlags: Inko kann sie nicht öffnen."

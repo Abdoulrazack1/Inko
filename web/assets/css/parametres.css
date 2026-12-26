@@ -228,6 +228,8 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .opds-champs dd { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: 0; min-width: 0; }
 .opds-champs dd .btn { flex: none; }
 .opds-champs code { min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.kobo-etapes { display: grid; gap: var(--sp-2); list-style: decimal; margin: 0; padding-left: 1.2em; font-size: var(--t-s); }
+.kobo-etapes code { overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .opds-champs > div { grid-template-columns: minmax(0, 1fr); padding-top: var(--sp-2); }
 }

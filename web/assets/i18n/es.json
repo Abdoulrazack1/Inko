@@ -25,6 +25,22 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Liseuse introuvable": "Lector no encontrado",
+    "Elle ne recevra plus rien d’Inko. Remets l’ancienne ligne api_endpoint pour retrouver la boutique Kobo.": "Ya no recibirá nada de Inko. Vuelve a poner la línea api_endpoint antigua para recuperar la tienda Kobo.",
+    "Retirer cette Kobo ?": "¿Quitar esta Kobo?",
+    "Pas encore synchronisée": "Aún sin sincronizar",
+    "Tant qu’elle est reliée, tes achats de la boutique Kobo n’y arrivent plus.": "Mientras esté vinculada, tus compras de la tienda Kobo no llegarán a ella.",
+    "Cinq liseuses au plus : retires-en une d’abord.": "Cinco lectores como máximo: quita uno primero.",
+    "Cette ligne ne sera plus affichée.": "Esta línea no se volverá a mostrar.",
+    "Ligne à copier": "Línea para copiar",
+    "Éjecte la Kobo, puis touche Synchroniser.": "Expulsa la Kobo y toca Sincronizar.",
+    "Sous [OneStoreServices], remplace la ligne api_endpoint par celle-ci. Garde l’ancienne pour revenir en arrière.": "En [OneStoreServices], cambia la línea api_endpoint por esta. Guarda la antigua para poder volver atrás.",
+    "Ouvre ce fichier, dans un dossier masqué :": "Abre este archivo, en una carpeta oculta:",
+    "Branche la Kobo à un ordinateur.": "Conecta la Kobo a un ordenador.",
+    "Tes EPUB arrivent sur la Kobo quand elle se synchronise, et ta page suit dans les deux sens.": "Tus EPUB llegan a la Kobo cuando se sincroniza, y tu página te sigue en los dos sentidos.",
+    "Liseuse Kobo": "Lector Kobo",
+    "Copier : Ligne à copier": "Copiar: Línea para copiar",
+    "Relier une Kobo": "Vincular una Kobo",
     "Chez l’éditeur": "En la editorial",
     "Chapitres ·": "Capítulos ·",
     "Rien de sorti ce mois-ci": "Nada publicado este mes",
@@ -6051,6 +6067,10 @@
     "avant un retour en arrière": "antes de volver atrás"
   },
   "patterns": [
+    [
+      "^Dernière synchronisation (.+)$",
+      "Última sincronización $1"
+    ],
     [
       "^(\\d+) chapitres? à lire sur le site de l’éditeur : Inko ne peut pas les ouvrir\\.$",
       "$1 capítulo(s) para leer en el sitio de la editorial: Inko no puede abrirlos."

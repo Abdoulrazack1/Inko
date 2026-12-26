@@ -827,6 +827,27 @@ Avec le suivi **Komga** de l’application, ce que tu y lis est marqué lu dans
 Inko. Un suivi en retard n’efface jamais une lecture. **Garder ma page**, sur la
 même carte, coupe ce retour.
 
+## Synchroniser une liseuse Kobo
+<!-- thème : Services et autres applications -->
+
+Une Kobo peut prendre ses livres dans Inko, sans câble ni application en plus.
+Dans **Paramètres › Appareils et application › Liseuse Kobo**, **Relier** donne
+une ligne à copier dans un fichier de la liseuse. Fais-le une fois :
+
+1. branche la Kobo à un ordinateur ;
+2. ouvre `.kobo/Kobo/Kobo eReader.conf` (le dossier `.kobo` est masqué) ;
+3. sous `[OneStoreServices]`, note la ligne `api_endpoint`, puis remplace-la par
+   celle d’Inko ;
+4. éjecte la Kobo, et touche **Synchroniser**.
+
+Tes EPUB importés arrivent sur la liseuse, sur le même réseau que ton hub. Ta
+page suit dans les deux sens, au début du chapitre près, y compris avec
+KOReader. Un livre effacé sur la Kobo reste dans Inko et n’y revient pas.
+
+**Tant que la Kobo est reliée à Inko, tes achats de la boutique Kobo n’y arrivent
+plus.** Pour revenir à la boutique, remets l’ancienne ligne `api_endpoint`, puis
+**Retirer** dans Inko.
+
 ## Garder ma page avec KOReader
 <!-- thème : Services et autres applications -->
 

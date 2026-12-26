@@ -22,7 +22,7 @@
             MH.charger('assets/js/cles-acces.js'), MH.charger('assets/js/oidc.js'), MH.charger('assets/js/double-auth.js'),
             MH.charger('assets/js/suivi-services.js'),
         ]],
-        ['appareils', () => [MH.charger('assets/js/appairage.js'), MH.charger('assets/js/depuis-navigateur.js')]],
+        ['appareils', () => [MH.charger('assets/js/appairage.js'), MH.charger('assets/js/depuis-navigateur.js'), MH.charger('assets/js/kobo-reglage.js')]],
         ['donnees', () => [
             MH.charger('assets/js/sauvegarde-chiffree.js'), MH.charger('assets/js/sauvegarde-distante.js'),
             MH.charger('assets/js/emplacements.js'), MH.charger('assets/js/dossiers-surveilles.js'),

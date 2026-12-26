@@ -1287,6 +1287,32 @@ const MIGRATIONS = [
             CONSTRAINT synchro_hubs_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
         ) ENGINE=InnoDB`);
     } },
+    { version: 71, name: 'kobo_acces, kobo_livres — les liseuses Kobo (INT-05)', apply: async () => {
+        await run(`CREATE TABLE IF NOT EXISTS kobo_acces (
+            id           INT AUTO_INCREMENT PRIMARY KEY,
+            user_id      INT NOT NULL,
+            nom          VARCHAR(60) NOT NULL,
+            token_hash   CHAR(64) NOT NULL,
+            lot          INT UNSIGNED NOT NULL DEFAULT 0,
+            created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            last_used_at TIMESTAMP NULL DEFAULT NULL,
+            UNIQUE KEY uq_kobo_jeton (token_hash),
+            CONSTRAINT kobo_acces_user_fk FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+        // Ce que chaque liseuse a reçu. `retire` : 1 = plus dans Inko, la liseuse
+        // doit l'effacer ; 2 = effacé sur la liseuse, ne pas le lui rendre.
+        await run(`CREATE TABLE IF NOT EXISTS kobo_livres (
+            acces_id  INT NOT NULL,
+            uuid      CHAR(36) NOT NULL,
+            import_id INT NOT NULL,
+            empreinte CHAR(64) NOT NULL,
+            lot       INT UNSIGNED NOT NULL,
+            retire    TINYINT NOT NULL DEFAULT 0,
+            etat_le   BIGINT NOT NULL DEFAULT 0,
+            PRIMARY KEY (acces_id, uuid),
+            CONSTRAINT kobo_livres_acces_fk FOREIGN KEY (acces_id) REFERENCES kobo_acces (id) ON DELETE CASCADE
+        ) ENGINE=InnoDB`);
+    } },
 ];
 
 // ── Migration 10 : sortir les signets des réglages (audit AMEL-41) ──

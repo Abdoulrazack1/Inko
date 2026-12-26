@@ -20,6 +20,22 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Liseuse introuvable": "E-reader not found",
+    "Elle ne recevra plus rien d’Inko. Remets l’ancienne ligne api_endpoint pour retrouver la boutique Kobo.": "It won’t receive anything from Inko any more. Put the old api_endpoint line back to use the Kobo store again.",
+    "Retirer cette Kobo ?": "Remove this Kobo?",
+    "Pas encore synchronisée": "Not synced yet",
+    "Tant qu’elle est reliée, tes achats de la boutique Kobo n’y arrivent plus.": "While it’s linked, your Kobo store purchases no longer arrive on it.",
+    "Cinq liseuses au plus : retires-en une d’abord.": "Five e-readers at most: remove one first.",
+    "Cette ligne ne sera plus affichée.": "This line won’t be shown again.",
+    "Ligne à copier": "Line to copy",
+    "Éjecte la Kobo, puis touche Synchroniser.": "Eject the Kobo, then tap Sync.",
+    "Sous [OneStoreServices], remplace la ligne api_endpoint par celle-ci. Garde l’ancienne pour revenir en arrière.": "Under [OneStoreServices], replace the api_endpoint line with this one. Keep the old one so you can go back.",
+    "Ouvre ce fichier, dans un dossier masqué :": "Open this file, in a hidden folder:",
+    "Branche la Kobo à un ordinateur.": "Plug the Kobo into a computer.",
+    "Tes EPUB arrivent sur la Kobo quand elle se synchronise, et ta page suit dans les deux sens.": "Your EPUBs arrive on the Kobo when it syncs, and your page follows both ways.",
+    "Liseuse Kobo": "Kobo e-reader",
+    "Copier : Ligne à copier": "Copy: Line to copy",
+    "Relier une Kobo": "Link a Kobo",
     "Chez l’éditeur": "At the publisher",
     "Chapitres ·": "Chapters ·",
     "Rien de sorti ce mois-ci": "Nothing released this month",
@@ -6046,6 +6062,7 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^Dernière synchronisation (.+)$", "Last synced $1"],
       ["^(\\d+) chapitres? à lire sur le site de l’éditeur : Inko ne peut pas les ouvrir\\.$", "$1 chapter(s) to read on the publisher’s site: Inko can’t open them."],
       ["^Rien à lire dans Inko : (\\d+) chapitre(?:\\(s\\)|s)? sur le site de l’éditeur\\.$", "Nothing to read in Inko: $1 chapter(s) on the publisher’s site."],
       ["^Ta phrase sera envoyée à un serveur choisi par l’administrateur : (.+)$", "Your sentence will be sent to a server chosen by the administrator: $1"],
