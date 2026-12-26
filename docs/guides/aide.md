@@ -98,7 +98,7 @@ l’interface**. La page change tout de suite, sans perdre ta place. Au premier
 lancement, l'assistant pose la même question.
 
 Inko parle français, anglais, espagnol, portugais, allemand et italien. Ce centre
-d'aide, lui, reste en français.
+d'aide est en français et en anglais : les autres langues le montrent en anglais.
 
 Ce réglage ne touche pas aux chapitres. Leur langue se choisit juste au-dessus,
 avec **Langue de lecture**.

@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Hauteur de la voix": "Voice pitch",
     "Liseuse introuvable": "E-reader not found",
     "Elle ne recevra plus rien d’Inko. Remets l’ancienne ligne api_endpoint pour retrouver la boutique Kobo.": "It won’t receive anything from Inko any more. Put the old api_endpoint line back to use the Kobo store again.",
     "Retirer cette Kobo ?": "Remove this Kobo?",
@@ -4305,7 +4306,7 @@
     "Défilement auto · A pour arrêter, [ ] vitesse": "Auto-scroll · A to stop, [ ] for speed",
     "Défilement automatique": "Auto-scroll",
     "Défilement synchronisé": "Synchronized scrolling",
-    "Définir": "Set",
+    "Définir": "Define",
     "Définis mais absents de cette page": "Defined but absent from this page",
     "Définis mais jamais appelés": "Defined but never called",
     "Délai dépassé — le serveur met trop de temps à répondre.": "Timed out — the server is taking too long to answer.",

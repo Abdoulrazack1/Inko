@@ -103,3 +103,24 @@ test('les paramètres, le pied de page et le fil y mènent', async ({ page }) =>
     await page.goto('/aide.html');
     expect(await page.locator('nav.mh-ariane li').allInnerTexts()).toEqual(['Accueil', 'Profil', 'Paramètres', 'Centre d’aide']);
 });
+
+test('en anglais, l’aide est en anglais, sous les mêmes adresses ; en espagnol aussi', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/aide.html?langue=en#connecter-mon-telephone-au-pc');
+    await expect(page.locator('#aiTitre')).toHaveText('Connect my phone to the PC');
+    await expect(page.locator('.ai-texte')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.ai-texte')).toContainText('Settings › Devices › Connect a device');
+    await expect(page.locator('.ai-du-theme')).toHaveText('Devices and backups');
+    await page.goto('/aide.html?langue=en&q=controller');
+    await expect(page.locator('.ai-reponses b').first()).toHaveText('Read with a controller or a remote');
+    await page.goto('/aide.html?langue=es');
+    await expect(page.locator('.ai-debut b').first()).toHaveText('Connect my phone to the PC');
+});
+
+test('sans l’aide anglaise, le français plutôt que rien', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.route('**/assets/aide.en.json', (r) => r.fulfill({ status: 503, body: '' }));
+    await page.goto('/aide.html?langue=en#connecter-mon-telephone-au-pc');
+    await expect(page.locator('#aiTitre')).toHaveText('Connecter mon téléphone au PC');
+    await expect(page.locator('.ai-texte')).toHaveAttribute('lang', 'fr');
+});
