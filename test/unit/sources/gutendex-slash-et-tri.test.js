@@ -66,7 +66,7 @@ test('le tri se replie, il ne fait pas tomber la source', () => {
     for (const f of LES_DEUX) {
         const src = lire(f);
         assert.match(src, /async function getJsonOuSansTri\(base, extra, ttl\)/, f);
-        assert.match(src, /const DELAI_TRI_MS = 8000;/,
+        assert.ok(+(/const DELAI_TRI_MS = (\d+);/.exec(src) || [])[1] <= 8000,
             f + ' : le tri a un delai COURT — on veut echouer vite pour se rabattre');
         assert.match(src, /triAbandonne = true;/, f + ' : une fois suffit, on n’insiste pas');
         assert.match(src, /return getJson\(base, ttl\);/, f + ' : le repli demande la meme chose, sans tri');
@@ -130,7 +130,11 @@ test('un tri en panne ne fait pas oublier le titre cherché', async () => {
             const chemin = path.join(RACINE, 'extensions-community', f, 'index.js');
             delete require.cache[chemin];
             const ext = require(chemin);
-            await ext.popular({});                    // le tri échoue : abandonné pour la session
+            const avant = vues.length;
+            await ext.popular({});
+            // C8 : « populaire » est l’ordre habituel de Gutendex ; le demander bloquait la liste.
+            assert.deepEqual(vues.slice(avant).filter((u) => u.includes('sort=')), [], f);
+            await ext.latest({});                     // le tri échoue : abandonné pour la session
             await ext.search({ q: 'victor hugo' });
             assert.match(vues.at(-1), /&search=victor%20hugo$/, f);
             delete require.cache[chemin];
