@@ -30,8 +30,11 @@ const wiki = (t) => source(t, 'wikisource-en', (url) => {
     if (q.get('action') === 'parse') {
         d = { parse: q.get('pageid') === '1'
             ? { title: 'A Novel', text: '<div class="mw-parser-output"><div class="ws-noexport"><span id="ws-author">An Author</span><span id="ws-year">1897</span></div><a href="/wiki/A_Novel/Chapter_1" title="A Novel/Chapter 1">Departure</a></div>' }
-            : { title: 'A Novel/Chapter 1', text: '<div class="mw-parser-output"><p>She <a href="/x">left</a>.</p></div>' } };
+            : { title: 'A Novel/Chapter 1', text: '<div class="mw-parser-output"><p>She <a href="/x">left</a>.</p><div class="licenseContainer licenseBanner"><p>This work is in the public domain.</p><div class="licensetpl"><p><span>Public domain</span><span>false</span></p></div></div></div>' } };
     } else if (q.get('list') === 'allpages') d = { query: { allpages: [{ pageid: 5, title: 'A Novel/Chapter 1' }] } };
+    else if (q.get('prop') === 'templates') d = { query: { pages: [{ pageid: 1, title: 'A Novel', templates: [{ title: 'Index:A Novel.djvu' }] }] } };
+    else if (q.get('prop') === 'revisions') d = { query: { pages: [{ title: 'Index:A Novel.djvu', revisions: [{ slots: { main: { content: '{{x|Title=A Novel\n|Image=9\n|Pages=<pagelist 1=1 />}}' } } }] }] } };
+    else if (q.get('prop') === 'imageinfo') d = { query: { pages: [{ title: 'File:A Novel.djvu', imageinfo: [{ thumburl: 'https://thumb.wikimedia.org/x/page1-500px-A_Novel.djvu.jpg?utm_source=x' }] }] } };
     else if (q.get('pageids')) d = { query: { pages: q.get('pageids').split('|').map((i) => LIVRES[i]) } };
     return { data: JSON.stringify(d) };
 });
@@ -40,11 +43,12 @@ test('Wikisource en anglais : fiche, sommaire et texte', async (t) => {
     const { ext } = wiki(t);
     const [livre] = (await ext.search({ q: 'novel' })).results;
     assert.deepEqual(livre.langs, ['en']);
+    assert.equal(livre.cover, 'https://thumb.wikimedia.org/x/page9-500px-A_Novel.djvu.jpg', 'la couverture vient du livre numérisé');
     const fiche = await ext.getManga(livre.id);
     assert.deepEqual([fiche.author, fiche.year], ['An Author', 1897]);
     const [c] = (await ext.getChapters(livre.id)).results;
     assert.deepEqual([c.id, c.title, c.lang], ['1:5', 'Departure', 'en']);
-    assert.match((await ext.getText(c.id)).content, /<p>She left\.<\/p>/);
+    assert.equal((await ext.getText(c.id)).content, '<p>She left.</p>', 'l’encart de licence du site n’est pas du texte');
 });
 
 test('Wikisource en anglais : les œuvres écartées ne se montrent ni ne s’ouvrent', async (t) => {

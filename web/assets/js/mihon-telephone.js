@@ -13,7 +13,7 @@
 
     async function demander(action, donnees = {}) {
         // CNF-08 : sans hub, c'est le téléphone qui contacterait la source.
-        if (window.MH?.modeStrict?.() && !['sources', 'montrer', 'retirer'].includes(action)) {
+        if (window.MH?.modeStrict?.() && !['sources', 'montrer', 'retirer', 'reglages', 'regler'].includes(action)) {
             throw Object.assign(new Error('Mode strict : sans PC connecté, le téléphone ne contacte pas les sources lui-même. Connecte un PC, ou désactive le mode strict.'), { code: 'MODE_STRICT' });
         }
         try { return await N.demander({ action, donnees }); }
@@ -115,6 +115,13 @@
     const sources = async () => (await demander('sources')).sources.map((x) => ({ id: x.id, nom: x.nom, lang: x.lang, nsfw: x.contenu === 'adulte', choisie: x.visible }));
     const montrer = async (visibles) => { await demander('montrer', { visibles }); await brancher(); };
 
+    // Les réglages qu'une extension propose pour elle-même, dans la forme du hub (reglages-sources.js).
+    const reglages = (id) => demander('reglages', { source: id.slice(PREFIXE.length) });
+    async function enregistrerReglages(id, valeurs) {
+        await demander('regler', { source: id.slice(PREFIXE.length), valeurs });
+        await brancher();   // la langue ou l'adresse ont pu changer : les listes gardées repartent de zéro
+    }
+
     /**
      * La carte de la page Sources, dans l'app. Rien à installer avant : le
      * téléphone charge lui-même les extensions. Celles du PC s'installent sur
@@ -134,5 +141,5 @@
         if (toutes.length) bouton('Gérer', async () => window.MHServeurs.choisir({ interne: true, garder: montrer }, await sources()), 'btn-ghost');
     }
 
-    window.INKO_MIHON = { brancher, repondre, peindre, attendue: (id) => String(id).startsWith(PREFIXE) };
+    window.INKO_MIHON = { brancher, repondre, peindre, reglages, enregistrerReglages, attendue: (id) => String(id).startsWith(PREFIXE) };
 })();

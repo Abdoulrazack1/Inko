@@ -7,6 +7,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -59,6 +60,8 @@ class ExtensionReelleTest {
             assertTrue(refus.exceptionOrNull()!!.message!!.contains("signature"))
             assertFalse(fichier.canWrite())
 
+            reglerEtRelire(source.id)
+
             val series = moteur.page(source.id, "SEARCH", 1, args.getString("recherche")!!).mangas
             dire("résultats : ${series.size}, ${series.first().title}")
             // Toutes les séries n'ont pas de chapitre dans une langue : on prend la première qui se lit.
@@ -81,6 +84,20 @@ class ExtensionReelleTest {
             assertEquals(0, moteur.installees().size)
             assertTrue(dossier.listFiles()!!.none { it.name.endsWith(".apk") })
         }
+
+    /** Les réglages de l'extension se lisent sans écran, se changent, et se retrouvent après rechargement. */
+    private suspend fun reglerEtRelire(source: String) {
+        val avant = moteur.reglages(source)
+        val liste = avant.getJSONArray("reglages")
+        dire("réglages : ${liste.length()}")
+        val bascule = (0 until liste.length()).map(liste::getJSONObject).firstOrNull { it.getString("type") == "toggle" } ?: return
+        val cle = bascule.getString("cle")
+        val neuf = !avant.getJSONObject("valeurs").getBoolean(cle)
+        moteur.regler(source, JSONObject().put(cle, neuf))
+        assertEquals(neuf, moteur.reglages(source).getJSONObject("valeurs").getBoolean(cle))
+        assertTrue(runCatching { moteur.regler(source, JSONObject().put(cle, "oui")) }.exceptionOrNull()!!.message!!.contains("refusée"))
+        moteur.regler(source, JSONObject().put(cle, !neuf))
+    }
 
     /** Un échantillon du dépôt, réparti sur toute la liste : combien se chargent vraiment ? */
     @Test

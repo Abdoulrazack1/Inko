@@ -106,7 +106,11 @@ function mapBook(b) {
 // requete sans tri. Une liste non triee vaut infiniment mieux qu'une
 // source absente — et le journal dit qu'on a du s'en passer, pour que
 // personne ne croie le tri actif.
-const DELAI_TRI_MS = 8000;
+//
+// « Populaire » est l'ordre habituel de Gutendex : le demander n'apporte rien,
+// et avec une langue la demande pend (40 s sans réponse le 26 décembre, contre
+// 0,1 s sans lui). Il ne sert donc plus qu'aux nouveautés.
+const DELAI_TRI_MS = 4000;
 let triAbandonne = false;
 
 async function getJsonOuSansTri(base, extra, ttl) {
@@ -182,7 +186,7 @@ module.exports = {
     // re-interroger l'API pour rien. 24 h, le plafond autorise.
     cacheTtl:     86400,
 
-    async popular(opts = {}) { return browse(opts, '&sort=popular'); },
+    async popular(opts = {}) { return browse(opts); },
     async latest(opts = {})  { return browse(opts, '&sort=descending'); },
 
     async search({ q, limit = PER, offset = 0 } = {}) {

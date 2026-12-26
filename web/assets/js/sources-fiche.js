@@ -6,6 +6,9 @@
 (function () {
     'use strict';
 
+    /** Une source que le téléphone charge lui-même (SRC-13) : ses réglages sont sur lui. */
+    const duTelephone = (id) => !!window.INKO_MIHON?.attendue(id);
+
     /** La fiche ouverte : { id, corps, feuille }. Une seule à la fois. */
     let ouverte = null;
 
@@ -79,7 +82,7 @@
             ${id === 'gutenberg' ? MH.html`<div id="catalogueLocal" class="cat-local" hidden></div>` : ''}
             <ul class="fs-lignes">
                 <li><label class="fs-ligne">${MH.brut(MH.icon('puzzle', 20))}<span>Utiliser cette source</span><input type="checkbox" role="switch" class="bascule" data-fs="activer" ${MH.isSourceEnabled(id) ? MH.brut('checked') : ''}></label></li>
-                ${etat.admin ? ligne('reglages', 'gear', 'Réglages', 'Langues, qualité, rythme') : ''}
+                ${etat.admin || duTelephone(id) ? ligne('reglages', 'gear', 'Réglages', 'Langues, qualité, rythme') : ''}
                 ${ligne('essayer', 'play', 'Essayer sur une série', 'Sans la choisir')}
                 ${s.baseUrl ? ligne('site', 'globe', 'Ouvrir le site', hote(s.adresse || s.baseUrl), 'externe') : ''}
                 ${ligne('journal', 'fileText', 'Journal', 'Ses derniers appels')}
@@ -367,35 +370,49 @@
      */
     async function reglagesSource(s) {
         if (!MH.feuille) return;
+        const la = duTelephone(s.id) ? window.INKO_MIHON : API.sources;
         let r;
-        try { r = await API.sources.reglages(s.id); } catch (e) { MH.toastErreur(e); return; }
+        try { r = await la.reglages(s.id); } catch (e) { MH.toastErreur(e); return; }
         const corps = document.createElement('form');
         corps.className = 'src-reglages';
-        corps.innerHTML = MH.html`${r.reglages.map((x) => {
-            const id = 'srcReg-' + x.cle;
+        const champ = (x, n) => {
+            const id = 'srcReg-' + n, v = r.valeurs[x.cle];
             const aide = x.aide ? MH.html`<span class="src-reglages-aide" id="${id + '-aide'}">${x.aide}</span>` : '';
+            const decrit = x.aide ? MH.brut(`aria-describedby="${id}-aide"`) : '';
             if (x.type === 'toggle') {
-                return MH.html`<label class="src-reglages-ligne src-reglages-case"><input type="checkbox" id="${id}" data-cle="${x.cle}" ${r.valeurs[x.cle] ? MH.brut('checked') : ''}>
+                return MH.html`<label class="src-reglages-ligne src-reglages-case"><input type="checkbox" id="${id}" data-cle="${x.cle}" ${decrit} ${v ? MH.brut('checked') : ''}>
                     <span>${x.libelle}</span></label>${aide}`;
             }
+            if (x.type === 'multi') {
+                return MH.html`<fieldset class="src-reglages-choix" data-cle="${x.cle}" ${decrit}><legend>${x.libelle}</legend>${x.options.map((o) =>
+                    MH.html`<label class="src-reglages-case"><input type="checkbox" value="${o.valeur}" ${v.includes(o.valeur) ? MH.brut('checked') : ''}><span>${o.libelle}</span></label>`)}</fieldset>${aide}`;
+            }
+            if (x.type === 'texte') {
+                const secret = /pass|token|mot de passe|contraseña|senha|пароль/i.test(x.cle + ' ' + x.libelle);
+                return MH.html`<div class="src-reglages-ligne"><label for="${id}">${x.libelle}</label>
+                    <input class="set-input" id="${id}" data-cle="${x.cle}" type="${secret ? 'password' : 'text'}" value="${v}" autocomplete="off" autocapitalize="off" spellcheck="false" ${decrit}></div>${aide}`;
+            }
             return MH.html`<div class="src-reglages-ligne"><label for="${id}">${x.libelle}</label>
-                <select class="set-input" id="${id}" data-cle="${x.cle}" ${x.aide ? MH.brut(`aria-describedby="${MH.esc(id)}-aide"`) : ''}>${x.options.map((o) =>
-                    MH.html`<option value="${o.valeur}" ${o.valeur === r.valeurs[x.cle] ? MH.brut('selected') : ''}>${o.libelle}</option>`)}</select></div>${aide}`;
-        })}<p class="src-adresse-erreur" role="alert"></p>`;
+                <select class="set-input" id="${id}" data-cle="${x.cle}" ${decrit}>${x.options.map((o) =>
+                    MH.html`<option value="${o.valeur}" ${o.valeur === v ? MH.brut('selected') : ''}>${o.libelle}</option>`)}</select></div>${aide}`;
+        };
+        corps.innerHTML = MH.html`${r.souci ? MH.html`<p class="src-reglages-aide">${r.souci}</p>` : ''}${r.reglages.length ? r.reglages.map(champ) : MH.html`<p>Cette extension n’a aucun réglage.</p>`}<p class="src-adresse-erreur" role="alert"></p>`;
+        const lire = (/** @type {any} */ c) => (c.tagName === 'FIELDSET' ? [...c.querySelectorAll('input:checked')].map((x) => x.value) : c.type === 'checkbox' ? c.checked : c.value);
+        const avant = new Map([...corps.querySelectorAll('[data-cle]')].map((c) => [c, JSON.stringify(lire(c))]));
         const err = corps.querySelector('.src-adresse-erreur');
-        MH.feuille({ titre: 'Réglages de ' + s.name, hauteur: 'filtres', contenu: corps, actions: [
+        corps.addEventListener('submit', (e) => e.preventDefault());
+        MH.feuille({ titre: 'Réglages de ' + s.name, hauteur: 'filtres', contenu: corps, actions: r.reglages.length ? [
             { libelle: 'Enregistrer', principal: true, onClick: async (f) => {
+                // Seulement ce qui a changé : une extension peut réagir à chaque réglage reçu.
                 const v = {};
-                corps.querySelectorAll('[data-cle]').forEach((c) => {
-                    v[c.dataset.cle] = c.type === 'checkbox' ? /** @type {HTMLInputElement} */ (c).checked : /** @type {HTMLSelectElement} */ (c).value;
-                });
+                for (const [c, d] of avant) if (JSON.stringify(lire(c)) !== d) v[/** @type {HTMLElement} */ (c).dataset.cle] = lire(c);
                 err.textContent = '';
                 try {
-                    await API.sources.enregistrerReglages(s.id, v);
+                    await la.enregistrerReglages(s.id, v);
                     f?.fermer?.();
                     MH.toast('Réglages de ' + s.name + ' enregistrés');
                 } catch (e) { err.textContent = e.message || 'Enregistrement impossible'; }
-            } }] });
+            } }] : [{ libelle: 'Fermer', principal: true, onClick: (f) => f?.fermer?.() }] });
     }
 
     async function journalVersions(s) {

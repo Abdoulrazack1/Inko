@@ -29,6 +29,7 @@ function telephone({ sources, hub = null, pc = {} } = {}) {
         if (action === 'fiche') return FICHE;
         if (action === 'chapitres') return { chapitres: [{ url: '/c/1', nom: 'Chapitre 1', numero: 1, equipe: null, date: null }, { url: '/c/x', nom: 'Hors série', numero: -1, equipe: 'E', date: '2026-01-01T00:00:00Z' }] };
         if (action === 'pages') return { nombre: 2 };
+        if (action === 'reglages') return { reglages: [{ cle: 'x:hd', type: 'toggle', libelle: 'HD', aide: '' }], valeurs: { 'x:hd': false } };
         if (action === 'installer') throw new Error('La signature de cette extension n’est pas celle de son dépôt.');
         return {};
     } } } };
@@ -155,4 +156,14 @@ test('le service worker demande deux images d’extension à la fois, et garde l
     assert.equal(demandees, 4);
     assert.equal(await (await demander('couverture/1/0')).text(), 'image');
     assert.equal(demandees, 4, 'une couverture déjà vue ne se redemande pas');
+});
+
+test('les réglages d’une extension passent par le téléphone, même en mode strict', async () => {
+    const { w, moteur, appels } = telephone();
+    await moteur.pret;
+    w.MH = { modeStrict: () => true };
+    assert.equal(simple(await w.INKO_MIHON.reglages('tel--42')).reglages[0].libelle, 'HD');
+    await w.INKO_MIHON.enregistrerReglages('tel--42', { 'x:hd': true });
+    assert.deepEqual(simple(appels.filter((x) => x.action !== 'sources')), [{ action: 'reglages', source: '-42' }, { action: 'regler', source: '-42', valeurs: { 'x:hd': true } }]);
+    assert.equal(appels.at(-1).action, 'sources', 'les listes gardées repartent de zéro');
 });

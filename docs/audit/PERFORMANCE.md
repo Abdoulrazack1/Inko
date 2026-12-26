@@ -34,7 +34,7 @@ Plafond : 165 Ko. Une page qui grossit de plus de 3 % arrête la CI.
 | accueil | 2,4 | 27,5 | 103 | 34 | 132,9 |
 | catalogue | 2,9 | 26,5 | 101,4 | 30 | 130,8 |
 | localreader | 1,7 | 30,3 | 86,2 | 22 | 118,2 |
-| sources | 2,7 | 26,2 | 86,2 | 25 | 115,2 |
+| sources | 2,7 | 26,2 | 86,7 | 25 | 115,6 |
 | stats | 1,1 | 24,8 | 89 | 26 | 114,8 |
 | recherche | 1,6 | 25,6 | 84,6 | 24 | 111,8 |
 | notes | 2,4 | 29,8 | 75,5 | 22 | 107,7 |

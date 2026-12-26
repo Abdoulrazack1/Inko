@@ -72,6 +72,8 @@ object Pont {
                 m.retirerDepot(a.getString("url"))
                 return extensions(m, false)
             }
+            "reglages" -> return m.reglages(a.getString("source"))
+            "regler" -> m.regler(a.getString("source"), a.getJSONObject("valeurs"))
             "page" -> {
                 val p = m.page(a.getString("source"), a.getString("type"), a.getInt("page"), a.optString("q"))
                 return JSONObject().put("suite", p.hasNextPage).put("series", JSONArray(p.mangas.map(::serie)))
