@@ -172,7 +172,7 @@ test('les vraies surcouches passent par MH.surcouche', () => {
         'barre-lecteur.js': 1,  // le menu « ⋯ » des lecteurs
         'lecteur-annexes.js': 1, // la note de signet
         'serie-tete.js': 1,     // les menus de la fiche (UX-10)
-        'profil.js': 1,         // le menu de filtre de l'historique
+        'profil-historique.js': 1, // le menu de filtre de l'historique
         'notes-ui.js': 1,       // le panneau des notes
         'lecture-recherche.js': 1,      // la barre de recherche du lecteur de romans
         'reglages-texte.js': 1, // les réglages de lecture d'un texte
@@ -193,7 +193,7 @@ test('les fermetures qui ne sont pas des surcouches n’en deviennent pas', () =
         ['parametres.js', /if \(e\.key === 'Escape' && champ\.value\)/],
         ['catalogue.js', /if \(e\.key === 'Escape' && input\.value\)/],
     ]) {
-        assert.match(lire('web', 'assets', 'js', f), motif, f + ' : le vidage de champ doit rester tel quel');
+        assert.match(require('../../helpers/source-lecteur').sourcePage(f), motif, f + ' : le vidage de champ doit rester tel quel');
     }
     // L'infobulle de survol ne se declare pas non plus.
     assert.ok(!lire('web', 'assets', 'js', 'card-hover.js').includes('MH.surcouche'),
