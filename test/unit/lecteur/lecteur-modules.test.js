@@ -67,6 +67,6 @@ test('toute variable écrite par un module du lecteur a son « set » dans chapi
         const src = fs.readFileSync(path.join(JS, f), 'utf8');
         for (const m of src.matchAll(/\bL\.(\w+)\s*(?:[-+*/|&?]{0,2}=(?![=>])|\+\+|--)/g)) ecrites.add(m[1]);
     }
-    const poses = [...fs.readFileSync(path.join(JS, 'chapitre.js'), 'utf8').matchAll(/^ {8}set (\w+)\(v\)/gm)].map((m) => m[1]);
+    const poses = [...fs.readFileSync(path.join(JS, 'chapitre.js'), 'utf8').matchAll(/\bset (\w+)\(v\)/g)].map((m) => m[1]);
     assert.deepStrictEqual([...ecrites].sort(), poses.sort());
 });
