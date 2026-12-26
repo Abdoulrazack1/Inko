@@ -17270,6 +17270,264 @@
         }
       }
     },
+    "/instance/serveurs/{id}/extensions": {
+      "get": {
+        "summary": "Les extensions Mihon que proposent les dépôts d’un Suwayomi",
+        "x-summary-en": "The Mihon extensions offered by a Suwayomi’s repositories",
+        "description": "SRC-13 : les extensions Mihon, par Suwayomi. Le moteur est un programme que le hub télécharge et lance : administrateur seulement, et pas d'un appareil relié (SEC-27).",
+        "operationId": "MesServeurs_extensions",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "post": {
+        "summary": "Installe, met à jour ou retire des extensions Mihon",
+        "x-summary-en": "Installs, updates or removes Mihon extensions",
+        "operationId": "MesServeurs_extensionsAgir",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "maxItems": 50,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
+                  },
+                  "action": {
+                    "type": "string",
+                    "maxLength": 16
+                  },
+                  "langues": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "maxLength": 8
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/instance/serveurs/{id}/depots": {
+      "post": {
+        "summary": "Ajoute ou retire un dépôt d’extensions Mihon",
+        "x-summary-en": "Adds or removes a Mihon extension repository",
+        "operationId": "MesServeurs_extensionsDepot",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "retirer": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/instance/moteur-mihon": {
+      "get": {
+        "summary": "Où en est le moteur des extensions Mihon",
+        "x-summary-en": "The state of the Mihon extensions engine",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "post": {
+        "summary": "Installe, arrête ou retire le moteur des extensions Mihon",
+        "x-summary-en": "Installs, stops or removes the Mihon extensions engine",
+        "operationId": "T_texte",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/recherche-sens": {
       "get": {
         "summary": "Si la recherche par l’histoire est prête, et combien d’œuvres elle connaît",
@@ -17395,6 +17653,177 @@
           },
           "403": {
             "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/instance/romans": {
+      "get": {
+        "summary": "Les extensions de romans installées, en bref",
+        "x-summary-en": "The installed novel extensions, in short",
+        "operationId": "Romans_resume",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/instance/romans/extensions": {
+      "get": {
+        "summary": "Les extensions de romans du catalogue de LNReader",
+        "x-summary-en": "The novel extensions in the LNReader catalogue",
+        "operationId": "Romans_lister",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "post": {
+        "summary": "Installe, met à jour ou retire une extension de romans",
+        "x-summary-en": "Installs, updates or removes a novel extension",
+        "operationId": "Romans_agir",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "action": {
+                    "type": "string",
+                    "maxLength": 16
+                  }
+                },
+                "required": [
+                  "id",
+                  "action"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/instance/romans/catalogue": {
+      "put": {
+        "summary": "Ajoute ou retire le catalogue de LNReader",
+        "x-summary-en": "Adds or removes the LNReader catalogue",
+        "operationId": "Romans_reglerCatalogue",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "actif": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
           }
         }
       }

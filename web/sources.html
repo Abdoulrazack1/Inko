@@ -38,6 +38,7 @@
       <div class="sources-actions" data-actions>
         <span id="extStatus" class="sources-etat" role="status"></span>
         <button class="btn btn-primary btn-sm" id="btnUpdateAll" hidden>Mettre à jour les extensions</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnPlusSources" hidden>Plus de sources</button>
         <button class="btn btn-secondary btn-sm" id="btnTesterTout" data-second data-ico="reseau" hidden>Tester toutes les sources</button>
         <button class="btn btn-secondary btn-sm" id="btnCheckExt" data-second data-ico="refresh">Chercher des mises à jour</button>
         <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Sources" aria-haspopup="menu" aria-label="Plus d’actions"><svg class="mh-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
@@ -76,6 +77,33 @@
     <div class="sources-grid" id="sourcesGrid">
       <p class="mh-attente mh-attente-muette" role="status">Chargement des sources…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-t2 mh-sq-titre"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div></div>
     </div>
+
+    <!-- SRC-13 : juste après la liste ; « Plus de sources », en tête, y mène. -->
+    <section class="mihon" id="mihon" tabindex="-1" aria-labelledby="mihonTitre" hidden>
+      <div class="mihon-texte">
+        <h2 id="mihonTitre">Extensions Mihon</h2>
+        <p id="mihonDetail" role="status"></p>
+        <progress id="mihonAvance" max="1" aria-labelledby="mihonDetail" hidden></progress>
+      </div>
+      <div class="mihon-actions" id="mihonActions"></div>
+    </section>
+
+    <!-- SRC-14 : les romans de LNReader, puis des bibliothèques en ligne gratuites. -->
+    <section class="mihon" id="romans" aria-labelledby="romansTitre" hidden>
+      <div class="mihon-texte">
+        <h2 id="romansTitre">Extensions de romans</h2>
+        <p id="romansDetail" role="status"></p>
+      </div>
+      <div class="mihon-actions" id="romansActions"></div>
+    </section>
+    <section class="mihon bibliotheques" id="bibliotheques" aria-labelledby="bibliothequesTitre" hidden>
+      <div class="mihon-texte">
+        <h2 id="bibliothequesTitre">Livres gratuits</h2>
+        <p>Des bibliothèques en ligne, sans compte. Leurs livres se lisent dans Inko.</p>
+      </div>
+      <div id="bibliothequesEtat"></div>
+      <ul class="mihon-liste" id="bibliothequesListe"></ul>
+    </section>
 
     <!-- L’entretien vient après la liste : on ouvre cette page pour ses sources. -->
     <div class="sources-entretien">
@@ -127,7 +155,10 @@
   <script src="assets/js/sources-fiche.js"></script>
   <script src="assets/js/sources.js"></script>
   <script src="assets/js/sources-depots.js"></script>
+  <script src="assets/js/api-extensions.js"></script>
   <script src="assets/js/sources-serveurs.js"></script>
+  <script src="assets/js/sources-mihon.js"></script>
+  <script src="assets/js/sources-romans.js"></script>
   <script src="assets/js/controle-sources.js"></script>
   <script src="assets/js/eula.js"></script>
   <script src="assets/js/pwa.js"></script>

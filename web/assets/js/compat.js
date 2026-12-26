@@ -117,6 +117,19 @@
         Object.defineProperty(RegExpCompat, Symbol.species, { get: () => RegExpCompat });
         window.RegExp = RegExpCompat;
     }
+    // Chrome 86 : un sélecteur inconnu lève au lieu de ne rien trouver.
+    if (window.Element && window.Document) {
+        let connu = true;
+        try { document.querySelector(':focus-visible'); } catch (e) { connu = false; }
+        if (!connu) {
+            const chercher = (proto, noms) => noms.forEach((nom) => {
+                const natif = proto[nom];
+                proto[nom] = function (s) { return natif.call(this, String(s).replace(/:focus-visible/g, ':focus')); };
+            });
+            chercher(window.Element.prototype, ['matches', 'closest', 'querySelector', 'querySelectorAll']);
+            chercher(window.Document.prototype, ['querySelector', 'querySelectorAll']);
+        }
+    }
     // Chrome 71
     if (typeof window.globalThis === 'undefined') window.globalThis = window;
 })();

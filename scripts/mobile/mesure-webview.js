@@ -71,12 +71,25 @@ function depassements(releves) {
     return out;
 }
 
+/**
+ * Un essai se termine par `process.exit`. Si Node s'arrête faute d'avoir encore
+ * quelque chose à attendre, c'est qu'une réponse n'est jamais venue : sans ceci,
+ * l'essai finissait au milieu, sans un mot, avec le code 0.
+ */
+function refuserLArretMuet() {
+    process.once('beforeExit', () => {
+        console.error('::error::l’essai s’est arrêté avant la fin : une réponse de l’émulateur n’est jamais venue');
+        process.exit(1);
+    });
+}
+
 async function connecter(port) {
     const cibles = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
     const cible = cibles.find(c => c.type === 'page' && /^https?:/.test(c.url)) || cibles.find(c => c.type === 'page');
     if (!cible) throw new Error('aucune page à déboguer : ' + JSON.stringify(cibles));
     const ws = new WebSocket(cible.webSocketDebuggerUrl);
-    await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = () => ko(new Error('connexion refusée par le WebView')); });
+    // Fermée avant d'être ouverte, une connexion ne dit pas toujours d'erreur.
+    await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ws.onclose = () => ko(new Error('connexion refusée par le WebView')); });
     let n = 0; const attente = new Map();
     ws.onmessage = (e) => { const m = JSON.parse(e.data); const a = attente.get(m.id); if (a) { attente.delete(m.id); if (m.error) a.ko(new Error(m.error.message)); else a.ok(m.result); } };
     // L'émulateur décroche parfois. Sans ça, plus rien ne retenait Node : l'essai
@@ -132,6 +145,7 @@ async function mesurer(port, passages) {
 }
 
 if (require.main === module) {
+    refuserLArretMuet();
     const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? Number(process.argv[i + 1]) : d; };
     mesurer(arg('port', 9333), arg('passages', 5)).then((releves) => {
         const d = depassements(releves);
@@ -142,4 +156,4 @@ if (require.main === module) {
     }).catch((e) => { console.error((codeDEchec(e) === 75 ? '' : '::error::') + 'Mesure impossible : ' + e.message); process.exit(codeDEchec(e)); });
 }
 
-module.exports = { mesurer, depassements, connecter, codeDEchec, PAGES };
+module.exports = { mesurer, depassements, connecter, refuserLArretMuet, codeDEchec, PAGES };

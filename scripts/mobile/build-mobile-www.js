@@ -384,6 +384,10 @@ function construire() {
     // chaque page : c'est lui qui décide vers quel serveur les appels partent.
     injecterHub(SORTIE);
     const ecartes = ecarterLesOrphelins(SORTIE);
+    // L'app a déjà tous ses fichiers : son worker ne les recopie pas.
+    const sw = path.join(SORTIE, 'service-worker.js'), texte = fs.readFileSync(sw, 'utf8');
+    if (!/^const DANS_APP = false;$/m.test(texte)) throw new Error('service-worker.js : `const DANS_APP = false;` introuvable');
+    fs.writeFileSync(sw, texte.replace(/^const DANS_APP = false;$/m, 'const DANS_APP = true;'));
 
     console.log(`✔ mobile/www : ${pages} page(s), ${actifs - ecartes.length} fichier(s) d'actifs`);
     if (esbuild) console.log(`  ${transpiles} script(s) et ${transpilesCss} feuille(s) transpilé(s) vers ${CIBLE}`);
@@ -427,6 +431,8 @@ function injecterHub(dir) {
         '<script src="assets/js/widgets.js"></script>',
         '<script src="assets/js/cheerio-navigateur.js"></script>',
         '<script src="assets/js/extensions-navigateur.js"></script>',
+        // SRC-13 : avant sources-embarquees.js, qui attend ses sources pour repondre.
+        '<script src="assets/js/mihon-telephone.js"></script>',
         // Les sources du paquet, pour qu'il sache lesquelles attendre.
         `<script src="assets/js/sources-embarquees.js" data-extensions="${embarquees.join(',')}"></script>`,
         // MOB-29 : range ce qui a été vérifié application fermée, AVANT que moi-local ne lise.

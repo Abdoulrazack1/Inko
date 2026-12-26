@@ -23,17 +23,20 @@
                 <div class="serveur-nom">${s.nom}</div>
                 <div class="serveur-detail">${s.nom === s.typeNom ? '' : `${s.typeNom} · `}${s.url.replace(/^https?:\/\//, '')}${s.type === 'suwayomi' ? ` · ${pluriel(s.sources)}` : ''}</div>
             </div>
+            ${s.type === 'suwayomi' ? MH.html`<button type="button" class="btn btn-ghost btn-sm" data-extensions="${s.id}" aria-label="Extensions de ${s.nom}">Extensions</button>` : ''}
             <button type="button" class="btn btn-ghost btn-sm" data-modifier="${s.id}" aria-label="Modifier ${s.nom}">Modifier</button>
             <button type="button" class="btn btn-ghost btn-sm" data-retirer="${s.id}" aria-label="Retirer ${s.nom}">Retirer</button>
         </li>`)}`;
         $('serveursAide').hidden = serveurs.length > 0;
         const trouver = (id) => serveurs.find((s) => s.id === id);
+        $('serveursListe').querySelectorAll('[data-extensions]').forEach((b) => b.addEventListener('click', () => window.MHMihon.ouvrir(b.dataset.extensions)));
         $('serveursListe').querySelectorAll('[data-modifier]').forEach((b) => b.addEventListener('click', () => ouvrir(trouver(b.dataset.modifier))));
         $('serveursListe').querySelectorAll('[data-retirer]').forEach((b) => b.addEventListener('click', () => retirer(trouver(b.dataset.retirer))));
     }
     async function charger() {
         $('serveursEtat').innerHTML = '';
-        try { peindre(await API.sources.serveurs()); }
+        // Le moteur du hub a sa propre place, plus haut (sources-mihon.js).
+        try { peindre((await API.sources.serveurs()).filter((s) => !s.interne)); }
         catch (e) { MH.poserEtatErreur($('serveursEtat'), e, { onRetry: charger }); }
     }
     const rafraichir = () => Promise.all([charger(), window.MHSources?.rendre()]);
@@ -98,8 +101,11 @@
     }
 
     async function garder(v, f) {
-        const { serveur } = await API.sources.serveurAjouter(v);
+        if (v.garder) { await v.garder(v.sources); f.fermer(); MH.toast('Sources mises à jour'); window.MHSources?.rendre(); return; }
+        const { interne, ...envoi } = v;
+        const { serveur } = await API.sources.serveurAjouter(envoi);
         f.fermer();
+        if (interne) { MH.toast('Sources mises à jour'); await rafraichir(); return; }
         MH.toast(`« ${serveur.nom} » est connecté. ${serveur.type === 'opds' ? 'Ses livres' : 'Ses séries'} sont dans le catalogue.`, 5000);
         await rafraichir();
     }
@@ -111,7 +117,7 @@
         const corps = document.createElement('div');
         corps.className = 'serveur-form';
         corps.innerHTML = MH.html`
-            <p class="serveur-aide">${sources.length ? 'La bibliothèque de ton serveur est toujours ajoutée. Coche en plus les sources que tu veux voir dans Inko.' : 'Ton serveur n’a encore aucune source installée : seule sa bibliothèque sera ajoutée.'}</p>
+            <p class="serveur-aide">${v.interne ? 'Coche les sources que tu veux voir dans Inko.' : sources.length ? 'La bibliothèque de ton serveur est toujours ajoutée. Coche en plus les sources que tu veux voir dans Inko.' : 'Ton serveur n’a encore aucune source installée : seule sa bibliothèque sera ajoutée.'}</p>
             <input type="search" class="champ" placeholder="Chercher une source" aria-label="Chercher une source" ${sources.length > 8 ? '' : MH.brut('hidden')}>
             <ul class="serveur-sources">${sources.map((x) => MH.html`<li><label><input type="checkbox" value="${x.id}" ${cochees.has(x.id) ? MH.brut('checked') : ''}><span>${x.nom}</span><small>${x.lang}${x.nsfw ? ' · 18+' : ''}</small></label></li>`)}</ul>
             <p class="serveur-compte" role="status"></p><p class="champ-erreur" role="alert"></p>`;
@@ -122,11 +128,20 @@
             corps.querySelectorAll('.serveur-sources li').forEach((li) => { li.hidden = !li.textContent.toLowerCase().includes(q); });
         });
         compter();
-        const f = MH.feuille({ titre: 'Sources de ton serveur', hauteur: 'filtres', contenu: corps, actions: [{ libelle: 'Terminer', principal: true, onClick: async () => {
+        const f = MH.feuille({ titre: v.interne ? 'Sources des extensions' : 'Sources de ton serveur', hauteur: 'filtres', contenu: corps, actions: [{ libelle: 'Terminer', principal: true, onClick: async () => {
             try { await garder({ ...v, sources: [...cochees] }, f); }
             catch (e) { corps.querySelector('.champ-erreur').textContent = texteErreur(e); }
         } }] });
     }
+
+    /** Les sources d'un Suwayomi déjà connecté, à montrer ou non dans Inko. */
+    async function choisirSources(id) {
+        const s = (await API.sources.serveurs()).find((x) => x.id === id);
+        if (!s) return;
+        const v = { id: s.id, type: s.type, url: s.url, nom: s.nom, utilisateur: s.utilisateur, secret: '', interne: s.interne };
+        choisir(v, (await API.sources.serveurEssayer(v)).sources || []);
+    }
+    window.MHServeurs = { choisirSources, choisir, recharger: () => charger() };
 
     document.addEventListener('DOMContentLoaded', async () => {
         await (window.API?.ready || Promise.resolve());

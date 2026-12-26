@@ -51,7 +51,7 @@
         const peindre = (type) => {
             corps.innerHTML = MH.html`${Object.keys(DESTINATIONS).map((t) => bloc(t, etat))}`;
             // Le focus reste sur la destination qu'on vient de changer.
-            if (type) corps.querySelector(`[data-type="${type}"] :is(input, button)`)?.focus();
+            if (type) corps.querySelector(`[data-type="${type}"] input, [data-type="${type}"] button`)?.focus();
         };
         /** Un geste à la fois : le bouton dit ce qui se passe, l'erreur se lit sur place. */
         async function faire(form, bouton, enCours, appel, fini) {

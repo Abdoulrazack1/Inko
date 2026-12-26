@@ -359,3 +359,33 @@ html[data-encre] .sources-entretien > section, html[data-theme="contrast"] .sour
   .src-souci .src-verif { flex-basis: 100%; }
   .sources-entretien > section > .btn { width: 100%; min-height: 48px; }
 }
+
+/* SRC-13 : les extensions Mihon. */
+.mihon[hidden], .mihon-feuille [hidden], .mihon progress[hidden] { display: none; }
+.mihon { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4); margin: var(--sp-4) 0 0; padding: var(--sp-4) var(--sp-5); border: 1px solid var(--border2); border-radius: var(--r-carte); background: var(--bg2); }
+.mihon-texte { flex: 1 1 320px; min-width: 0; }
+.mihon h2 { margin: 0 0 var(--sp-1); font-size: var(--t-l); }
+.mihon p { margin: 0; color: var(--text2); line-height: 1.5; overflow-wrap: anywhere; }
+.mihon progress { display: block; width: 100%; margin-top: var(--sp-3); accent-color: var(--accent); }
+.mihon-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.mihon-gerer, .mihon-feuille { display: grid; gap: var(--sp-3); align-content: start; padding: var(--sp-2) 0; }
+.mihon-feuille > * { min-width: 0; }
+.mihon-filtres { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--sp-2); }
+@media (max-width: 480px) { .mihon-filtres { grid-template-columns: minmax(0, 1fr); } }
+.mihon-etat { font-size: var(--t-s); color: var(--text2); }
+.mihon-liste, .mihon-depots ul { list-style: none; margin: 0; padding: 0; }
+.mihon-liste li, .mihon-depots li { display: flex; align-items: center; gap: var(--sp-3); min-height: 60px; padding: var(--sp-2) 0; }
+.mihon-liste li + li, .mihon-depots li + li { border-top: 1px solid var(--border); }
+.mihon-liste img { flex: none; border-radius: var(--r-controle); background: var(--bg3); }
+.mihon-meta, .mihon-depots li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.mihon-meta strong, .mihon-meta small, .mihon-depots strong, .mihon-depots small { display: block; }
+.mihon-meta small, .mihon-depots small { color: var(--text2); font-size: var(--t-s); }
+.mihon-liste .btn { flex: none; }
+.mihon-depots { padding: var(--sp-3) var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-carte); }
+.mihon-depots summary { min-height: 32px; cursor: pointer; font-weight: 600; }
+.mihon-commun { margin: var(--sp-3) 0; padding-bottom: var(--sp-3); border-bottom: 1px solid var(--border); }
+.mihon-commun .serveur-aide { margin-top: var(--sp-2); }
+.bibliotheques .mihon-liste { flex: 1 1 100%; min-width: 0; }
+.romans-ajout .serveur-aide { margin-top: var(--sp-2); }
+.mihon-depots form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-2); margin: var(--sp-3) 0; }
+.mihon-depots label { flex: 1 1 240px; min-width: 0; display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }

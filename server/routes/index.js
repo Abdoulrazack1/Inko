@@ -262,6 +262,20 @@ router.get   ('/instance/serveurs',       auth.authRequired, adminRequired, MesS
 router.post  ('/instance/serveurs/essai', auth.authRequired, adminRequired, relayLimiter, schema(formeServeur), MesServeurs.essayer);
 router.post  ('/instance/serveurs',       auth.authRequired, adminRequired, relayLimiter, schema(formeServeur), MesServeurs.enregistrer);
 router.delete('/instance/serveurs/:id',   auth.authRequired, adminRequired, MesServeurs.oublier);
+// SRC-13 : les extensions Mihon, par Suwayomi. Le moteur est un programme que
+// le hub télécharge et lance : administrateur seulement, et pas d'un appareil relié (SEC-27).
+router.get   ('/instance/serveurs/:id/extensions', auth.authRequired, adminRequired, MesServeurs.extensions);
+router.post  ('/instance/serveurs/:id/extensions', auth.authRequired, adminRequired, pasDepuisUnAppareil, schema({ ids: T.liste(T.texte(200), 50), action: T.texte(16), langues: T.liste(T.texte(8), 20) }), MesServeurs.extensionsAgir);
+router.post  ('/instance/serveurs/:id/depots',     auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, schema({ url: T.texte(2048), retirer: T.booleen() }), MesServeurs.extensionsDepot);
+router.get   ('/instance/moteur-mihon', auth.authRequired, adminRequired, require('../lib/moteur-mihon').servirLecture);
+router.post  ('/instance/moteur-mihon', auth.authRequired, adminRequired, pasDepuisUnAppareil, schema({ action: T.texte(16) }), require('../lib/moteur-mihon').servirAction);
+// SRC-14 : les extensions de romans de LNReader. Du code que le hub fait tourner :
+// administrateur seulement, et pas d'un appareil relié (SEC-27).
+const Romans = require('../lib/romans');
+router.get   ('/instance/romans',            auth.authRequired, adminRequired, Romans.resume);
+router.get   ('/instance/romans/extensions', auth.authRequired, adminRequired, Romans.lister);
+router.put   ('/instance/romans/catalogue',  auth.authRequired, adminRequired, pasDepuisUnAppareil, relayLimiter, schema({ actif: T.booleen() }), Romans.reglerCatalogue);
+router.post  ('/instance/romans/extensions', auth.authRequired, adminRequired, pasDepuisUnAppareil, schema({ id: T.texte(64).requis(), action: T.texte(16).requis() }), Romans.agir);
 // ROM-15, ROM-16 : les moteurs du hub. Chacun s'en sert ; l'administrateur les règle.
 const Moteurs = require('../lib/moteurs');
 router.get   ('/moteurs',                auth.authRequired, Moteurs.ouverts);

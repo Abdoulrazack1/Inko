@@ -8,7 +8,7 @@ window.MHSerie.cote = function (L) {
         const el = document.getElementById('serieSidebar');
         if (!el) return;
         // La note et l'avis en cours de frappe survivent à un chapitre marqué lu.
-        const noteAvant = el.querySelector('#ratingBody:has(.rate-stars)');
+        const noteAvant = el.querySelector('#ratingBody .rate-stars')?.closest('#ratingBody');
         const chapRead = L.chapters.length ? L.chapters.filter(c => L.readChapsSet.has(c.id)).length : L.readChapsSet.size;
         // Zéro chapitre connu : on ne sait pas ce qu'il reste. L'écran annonçait
         // « 0 / 1, 1 restant, 4 min » pour une série sans chapitre.

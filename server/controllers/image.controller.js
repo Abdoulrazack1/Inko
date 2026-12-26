@@ -574,8 +574,11 @@ async function proxy(req, res) {
     }
 
     let prendre;
-    if (duServeur) prendre = () => serveurs.telechargerImage(url);
-    else {
+    if (duServeur) {
+        // Attendre ici, et non une place prise dans la file commune : les images des autres sources passent.
+        if (serveurs.lireImage(url).s.interne) await require('../lib/moteur-mihon').pretBientot();
+        prendre = () => serveurs.telechargerImage(url);
+    } else {
         const safe = await resolveSafeHost(host);
         if (!safe.ok) return res.status(403).end();
         prendre = () => telecharger(url, safe.ip);
@@ -616,8 +619,8 @@ async function proxy(req, res) {
         // front, juste une case vide indistincte d'une vraie image manquante.
         // On renvoie désormais un vrai échec sans corps image : le onerror des
         // cartes (this.src = placeholderCover) prend le relais proprement.
-        noterEchecHote(host);
-        noterMorte(url);
+        // SRC-13 : un moteur qui démarre n'est pas un hôte en panne.
+        if (e.status !== 503) { noterEchecHote(host); noterMorte(url); }
         res.status(502)
            .set('Cache-Control', 'no-store')
            .set('X-Inko-Proxy', 'source-error')
@@ -669,7 +672,7 @@ async function verifierImage(url) {
         mortes.delete(url);
         return true;
     } catch (e) {
-        noterEchecHote(host);
+        if (e.status !== 503) noterEchecHote(host);
         return false;
     }
 }

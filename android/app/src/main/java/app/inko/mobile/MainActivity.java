@@ -59,6 +59,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(RetourPlugin.class);
         registerPlugin(TelechargementPlugin.class);
         registerPlugin(VoixPlugin.class);
+        registerPlugin(MihonPlugin.class);
         registerPlugin(EmpreintePlugin.class);
         registerPlugin(FichiersPlugin.class);
         registerPlugin(AncragePlugin.class);

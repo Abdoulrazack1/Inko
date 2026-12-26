@@ -8,12 +8,16 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-f6b4e0';
+const CACHE_VERSION = 'inko-2.9.0-9cceab';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const OFFLINE_CACHE = 'inko-offline';   // chapitres téléchargés (non versionné : persiste)
 const OFFLINE_FALLBACK = '/offline.html';
+// Dans l'app Android, chaque fichier est déjà sur le téléphone, et la WebView les
+// sert l'un après l'autre. Les recopier tous dans un cache retardait les images et
+// le worker lui-même : `build-mobile-www.js` met `true` ici, et rien n'est recopié.
+const DANS_APP = false;
 
 // Hôtes de couvertures à mettre en cache durable (cache-first)
 function isCoverHost(hostname) {
@@ -122,6 +126,7 @@ const STATIC_ASSETS = [
     '/assets/js/anilist-seul.js',
     '/assets/js/anilist.js',
     '/assets/js/apercu-rapide.js',
+    '/assets/js/api-extensions.js',
     '/assets/js/api.js',
     '/assets/js/appairage.js',
     '/assets/js/archives.js',
@@ -204,6 +209,8 @@ const STATIC_ASSETS = [
     '/assets/js/eventail.js',
     '/assets/js/export-mal.js',
     '/assets/js/exports.js',
+    '/assets/js/extensions-mihon.js',
+    '/assets/js/extensions-romans.js',
     '/assets/js/feuille.js',
     '/assets/js/fiche-fichier.js',
     '/assets/js/fiches-services.js',
@@ -380,7 +387,9 @@ const STATIC_ASSETS = [
     '/assets/js/sources-depots.js',
     '/assets/js/sources-fiche.js',
     '/assets/js/sources-liees.js',
+    '/assets/js/sources-mihon.js',
     '/assets/js/sources-mortes.js',
+    '/assets/js/sources-romans.js',
     '/assets/js/sources-serveurs.js',
     '/assets/js/sources.js',
     '/assets/js/stats-blocs.js',
@@ -481,8 +490,10 @@ self.addEventListener('install', (event) => {
     // (audit SW3 : cache.addAll échoue en bloc au moindre asset manquant).
     event.waitUntil((async () => {
         const c = await caches.open(STATIC_CACHE);
-        const results = await Promise.allSettled(STATIC_ASSETS.map(a => c.add(a)));
-        const failed = results.filter(r => r.status === 'rejected').length;
+        // Pas `allSettled` (Chrome 76) : il levait sur Android 8, et le worker,
+        // donc tout le hors ligne, ne s'y installait jamais.
+        let failed = 0;
+        if (!DANS_APP) await Promise.all(STATIC_ASSETS.map(a => c.add(a).catch(() => { failed++; })));
         if (failed) console.warn(`[sw] pré-cache : ${failed}/${STATIC_ASSETS.length} asset(s) non mis en cache`);
         await self.skipWaiting();
     })());
@@ -492,7 +503,7 @@ self.addEventListener('activate', (event) => {
     event.waitUntil((async () => {
         // Navigation preload : la requête part pendant le réveil du SW (audit SW6)
         if (self.registration.navigationPreload) {
-            try { await self.registration.navigationPreload.enable(); } catch (e) { /* navigationPreload non supporte */ }
+            try { await self.registration.navigationPreload[DANS_APP ? 'disable' : 'enable'](); } catch (e) { /* navigationPreload non supporte */ }
         }
         const keys = await caches.keys();
         await Promise.all(keys
@@ -510,7 +521,7 @@ self.addEventListener('fetch', (event) => {
 
     // 0) Images : sert depuis le cache hors-ligne si téléchargées
     if (req.destination === 'image') {
-        event.respondWith(offlineImage(req, url));
+        event.respondWith(url.origin === self.location.origin && url.pathname.startsWith('/_inko_mihon_/') ? imageMihon(event, url) : offlineImage(req, url));
         return;
     }
 
@@ -539,7 +550,7 @@ self.addEventListener('fetch', (event) => {
 
     // 3) Code de l'app (HTML/JS/CSS) : network-first → toujours à jour,
     //    cache uniquement en secours hors-ligne. Évite le code périmé.
-    if (url.origin === self.location.origin) {
+    if (url.origin === self.location.origin && !DANS_APP) {
         const isCode = /\.(html|js|css|webmanifest)$/.test(url.pathname) || url.pathname === '/';
         event.respondWith(isCode ? networkFirst(req, RUNTIME_CACHE, event) : staleWhileRevalidate(req));
         return;
@@ -554,6 +565,35 @@ async function trimCache(cacheName, max) {
         if (keys.length <= max) return;
         await Promise.all(keys.slice(0, keys.length - max).map(k => cache.delete(k)));
     } catch (e) { /* cache indisponible : on reessaiera au prochain passage */ }
+}
+
+// SRC-13 : dans l'app Android, chaque image d'une extension occupe un des rares
+// fils de la WebView jusqu'à sa fin. Quatre images lentes les prenaient tous, et
+// les pages de l'app attendaient derrière. Deux à la fois : il en reste.
+const MIHON_A_LA_FOIS = 2;
+const mihonAttend = [];
+let mihonEnCours = 0;
+async function imageMihon(event, url) {
+    const couverture = url.pathname.startsWith('/_inko_mihon_/couverture/');
+    const garde = couverture ? await caches.open(COVERS_CACHE).catch(() => null) : null;
+    const deja = garde && await garde.match(event.request);
+    if (deja) return deja;
+    if (mihonEnCours < MIHON_A_LA_FOIS) mihonEnCours++;
+    else await new Promise((f) => { mihonAttend.push(f); });
+    try {
+        // La page a été quittée pendant l'attente : son image ne sert plus.
+        if (event.clientId && !await self.clients.get(event.clientId)) return Response.error();
+        const r = await fetch(event.request);
+        const corps = await r.blob();   // la place se rend à la fin de l'image, pas à ses en-têtes
+        const rendre = () => new Response(corps, { status: r.status, headers: { 'Content-Type': corps.type || 'image/*' } });
+        if (garde && r.ok && corps.size) garde.put(event.request, rendre()).then(() => trimCache(COVERS_CACHE, 400)).catch(() => {});
+        return rendre();
+    } catch (e) {
+        return Response.error();
+    } finally {
+        const suivante = mihonAttend.shift();
+        if (suivante) suivante(); else mihonEnCours--;
+    }
 }
 
 async function offlineImage(req, url) {

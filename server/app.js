@@ -251,6 +251,9 @@ app.use(errorHandler);
         }
     });
 
+    // SRC-13 : le moteur des extensions Mihon, s'il est installé.
+    require('./lib/moteur-mihon').reprendre();
+
     // Retirer l'annonce à l'arrêt. Un service qui reste publié après la
     // fermeture envoie les téléphones sur une adresse morte, et l'expiration
     // mDNS se compte en minutes — pendant lesquelles l'app paraît en panne.
@@ -259,6 +262,7 @@ app.use(errorHandler);
         if (enFermeture) return;
         enFermeture = true;
         try { await require('./lib/annonce-mdns').arreter(); } catch (e) { /* déjà arrêté */ }
+        require('./lib/moteur-mihon').arreter().catch(() => {});   // son gardien y veille aussi
         serveur.close(() => process.exit(code));
         // Filet : une connexion longue (SSE) empêcherait `close` d'aboutir.
         setTimeout(() => process.exit(code), 2500).unref();

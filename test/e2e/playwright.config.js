@@ -123,6 +123,9 @@ module.exports = defineConfig({
             // CNF-06 : les hôtes coupés par les tests vivent hors du dépôt.
             INKO_REGLAGES_DIR: REGLAGES,
             INKO_VOIX_DIR: REGLAGES + '-voix',
+            // SRC-14 : romans-lnreader.spec.js tient ce faux catalogue.
+            INKO_ROMANS_DIR: REGLAGES + '-romans',
+            INKO_ROMANS_DEPOT: `http://127.0.0.1:${Number(PORT) + 700}/`,
         },
     }, {
         cwd: RACINE,

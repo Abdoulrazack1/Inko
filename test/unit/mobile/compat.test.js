@@ -94,3 +94,22 @@ test('chaque fonction trop récente pour Android 8 a son complément', () => {
     }
     assert.deepEqual(manques, []);
 });
+
+// La fiche de chaque série affichait « Chargement impossible » sur Android 8 :
+// un `:has()` y lève une erreur au lieu de ne rien trouver.
+test('aucun sélecteur cherché par un script ne lève sur Android 8', () => {
+    const dir = path.join(ROOT, 'web', 'assets', 'js');
+    const trouves = [];
+    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'compat.js')) {
+        fs.readFileSync(path.join(dir, f), 'utf8').split('\n').forEach((l, i) => {
+            if (/(querySelector(All)?|matches|closest)(\?\.)?\(.*:(has|is|where)\(/.test(l)) trouves.push(`${f}:${i + 1}`);
+        });
+    }
+    assert.deepEqual(trouves, []);
+    assert.match(SRC, /:focus-visible/);
+});
+
+test('le service worker, où compat.js n’existe pas, se passe des fonctions récentes', () => {
+    const code = fs.readFileSync(path.join(ROOT, 'web', 'service-worker.js'), 'utf8').replace(/(^|\s)\/\/.*$/gm, '$1');
+    assert.doesNotMatch(code, /\.(allSettled|any|fromEntries|flat|flatMap|at|replaceAll|findLast|hasOwn)\(|structuredClone|AbortSignal\./);
+});

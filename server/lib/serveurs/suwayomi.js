@@ -10,17 +10,30 @@ const FRAIS = 10 * 60_000, PAGES_MAX = 60;
 
 const entetes = (s) => (s.utilisateur ? { Authorization: 'Basic ' + Buffer.from(`${s.utilisateur}:${s.secret}`).toString('base64') } : {});
 
-async function graphql(c, query, variables) {
-    const d = await c.json('/api/graphql', { method: 'POST', data: { query, variables }, delai: LENT });
-    if (d.errors && d.errors.length) throw c.erreur(`${c.serveur.nom} : ${String(d.errors[0].message || 'erreur').replace(/\s+/g, ' ').slice(0, 160)}`, 502);
+// « Exception while fetching data (/champ) : motif », puis toute la pile Java.
+const motif = (m) => String(m || 'erreur').replace(/^Exception while fetching data \([^)]*\) : /, '').split(/\r?\n| java\.|\s+at [\w$.]+\(/)[0] || 'erreur';
+
+async function graphql(c, query, variables, delai = LENT) {
+    const d = await c.json('/api/graphql', { method: 'POST', data: { query, variables }, delai });
+    if (d.errors && d.errors.length) throw c.erreur(`${c.serveur.nom} : ${motif(d.errors[0].message).replace(/\s+/g, ' ').slice(0, 160)}`, 502);
     if (!d.data) throw c.erreur('Cette adresse n’est pas celle d’un serveur Suwayomi.', 502);
     return d.data;
 }
 
+/** Suwayomi rend les descriptions en Markdown, Inko les affiche en texte : le gras et les liens perdent leurs marques. */
+const sansMarques = (t) => t.replace(/\[([^\]\n]+)\]\(https?:\/\/[^)\s]+\)/g, '$1').replace(/\*\*([^*\n]+)\*\*/g, '$1');
+
+const NOEUDS = 'id displayName lang isNsfw supportsLatest';
 async function essayer(c) {
-    const d = await graphql(c, 'query { sources { nodes { id displayName lang isNsfw supportsLatest } } }');
-    const sources = ((d.sources && d.sources.nodes) || []).filter((x) => /^-?\d{1,20}$/.test(x.id) && x.id !== '0')
-        .map((x) => ({ id: String(x.id), nom: String(x.displayName).slice(0, 80), lang: x.lang === 'all' ? 'multi' : String(x.lang).slice(0, 8), nsfw: !!x.isNsfw, recents: x.supportsLatest !== false }))
+    // SRC-13 : l'extension d'origine et la classe du contenu, depuis Suwayomi 2.3.
+    const d = await graphql(c, `query { sources { nodes { ${NOEUDS} contentWarning extension { pkgName } } } }`)
+        .catch((e) => { if (e.status !== 502 || /injoignable|refuse|redirige|adresse/.test(e.message)) throw e; return graphql(c, `query { sources { nodes { ${NOEUDS} } } }`); });
+    const sources = ((d.sources && d.sources.nodes) || []).filter((x) => /^-?\d{1,20}$/.test(x.id) && String(x.id) !== '0')
+        .map((x) => ({
+            id: String(x.id), nom: String(x.displayName).slice(0, 80), lang: x.lang === 'all' ? 'multi' : String(x.lang).slice(0, 8),
+            nsfw: x.contentWarning ? x.contentWarning === 'NSFW' : !!x.isNsfw, ...(x.contentWarning === 'MIXED' ? { mixte: true } : {}), recents: x.supportsLatest !== false,
+            ...(x.extension ? { ext: x.extension.pkgName } : {}),
+        }))
         .sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
     return { sources };
 }
@@ -64,7 +77,7 @@ function sources(c) {
         const cover = m.thumbnailUrl ? c.image(m.thumbnailUrl) : null;
         return {
             id: c.idSerie(m.id), title: m.title, titleAlt: '', author: [...new Set([m.author, m.artist].filter(Boolean))].join(', '),
-            description: m.description || '', status: STATUTS[m.status] || null, year: null, demographic: null, tags: m.genre || [],
+            description: sansMarques(m.description || ''), status: STATUTS[m.status] || null, year: null, demographic: null, tags: m.genre || [],
             cover, coverLarge: cover, coverThumb: cover, langs: [],
         };
     };
@@ -79,7 +92,9 @@ function sources(c) {
             return carte(m);
         },
         async getChapters(id) {
-            const d = await graphql(c, 'mutation ($id: Int!) { fetchChapters(input: { mangaId: $id }) { chapters { id name chapterNumber scanlator uploadDate pageCount } } }', { id: +c.lireSerie(id) });
+            const d = await graphql(c, 'mutation ($id: Int!) { fetchChapters(input: { mangaId: $id }) { chapters { id name chapterNumber scanlator uploadDate pageCount } } }', { id: +c.lireSerie(id) })
+                // Suwayomi traite une série sans chapitre comme une panne : ce n'en est pas une.
+                .catch((e) => { if (/No chapters found/.test(e.message)) return {}; throw e; });
             const results = ((d.fetchChapters && d.fetchChapters.chapters) || []).map((x) => ({
                 id: String(x.id), chapter: x.chapterNumber >= 0 ? x.chapterNumber : 0, volume: null, title: x.name, lang: '',
                 pages: x.pageCount > 0 ? x.pageCount : 0, scanlator: x.scanlator || null, publishedAt: +x.uploadDate > 0 ? new Date(+x.uploadDate).toISOString() : null,
@@ -101,11 +116,13 @@ function sources(c) {
         id: s.id, name: s.nom, lang: 'multi', description: 'La bibliothèque de ton serveur Suwayomi.', sorts: ['alpha'], ...lecture,
         popular: (o) => bibliotheque(o), latest: (o) => bibliotheque(o), search: (/** @type {any} */ { q, ...o } = {}) => bibliotheque(o, String(q || '').trim()),
     };
-    return [biblio, ...(s.sources || []).map((x) => {
+    // Le moteur du hub n'a pas de bibliothèque à lui : celle d'Inko la remplace.
+    return [...(s.interne ? [] : [biblio]), ...(s.sources || []).map((x) => {
         const tranche = decoupeur(c, x.id);
         const rendre = async (type, q, o) => { const r = await tranche(type, q, o); return { total: r.total, results: r.items.map(carte) }; };
         return {
-            id: `${s.id}-${x.id}`, name: x.nom, lang: x.lang, nsfw: x.nsfw, description: `Par ton serveur ${s.nom}.`,
+            id: `${s.id}-${x.id}`, name: x.nom, lang: x.lang, nsfw: x.nsfw, ...(x.mixte ? { contenu: 'mixte' } : {}),
+            description: s.interne ? 'Par les extensions Mihon.' : `Par ton serveur ${s.nom}.`,
             sorts: x.recents ? ['popularity', 'latest'] : ['popularity'], ...lecture,
             popular: (o) => rendre('POPULAR', '', o),
             latest: (o) => rendre(x.recents ? 'LATEST' : 'POPULAR', '', o),
@@ -116,4 +133,4 @@ function sources(c) {
     })];
 }
 
-module.exports = { nom: 'Suwayomi', cleRequise: false, entetes, essayer, sources };
+module.exports = { nom: 'Suwayomi', cleRequise: false, entetes, essayer, sources, graphql };

@@ -40,3 +40,13 @@ test('l’arrivée des cartes n’écrit rien dans leur style et n’en anime qu
     w.__voir(vues.slice(0, 6));
     assert.equal(w.document.querySelectorAll('[style]').length, 0, 'une carte reste visible quoi qu’il arrive');
 });
+
+test('un essai qui n’attend plus rien avant sa fin échoue, au lieu de passer pour réussi', () => {
+    const { spawnSync } = require('node:child_process');
+    const module = require('node:path').join(__dirname, '..', '..', '..', 'scripts', 'mobile', 'mesure-webview.js');
+    const jouer = (suite) => spawnSync(process.execPath, ['-e', `require(${JSON.stringify(module)}).refuserLArretMuet(); (async () => { ${suite} process.exit(0); })();`], { encoding: 'utf8' });
+    const muet = jouer('await new Promise(() => {});');
+    assert.equal(muet.status, 1);
+    assert.match(muet.stderr, /arrêté avant la fin/);
+    assert.equal(jouer('').status, 0);
+});

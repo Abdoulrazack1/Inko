@@ -45,7 +45,7 @@ function demander(chemin, params, ttl = 3600_000) {
         try { r = await http.get(url); } catch (e) { r = e.response; if (!r) throw e; }   // le téléphone lève sur un refus
         if (r.status === 429) throw new Error('Gallica limite les demandes : réessaie dans une minute');
         if (r.status === 404) throw new Error('Document introuvable sur Gallica');
-        if (r.status !== 200) throw new Error(`Gallica indisponible (HTTP ${r.status})`);
+        if (r.status !== 200) throw Object.assign(new Error(`Gallica indisponible (HTTP ${r.status})`), { statut: r.status });
         if (cache.size > 80) cache.delete(cache.keys().next().value);
         cache.set(url, { val: String(r.data), exp: Date.now() + ttl });
         return String(r.data);
@@ -130,7 +130,14 @@ module.exports = {
     async search({ q, limit, offset } = {}) {
         // Les guillemets et les opérateurs du moteur n'ont pas à venir du champ.
         const mots = String(q || '').replace(/["\\()=<>/]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
-        return mots ? chercher(`metadata all "${mots}"`, '', { limit, offset }) : this.popular({ limit, offset });
+        if (!mots) return this.popular({ limit, offset });
+        try { return await chercher(`metadata all "${mots}"`, '', { limit, offset }); }
+        catch (e) {
+            // Certaines associations de mots reçoivent un 400, alors que chacun passe
+            // seul (« Série datée ») : le service répond, il n'est pas en panne.
+            if (e.statut !== 400) throw e;
+            throw Object.assign(new Error('Gallica refuse cette recherche : essaie avec d’autres mots'), { status: 422, code: 'RECHERCHE_REFUSEE' });
+        }
     },
 
     async getManga(id) {

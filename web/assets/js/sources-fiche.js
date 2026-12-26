@@ -83,14 +83,14 @@
                 ${ligne('essayer', 'play', 'Essayer sur une série', 'Sans la choisir')}
                 ${s.baseUrl ? ligne('site', 'globe', 'Ouvrir le site', hote(s.adresse || s.baseUrl), 'externe') : ''}
                 ${ligne('journal', 'fileText', 'Journal', 'Ses derniers appels')}
-                ${s.serveur ? '' : ligne('versions', 'layers', 'Versions', `v${s.version}`)}
+                ${s.serveur || s.romans ? '' : ligne('versions', 'layers', 'Versions', `v${s.version}`)}
                 ${place.rang > 1 ? ligne('monter', 'upload', 'Remonter dans ma liste', `${place.rang} sur ${place.total}`, '') : ''}
             </ul>
             <section class="fs-sites"><h3>Sites contactés</h3>
                 ${s.isolee ? MH.html`<p class="source-isolee">Tourne à part, sans accès au serveur. Sites permis : ${(s.hotes || []).join(', ') || 'aucun'}</p>` : ''}
                 ${MH.brut(hotesHTML(s))}
             </section>
-            ${etat.admin && !s.serveur ? MH.html`<ul class="fs-lignes">${ligne('desinstaller', 'corbeille', 'Désinstaller', '', '')}</ul>` : ''}`;
+            ${etat.admin && !s.serveur && !s.romans ? MH.html`<ul class="fs-lignes">${ligne('desinstaller', 'corbeille', 'Désinstaller', '', '')}</ul>` : ''}`;
         catalogueLocal(corps.querySelector('#catalogueLocal'), etat.admin);
     }
 

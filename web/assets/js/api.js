@@ -164,15 +164,17 @@
      * Sans hub, ce que le téléphone sait lire seul : ses sources (l'aiguillage
      * est dans sources-embarquees.js) et ses fichiers. Rend `ABSENT` sinon.
      */
-    async function viaSourcesEmbarquees(method, path) {
+    async function viaSourcesEmbarquees(method, path, body) {
         const moteur = window.INKO_SOURCES_EMBARQUEES, chemin = String(path).split('?')[0];
         const fl = window.INKO_FICHIERS_LOCAUX;
         // Les fichiers importés, gardés sur l'appareil dans IndexedDB.
         const supp = fl && method === 'DELETE' && /^\/library\/local\/([^/]+)$/.exec(chemin);
         if (supp) return fl.supprimer(decodeURIComponent(supp[1]));
+        // SRC-13 : les extensions Mihon que le téléphone fait tourner lui-même.
+        if (window.INKO_MIHON && chemin.startsWith('/instance/serveurs/telephone/')) return window.INKO_MIHON.repondre(method, path, body);
         if (!moteur || method !== 'GET') return ABSENT;
         if (fl && chemin === '/library/local') return { items: await fl.lister(), quota: null };   // la forme du hub
-        const r = await moteur.repondre(path);
+        const r = await moteur.repondre(path, HUB && !window.INKO_HORS_LIGNE ? () => request('GET', path, null, { auPc: true }) : null);
         return r === undefined ? ABSENT : r;
     }
 
@@ -261,7 +263,7 @@
     /** @type {string | null} */
     let _sourceDeLaPage = null;   // voir `API.sources.pourLaPage`
     let _sessionPrete = false;   // `API.ready` terminée
-    async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false, apresDemarrage = false } = {}) {
+    async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false, apresDemarrage = false, auPc = false } = {}) {
         if (ecritureDHistorique(method, path) && invite()) {
             return { ok: true, invite: true, ignore: path };
         }
@@ -313,7 +315,7 @@
             // embarqué. Le reste (synchronisation, sources qui scrapent du
             // HTML) n'a pas de sens sans hub et échoue vite, avec un message
             // qui dit quoi faire.
-            const local = await viaSourcesEmbarquees(method, path);
+            const local = auPc ? ABSENT : await viaSourcesEmbarquees(method, path, body);
             if (local !== ABSENT) return local;
 
             // Les données PERSONNELLES vivent sur l'appareil : favoris,
@@ -736,9 +738,9 @@
     // ── Proxy de couvertures ──────────────────────────────────
     // Réécrit vers /api/img (cache serveur + bon Referer + compat Cloudflare)
     // UNIQUEMENT les hôtes lents ou protégés (sources de romans). Les hôtes
-    // manga rapides (MangaDex, WeebCentral) chargent en direct via HTTP/2,
-    // c'est plus rapide qu'un détour serveur. Les data:/URLs locales passent.
-    const PROXY_HOSTS = ['chireads.com', 'novelfull.com', 'royalroad.com', 'royalroadcdn.com', 'sushiscan.fr', 'sushiscan.net'];
+    // manga rapides (MangaDex, WeebCentral) chargent en direct via HTTP/2. Les data:/URLs locales passent.
+    // « inko.invalid » : image d'un serveur de la maison, que seul le hub sait traduire (mes-serveurs.js).
+    const PROXY_HOSTS = ['inko.invalid', 'chireads.com', 'novelfull.com', 'royalroad.com', 'royalroadcdn.com', 'sushiscan.fr', 'sushiscan.net'];
     function shouldProxy(u) {
         try {
             const h = new URL(u).hostname;
@@ -768,7 +770,9 @@
         // vide plutôt qu'à une image manquante. On sert donc l'URL d'origine :
         // le proxy existe pour le Referer et le cache du hub, deux choses qui
         // n'ont pas de sens sans hub.
-        if (window.INKO_AUTONOME) return u;
+        // Sauf l'image d'un serveur du PC, qu'aucune autre adresse ne sert.
+        const duPc = HUB && /^https:\/\/[^/]+\.inko\.invalid\//.test(u);
+        if (!duPc && window.INKO_AUTONOME) return u;
         if (u.startsWith('data:') || u.startsWith('/')) return u;
         if (!/^https?:\/\//i.test(u)) return u;
         if (u.indexOf('/api/img?') !== -1) return u; // déjà proxifié
@@ -1108,11 +1112,7 @@
             depotApercu:   (url)               => post('/extensions/depots/apercu', { url }),
             depotAjouter:  (url, empreinteCle) => post('/extensions/depots', { url, empreinteCle }),
             depotRetirer:  (url)               => post('/extensions/depots/retirer', { url }),
-            // SRC-12 : Komga, Kavita, Suwayomi (administrateur)
-            serveurs:         ()  => get('/instance/serveurs').then((r) => r.serveurs || []),
-            serveurEssayer:   (s) => post('/instance/serveurs/essai', s),
-            serveurAjouter:   (s) => post('/instance/serveurs', s),
-            serveurRetirer:   (id) => del('/instance/serveurs/' + encodeURIComponent(id)),
+            appel:            request,   // ce qu'une seule page demande vit dans son fichier (api-extensions.js)
             // Test de connectivité d'une source + santé globale
             test:         (id)    => get('/extensions/' + encodeURIComponent(id) + '/test'),
             // Essayer une source sur UNE serie, sans l'activer : la chaine
