@@ -11,7 +11,7 @@
 //   - livre     : /books/<id>
 //   - texte     : miroir /cache/epub/<id>/pg<id>.txt (fiable)
 //
-// IDs : livre = id numérique Gutenberg ; chapitre = "<id>:full".
+// IDs : livre = id numérique Gutenberg ; chapitre = "<id>:<rang>" (ou ":full", tout le livre).
 // ============================================================
 const { execFile } = require('child_process');
 
@@ -156,14 +156,178 @@ function decodeBook(buf) {
     return bad > 2 ? buf.toString('latin1') : utf8;
 }
 
-function textToHtml(raw) {
-    let t = raw;
+/** Le texte du livre, sans l'en-tête ni la licence de Gutenberg. */
+function corpsDuLivre(raw) {
+    let t = raw.replace(/\r\n/g, '\n');
     const start = t.search(/\*\*\*\s*START OF (THE|THIS) PROJECT GUTENBERG.*?\*\*\*/i);
     if (start !== -1) t = t.slice(t.indexOf('\n', start) + 1);
     const end = t.search(/\*\*\*\s*END OF (THE|THIS) PROJECT GUTENBERG/i);
     if (end !== -1) t = t.slice(0, end);
+    return t.trim();
+}
+function textToHtml(texte) {
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return t.trim().split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('\n');
+    return texte.split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('\n');
+}
+
+// ── Découper un livre en chapitres ──────────────────────────
+// Gutenberg donne le livre entier. Ses titres sont de courts paragraphes :
+// « CHAPTER IV. The Rabbit… », « Première partie », ou « IV » tout seul.
+// Le numéro d'un chapitre est son rang : l'ancien identifiant « :full »
+// (tout le livre) reste lisible, pour les lectures déjà commencées.
+const ROMAIN = '(?=[IVXLCDM])M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})';
+const RANG = `(?:\\d{1,3}|${ROMAIN}|premi(?:er|[èe]re)|first|one|[a-zà-ÿ]+(?:i[èe]me|nde?)|two|three|four|five|six|seven|eight|nine|ten|second|third|fourth|fifth|dernier|derni[èe]re|last)`;
+const MOT_PARTIE = '(?:livre|book|partie|part|volume|tome|acte|act|teil|parte|libro)';
+const RE_PARTIE = new RegExp(`^(?:${MOT_PARTIE}\\s+(?:the\\s+)?${RANG}|(?:the\\s+)?${RANG}\\s+${MOT_PARTIE})(?![\\p{L}\\d])`, 'iu');
+const RE_CHAPITRE = new RegExp(`^(?:chapter|chapitre|chap\\.|letter|lettre|canto|chant|stave|kapitel|cap[ií]tulo|capitolo|scene|sc[èe]ne)\\s+(?:the\\s+)?${RANG}(?![\\p{L}\\d])`, 'iu');
+const RE_NOMME = /^(?:prologue|[ée]pilogue|epilogue|preface|pr[ée]face|introduction|avant-propos|conclusion|postface|afterword|foreword|etymology)\.?$/i;
+const RE_ROMAIN = new RegExp(`^(${ROMAIN})(?:\\.?$|\\.?\\s*[-–—:]*\\s+(\\S.*)$)`, 'u');
+const MIN_CHAPITRE = 200, TRANCHE = 40_000, MAX_CHAPITRE = 150_000;
+
+const valeurRomaine = (s) => [...s].reduce((t, c, i, l) => {
+    const V = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+    return t + (V[c] < (V[l[i + 1]] || 0) ? -V[c] : V[c]);
+}, 0);
+const plate = (s) => s.replace(/[_*=]/g, '').replace(/\s+/g, ' ').trim();
+const sansAccents = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Un paragraphe d'une table des matières : des lignes qui sont presque toutes des titres. */
+function estListe(b) {
+    const lignes = b.split('\n').map((l) => l.trim());
+    const bonnes = lignes.filter((l) => RE_CHAPITRE.test(l) || RE_ROMAIN.test(l) || RE_NOMME.test(l)).length;
+    return bonnes >= 2 && bonnes * 2 >= lignes.length;
+}
+
+/** Les paragraphes qui sont des titres : [{ i, titre, partie }]. */
+function reperer(blocs) {
+    const titres = [], romains = [];
+    blocs.forEach((b, i) => {
+        if (b.length > 240 || b.split('\n').length > 4 || estListe(b)) return;
+        const titre = plate(b);
+        if (RE_PARTIE.test(titre)) titres.push({ i, titre, partie: true });
+        else if (RE_CHAPITRE.test(titre) || RE_NOMME.test(titre)) titres.push({ i, titre, partie: false });
+        else {
+            const m = RE_ROMAIN.exec(titre);
+            // « I said… » n'est pas un titre : un numéro suivi d'une phrase n'en est pas un.
+            if (m && (!m[2] || (!/[.!?;:,]["'»”]?$/.test(m[2]) && /^["'«“]?[\p{Lu}\d]/u.test(m[2])))) romains.push({ i, titre, partie: false, n: valeurRomaine(m[1]) });
+        }
+    });
+    // Les numéros seuls ne comptent que s'ils se suivent, et si le livre n'écrit pas « Chapitre ».
+    if (titres.filter((t) => !t.partie && !RE_NOMME.test(t.titre)).length < 3) {
+        const suite = [];
+        for (const r of romains) if (r.n === 1 || (suite.length && r.n === suite[suite.length - 1].n + 1)) suite.push(r);
+        const bons = suite.filter((r, k) => r.n > 1 || (suite[k + 1] && suite[k + 1].n === 2));
+        // Et s'ils portent l'essentiel du livre : un poème en quatre parties n'est pas un sommaire.
+        const taille = (de) => blocs.slice(de).reduce((n, b) => n + b.length, 0);
+        if (bons.length >= 3 && taille(bons[0].i) * 2 > taille(0)) titres.push(...bons);
+    }
+    return titres.sort((a, b) => a.i - b.i);
+}
+
+/** Des paragraphes en parts d'environ 40 000 signes, sans couper dans une phrase. */
+function trancher(blocs, titre) {
+    const total = blocs.reduce((n, b) => n + b.length + 2, 0), n = Math.max(1, Math.round(total / TRANCHE));
+    const parts = [[]];
+    let lu = 0;
+    for (const b of blocs) {
+        if (parts.length < n && lu >= (total / n) * parts.length) parts.push([]);
+        parts[parts.length - 1].push(b);
+        lu += b.length + 2;
+    }
+    if (parts.length === 1) return [{ titre: titre || 'Livre complet', texte: blocs.join('\n\n') }];
+    return parts.map((p, k) => ({ titre: `${titre ? titre + ' · partie' : 'Partie'} ${k + 1} sur ${parts.length}`, texte: p.join('\n\n') }));
+}
+
+/** Le livre en morceaux : [{ titre, texte }], au moins un. */
+function decouper(texte) {
+    const blocs = texte.split(/\n[ \t]*\n\s*/).map((b) => b.trim()).filter(Boolean);
+    const taille = (a, b) => blocs.slice(a, b).reduce((n, x) => n + (estListe(x) ? 0 : x.length), 0);
+    const trouves = reperer(blocs);
+    let titres = trouves.map((t, k) => ({ ...t, corps: taille(t.i + 1, k + 1 < trouves.length ? trouves[k + 1].i : blocs.length) }))
+        // « Livre premier », puis la liste de ses chapitres : encore la table.
+        .filter((t) => !(t.corps < MIN_CHAPITRE && blocs[t.i + 1] && estListe(blocs[t.i + 1])));
+
+    // Une table des matières : trois titres de suite sans texte. Le dernier de
+    // la série est parfois suivi d'une préface : il en est s'il revient plus loin.
+    const table = new Set();
+    for (let k = 0; k < titres.length;) {
+        let f = k;
+        while (f < titres.length && titres[f].corps < MIN_CHAPITRE) f++;
+        const vides = titres.slice(k, f);
+        if (vides.filter((t) => !t.partie).length >= 3) {
+            vides.forEach((t) => table.add(t));
+            const suivant = titres[f], cle = (t) => sansAccents(t.titre);
+            if (suivant && titres.slice(f + 1).some((t) => cle(t) === cle(suivant)) && !vides.some((t) => cle(t) === cle(suivant))) table.add(suivant);
+            // « Première partie » juste avant le premier chapitre n'est pas dans la table.
+            else for (let j = vides.length - 1; j >= 0 && vides[j].partie; j--) table.delete(vides[j]);
+        }
+        k = f + 1;
+    }
+    titres = titres.filter((t) => !table.has(t));
+
+    // Un titre sans texte (« Première partie ») se joint au chapitre qui le suit.
+    const chapitres = [];
+    let partie = '', debut = null;
+    titres.forEach((t, k) => {
+        const fin = k + 1 < titres.length ? titres[k + 1].i : blocs.length;
+        if (debut === null) debut = t.i;
+        if (t.partie) partie = t.titre;
+        if (taille(t.i + 1, fin) < MIN_CHAPITRE && k + 1 < titres.length) return;
+        let titre = t.titre;
+        // « CHAPITRE IV », puis son nom dans le paragraphe d'après.
+        const nom = blocs[t.i + 1];
+        if (nom && t.i + 1 < fin && titre.length < 24 && nom.length <= 160 && !/[.!?,;:»"”]$/.test(nom) && !/^[-–—«"“_]/.test(nom)) titre += ' · ' + plate(nom);
+        chapitres.push({ i: debut, titre: (partie && partie !== t.titre ? partie + ' · ' : '') + titre });
+        debut = null;
+    });
+
+    // Sans titres reconnus, un long livre se coupe entre deux paragraphes.
+    if (chapitres.length < 3) return trancher(blocs, '');
+    const rendus = chapitres.flatMap((c, k) => {
+        const siens = blocs.slice(c.i, k + 1 < chapitres.length ? chapitres[k + 1].i : blocs.length), titre = c.titre.slice(0, 160);
+        const texte = siens.join('\n\n');
+        return texte.length > MAX_CHAPITRE ? trancher(siens, titre) : [{ titre, texte }];
+    });
+    const avant = blocs.slice(0, chapitres[0].i).join('\n\n');
+    // Page de titre, dédicace, préface : gardées, à part si elles sont longues.
+    if (avant.length > 1500) rendus.unshift({ titre: 'Avant le texte', texte: avant });
+    else if (avant) rendus[0].texte = avant + '\n\n' + rendus[0].texte;
+    return rendus;
+}
+// ── Fin du découpage ────────────────────────────────────────
+
+async function chercherTexte(id) {
+    const b = await getJson(`${API}/books/${encodeURIComponent(id)}/`);
+    const f = b.formats || {};
+    const candidates = [
+        `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`,
+        `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt.utf8`,
+        f['text/plain; charset=utf-8'], f['text/plain; charset=us-ascii'], f['text/plain'],
+    ].filter(Boolean);
+    let raw = null;
+    for (const url of candidates) {
+        try {
+            const r = await curlGet(url, 48 * 1024 * 1024, true);   // Buffer brut
+            if (r && r.length > 500) { raw = r; break; }
+        } catch (e) { /* essaie le suivant */ }
+    }
+    if (!raw) throw new Error('Texte du livre indisponible');
+    return { titre: b.title || null, brut: raw };
+}
+
+// Le sommaire et chaque chapitre viennent du même fichier : on garde les
+// derniers livres ouverts, sans quoi tourner un chapitre le retéléchargerait.
+const ouverts = new Map(), LIVRES_GARDES = 3;
+function livre(id) {
+    if (ouverts.has(id)) return ouverts.get(id);
+    const p = chercherTexte(id).then(({ titre, brut }) => {
+        const texte = corpsDuLivre(decodeBook(brut));
+        return { titre, texte, chapitres: decouper(texte) };
+    });
+    ouverts.set(id, p);
+    if (ouverts.size > LIVRES_GARDES) ouverts.delete(ouverts.keys().next().value);
+    p.catch(() => { if (ouverts.get(id) === p) ouverts.delete(id); });
+    return p;
 }
 
 module.exports = {
@@ -172,7 +336,7 @@ module.exports = {
     lang:         'fr',
     baseUrl:      API,
     nsfw:         false,
-    version:      '1.0.4',
+    version:      '1.1.0',
     unit:         'chapter',
     type:         'book',
     description:  'Livres du domaine public en français — ~4 000 classiques (Hugo, Zola, Balzac, Dumas, Verne, Flaubert, Maupassant…) via Project Gutenberg. Lecture en texte intégral, 100 % légal et gratuit.',
@@ -201,10 +365,11 @@ module.exports = {
     },
 
     async getChapters(id) {
-        return { total: 1, results: [{
-            id: `${id}:full`, chapter: 1, volume: null,
-            title: 'Livre complet', lang: 'fr', pages: 0, publishedAt: null,
-        }] };
+        const { chapitres } = await livre(String(id));
+        return { total: chapitres.length, results: chapitres.map((c, i) => ({
+            id: `${id}:${i + 1}`, chapter: i + 1, volume: null,
+            title: c.titre, lang: 'fr', pages: 0, publishedAt: null,
+        })) };
     },
 
     async getPages() {
@@ -212,22 +377,13 @@ module.exports = {
     },
 
     async getText(chapterId) {
-        const id = String(chapterId).split(':')[0];
-        const b = await getJson(`${API}/books/${encodeURIComponent(id)}/`);
-        const f = b.formats || {};
-        const candidates = [
-            `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`,
-            `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt.utf8`,
-            f['text/plain; charset=utf-8'], f['text/plain; charset=us-ascii'], f['text/plain'],
-        ].filter(Boolean);
-        let raw = null;
-        for (const url of candidates) {
-            try {
-                const r = await curlGet(url, 48 * 1024 * 1024, true);   // Buffer brut
-                if (r && r.length > 500) { raw = r; break; }
-            } catch (e) { /* essaie le suivant */ }
-        }
-        if (!raw) throw new Error('Texte du livre indisponible');
-        return { title: b.title || null, content: textToHtml(decodeBook(raw)) };
+        const [id, rang = 'full'] = String(chapterId).split(':');
+        const l = await livre(id);
+        // « :full » : le livre entier, l'identifiant d'avant le découpage. Les
+        // lectures commencées et les liens gardés s'ouvrent toujours.
+        if (rang === 'full') return { title: l.titre, content: textToHtml(l.texte) };
+        const c = /^\d+$/.test(rang) && l.chapitres[rang - 1];
+        if (!c) throw new Error('Chapitre introuvable dans ce livre');
+        return { title: c.titre, content: textToHtml(c.texte) };
     },
 };
