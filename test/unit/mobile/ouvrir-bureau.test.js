@@ -70,3 +70,15 @@ test('le double-clic et le glisser prennent les mêmes fichiers que la page Impo
     await new Promise((r) => setTimeout(r, 10));
     assert.match(dit, /photo\.png/);
 });
+
+test('Windows propose Inko pour chaque format lisible, sans remplacer l’application habituelle', () => {
+    const app = /EXTENSIONS_OUVRABLES: \[&str; \d+\] = \[([^\]]+)\]/.exec(lire('desktop-tauri', 'src-tauri', 'src', 'main.rs'))[1].match(/\w+/g);
+    const conf = JSON.parse(lire('desktop-tauri', 'src-tauri', 'tauri.conf.json'));
+    const nsh = lire('desktop-tauri', 'src-tauri', 'installer-hooks.nsh');
+    const proposes = [...nsh.matchAll(/insertmacro \$\{ACTION\} "(\w+)"/g)].map((m) => m[1]);
+    assert.deepStrictEqual([...conf.bundle.fileAssociations.flatMap((a) => a.ext), ...proposes].sort(), [...app].sort());
+    assert.match(nsh, /\.\$\{EXT\}\\OpenWithProgids" "Inko\.Document"/);
+    assert.doesNotMatch(nsh, /WriteRegStr HKCU "Software\\Classes\\\.\$\{EXT\}" ""/, 'le choix de l’utilisateur reste le sien');
+    const retrait = nsh.slice(nsh.indexOf('NSIS_HOOK_POSTUNINSTALL'));
+    assert.match(retrait, /NePlusProposerInko[\s\S]*DeleteRegKey HKCU "Software\\Classes\\Inko\.Document"/);
+});

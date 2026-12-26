@@ -73,6 +73,8 @@
         const T = window.__TAURI__;
         if (!T) return;
         if (T.core?.invoke) window.MH.lireAPart = lireAPart;
+        // MBW-12 : F11 et Ctrl + / −, que la fenêtre ne fournit pas.
+        window.MH.charger('assets/js/touches-bureau.js').then(() => window.MH.touchesBureau(), (e) => window.MH.err?.('ouvrir-bureau.js', e));
         window.addEventListener('inko:lecteur-ferme', lecteurFerme);
         vider();
         try { T.event?.listen?.('inko-ouverture', () => vider()); } catch (e) { window.MH?.err?.('ouvrir-bureau.js', e); }

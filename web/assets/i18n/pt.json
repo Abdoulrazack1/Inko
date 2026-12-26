@@ -129,6 +129,11 @@
     "L’adresse d’un dépôt commence par https://.": "O endereço de um repositório começa com https://.",
     "Le site de ce dépôt ne répond pas pour l’instant. Réessaie dans quelques minutes.": "O site deste repositório não responde no momento. Tente de novo em alguns minutos.",
     "Aucun dépôt d’extensions Mihon à cette adresse. Vérifie-la dans Mihon : Réglages, Parcourir, Dépôts d’extensions.": "Nenhum repositório de extensões do Mihon neste endereço. Verifique no Mihon: Configurações, Navegar, Repositórios de extensões.",
+    "Annuler la dernière action": "Anular a última ação",
+    "Agrandir l’interface": "Aumentar a interface",
+    "Réduire l’interface": "Reduzir a interface",
+    "Taille normale": "Tamanho normal",
+    "Plein écran. F11 pour en sortir.": "Ecrã inteiro. F11 para sair.",
     "Le classement et la saison viennent de ce site. Ce n’est pas ta connexion.": "A classificação e a temporada vêm deste site. O problema não é a sua conexão.",
     "Les tendances viennent d’internet. Tes chapitres téléchargés se lisent sans.": "As tendências vêm da internet. Seus capítulos baixados podem ser lidos sem ela.",
     "AniList ne répond pas": "O AniList não responde",
@@ -6176,6 +6181,7 @@
     "avant un retour en arrière": "antes de voltar no tempo"
   },
   "patterns": [
+    ["^Taille de l’interface : (\\d+) %$", "Tamanho da interface: $1 %"],
     [
       "^Contacter (.+)$",
       "Contatar $1"
