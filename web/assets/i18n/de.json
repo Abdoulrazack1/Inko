@@ -6947,6 +6947,14 @@
       "Beliebt bei $1"
     ],
     [
+      "^Populaire sur (.+)$",
+      "Beliebt bei $1"
+    ],
+    [
+      "^Voir la fiche de (.+)$",
+      "Seite von $1 ansehen"
+    ],
+    [
       "^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) »$",
       "$1 Werk(e) für „$2“"
     ],

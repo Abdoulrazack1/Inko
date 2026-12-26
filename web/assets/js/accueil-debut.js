@@ -14,7 +14,6 @@
 
     const FEUILLES = ['assets/css/genres.css', 'assets/css/eventail.css', 'assets/css/accueil-debut.css'];
     /** Hokusai, Hiroshige et Harunobu (NOTICE.md) ; la vague au milieu. */
-    const OEUVRES = ['planche-guerrier', 'prunier', 'vague', 'oies', 'planche-lecteurs'].map((nom) => ({ id: nom, cover: `/assets/img/scenes/${nom}.webp` }));
     /** Une feuille de style, une seule fois ; absente, la page reste lisible. */
     const feuille = (href) => new Promise((ok) => {
         if (document.querySelector(`link[href="${href}"]`)) { ok(); return; }
@@ -94,7 +93,7 @@
             </ul>`}`.toString();
         // Les trois chemins tiennent la place des lectures suivantes : le squelette la garde.
         try { localStorage.setItem('mh_reprises', n ? '0' : '1'); } catch (e) { /* stockage interdit : le bas de page bougera un peu */ }
-        MH.eventail?.(zone.querySelector('.db-une'), lot.length > 2 ? lot : OEUVRES);
+        MH.eventail?.(zone.querySelector('.db-une'), lot.length > 2 ? lot : MH.oeuvresAnciennes);
         if (!n) genres();
         if (miennes.length) return;
         // Sans attendre : l'accueil est lisible dès maintenant.

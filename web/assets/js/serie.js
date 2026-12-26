@@ -52,7 +52,7 @@
         const params = new URLSearchParams(location.search);
         const id = params.get('id');
         const src = params.get('source');
-        if (src && API.sources.current !== src) API.sources.current = src; // contexte multi-sources
+        if (src) API.sources.pourLaPage(src); // contexte multi-sources
         if (!id) { showError('Série introuvable'); return; }
 
         showSkeleton(id);

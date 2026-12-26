@@ -68,7 +68,7 @@
     transition: opacity var(--transition);
   }
   :root[data-rail="replie"] .header-nav :is(a, button):is(:hover, :focus-visible) .rail-mot { opacity: 1; }
-  :root[data-rail="replie"] .header-nav .nav-badge { position: absolute; top: 2px; right: 2px; }
+  :root[data-rail="replie"] .header-nav .nav-badge { position: absolute; top: -2px; right: -8px; }
 
   /* Application Windows : plus de bande de titre au-dessus de l'en-tête.
      L'en-tête sert de poignée, et réduire, agrandir et fermer se posent à
@@ -242,6 +242,8 @@ input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
   .rep-suite:has(> :only-child) { grid-auto-columns: 100%; }
 }
 html[data-encre] .rep-jauge { background: var(--bg4); }
+/* Le fond de la jauge y était aussi sombre que sa part : à 1 %, elle paraissait pleine. */
+html[data-theme="contrast"] .rep-jauge { box-sizing: border-box; height: 6px; border: 1px solid var(--border2); background: none; }
 
 /* UXD-86, UXD-90 : la lettre d'une source, à sa couleur. */
 .source-icon { flex: none; width: var(--taille, 48px); height: var(--taille, 48px); border-radius: var(--r-controle); display: grid; place-items: center; font-family: var(--font-head); font-size: var(--t-xl); font-style: normal; font-weight: 700; background: var(--bg3); color: var(--text2); }

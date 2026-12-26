@@ -231,7 +231,7 @@ html[data-theme="contrast"] .st-panel, html[data-encre] .st-panel { border: 1px 
 .so-tete h2 { margin-bottom: 0; }
 .so-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
 .so-vide { color: var(--text3); font-size: var(--t-s); }
-.so-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
+.so-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
 .so-atteint .so-texte { color: var(--green-text); font-weight: 600; }
 .so-barre { height: var(--jauge-epaisse, 8px); border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; margin-top: var(--sp-2); }
 .so-barre span { display: block; width: var(--part); height: 100%; background: var(--accent); transition: width var(--transition2); }

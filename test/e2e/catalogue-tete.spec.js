@@ -69,6 +69,17 @@ test('« Suivre » ajoute la série montrée, puis le dit', async ({ page }) => 
     expect(recu.cover).toContain('couvertures.invalid');
 });
 
+test('« Suivre » est là même quand la session arrive après la grille', async ({ page }) => {
+    await ouvrir(page, { avant: () => page.route(/\/api\/auth\/local/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); return r.continue(); }) });
+    await expect(page.locator('.ct-dit').getByRole('button', { name: 'Suivre' })).toBeVisible();
+});
+
+test('la source garde son vrai nom même quand la liste des sources arrive après', async ({ page }) => {
+    await ouvrir(page, { avant: () => page.route(/\/api\/sources(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); return r.continue(); }) });
+    await expect(page.locator('.ct-rang')).toHaveText('N° 1 sur Weeb Central');
+    await expect(page.locator('.ct-nom')).toHaveText('Les plus populaires sur Weeb Central');
+});
+
 test('un filtre, un autre tri ou trop peu de séries : la grille seule', async ({ page }) => {
     await ouvrir(page);
     await expect(tete(page)).toHaveCount(1);
@@ -115,4 +126,13 @@ test('retour arrière : la tête revient avec la grille', async ({ page }) => {
     await page.goBack();
     await expect(tete(page).locator('.ct-une')).toHaveCount(5);
     await expect(page.locator('#resultsGrid .manga-card-title').first()).toHaveText('Série 6');
+});
+
+test('ouvrir une série d’une autre source, puis revenir : le catalogue garde la sienne', async ({ page }) => {
+    await ouvrir(page);
+    await page.goto('/serie.html?id=t1&source=mangadex');
+    await expect(page.locator('h1')).toContainText('Série 2');
+    expect(await page.evaluate(() => window.API.sources.current)).toBe('mangadex');
+    await page.goto('/catalogue.html');
+    await expect(page.locator('.ct-nom')).toHaveText('Les plus populaires sur Weeb Central');
 });

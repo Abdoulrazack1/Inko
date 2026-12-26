@@ -291,28 +291,19 @@
    (CLS 0,27 sur le seul catalogue). Une rangée qui défile latéralement garde
    la même hauteur quel que soit le nombre de sources. */
 /* Toujours UNE rangée : à neuf sources, la dernière puce passait à la ligne ou
-   non selon la police chargée, et toute la page suivait. Les puces se
-   resserrent d'abord (nom entier au survol), puis la barre défile. */
+   non selon la police chargée, et toute la page suivait. Les noms restent
+   entiers et la barre défile ; ses flèches et ses bords viennent plus bas
+   (`.defile-cadre`), sans l'ascenseur de Windows posé sur les puces. */
 .cat-sourcebar {
   display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center;
-  gap: var(--sp-2); margin: 0 0 var(--sp-3);
+  gap: var(--sp-2); margin: 0;
   min-height: var(--sp-5);   /* une rangée de puces, avant même la première */
 }
 .cat-sourcebar > .quick-filter-btn {
-  flex: 0 1 auto; min-width: 6em;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  flex: none; white-space: nowrap;
   outline-offset: -2px;   /* la barre rogne ce qui dépasse, l'anneau de focus compris */
 }
-/* Au doigt, la barre défile : aucun nom n'a de raison d'être coupé. */
-@media (max-width: 1024px) { .cat-sourcebar > .quick-filter-btn { flex: none; min-width: 0; } }
-@media (max-width: 560px) {
-  .cat-sourcebar {
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-  .cat-sourcebar::-webkit-scrollbar { display: none; }
-  .cat-sourcebar > .quick-filter-btn { flex: 0 0 auto; }
-}
+.cat-sources { margin: 0 0 var(--sp-3); }
 /* A11-05 : la zone étendue (::after) d'une puce de source ne peut pas
    servir : la puce rogne ce qui dépasse (`overflow: hidden`, pour couper un
    nom trop long), sa propre zone comprise. Au doigt, elle a donc ses 44 px
@@ -366,7 +357,7 @@
   .cat-btn-filtres { grid-area: 1 / 2; position: relative; width: 44px; height: 44px; padding: 0; justify-content: center; }
   .cat-filtres-mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cat-btn-filtres .lib-filter-count { position: absolute; top: -4px; right: -4px; }
-  .cat-sourcebar { grid-area: 2 / 1 / auto / span 2; margin: 0; }
+  .cat-sources { grid-area: 2 / 1 / auto / span 2; margin: 0; }
 }
 
 /* 320 px : sans cela, la rangée « compte, vue, tri » élargissait la page. */
@@ -381,7 +372,7 @@
   .catalogue-title { margin: 0; }
   .catalogue-desc { flex: 1 1 8em; margin: 0; }
   .cat-search { flex: 0 1 340px; margin: 0; }
-  .cat-sourcebar { flex: 0 0 100%; margin: 0; }
+  .cat-sources { flex: 0 0 100%; min-width: 0; margin: 0; }
 }
 
 /* Fenêtre étroite : le menu de gauche a déjà « Aléatoire » ; ici, il passait seul à la ligne. */
@@ -414,3 +405,24 @@
   .results-grid:not(.list-view) .mc-qui--second { display: none; }
   .results-grid:not(.list-view) .mc-qui--second + .mc-status::before { margin-left: 0; }
 }
+
+/* ── Une rangée qui défile (defile.js) ────────────────────────
+   Pas d'ascenseur : celui de Windows recouvrait les puces. Un bord fondu et
+   une flèche disent qu'il y a une suite ; au doigt, le bord suffit. */
+.defile-cadre { position: relative; min-width: 0; }
+.defile-cadre > :first-child { scrollbar-width: none; }
+.defile-cadre > :first-child::-webkit-scrollbar { display: none; }
+.defile-cadre { --fondu-avant: 0px; --fondu-apres: 0px; }
+.defile-cadre.a-avant { --fondu-avant: 56px; }
+.defile-cadre.a-apres { --fondu-apres: 56px; }
+.defile-cadre:is(.a-avant, .a-apres) > :first-child {
+  -webkit-mask-image: linear-gradient(90deg, transparent, rgb(var(--ombre)) var(--fondu-avant), rgb(var(--ombre)) calc(100% - var(--fondu-apres)), transparent);
+  mask-image: linear-gradient(90deg, transparent, rgb(var(--ombre)) var(--fondu-avant), rgb(var(--ombre)) calc(100% - var(--fondu-apres)), transparent);
+}
+.defile-fleche { position: absolute; z-index: 1; top: 50%; display: none; align-items: center; justify-content: center; width: 32px; height: 32px; margin-top: calc(-1 * var(--sp-4)); padding: 0; border: 1px solid var(--bouton-trait); border-radius: 50%; background: var(--bouton); color: var(--text); box-shadow: var(--e-pose); cursor: pointer; }
+.defile-fleche:hover { border-color: var(--text); }
+.defile-fleche--avant { left: 0; }
+.defile-fleche--avant svg { transform: rotate(90deg); }
+.defile-fleche--apres { right: 0; }
+.defile-fleche--apres svg { transform: rotate(-90deg); }
+@media (hover: hover) { .defile-cadre.a-avant > .defile-fleche--avant, .defile-cadre.a-apres > .defile-fleche--apres { display: flex; } }

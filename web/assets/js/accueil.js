@@ -126,12 +126,15 @@
         // La place des lectures suivantes est gardée si la dernière visite en avait :
         // sans elle, tout le bas de la page descendait à leur arrivée.
         const plusieurs = (() => { try { return localStorage.getItem('mh_reprises') === '1'; } catch (e) { return false; } })();
-        zone.innerHTML = MH.html`<div class="cont-skel"></div>${plusieurs ? MH.html`<div class="cont-skel cont-skel--suite"></div>` : ''}`.toString();
-        let entrees = [];
+        // L'estampe seulement si rien n'était commencé : elle passait devant la lecture en cours.
+        const lisait = (() => { try { return localStorage.getItem('mh_lecture') === '1'; } catch (e) { return false; } })();
+        zone.innerHTML = MH.html`<div class="cont-skel${lisait ? '' : ' cont-skel--oeuvre'}"></div>${plusieurs ? MH.html`<div class="cont-skel cont-skel--suite"></div>` : ''}`.toString();
+        let entrees = [], progres = {};
         try {
             const [prog] = await Promise.all([API.me.progress(), favorisPret]);
             // CPT-10 : rien d'une catégorie cachée sur l'accueil.
             const cachee = new Set(favoris.filter(f => !(MH.cachees?.visible(f) ?? true)).map(f => String(f.mangaId)));
+            progres = prog;
             entrees = Object.entries(prog).map(([id, p]) => ({ mangaId: id, ...p }))
                 .filter(e => e.chapterId && !cachee.has(String(e.mangaId)))
                 .sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt))
@@ -146,6 +149,7 @@
         // exactement pour les comptes neufs, les plus interessants a
         // mesurer. Verifie dans le navigateur : sans reprise, l'accueil
         // ne relevait rien du tout.
+        try { localStorage.setItem('mh_lecture', entrees.length ? '1' : '0'); } catch (e) { /* stockage interdit : l'estampe, comme la première fois */ }
         if (!entrees.length) { await rendreAccueilVide(zone); accueilPret(); return; }
 
         // Titre et couverture : d'abord ceux de la bibliothèque (aucun appel
@@ -176,10 +180,29 @@
             : `${unite(e)} ${MH.chapNum(e.chapter)}${e.totalPages ? ` · page ${e.page} / ${e.totalPages}` : e.page ? ` · page ${e.page}` : ''}`;
         const lien = (e) => MH.readerHref(e.mangaId, e.chapterId, e.source);
         const fiche = (e) => `serie.html?id=${encodeURIComponent(e.mangaId)}&source=${encodeURIComponent(e.source || '')}`;
-        const couv = (e, premiere) => MH.html`<span class="rep-couv">${e.cover ? MH.html`<img src="${MH.brut(MH.cover(e.cover, MH.placeholderCover(e.mangaId)))}" alt="" loading="${premiere ? 'eager' : 'lazy'}" data-repli="cacher">` : ''}</span>`;
+        const couv = (e) => MH.html`<span class="rep-couv">${e.cover ? MH.html`<img src="${MH.brut(MH.cover(e.cover, MH.placeholderCover(e.mangaId)))}" alt="" loading="lazy" data-repli="cacher">` : ''}</span>`;
         // Sans nombre de pages, pas de jauge : vide, elle dirait « rien de lu ».
         const jauge = (e) => (MH.isNovelSource(e.source) || e.totalPages > 0 ? MH.html`<span class="rep-jauge" aria-hidden="true"><span style="--part:${pct(e)}%"></span></span>` : '');
         const plus = (e) => MH.html`<button class="df-plus" type="button" data-plus="${e.mangaId}" aria-haspopup="menu" aria-label="Autres actions pour « ${e.title} »">${MH.brut(MH.icon('points', 20))}</button>`;
+
+        // Ce que la grande carte dit d'une série : où on en est, ou pourquoi elle est là.
+        const dit = (e) => (e.chapterId ? MH.html`<div class="rep-texte">
+                        <h2 class="rep-titre">${e.title}</h2>
+                        <p class="rep-ou">${ou(e)}</p>
+                        ${e.updatedAt ? MH.html`<p class="rep-quand">Tu t’es arrêté ${MH.relTime(e.updatedAt)}</p>` : ''}
+                        ${jauge(e)}
+                    </div>
+                    <div class="rep-gestes">
+                        <a class="btn btn-primary rep-lire" href="${lien(e)}" aria-label="Reprendre ${e.title}, ${ou(e)}">${MH.brut(MH.icon('play', 16))}<span>Reprendre</span></a>
+                        <a class="btn btn-ghost rep-fiche" href="${fiche(e)}">Voir la fiche</a>
+                        ${parReprise.has(String(e.mangaId)) ? plus(e) : ''}
+                    </div>` : MH.html`<div class="rep-texte">
+                        <h2 class="rep-titre">${e.title}</h2>
+                        <p class="rep-ou">${parId.has(String(e.mangaId)) ? 'Dans ta bibliothèque' : `Populaire sur ${MH.sourceName?.(e.source) || e.source}`}</p>
+                        ${e.author ? MH.html`<p class="rep-quand">${e.author}</p>` : ''}
+                    </div>
+                    <div class="rep-gestes"><a class="btn btn-primary rep-lire" href="${fiche(e)}" aria-label="Voir la fiche de ${e.title}"><span>Voir la fiche</span></a></div>`);
+        const parReprise = new Map(visibles.map((e) => [String(e.mangaId), e]));
 
         // La lecture en cours en grand, les suivantes en cartes dessous. Chaque
         // carte ouvre SA lecture et porte SES gestes : plus de bouton commun
@@ -189,34 +212,56 @@
         zone.innerHTML = MH.html`
             <div class="reprise">
                 <article class="rep-une">
-                    ${une.cover ? MH.html`<span class="decor" aria-hidden="true"><img src="${MH.brut(MH.cover(une.cover, MH.placeholderCover(une.mangaId)))}" alt="" data-repli="cacher"></span>` : ''}
-                    <a class="rep-ouvrir" href="${lien(une)}" tabindex="-1" aria-hidden="true">${couv(une, true)}</a>
-                    <div class="rep-texte">
-                        <h2 class="rep-titre">${une.title}</h2>
-                        <p class="rep-ou">${ou(une)}</p>
-                        <p class="rep-quand">Tu t’es arrêté ${MH.relTime(une.updatedAt)}</p>
-                        ${jauge(une)}
-                    </div>
-                    <div class="rep-gestes">
-                        <a class="btn btn-primary rep-lire" href="${lien(une)}" aria-label="Reprendre ${une.title}, ${ou(une)}">${MH.brut(MH.icon('play', 16))}<span>Reprendre</span></a>
-                        <a class="btn btn-ghost rep-fiche" href="${fiche(une)}">Voir la fiche</a>
-                        ${plus(une)}
-                    </div>
+                    <div class="eventail" aria-hidden="true"></div>
+                    ${dit(une)}
                 </article>
                 ${suite.length ? MH.html`<ul class="rep-suite">${suite.map((e) => MH.html`<li class="rep-ligne">
                     <a class="rep-lien" href="${lien(e)}"><span class="sr-only">Reprendre</span>${couv(e)}
                         <span class="rep-texte"><span class="rep-titre">${e.title}</span><span class="rep-ou">${ou(e)}</span>${jauge(e)}</span></a>${plus(e)}</li>`)}</ul>` : ''}
             </div>`.toString();
-        // UXD-09 : la grande reprise prend la teinte de sa couverture.
-        const grande = zone.querySelector('.rep-une');
-        window.MHCouleur?.teinter(grande, grande.querySelector('.rep-ouvrir img'));
-        accueilPret();
-
-        const parReprise = new Map(visibles.map((e) => [String(e.mangaId), e]));
-        zone.querySelectorAll('[data-plus]').forEach((b) => b.addEventListener('click', () => {
+        const brancherPlus = (dans) => dans.querySelectorAll('[data-plus]').forEach((b) => b.addEventListener('click', () => {
             const e = parReprise.get(b.dataset.plus);
             gestesReprise(b, e, fiche(e), parId.has(String(e.mangaId)));
         }));
+        brancherPlus(zone);
+        const bloc = zone.querySelector('.rep-une');
+        // Une série de la bibliothèque déjà commencée se reprend, même loin dans le passé.
+        const enCours = (f) => { const p = progres[f.mangaId]; return p?.chapterId ? { ...f, ...p, mangaId: f.mangaId, title: f.title, cover: f.cover } : f; };
+        entourer(bloc, visibles, { enCours, href: (e) => (e.chapterId ? lien(e) : fiche(e)), dire: (e) => {
+            // Au clavier, un bouton ne disparaît pas sous le doigt.
+            if (bloc.querySelector('.rep-gestes :focus-visible')) return false;
+            bloc.querySelectorAll('.rep-texte, .rep-gestes').forEach((x) => x.remove());
+            bloc.insertAdjacentHTML('beforeend', dit(e).toString());
+            brancherPlus(bloc);
+            return true;
+        } });
+        accueilPret();
+    }
+
+    /**
+     * La lecture en cours au milieu d'un éventail. Autour d'elle, dans l'ordre :
+     * les autres lectures, la bibliothèque, ce qui se lit le plus sur la source ;
+     * des œuvres anciennes seulement s'il n'y a aucun autre livre.
+     */
+    async function entourer(bloc, enLecture, { enCours, href, dire }) {
+        const [une, ...lectures] = enLecture;
+        try { await MH.charger('assets/js/eventail.js'); } catch (e) { return; }   // le texte et ses boutons suffisent
+        const vus = new Set([String(une.mangaId)]);
+        const autres = [...lectures, ...favoris.filter((f) => (MH.cachees?.visible(f) ?? true) && visible(f)).map(enCours)]
+            .filter((s) => (s.cover || s.coverThumb) && !vus.has(String(s.mangaId)) && vus.add(String(s.mangaId)));
+        const connues = new Map();
+        const poser = (l) => {
+            const lot = (une.cover ? [l[2], l[0], une, l[1], l[3]].filter(Boolean) : l).map((s) => (s.mangaId ? { ...s, href: href(s) } : s));
+            lot.forEach((s) => { if (s.mangaId) connues.set(String(s.mangaId), s); });
+            MH.eventail(bloc, lot, 1);
+        };
+        MH.eventailSuivre(bloc, (id) => { const s = id === null ? une : connues.get(id); return !!s && dire(s); });
+        if (autres.length > 1) { poser(autres.length > 3 ? autres : autres.slice(0, 2)); return; }
+        poser([]);   // tout de suite la lecture en cours, le reste dès que la source répond
+        const source = (await populaires).filter((m) => (m.cover || m.coverThumb) && !vus.has(String(m.id)))
+            .map((m) => ({ ...m, mangaId: m.id, source: m.source || API.sources.current }));
+        const tout = [...autres, ...source];
+        poser(tout.length > 3 ? tout : [...tout, ...MH.oeuvresAnciennes].slice(0, 4));
     }
 
     // Les gestes rares d'une reprise, derrière « ⋯ ».
@@ -629,25 +674,35 @@
     function brancherRayons() {
         brancherVerification();
         document.querySelectorAll('.shelf').forEach(sec => {
-            const track = sec.querySelector('.shelf-track');
-            if (!track || sec.querySelector('.shelf-arrow')) return;
+            const rangees = /** @type {HTMLElement[]} */ ([...sec.querySelectorAll('.shelf-track')]);
+            if (!rangees.length || sec.querySelector('.shelf-arrow')) return;
+            // « Découvrir » a trois rangées, une par onglet : les flèches servent celle qu'on voit.
+            const vue = () => rangees.find((r) => !r.hidden) || rangees[0];
             const fl = (sens) => {
                 const b = document.createElement('button');
                 b.type = 'button';
                 b.className = `shelf-arrow shelf-arrow--${sens < 0 ? 'prev' : 'next'}`;
                 b.setAttribute('aria-label', sens < 0 ? 'Précédents' : 'Suivants');
                 b.innerHTML = MH.icon(sens < 0 ? 'gauche' : 'droite', 26);
-                b.addEventListener('click', () => track.scrollBy({ left: sens * track.clientWidth * 0.85, behavior: 'smooth' }));
+                b.addEventListener('click', () => vue().scrollBy({ left: sens * vue().clientWidth * 0.85, behavior: 'smooth' }));
                 sec.appendChild(b);
                 return b;
             };
             const prev = fl(-1), next = fl(1);
             const maj = () => {
+                const track = vue();
                 prev.hidden = track.scrollLeft < 8;
                 next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 8;
+                // À la hauteur des couvertures, jamais sur le titre ni ses liens.
+                const couv = /** @type {HTMLElement | null} */ (track.querySelector('.shelf-cover'));
+                if (!couv || (prev.hidden && next.hidden)) return;
+                sec.style.setProperty('--fleche-haut', `${Math.round(couv.getBoundingClientRect().top - sec.getBoundingClientRect().top)}px`);
+                sec.style.setProperty('--fleche-taille', `${couv.offsetHeight}px`);
             };
-            track.addEventListener('scroll', maj, { passive: true });
-            new MutationObserver(maj).observe(track, { childList: true });
+            rangees.forEach((r) => {
+                r.addEventListener('scroll', maj, { passive: true });
+                new MutationObserver(maj).observe(r, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+            });
             window.addEventListener('resize', maj);
             maj();
         });

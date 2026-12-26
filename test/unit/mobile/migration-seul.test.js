@@ -58,6 +58,9 @@ test('les calculs du téléphone sont ceux du PC', async () => {
         assert.equal(c.score(t, q), pc.scoreCandidat({ titre: t }, { titre: q }), `${t} / ${q}`);
     for (const n of ['143v2', 'Ch. 143 - Le duel', '143,5', 12, null, 'Prologue', NaN]) assert.equal(c.numero(n), pc.normaliserNumero(n), String(n));
     for (const t of ['Crazy Detective｜狂探', 'Laissez-moi｜我只想安静地打游戏｜Let me game', 'Simple', '']) assert.deepEqual([...c.variantes(t)], pc.variantesDeTitre(t));
+    for (const [t, m] of [['Yotsuba to!', 'yotsuba'], ['Sousou no Frieren', 'frieren'], ['Été à Kyōto', 'kyoto'], ['Naruto', ''], ['One Six', ''], ['狂探', ''], ['', '']]) {
+        assert.equal(c.motCle(t), m, t); assert.equal(pc.motCle(t), m, t);
+    }
 });
 
 test('les correspondances viennent des autres sources du même genre, la meilleure en tête', async () => {
@@ -66,6 +69,21 @@ test('les correspondances viennent des autres sources du même genre, la meilleu
     assert.equal(d.sourcesInterrogees, 1, 'ni la source quittée, ni une source de romans');
     assert.deepEqual([...d.candidats].map((c) => c.id), ['v1', 'v-autre']);
     assert.equal(d.reference.titre, 'Kaze no Uta'); assert.equal(d.reference.chapitresLus, 4);
+});
+
+test('une source que le titre entier laisse muette est interrogée par son mot principal', async (t) => {
+    const avant = SOURCES.vive.search, demandes = [];
+    t.after(() => { SOURCES.vive.search = avant; });
+    SOURCES.vive.search = async ({ q }) => { demandes.push(q); return { results: q === 'yotsuba' ? [{ id: 'y', title: 'Yotsuba&!' }, { id: 'x', title: 'Yotsubato Zero' }] : [] }; };
+    const { r } = telephone();
+    r('POST', '/me/favorites', { mangaId: 'y1', title: 'Yotsuba to!', source: 'morte' });
+    const d = await r('GET', '/me/migrate/candidats?source=morte&mangaId=y1');
+    assert.deepEqual([...d.candidats].map((c) => c.titre), ['Yotsuba&!'], 'un autre mot qui commence pareil est écarté');
+    assert.deepEqual(demandes, ['Yotsuba to!', 'yotsuba']);
+    SOURCES.vive.search = async ({ q }) => { demandes.push(q); return { results: [{ id: 'k', title: q }] }; };
+    demandes.length = 0;
+    await r('GET', '/me/migrate/candidats?source=morte&mangaId=y1');
+    assert.deepEqual(demandes, ['Yotsuba to!'], 'le titre entier a suffi : pas de demande de plus');
 });
 
 test('la série déménage avec tout ce qui la suit, et ce qui manque est dit', async () => {

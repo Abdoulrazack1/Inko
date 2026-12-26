@@ -26,6 +26,37 @@
     // (pas de pied de page de site, pas de surbrillance au toucher…).
     if (dansApp) document.documentElement.classList.add('inko-app');
 
+    /**
+     * MOB-42 : parler au PC sans figer l'app.
+     *
+     * Android sert les fichiers de l'app un par un, et Capacitor fait passer
+     * les `fetch` GET vers l'extérieur par ce même guichet, qui attend alors la
+     * connexion et la réponse. PC éteint ou recherche longue : plus aucune page
+     * ne s'ouvrait pendant ce temps. Les écritures passent déjà par le client
+     * natif, qui attend à part ; les lectures de l'API le prennent aussi.
+     * Les fichiers (livres, images) gardent `fetch`, qui les lit au fil de l'eau.
+     */
+    const fetchDOrigine = window.fetch;
+    if (dansApp && window.Capacitor.getPlatform?.() === 'android' && fetchDOrigine) window.fetch = function (quoi, o = {}) {
+        const url = typeof quoi === 'string' ? quoi : '', H = P().CapacitorHttp;
+        const entetes = new Headers(o.headers || {});
+        const lecture = /^get$/i.test(o.method || 'GET') && /^https?:\/\/[^?#]*\/api\//.test(url) && !url.startsWith(location.origin + '/')
+            && (/json/.test(entetes.get('accept') || '') || /\/api\/health$/.test(url));
+        if (!lecture || !H) return fetchDOrigine.apply(this, arguments);
+        return new Promise((ok, ko) => {
+            const arret = () => ko(Object.assign(new Error('abort'), { name: 'AbortError' }));
+            if (o.signal?.aborted) { arret(); return; }
+            o.signal?.addEventListener('abort', arret, { once: true });
+            H.request({ url, method: 'GET', headers: Object.fromEntries(entetes), responseType: 'text', connectTimeout: 10000, readTimeout: 600000 }).then((r) => {
+                const h = new Headers();
+                for (const [k, v] of Object.entries(r.headers || {})) try { h.set(k, v); } catch (_) { /* en-tête mal formé : on s'en passe */ }
+                // Android rend le JSON déjà lu ; `Response` attend du texte.
+                const lu = /json/i.test(h.get('content-type') || '') && !(typeof r.data === 'string' && r.status >= 400);
+                ok(new Response([204, 205, 304].includes(r.status) ? null : lu ? JSON.stringify(r.data) : r.data, { status: r.status, headers: h }));
+            }).catch((e) => ko(new TypeError(e?.message || 'Failed to fetch')));
+        });
+    };
+
     // Toute méthode peut échouer : un greffon absent, une permission refusée,
     // une version d'Android qui ne l'implémente pas. Aucune de ces situations
     // ne doit interrompre ce que l'utilisateur était en train de faire — la
@@ -190,7 +221,13 @@
                 window.addEventListener('offline', () => rappel({ connecte: false, type: 'aucun' }));
                 return false;
             }
+            // Android prévient à chaque variation du signal, toutes les deux ou trois secondes
+            // en Wi-Fi : sans ce tri, le téléphone relié se resynchronisait sans fin.
+            let dernier = '';
             Net.addListener('networkStatusChange', (s) => {
+                const cle = s.connected ? s.connectionType || 'inconnu' : 'aucun';
+                if (cle === dernier) return;
+                dernier = cle;
                 rappel({ connecte: !!s.connected, type: s.connectionType || 'inconnu' });
             });
             return true;
