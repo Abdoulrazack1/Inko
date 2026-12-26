@@ -22,6 +22,8 @@ catch (e) { console.warn('[wikisource] cheerio manquant — `cd server && npm in
 
 const BASE = 'https://fr.wikisource.org';
 const PER = 24;
+// Les pages qui décrivent les livres numérisés.
+const INDEX = { espace: '112', prefixe: 'Livre:' };
 const RELU = 'Catégorie:Bon pour export';
 // Ces catégories sont écartées partout : listes, recherche, fiche et lecture.
 const ECARTEES = ['Texte à caractère pédophile', 'Littérature érotique', 'Romans érotiques', 'Poésies érotiques', 'Romans libertins', 'Enfer de la Bibliothèque nationale']
@@ -75,8 +77,13 @@ const titreLisible = (t) => t.replace(/\/([^/]+)$/, ' ($1)').replace(/\//g, ' �
 /** Une œuvre, ou l'une de ses éditions datées ; pas un tome ni un chapitre. */
 const estUneOeuvre = (t) => !t.includes('/') || /\b1[4-9]\d\d\b|\b20\d\d\b/.test(t.slice(t.lastIndexOf('/')));
 
+// L'image d'une page est parfois le logo d'un éditeur ou une vidéo : pas une couverture.
+const vraieImage = (p) => (p.thumbnail && !/logo|\.(?:svg|webm|ogv)/i.test(p.thumbnail.source) ? p.thumbnail.source : '');
+/** La couverture tirée du livre numérisé, par numéro de page. */
+const couvertures = new Map();
+
 function carte(p) {
-    const cover = (p.thumbnail && p.thumbnail.source) || '';
+    const cover = vraieImage(p) || couvertures.get(p.pageid) || '';
     return {
         id: String(p.pageid), title: titreLisible(p.title), titleAlt: '', author: '',
         description: (p.terms && p.terms.description && p.terms.description[0]) || '',
@@ -97,6 +104,37 @@ const relues = (pages) => (pages || [])
     .filter((p) => !p.missing && estUneOeuvre(p.title) && !estEcartee(p) && (p.categories || []).some((c) => c.title === RELU))
     .sort((a, b) => (a.index || 0) - (b.index || 0));
 
+/**
+ * Peu d'œuvres ont une image, mais presque toutes viennent d'un livre numérisé :
+ * sa page « Livre: » dit laquelle de ses pages sert de couverture. Trois demandes
+ * pour toute une liste ; sans réponse, Inko dessine la couverture lui-même.
+ */
+async function couvrir(pages) {
+    const sans = pages.filter((p) => !vraieImage(p) && !couvertures.has(p.pageid)).slice(0, 50);
+    if (!sans.length) return pages;
+    try {
+        const lire = async (/** @type {Record<string, string>} */ params) => { const d = await api({ action: 'query', ...params }, 86400_000); return (d.query && d.query.pages) || []; };
+        const livres = new Map();   // fichier → numéros des œuvres
+        for (const p of await lire({ pageids: sans.map((x) => x.pageid).join('|'), prop: 'templates', tlnamespace: INDEX.espace, tllimit: '500' })) {
+            const t = (p.templates || []).map((x) => x.title).find((x) => /\.(?:djvu|pdf)$/i.test(x));
+            if (t) { const f = t.slice(t.indexOf(':') + 1); livres.set(f, [...(livres.get(f) || []), p.pageid]); }
+        }
+        if (livres.size) {
+            const de = (prefixe) => [...livres.keys()].map((f) => prefixe + f).join('|');
+            const choix = new Map((await lire({ titles: de(INDEX.prefixe), prop: 'revisions', rvprop: 'content', rvslots: 'main' })).map((p) => [
+                p.title.slice(p.title.indexOf(':') + 1), +(/\|\s*Image\s*=\s*(\d+)/.exec((p.revisions && p.revisions[0].slots.main.content) || '') || [])[1] || 1]));
+            for (const p of await lire({ titles: de('File:'), prop: 'imageinfo', iiprop: 'url', iiurlwidth: '400' })) {
+                const f = p.title.slice(p.title.indexOf(':') + 1), url = p.imageinfo && p.imageinfo[0].thumburl;
+                if (url) for (const id of livres.get(f) || []) couvertures.set(id, url.split('?')[0].replace('/page1-', `/page${choix.get(f) || 1}-`));
+            }
+        }
+        // Cherchée et pas trouvée : inutile de la redemander à chaque liste.
+        for (const p of sans) if (!couvertures.has(p.pageid)) couvertures.set(p.pageid, '');
+        while (couvertures.size > 3000) couvertures.delete(couvertures.keys().next().value);
+    } catch (e) { /* une couverture est un plus : la liste passe sans elle */ }
+    return pages;
+}
+
 async function plusLues() {
     // Le générateur donne les fiches sans leur rang ; la liste donne le rang.
     const d = await api({ action: 'query', generator: 'mostviewed', gpvimlimit: '500', list: 'mostviewed', pvimlimit: '500', ...DETAILS });
@@ -113,7 +151,7 @@ async function completer(pages) {
     const d = await api({ action: 'query', pageids: pages.map((p) => p.pageid).join('|'), ...DETAILS });
     const par = new Map(((d.query && d.query.pages) || []).map((p) => [p.pageid, p]));
     // Sans fiche, on ne sait pas si l'œuvre est écartée : on ne la montre pas.
-    return pages.map((p) => par.get(p.pageid)).filter((p) => p && !estEcartee(p)).map(carte);
+    return (await couvrir(pages.map((p) => par.get(p.pageid)).filter((p) => p && !estEcartee(p)))).map(carte);
 }
 /** La fiche d'une œuvre, ou une erreur si elle est écartée. */
 async function oeuvrePermise(id) {
@@ -180,7 +218,7 @@ const GARDES = new Set(['p', 'br', 'em', 'i', 'b', 'strong', 'blockquote', 'h1',
 /** Le texte seul : ni navigation, ni style, ni lien, ni numéro de page. */
 function nettoyer(html) {
     const $ = charger(html);
-    $('.ws-noexport, .noprint, .mw-editsection, .pagenum, .ws-pagenum, style, script, link, meta, .mw-cite-backlink').remove();
+    $('.ws-noexport, .licenseContainer, .licensetpl, .noprint, .mw-editsection, .pagenum, .ws-pagenum, style, script, link, meta, .mw-cite-backlink').remove();
     const corps = $('.mw-parser-output').first();
     corps.find('*').toArray().reverse().forEach((el) => {
         const n = $(el);
@@ -215,7 +253,7 @@ module.exports = {
     async popular(opts) {
         const [debut, n] = bornes(opts);
         const lues = await plusLues().catch(() => []);
-        if (debut + n <= lues.length) return { total: 500, results: lues.slice(debut, debut + n).map(carte) };
+        if (debut + n <= lues.length) return { total: 500, results: (await couvrir(lues.slice(debut, debut + n))).map(carte) };
         const deja = new Set(lues.map((p) => p.pageid));
         const tout = [...lues, ...(await recentes()).filter((p) => !deja.has(p.pageid))];
         return { total: tout.length, results: await completer(tout.slice(debut, debut + n)) };
@@ -235,13 +273,14 @@ module.exports = {
             // Les guillemets et les opérateurs du moteur n'ont pas à venir du champ.
             gsrsearch: `${String(q).replace(/["\\:~*?]/g, ' ').trim().slice(0, 200)} incategory:"Bon pour export"`, ...DETAILS,
         }, 600_000);
-        const results = relues(d.query && d.query.pages).map(carte);
+        const results = (await couvrir(relues(d.query && d.query.pages))).map(carte);
         return { total: (d.query && d.query.searchinfo && d.query.searchinfo.totalhits) || debut + results.length, results };
     },
 
     async getManga(id) {
         const p = await oeuvrePermise(id);
         const page = await lirePage(p.pageid);
+        await couvrir([p]);
         const $ = charger(page.text);
         const champ = (nom) => $(`[itemprop="${nom}"]`).first().text().replace(/\s+/g, ' ').trim();
         const date = /\d{4}/.exec(champ('datePublished'));
