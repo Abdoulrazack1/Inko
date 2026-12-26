@@ -19,7 +19,7 @@ test('recherche : arrêter garde ce qui est arrivé ; une source écartée n’e
     await expect(page.locator('.se-card')).toHaveCount(1, { timeout: 20000 });
     await page.locator('#seArreter').click();
     await expect(page.locator('#seResults')).toContainText('Recherche arrêtée avant la réponse de Lente');
-    await expect(page.locator('.se-card')).toHaveCount(1);
+    await expect(page.locator('.se-meilleur')).toHaveCount(1);
     await expect(page.locator('#seArreter')).toBeHidden();
 
     await page.locator('#seSources summary').click();
