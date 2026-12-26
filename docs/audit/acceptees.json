@@ -1,6 +1,5 @@
 [
  {"sonde": "structure", "id": "STR-GROS", "fichier": "web/assets/js/global.js", "titre": "Fichier obèse : web/assets/js/global.js (# lignes)", "raison": "ING-04 : découpé lot par lot, sans changer ce que les pages chargent."},
- {"sonde": "structure", "id": "STR-GROS", "fichier": "web/assets/js/bibliotheque.js", "titre": "Fichier obèse : web/assets/js/bibliotheque.js (# lignes)", "raison": "ING-04 : à découper."},
  {"sonde": "structure", "id": "STR-FONCTION", "fichier": "web/assets/js/moi-local.js", "titre": "Fonction géante : repondre() — # lignes", "raison": "ING-04 : une suite de routes, une par chemin d'API rejoué sans hub ; à découper en table."},
  {"sonde": "structure", "id": "STR-FONCTION", "fichier": "web/assets/js/serie-tete.js", "titre": "Fonction géante : renderHero() — # lignes", "raison": "ING-04 : sortie de serie.js, reste à découper."},
  {"sonde": "structure", "id": "STR-FONCTION", "fichier": "web/assets/js/serie-liste.js", "titre": "Fonction géante : renderChapitres() — # lignes", "raison": "ING-04 : sortie de serie.js, reste à découper."},

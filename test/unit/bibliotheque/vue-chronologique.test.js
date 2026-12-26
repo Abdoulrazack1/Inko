@@ -47,7 +47,7 @@ test('au-delà de 30 jours, sans date ou daté dans le futur : hors de la chrono
 });
 
 test('la vue s\'affiche dès l\'ouverture de l\'onglet et suit la vérification', () => {
-    const PAGE = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+    const PAGE = require('../../helpers/source-lecteur').sourcePage('bibliotheque.js');
     assert.match(PAGE, /if \(t === 'updates'\) rendreSorties\(\);/);
     assert.match(SRC, /renderAVenir\(\); renderChronologie\(\);/);
     assert.match(PAGE, /if \(f && u\.latest\?\.publishedAt\) \{ f\.latestAt = u\.latest\.publishedAt;/);

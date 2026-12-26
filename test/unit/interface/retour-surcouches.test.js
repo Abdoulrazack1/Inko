@@ -176,7 +176,7 @@ test('les vraies surcouches passent par MH.surcouche', () => {
         'notes-ui.js': 1,       // le panneau des notes
         'lecture-recherche.js': 1,      // la barre de recherche du lecteur de romans
         'reglages-texte.js': 1, // les réglages de lecture d'un texte
-        'bibliotheque.js': 1,   // filtres et menu « ... » partagent la fermeture
+        'bibliotheque-filtres.js': 1,   // filtres et menu « ... » partagent la fermeture
     };
     for (const [f, n] of Object.entries(ATTENDU)) {
         const src = lire('web', 'assets', 'js', f);
