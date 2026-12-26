@@ -18,6 +18,7 @@
     const F = MH.filtresRecherche;
     let filtres = F.lire(new URLSearchParams(location.search));
     let panneauOuvert = F.actifs(filtres) > 0;
+    let avancees = {};        // où on en est, par série : la recherche mène droit au chapitre
     let reqSeq = 0;           // garde anti-concurrence (une réponse tardive ne remplace pas une plus récente)
     let liveTimer = null;
     let sensVoulu = new URLSearchParams(location.search).get('sens') === '1';
@@ -107,6 +108,7 @@
 
         await window.UserData?.ready?.();
         try { favSet = await MH.getFavSet(); } catch (e) { window.MH?.err?.('recherche.js', e); }
+        if (API.isLoggedIn()) API.me.progress().then((p) => { avancees = p || {}; poserReprises(); }).catch(() => { /* hors ligne : la fiche reste au bout du lien */ });
 
         // Consequence directe d'avoir avance les ecouteurs : on PEUT desormais
         // taper pendant que les donnees arrivent. Reposer `?q=` par-dessus
@@ -490,10 +492,11 @@
         zone.innerHTML = `
             <h2 class="se-gname">Dans ta bibliothèque</h2>
             <div class="se-local-grid">${trouves.map(f => `
-                <a class="se-local-item" data-id="${MH.esc(f.mangaId)}" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
+                <a class="se-local-item" data-id="${MH.esc(f.mangaId)}" data-source="${MH.esc(f.source || '')}" href="serie.html?id=${encodeURIComponent(f.mangaId)}&source=${encodeURIComponent(f.source || '')}">
                     <img src="${MH.cover(f.cover, MH.placeholderCover(f.mangaId))}" alt="" loading="lazy">
                     <span>${MH.esc(f.title || f.mangaId)}</span>
                 </a>`).join('')}</div>`;
+        poserReprises();
     }
 
     // ── « Voulais-tu dire … ? » (corrections) ───────────
@@ -764,10 +767,11 @@
                 actions: filtresPoses && !muettes ? [{ libelle: 'Retirer les filtres', onClick: () => { typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts); } }] : [...(muettes ? [{ libelle: 'Réessayer', onClick: () => run(q) }] : []), { libelle: 'Voir mes sources', href: 'sources.html' }],
             });
         } else {
-            const une = opts.sens ? null : leMeilleur(works, q);
+            const une = opts.sens ? null : leMeilleur(works, q, opts.enCours);
             out.innerHTML = chips + bandeauEchec + (une ? carteMeilleur(une) : '')
                 + `<div class="se-grid">${(une ? works.slice(1) : works).map(renderWorkCard).join('')}</div>` + bandeauEnCours;
             if (une) brancherMeilleur(out.querySelector('.se-meilleur'), une, q, opts);
+            if (une) poserReprises();
         }
 
         out.querySelector('.se-relancer')?.addEventListener('click', () => run(q));
@@ -860,11 +864,32 @@
     }
 
     // ── UXD-106 : le meilleur résultat, en grand ──
-    // Seulement si le titre est bien celui qu'on a tapé, ou commence par lui,
-    // et s'il y a de quoi choisir derrière : sinon la grille suffit.
-    function leMeilleur(works, q) {
+    // Si le titre est bien celui qu'on a tapé, ou commence par lui, et s'il y a
+    // de quoi choisir derrière : à deux, la grille suffit. Seul au
+    // bout de la recherche, il est montré en grand quoi qu'il en soit : une
+    // vignette perdue sur une page vide ne disait rien de l'œuvre.
+    function leMeilleur(works, q, enCours) {
         const w = works[0];
-        return works.length > 2 && scoreTitre(w.title, q) < 4 && (!w.adult || MH.nsfwAllowed?.()) ? w : null;
+        if (w.adult && !MH.nsfwAllowed?.()) return null;
+        if (works.length < 3) return works.length === 1 && !enCours ? w : null;   // pendant l'attente, il peut en venir d'autres
+        return scoreTitre(w.title, q) < 4 ? w : null;
+    }
+    /** Une série commencée : « Chap. 9 » dans la rangée, « Reprendre » sur le meilleur résultat. */
+    function poserReprises() {
+        const enCoursDe = (el) => {
+            const a = avancees[el.dataset.id];
+            return a?.chapterId && (!a.source || !el.dataset.source || a.source === el.dataset.source) ? a : null;
+        };
+        const ou = (a, source) => `${MH.unitLabel(source, { short: true })} ${MH.chapNum(a.chapter)}`;
+        document.querySelectorAll('.se-local-item').forEach((el) => {
+            const a = enCoursDe(el);
+            if (a && !el.querySelector('small')) el.querySelector('span').insertAdjacentHTML('beforeend', MH.html`<small>${ou(a, el.dataset.source)}</small>`.toString());
+        });
+        const el = document.querySelector('.se-meilleur'), a = el && enCoursDe(el);
+        if (!a || el.querySelector('[data-se-reprendre]')) return;
+        const fiche = el.querySelector('.btn-primary');
+        fiche.className = 'btn btn-ghost';
+        fiche.insertAdjacentHTML('beforebegin', MH.html`<a class="btn btn-primary" data-se-reprendre href="${MH.readerHref(el.dataset.id, a.chapterId, el.dataset.source)}">${MH.brut(MH.icon('play', 18))}<span>Reprendre</span><small>${ou(a, el.dataset.source)}</small></a>`.toString());
     }
     const principale = (w) => (w.libSource && w.sources.find((s) => s.source === w.libSource.source && s.id === w.libSource.id)) || w.sources[0];
     const SOURCES_VUES = 4;
@@ -872,7 +897,7 @@
         const p = principale(w), img = MH.brut(MH.cover(w.cover, MH.placeholderCover(p.id)));
         const faits = [w.year, w.status && STATUS_LABEL[w.status], ...w.genres.slice(0, 3).map(window.MHGenres.nom)].filter(Boolean).join(' · ');
         const suite = w.sources.length - SOURCES_VUES;
-        return MH.html`<article class="se-meilleur affiche" aria-label="Meilleur résultat">
+        return MH.html`<article class="se-meilleur affiche" data-id="${p.id}" data-source="${p.source}" aria-label="Meilleur résultat">
             <span class="decor" aria-hidden="true"><img src="${img}" alt="" data-repli="${MH.placeholderCover(p.id)}"></span>
             <a class="se-m-couv" href="${serieHref(p.source, p.id)}" tabindex="-1" aria-hidden="true"><img src="${img}" alt="" data-repli="${MH.placeholderCover(p.id)}"></a>
             <div class="se-m-dit"><h2>${w.title || p.id}</h2>
@@ -920,8 +945,7 @@
             const etat = filtres.inclus.includes(g.cle) ? 'inclus' : filtres.exclus.includes(g.cle) ? 'exclu' : '';
             const signe = etat === 'inclus' ? '+ ' : etat === 'exclu' ? '− ' : '';
             const dit = etat === 'inclus' ? ' : gardé' : etat === 'exclu' ? ' : écarté' : '';
-            return `<button type="button" class="se-chip se-genre${etat ? ' ' + etat : ''}" data-genre="${MH.esc(g.cle)}"
-                aria-label="${MH.esc(window.MHGenres.nom(g.nom) + dit)}">${signe}${MH.esc(window.MHGenres.nom(g.nom))} · ${g.n}</button>`;
+            return `<button type="button" class="se-chip se-genre${etat ? ' ' + etat : ''}" data-genre="${MH.esc(g.cle)}">${signe}${MH.esc(window.MHGenres.nom(g.nom))} · ${g.n}${dit ? `<span class="a11y-invisible">${dit}</span>` : ''}</button>`;
         };
         // Un genre choisi reste visible même s'il n'est pas dans les plus courants.
         const genres = o.genres.filter((g, i) => i < MAX_GENRES || filtres.inclus.includes(g.cle) || filtres.exclus.includes(g.cle));
