@@ -318,6 +318,9 @@ GET /me/opds  L’état de ton accès OPDS  | The state of your OPDS access
 POST /me/opds  Crée ou renouvelle ton accès OPDS  | Creates or renews your OPDS access
 PUT /me/opds  Dit si une liseuse fait avancer ta lecture  | Sets whether an e-reader moves your reading forward
 DELETE /me/opds  Révoque ton accès OPDS  | Revokes your OPDS access
+GET /me/kobo  Tes liseuses Kobo  | Your Kobo e-readers
+POST /me/kobo  Ajoute une liseuse Kobo ; son adresse n’est rendue qu’une fois  | Adds a Kobo e-reader; its address is returned only once
+DELETE /me/kobo/:id  Retire une liseuse Kobo  | Removes a Kobo e-reader
 GET /opds  L’accueil du catalogue OPDS : à reprendre, nouveautés, bibliothèque, fichiers  | The OPDS catalogue’s home: resume, new chapters, library, files
 GET /opds/recherche.xml  Dit à la liseuse comment chercher (OpenSearch)  | Tells the e-reader how to search (OpenSearch)
 GET /opds/rayon/:rayon  Un rayon : reprendre, nouveautes, bibliotheque, listes, fichiers ou recherche  | One shelf: reprendre, nouveautes, bibliotheque, listes, fichiers or recherche

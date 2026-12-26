@@ -168,7 +168,7 @@ function ouvrir(chemin) {
         return { titre: c.titre, html: html.trim() };
     }
 
-    return { fiche, chapitres: lister, chapitre, image: (nom) => (zip.IMAGE.test(nom) ? octets(nom, MAX_IMAGE) : null) };
+    return { fiche, parties, chapitres: lister, chapitre, image: (nom) => (zip.IMAGE.test(nom) ? octets(nom, MAX_IMAGE) : null) };
 }
 
 module.exports = { ouvrir };

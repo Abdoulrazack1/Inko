@@ -25,6 +25,22 @@
     "footer.legal": "Note legali"
   },
   "strings": {
+    "Liseuse introuvable": "E-reader non trovato",
+    "Elle ne recevra plus rien d’Inko. Remets l’ancienne ligne api_endpoint pour retrouver la boutique Kobo.": "Non riceverà più nulla da Inko. Rimetti la vecchia riga api_endpoint per ritrovare il negozio Kobo.",
+    "Retirer cette Kobo ?": "Rimuovere questo Kobo?",
+    "Pas encore synchronisée": "Non ancora sincronizzato",
+    "Tant qu’elle est reliée, tes achats de la boutique Kobo n’y arrivent plus.": "Finché è collegato, i tuoi acquisti del negozio Kobo non vi arrivano più.",
+    "Cinq liseuses au plus : retires-en une d’abord.": "Al massimo cinque e-reader: togline uno prima.",
+    "Cette ligne ne sera plus affichée.": "Questa riga non verrà più mostrata.",
+    "Ligne à copier": "Riga da copiare",
+    "Éjecte la Kobo, puis touche Synchroniser.": "Espelli il Kobo, poi tocca Sincronizza.",
+    "Sous [OneStoreServices], remplace la ligne api_endpoint par celle-ci. Garde l’ancienne pour revenir en arrière.": "Sotto [OneStoreServices], sostituisci la riga api_endpoint con questa. Conserva la vecchia per tornare indietro.",
+    "Ouvre ce fichier, dans un dossier masqué :": "Apri questo file, in una cartella nascosta:",
+    "Branche la Kobo à un ordinateur.": "Collega il Kobo a un computer.",
+    "Tes EPUB arrivent sur la Kobo quand elle se synchronise, et ta page suit dans les deux sens.": "I tuoi EPUB arrivano sul Kobo quando si sincronizza, e la tua pagina ti segue nei due sensi.",
+    "Liseuse Kobo": "E-reader Kobo",
+    "Copier : Ligne à copier": "Copia: Riga da copiare",
+    "Relier une Kobo": "Collega un Kobo",
     "Chez l’éditeur": "Dall’editore",
     "Chapitres ·": "Capitoli ·",
     "Rien de sorti ce mois-ci": "Nessuna uscita questo mese",
@@ -6051,6 +6067,10 @@
     "avant un retour en arrière": "prima di un ritorno indietro"
   },
   "patterns": [
+    [
+      "^Dernière synchronisation (.+)$",
+      "Ultima sincronizzazione $1"
+    ],
     [
       "^(\\d+) chapitres? à lire sur le site de l’éditeur : Inko ne peut pas les ouvrir\\.$",
       "$1 {capitolo|capitoli} da leggere sul sito dell’editore: Inko non può aprirli."

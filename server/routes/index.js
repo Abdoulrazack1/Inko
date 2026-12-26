@@ -31,6 +31,7 @@ const Opds    = require('../controllers/opds.controller');
 const OpdsLecture = require('../controllers/opds-lecture.controller');   // INT-01
 const Flux    = require('../controllers/flux.controller');
 const Koreader = require('../controllers/koreader.controller');   // INT-02
+const Kobo = require('../controllers/kobo.controller');   // INT-05
 const Migration = require('../controllers/migration.controller');   // audit XIII.1
 const Devices   = require('../controllers/devices.controller');     // audit VIII.5.1
 const Remote    = require('../controllers/remote.controller');      // audit P3.1
@@ -547,6 +548,13 @@ router.get   ('/koreader/syncs/progress/:document', authLimiter, Koreader.authKo
 // la lit. Adresse à donner : …/api/komga. Même jeton que les liseuses. Ces
 // routes suivent la documentation de Komga, pas la nôtre : fichier à part.
 router.use('/komga', require('./komga'));
+
+// INT-05 : une liseuse Kobo prend ses livres dans Inko au lieu de la boutique.
+// Le jeton est dans l'adresse, un par liseuse (kobo.controller.js).
+router.get   ('/me/kobo',                 auth.authRequired, Kobo.lister);
+router.post  ('/me/kobo',                 auth.authRequired, writeLimiter, schema({ nom: T.texte(60) }), Kobo.ajouter);
+router.delete('/me/kobo/:id',             auth.authRequired, writeLimiter, Kobo.retirer);
+router.use('/kobo', require('./kobo'));
 
 // ── Profils publics ─────────────────────────────
 router.get   ('/users/profile/:username', auth.authOptional, Profile.publicProfile);

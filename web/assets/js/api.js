@@ -1474,6 +1474,7 @@
             creerOpds:        ()           => request('POST', '/me/opds', {}),
             reglerOpds:       (b)          => request('PUT', '/me/opds', b),
             revoquerOpds:     ()           => del('/me/opds'),
+            kobos: () => get('/me/kobo'), ajouterKobo: (nom) => request('POST', '/me/kobo', { nom }), retirerKobo: (id) => del('/me/kobo/' + id),   // INT-05
             // MAJ-06 : flux RSS et agenda ICS à jeton.
             flux:             ()           => get('/me/flux'),
             creerFlux:        ()           => request('POST', '/me/flux', {}),
