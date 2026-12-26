@@ -52,8 +52,9 @@ html[data-theme="contrast"] .hi-serie, html[data-encre] .hi-serie { border: 1px 
   .hi-outils { flex-wrap: wrap; width: 100%; }
   .hi-search { flex: 1 1 140px; min-width: 0; height: 44px; }
   .hi-date { height: 44px; padding: 0 var(--sp-3); }
-  .hi-jour > div { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-2); }
+  /* En très grand texte, le total passe dessous au lieu de se coller à la date. */
+  .hi-jour > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--sp-3); margin-bottom: var(--sp-2); }
   .hi-jour .jour-titre { margin: 0; padding-top: 0; }
-  .hi-total { margin: 0; font-size: var(--t-s); }
+  .hi-total { margin: 0; font-size: var(--t-s); white-space: nowrap; }
   .hi-couv { width: 84px; }
 }
