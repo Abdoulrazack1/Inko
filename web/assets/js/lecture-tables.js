@@ -10,10 +10,9 @@ window.MHRoman.tables = function (L) {
     // contenu, sous forme de titres — il n'était simplement pas exploité, si
     // bien qu'un défilement de bout en bout était la seule navigation possible.
     //
-    // On ne DÉCOUPE pas le document en chapitres séparés : cela casserait la
-    // progression déjà enregistrée (un pourcentage de défilement sur le tout),
-    // la recherche du navigateur et la synthèse vocale. On l'INDEXE, ce qui
-    // donne la même navigation sans rien invalider.
+    // Depuis M41 les deux sources Gutenberg découpent elles-mêmes le livre. Ce
+    // sommaire sert encore aux lectures commencées avant (« :full », dont la
+    // progression est un pourcentage du tout) et aux livres sans découpage.
     let sections = [];
 
     // Reconnaît un intitulé de chapitre : « CHAPTER 12. », « Chapitre IV — »,
