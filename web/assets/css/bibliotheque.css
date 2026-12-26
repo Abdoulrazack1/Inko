@@ -590,3 +590,7 @@ a.lib-menu-item { text-decoration: none; box-sizing: border-box; }   /* SUI-04 :
   .bulk-large { display: none; }
   body.page-body.choix-en-cours { padding-bottom: 130px; padding-bottom: calc(130px + var(--zone-bas)); }
 }
+
+@media (forced-colors: active) {
+  .lib-cat .cnt, .lib2-chip .cnt, .lib2-kind .cnt { color: inherit; background: transparent; }
+}

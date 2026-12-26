@@ -64,7 +64,7 @@ test('la couverture de la reprise est l\'objet, pas le contenu d\'une carte', ()
     // Le décor est la même image, floutée ; un voile garde le texte lisible, et
     // les thèmes qui l'exigent (contraste élevé, liseuse) le retirent.
     const BLOCS = lire('web', 'assets', 'css', 'blocs.css');
-    assert.match(JS, /<span class="decor" aria-hidden="true">/);
+    assert.match(lire('web', 'assets', 'js', 'eventail.js'), /<span class="decor" aria-hidden="true">/);
     assert.match(BLOCS, /\.decor img \{[^}]*blur\(/);
     assert.match(BLOCS, /html\[data-theme="contrast"\] \.decor > img/);
     assert.match(BLOCS, /html\[data-encre\] \.decor > img/);

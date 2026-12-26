@@ -2071,10 +2071,10 @@
         const m = window.MH.messageErreur(err, ctx);
         const { densite, grille, niveau } = ctx;
         const el = window.MH.poserEtatVide(cible, { ...m, densite, grille, niveau });
-        if (el) {
-            el.setAttribute('role', 'alert');
-            el.dataset.codeErreur = m.code;   // diagnostic, jamais affiché
-        }
+        el?.setAttribute('role', 'alert');
+        if (el) el.dataset.codeErreur = m.code;   // diagnostic, jamais affiché
+        // La base du PC était arrêtée : la page repart d'elle-même quand elle revient.
+        if (el && ctx.onRetry && /^(DB_UNAVAILABLE|BASE_INDISPONIBLE)$/.test(err?.data?.code || '')) window.MH.charger('assets/js/base-revenue.js').then(() => window.MH.quandLaBaseRevient(el, ctx.onRetry), () => {});
         return el;
     };
 

@@ -6947,6 +6947,14 @@
       "Popolari su $1"
     ],
     [
+      "^Populaire sur (.+)$",
+      "Popolari su $1"
+    ],
+    [
+      "^Voir la fiche de (.+)$",
+      "Vedi la scheda di $1"
+    ],
+    [
       "^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) »$",
       "$1 {opera|opere} per «$2»"
     ],

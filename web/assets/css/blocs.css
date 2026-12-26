@@ -51,7 +51,7 @@
 .affiche {
   position: relative; z-index: 0; border-radius: var(--r-feuille); background: var(--affiche-fond); color: var(--text);
   --text: var(--affiche-texte); --text2: var(--affiche-texte2); --text3: var(--affiche-texte3);
-  --border: var(--affiche-trait); --voile: var(--affiche-voile); --voile2: var(--affiche-voile2);
+  --border: var(--affiche-trait); --voile: var(--affiche-voile); --voile2: var(--affiche-voile2); --bouton-trait: var(--affiche-bouton);
   --accent-text: var(--affiche-accent); --green-text: var(--affiche-vert); --amber-text: var(--affiche-ambre); --red-text: var(--affiche-rouge);
 }
 .affiche .skeleton { background: rgba(255,255,255,.12); }

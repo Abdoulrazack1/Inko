@@ -36,6 +36,14 @@ for (const theme of ['light', 'dark']) {
     });
 }
 
+test('une lecture est en cours : pas d’estampe avant la carte « Reprendre »', async ({ page }) => {
+    await figer(page, 'light');
+    await page.addInitScript(() => localStorage.setItem('mh_lecture', '1'));
+    await taire(page, /\/api\/me\/(progress|favorites)/);
+    await page.goto('/accueil.html', { waitUntil: 'load' });
+    await expect(page.locator('.cont-skel').first()).toHaveCSS('background-image', 'none');
+});
+
 test('les œuvres sont servies, et en contraste élevé le titre reste sans image dessous', async ({ page, request }) => {
     for (const n of ['planche-guerrier', 'planche-lecteurs', 'vague', 'oies', 'pont', 'prunier']) {
         expect((await request.get(`/assets/img/scenes/${n}.webp`)).status(), n).toBe(200);

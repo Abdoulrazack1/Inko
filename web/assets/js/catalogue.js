@@ -18,9 +18,8 @@
     let activeStatus  = new Set();   // statuts (multi)
     let activeDemo    = new Set();   // démographies (multi)
     let activeSort    = 'popularity'; // popularity | latest | alpha | added | rating
-    // Trois filtres que MangaDex acceptait DEJA cote source sans qu'aucune
-    // interface ne les propose : annee de publication, langue de traduction
-    // disponible et classification du contenu.
+    // Trois filtres que MangaDex accepte : année de publication, langue de
+    // traduction disponible et classification du contenu.
     let activeYear    = '';          // annee EXACTE (ce que l'API accepte)
     let activeLangs   = new Set();   // langues de traduction (multi)
     let activeRatings = new Set();   // safe | suggestive | erotica
@@ -249,6 +248,7 @@
         // Treize sources sur un téléphone : celle qu'on parcourt était hors de l'écran.
         const choisie = bar.querySelector('.active')?.getBoundingClientRect(), vue = bar.getBoundingClientRect();
         if (choisie) bar.scrollLeft += choisie.left - vue.left - (vue.width - choisie.width) / 2;
+        MH.charger('assets/js/defile.js').then(() => MH.defile(bar)).catch(() => {});
         bar.querySelectorAll('[data-allsrc]').forEach(b => b.addEventListener('click', async () => {
             allSources = true;
             try { localStorage.setItem('inko_cat_allsrc', '1'); } catch (e) { window.MH?.err?.('catalogue.js', e); }
