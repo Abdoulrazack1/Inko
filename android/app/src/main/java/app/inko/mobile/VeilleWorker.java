@@ -48,7 +48,7 @@ import java.net.URL;
  * Il ne scrute pas les sources. Le hub le fait déjà, à son rythme, et range le
  * résultat dans `notifications`. Le téléphone ne fait que LIRE ce qui est déjà
  * décidé — sinon deux logiques de détection cohabiteraient, et diverger serait
- * une question de temps.
+ * une question de temps. Sans hub, voir {@link VeilleSeuleWorker}.
  */
 public class VeilleWorker extends Worker {
 
@@ -98,7 +98,7 @@ public class VeilleWorker extends Worker {
                 // bibliothèque peut avoir trente chapitres de retard, et trente
                 // notifications empilées ne s'utilisent pas — elles se balaient.
                 if (montrees >= 5) continue;
-                afficher(id, n.optString("title", "Inko"), n.optString("body", ""),
+                afficher(getApplicationContext(), id, n.optString("title", "Inko"), n.optString("body", ""),
                         n.optString("link", ""));
                 // PLT-12 : le widget dit la même chose que la notification.
                 if ("new_chapter".equals(n.optString("type", ""))) WidgetNouveautes.annoncer(getApplicationContext(), n.optString("title", ""), n.optString("body", ""), n.optString("link", ""));
@@ -153,8 +153,7 @@ public class VeilleWorker extends Worker {
         }
     }
 
-    private void afficher(int id, String titre, String corps, String lien) {
-        Context ctx = getApplicationContext();
+    static void afficher(Context ctx, int id, String titre, String corps, String lien) {
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (nm == null) return;
 

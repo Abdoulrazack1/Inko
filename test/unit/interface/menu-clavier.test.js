@@ -73,7 +73,7 @@ test('tous les menus de l\'application passent par le clavier commun', () => {
     const JS = path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js');
     const fautes = fs.readdirSync(JS).filter((f) => f.endsWith('.js') && f !== 'global.js')
         .filter((f) => /role="menu"|setAttribute\('role', 'menu'\)/.test(fs.readFileSync(path.join(JS, f), 'utf8')))
-        .filter((f) => !/menuClavier(\?\.)?\(|MHBarre\.menu\(/.test(fs.readFileSync(path.join(JS, f), 'utf8')));
+        .filter((f) => !/menuClavier(\?\.)?\(|MHBarre\.menu\(|L\.brancherMenus\(/.test(fs.readFileSync(path.join(JS, f), 'utf8')));
     assert.deepEqual(fautes, [], 'un menu sans flèches ni lettre : passer par MH.menuClavier');
 });
 

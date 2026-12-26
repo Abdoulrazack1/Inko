@@ -28,7 +28,7 @@ const JS = path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js');
 // Normalise les fins de ligne : git reecrit la copie de travail en CRLF
 // sous Windows, et toutes les expressions ci-dessous attendent « \n ».
 const normal = (s) => s.replace(/\r\n/g, '\n');
-const lire = (f) => normal(fs.readFileSync(path.join(JS, f), 'utf8'));
+const lire = (f) => require('../../helpers/source-lecteur').sourcePage(f);
 
 // ── Chercher dans le chapitre ───────────────────────────────
 
@@ -334,7 +334,7 @@ test('l’annulation d’un marquage ne défait que ce que le geste a ajouté', 
         'l’état lu doit être relevé avant d’écrire');
     assert.match(bloc[1], /items\.filter\(i => !dejaLus\.has\(i\.chapterId\)\)/,
         'seuls les chapitres réellement nouveaux sont annulables');
-    assert.match(bloc[1], /unmarkChaptersBulk\(L\.manga\.id, nouveaux\.map/,
+    assert.match(bloc[1], /unmarkChaptersBulk\(manga\.id, nouveaux\.map/,
         'l’annulation doit porter sur les nouveaux, jamais sur `items`');
 
     // Et si l'état n'a pas pu être relevé, on n'offre RIEN — un bouton qui

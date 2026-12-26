@@ -68,7 +68,7 @@ test('le décor de l’affiche est une donnée : la dernière lecture (UXD-84)',
     assert.match(/\n\.affiche \{([^}]*)\}/.exec(BLOCS)?.[1] || '', /border-radius: var\(--r-feuille\)/);
     assert.match(HTML, /class="profil-hero affiche"/);
     assert.match(HTML, /class="decor" id="profilDecor" aria-hidden="true"/);
-    assert.match(lire('web', 'assets', 'js', 'profil.js'), /poserDecor\(m\);/);
+    assert.match(require('../../helpers/source-lecteur').sourcePage('profil.js'), /poserDecor\(m\);/);
     // La même feuille sur les deux pages : un seul dessin de profil.
     for (const page of ['profil.html', 'u.html']) assert.match(lire('web', page), /assets\/css\/profil-affiche\.css/, page);
     assert.ok(!/profil-hero/.test(lire('web', 'assets', 'css', 'profil.css') + lire('web', 'assets', 'css', 'u.css')), 'et rien ailleurs');
@@ -137,7 +137,7 @@ test('rien ne descend sous onze pixels sur le profil', () => {
 });
 
 test('le profil ne répète ni les réglages ni le menu, et n’affiche aucun faux réglage (UXD-53)', () => {
-    const JS = lire('web', 'assets', 'js', 'profil.js');
+    const JS = require('../../helpers/source-lecteur').sourcePage('profil.js');
     for (const parti of ['prefs-card', 'profilConnections', 'miniDownloads', 'tab-lists', 'MES COLLECTIONS']) {
         assert.ok(!HTML.includes(parti), `${parti} a sa place ailleurs`);
     }

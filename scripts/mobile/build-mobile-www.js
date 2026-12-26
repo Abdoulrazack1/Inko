@@ -27,14 +27,15 @@ const crypto = require('crypto');
 
 const RACINE = path.join(__dirname, '..', '..');
 const WEB = path.join(RACINE, 'web');
-const SORTIE = path.join(RACINE, 'mobile', 'www');
+// Le site de présentation (gen-site.js) se construit ailleurs, sans toucher au paquet.
+const SORTIE = process.env.INKO_WWW_SORTIE || path.join(RACINE, 'mobile', 'www');
 
 // Ce qui part dans l'APK. Liste EXPLICITE : un glob attraperait un jour un
 // fichier qu'on ne voulait pas distribuer.
 const DOSSIERS = ['assets/css', 'assets/js', 'assets/font', 'assets/img', 'assets/i18n', 'assets/vendor', 'assets/nouveautes'];
 // Les textes que des pages chargent d'elles-memes : l'aide, les parcours et
 // l'historique des versions. Oublies, ces trois ecrans s'ouvraient vides.
-const DONNEES = ['assets/aide.json', 'assets/parcours.json', 'assets/versions.json'];
+const DONNEES = ['assets/aide.json', 'assets/aide.en.json', 'assets/parcours.json', 'assets/versions.json'];
 const FICHIERS_RACINE = ['manifest.webmanifest', 'service-worker.js', 'favicon.ico', 'robots.txt'];
 
 // Les extensions embarquees. Les MEMES fichiers que le hub execute : c'est le
@@ -214,6 +215,8 @@ function ecarterLesOrphelins(dir) {
     };
     for (const f of RACINES) citer(fs.readFileSync(path.join(dir, f), 'utf8'));
     if (fs.existsSync(sw)) citer(fs.readFileSync(sw, 'utf8'));
+    // La page invisible d'Android (MOB-29) n'est citée par aucune autre.
+    citer(fs.readFileSync(path.join(dir, 'fond', 'veille.html'), 'utf8'));
     while (aVoir.length) {
         const rel = aVoir.pop();
         const f = path.join(dir, rel);
@@ -419,6 +422,8 @@ function injecterHub(dir) {
         // Compléments des fonctions absentes du WebView d'Android 8 : AVANT tout.
         '<script src="assets/js/compat.js"></script>',
         '<script src="assets/js/natif.js"></script>',
+        // MOB-31 : enregistrer et partager, avant tout script qui crée un fichier.
+        '<script src="assets/js/fichiers-app.js"></script>',
         '<script src="assets/js/hub.js"></script>',
         // DL-07 : après hub.js, dont il lit l'adresse ; avant dl-file.js et downloads.js.
         '<script src="assets/js/dl-fond.js"></script>',
@@ -430,7 +435,12 @@ function injecterHub(dir) {
         '<script src="assets/js/mihon-telephone.js"></script>',
         // Les sources du paquet, pour qu'il sache lesquelles attendre.
         `<script src="assets/js/sources-embarquees.js" data-extensions="${embarquees.join(',')}"></script>`,
+        // MOB-29 : range ce qui a été vérifié application fermée, AVANT que moi-local ne lise.
+        '<script src="assets/js/veille-retour.js"></script>',
         '<script src="assets/js/moi-local.js"></script>',
+        // MOB-32 : après les sources, dont il filtre les réponses sur un profil enfant.
+        '<script src="assets/js/parental-regles.js"></script>',
+        '<script src="assets/js/lecteur-seul.js"></script>',
         // Après moi-local : la synchronisation enveloppe ses écritures.
         '<script src="assets/js/synchro.js"></script>',
         '<script src="assets/js/fichiers-locaux.js"></script>',
@@ -450,6 +460,15 @@ function injecterHub(dir) {
         touchees++;
     }
     console.log(`  modules du mode autonome injectés dans ${touchees} page(s)`);
+
+    // MOB-29 : la page invisible qu'Android ouvre application fermée. Les
+    // sources, les règles, et rien de ce qui s'affiche.
+    const fond = ['compat', 'storage', 'veille-retour', 'cheerio-navigateur', 'extensions-navigateur', 'sources-embarquees', 'nouveautes-regles', 'canaux-regles', 'canaux-seul', 'veille-seule', 'veille-fond'];
+    fs.mkdirSync(path.join(dir, 'fond'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'fond', 'veille.html'), `<!doctype html>\n<html lang="fr"><head><meta charset="utf-8"><title>Inko</title>
+<script>window.INKO_FOND_SEUL = true; window.onerror = function (m) { InkoPont.fini(JSON.stringify({ erreur: String(m), annonces: [] })); };</script>
+${fond.map((n) => `<script src="assets/js/${n}.js"${n === 'sources-embarquees' ? ` data-extensions="${embarquees.join(',')}"` : ''}></script>`).join('\n')}
+</head><body></body></html>\n`);
 }
 
 construire();

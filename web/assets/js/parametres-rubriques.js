@@ -17,11 +17,12 @@
     // hors-ligne lisent ces lignes.
     const SCRIPTS = new Map([
         ['compte', () => [
-            MH.charger('assets/js/profils-reglage.js'), MH.charger('assets/js/verrou-reglage.js'),
+            MH.charger('assets/js/profils-reglage.js'), // Le réglage lit verrou.js : sans l'attendre, il arrivait parfois avant lui et la carte restait muette.
+            MH.charger('assets/js/verrou.js').then(() => MH.charger('assets/js/verrou-reglage.js')),
             MH.charger('assets/js/cles-acces.js'), MH.charger('assets/js/oidc.js'), MH.charger('assets/js/double-auth.js'),
             MH.charger('assets/js/suivi-services.js'),
         ]],
-        ['appareils', () => [MH.charger('assets/js/appairage.js'), MH.charger('assets/js/depuis-navigateur.js')]],
+        ['appareils', () => [MH.charger('assets/js/appairage.js'), MH.charger('assets/js/depuis-navigateur.js'), MH.charger('assets/js/kobo-reglage.js')]],
         ['donnees', () => [
             MH.charger('assets/js/sauvegarde-chiffree.js'), MH.charger('assets/js/sauvegarde-distante.js'),
             MH.charger('assets/js/emplacements.js'), MH.charger('assets/js/dossiers-surveilles.js'),
@@ -30,7 +31,7 @@
         ['hub', () => [
             MH.charger('assets/js/invitations.js'), MH.charger('assets/js/parental.js'), MH.charger('assets/js/quotas-comptes.js'),
             MH.charger('assets/js/moderation.js'), MH.charger('assets/js/reseau-hub.js'), MH.charger('assets/js/journal-serveur.js'),
-            MH.charger('assets/js/oidc.js'), MH.charger('assets/js/jetons-api.js'), MH.charger('assets/js/home-assistant.js'),
+            MH.charger('assets/js/oidc.js'), MH.charger('assets/js/jetons-api.js'), MH.charger('assets/js/home-assistant.js'), MH.charger('assets/js/synchro-hubs.js'),
             MH.charger('assets/js/presence-discord.js'), MH.charger('assets/js/moteurs-reglage.js'), MH.charger('assets/js/sante.js'), MH.charger('assets/js/diagnostic.js'),
         ]],
         ['aide', () => [MH.charger('assets/js/diagnostic.js')]],

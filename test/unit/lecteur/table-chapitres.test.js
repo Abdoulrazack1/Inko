@@ -2,11 +2,9 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
 const { extraire } = require('../../helpers/extraire');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'lecture.js'), 'utf8');
+const SRC = require('../../helpers/source-lecteur').sourcePage('lecture.js');
 const etatsChapitres = new Function(extraire(SRC, '    function etatsChapitres(liste, lus, telecharges, annotes, courant) {') + 'return etatsChapitres;')();
 
 test('ordre croissant, et les trois marques par chapitre', () => {

@@ -319,8 +319,9 @@ async function ensureDatabase() {
         password: process.env.DB_PASSWORD || '',
     };
 
-    // 1. MySQL configuré (dev / self-host) — les données existantes priment
-    try {
+    // 1. MySQL configuré (dev / self-host) — les données existantes priment.
+    // PLT-09 : la version portable garde les siennes, même si l'ordinateur a un MySQL.
+    if (process.env.INKO_PORTABLE !== '1') try {
         const conn = await tryConnect(cfg);
         await ensureSchemaOn(conn);
         await conn.end();

@@ -188,6 +188,7 @@ app.use(errorHandler);
     require('./lib/rappels-series').demarrer();   // BIB-21
     require('./lib/recherches-relances').demarrer();   // DEC-08
     require('./lib/journal-ailleurs').demarrer();   // STA-07
+    require('./lib/synchro-hubs').demarrer();   // SAU-09
     require('./lib/controle-sources').demarrer();   // SRC-11
     require('./lib/suivi/envois').demarrer();   // SUI-06
 
@@ -229,6 +230,11 @@ app.use(errorHandler);
         console.log(`Inko backend → http://localhost:${PORT}`);
         console.log(`   API base  → http://localhost:${PORT}/api`);
         console.log(`   Frontend  → http://localhost:${PORT}/accueil.html`);
+
+        // CNF-10 : la même porte accepte aussi le HTTPS. Avant l'annonce, pour
+        // qu'un téléphone qui accourt trouve les deux.
+        try { await require('./lib/tls-local').brancher(serveur); }
+        catch (e) { console.warn(`[https] le hub reste en http : ${e.message}`); }
 
         // P2.8 : le hub se fait trouver sur le réseau local. Annoncé APRÈS
         // l'ouverture du port, jamais avant : un service annoncé qui ne répond

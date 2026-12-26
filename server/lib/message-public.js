@@ -25,14 +25,15 @@ function classer(brut) {
 }
 
 /**
- * @param {Error|string} e
+ * @param {any} e
  * @param {string} [contexte] préfixe du journal
  * @returns {{ message: string, code?: string, reference?: string }}
  *   Un message déjà lisible (sans détail technique) est rendu tel quel.
  */
 function messagePublic(e, contexte = 'erreur') {
     const brut = String((e && e.message) || e || '');
-    if (!TECHNIQUE.test(brut)) return { message: brut.slice(0, 300) };
+    // `lisible` : écrit pour être lu, même s'il cite une adresse en exemple.
+    if ((e && e.lisible) || !TECHNIQUE.test(brut)) return { message: brut.slice(0, 300) };
     const [code, message] = classer(brut);
     const reference = crypto.randomBytes(2).toString('hex').toUpperCase();
     console.warn(`[${contexte}] réf. ${reference} · ${code} · ${brut.replace(/\s+/g, ' ').slice(0, 400)}`);

@@ -16,6 +16,7 @@
         { id: 'notes', defaut: 'j', label: 'Mes notes de lecture', ou: [IMAGES, ROMANS] },
         { id: 'signet', defaut: 'b', label: 'Poser un signet', ou: [IMAGES] },
         { id: 'grille', defaut: 'g', label: 'Toutes les planches', ou: [IMAGES] },
+        { id: 'textePage', defaut: 't', label: 'Texte de la page', ou: [IMAGES] },
         { id: 'pleinEcran', defaut: 'f', label: 'Plein écran', ou: [IMAGES] },
         { id: 'immersif', defaut: 'i', label: 'Mode immersif', ou: [IMAGES] },
         { id: 'defilement', defaut: 'a', label: 'Défilement automatique', ou: [IMAGES] },
@@ -26,7 +27,7 @@
         { id: 'chercher', defaut: 'f', label: 'Rechercher dans le chapitre', ou: [ROMANS] },
     ];
     const BOUTONS = { btnChapTiroir: 'chapitres', btnNovelChapitres: 'chapitres', btnBookmark: 'signet', btnNotes: 'notes', btnAutoScroll: 'defilement',
-        btnImmersive: 'immersif', btnGrillePlanches: 'grille', btnNovelFind: 'chercher', btnNovelSettings: 'reglages' };
+        btnImmersive: 'immersif', btnGrillePlanches: 'grille', btnLirePage: 'textePage', btnNovelFind: 'chercher', btnNovelSettings: 'reglages' };
 
     const bas = (t) => (t && t.length === 1 ? t.toLowerCase() : t || '');
     function perso() {

@@ -69,17 +69,17 @@ public class WidgetReprise extends AppWidgetProvider {
         Widgets.afficher(ctx, gestionnaire, id, 180, 70, (l, h) -> {
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.widget_reprise);
             // La couverture prend toute la hauteur, sans manger plus d'un gros tiers.
-            float couv = vide ? l * .4f : Math.min(h * .68f, l * .36f);
+            float couv = vide ? l * (l < 260 ? .3f : .4f) : Math.min(h * .68f, l * .36f);
             v.setImageViewBitmap(R.id.widget_affiche, vide ? lecteurs(ctx, l, h, couv) : lecture(ctx, e, l, h, couv));
             v.setTextViewText(R.id.widget_titre, vide ? ctx.getString(R.string.widget_vide_titre) : e.optString("t", ""));
             v.setTextViewText(R.id.widget_sous_titre, vide ? ctx.getString(R.string.widget_vide_sous_titre) : ou(ctx, e, l < 200 ? "\n" : " · "));
             v.setTextColor(R.id.widget_titre, ctx.getColor(vide ? R.color.affiche_encre : R.color.affiche_clair));
             v.setTextColor(R.id.widget_sous_titre, ctx.getColor(vide ? R.color.affiche_encre_douce : R.color.affiche_clair_doux));
-            v.setTextViewTextSize(R.id.widget_titre, TypedValue.COMPLEX_UNIT_SP, h >= 100 ? 20 : 16);
+            v.setTextViewTextSize(R.id.widget_titre, TypedValue.COMPLEX_UNIT_SP, h >= 100 && !(vide && l < 260) ? 20 : vide && l < 200 ? 14 : 16);
             // Étroit, le chapitre et la page ont chacun leur ligne, et le titre en rend une.
             v.setInt(R.id.widget_titre, "setMaxLines", h >= (l < 200 ? 100 : 85) ? 2 : 1);
-            v.setInt(R.id.widget_sous_titre, "setMaxLines", l < 200 && h >= 64 ? 2 : 1);
-            v.setViewPadding(R.id.widget_texte, Widgets.px(ctx, couv + 14), Widgets.px(ctx, 6), Widgets.px(ctx, 14), Widgets.px(ctx, 10));
+            v.setInt(R.id.widget_sous_titre, "setMaxLines", vide && l < 260 && h >= 95 ? 3 : (vide ? l < 300 : l < 200) && h >= 64 ? 2 : 1);
+            v.setViewPadding(R.id.widget_texte, Widgets.px(ctx, couv + (vide ? 10 : 14)), Widgets.px(ctx, 6), Widgets.px(ctx, vide ? 8 : 14), Widgets.px(ctx, 10));
             v.setOnClickPendingIntent(android.R.id.background, Widgets.ouvrir(ctx, e.optString("l", "")));
             return v;
         });

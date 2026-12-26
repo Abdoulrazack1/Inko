@@ -53,10 +53,7 @@
   .profil-avatar { width: 72px; height: 72px; }
   .profil-name { font-size: var(--t-xl); }
   .profil-name-row { gap: var(--sp-0) var(--sp-2); }
-  /* Une ligne quoi qu'il arrive : la police de repli, plus large, en prenait
-     deux et tout ce qui suit sautait. */
-  .profil-meta { flex-wrap: nowrap; white-space: nowrap; }
-  .profil-since { overflow: hidden; text-overflow: ellipsis; }
+  .profil-meta { gap: 0 var(--sp-2); }
   .profil-bio { font-size: var(--t-s); }
   .profil-stats, .profil-actions { grid-column: 1 / -1; }
   .profil-stats { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }

@@ -4,7 +4,8 @@
 // La page montre des œuvres à LIRE : pour un anime de la saison, le manga ou le
 // roman dont il est tiré. Une série déjà suivie ouvre sa fiche ; les autres
 // ouvrent une recherche dans les sources de la personne. Les classements
-// viennent d'AniList par le hub (server/lib/tendances.js), les nouveautés par
+// viennent d'AniList, par le hub (server/lib/tendances.js) ou, sans lui, par
+// le téléphone (anilist-seul.js) ; les nouveautés par
 // source viennent des sources elles-mêmes.
 // ============================================================
 (function () {
@@ -46,6 +47,33 @@
     const attente = (n, rail) => MH.html`<ul class="td-grille${rail ? ' rail' : ''}" aria-hidden="true">${Array.from({ length: n }, () => MH.html`<li><span class="td-couv skeleton"></span></li>`)}</ul>`.toString();
     const faits = (o) => [o.genres.slice(0, 2).map(window.MHGenres.nom).join(', '), o.note ? `${o.note.toLocaleString(MH.locale(), { maximumFractionDigits: 1 })} / 10` : ''].filter(Boolean).join(' · ');
 
+    // ── AniList ne répond pas ──
+    // Le classement, les séries qui commencent et la saison viennent du même
+    // site : quand tout manque, une seule carte le dit, et la page passe tout
+    // de suite à ce qui marche sans lui (les sources, les parcours).
+    const pannes = { listes: null, saison: null };
+    const section = (id) => /** @type {HTMLElement} */ ($(id).closest('section'));
+    function noterPanne(partie, erreur) {
+        pannes[partie] = erreur;
+        const tout = !!(pannes.listes && pannes.saison), zone = $('tdPanne'), etait = !zone.hidden;
+        zone.hidden = !tout;
+        $('tdGenres').hidden = tout;
+        section('tdMonte').hidden = section('tdAnime').hidden = tout;
+        if (!tout) { zone.innerHTML = ''; return; }
+        if (etait) return;
+        const coupe = navigator.onLine === false;
+        const recommencer = () => { noterPanne('listes', null); noterPanne('saison', null); peindreListes(); peindreSaison(); };
+        // Le PC éteint ou en panne n'est pas AniList : la phrase commune le dit.
+        if (!coupe && !/AniList/.test(erreur.message || '')) { MH.poserEtatErreur(zone, erreur, { onRetry: recommencer }); return; }
+        const el = MH.poserEtatVide(zone, {
+            signe: ['黙', 285], titre: coupe ? 'Pas de réseau' : 'AniList ne répond pas',
+            texte: coupe ? 'Les tendances viennent d’internet. Tes chapitres téléchargés se lisent sans.' : 'Le classement et la saison viennent de ce site. Ce n’est pas ta connexion.',
+            actions: [{ libelle: 'Réessayer', onClick: recommencer },
+                coupe ? { libelle: 'Mes téléchargements', href: 'downloads.html' } : { libelle: 'Ouvrir le catalogue', href: 'catalogue.html' }],
+        });
+        el.setAttribute('role', 'alert');
+    }
+
     // ── Une saison ──
     let saison = saisonDuJour(), tourSaison = 0;
     async function peindreSaison() {
@@ -55,8 +83,9 @@
         zone.innerHTML = attente(6);
         let r;
         try { r = await window.API.tendancesSaison(SAISONS[saison.rang][0], saison.annee); }
-        catch (e) { if (moi === tourSaison) MH.poserEtatErreur(zone, e, { onRetry: peindreSaison, niveau: 3 }); return; }
+        catch (e) { if (moi === tourSaison) { MH.poserEtatErreur(zone, e, { onRetry: peindreSaison, niveau: 3 }); noterPanne('saison', e); } return; }
         if (moi !== tourSaison) return;
+        noterPanne('saison', null);
         const l = r.oeuvres;
         if (!l.length) { MH.poserEtatVide(zone, { signe: ['暦', 45], titre: 'Rien d’annoncé pour cette saison', niveau: 3 }); return; }
         const { jours, reste } = laSemaine(l);
@@ -139,7 +168,7 @@
     function reserver() {
         $('tdMonte').innerHTML = '<div class="td-podium" aria-hidden="true"><div class="td-une affiche"></div><div class="td-deux affiche"></div><div class="td-deux affiche"></div></div>';
         $('tdNeuf').innerHTML = attente(6, true);
-        /** @type {HTMLElement} */ ($('tdNeuf').closest('section')).hidden = false;
+        section('tdNeuf').hidden = false;
     }
     async function peindreListes() {
         const moi = ++tourListes, monte = $('tdMonte'), neuf = $('tdNeuf');
@@ -147,8 +176,9 @@
         reserver();
         let r;
         try { r = await window.API.tendances(genre); }
-        catch (e) { if (moi === tourListes) { MH.poserEtatErreur(monte, e, { onRetry: peindreListes, niveau: 3 }); /** @type {HTMLElement} */ (neuf.closest('section')).hidden = true; } return; }
+        catch (e) { if (moi === tourListes) { MH.poserEtatErreur(monte, e, { onRetry: peindreListes, niveau: 3 }); section('tdNeuf').hidden = true; noterPanne('listes', e); } return; }
         if (moi !== tourListes) return;
+        noterPanne('listes', null);
         const rien = (z, titre) => MH.poserEtatVide(z, { signe: ['熱', 20], titre, niveau: 3 });
         if (r.montent.length) {
             // UXD-105 : les trois premières sur un podium, chacune à la couleur de sa couverture ; les autres en liste.
@@ -197,10 +227,6 @@
         await (window.API?.ready || Promise.resolve());
         const API = window.API;
         if (!API.isLoggedIn()) { $('tdVide').innerHTML = MH.guestNotice(); return; }
-        if (window.INKO_AUTONOME && !window.INKO_HUB) {
-            MH.poserEtatVide($('tdVide'), { signe: ['熱', 45], titre: 'Les tendances passent par ton hub', texte: 'Relie ce téléphone à Inko sur ton ordinateur pour les voir.' });
-            return;
-        }
         reserver();
         $('tdAnime').innerHTML = attente(6);
         $('tdPage').hidden = false;

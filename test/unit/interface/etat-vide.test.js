@@ -86,7 +86,7 @@ test('l\'icône se passe par son nom, pas en balisage', () => {
 });
 
 test('les états vides sans issue en ont une', () => {
-    const profil = lire('profil.js');
+    const profil = require('../../helpers/source-lecteur').sourcePage('profil.js');
     // L'ancien « Aucun favori » posait un `onclick=` en attribut : bloqué
     // par la CSP de l'app installée, donc sans effet là où ça compte.
     assert.ok(!/class="fav-add" onclick=/.test(profil),

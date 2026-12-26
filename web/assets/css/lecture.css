@@ -200,6 +200,7 @@ button.novel-suite { width: 100%; border-inline: 0; background: none; text-align
   border: 0; border-radius: var(--r-pastille); background: none; color: var(--text2); cursor: pointer;
 }
 .voix-rang button:hover, .voix-rang button[aria-expanded="true"] { background: var(--bg3); color: var(--text); }
+.voix-rang .voix-allure { flex-basis: auto; min-width: 48px; padding: 0 var(--sp-2); font: 600 var(--t-s) var(--font-body); font-variant-numeric: tabular-nums; }
 .voix-ou { flex: 1; min-width: 0; margin: 0 var(--sp-2); line-height: 1.3; order: 1; }
 .voix-ou > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voix-ou strong { font-size: var(--t-m); font-weight: 600; }
@@ -312,7 +313,7 @@ html[data-theme="contrast"] .voix-barre, html[data-encre] .voix-barre { border: 
    dès qu'on désélectionne — une action contextuelle qui reste à l'écran
    devient un encombrement. */
 .novel-sel-bar {
-  position: fixed; z-index: 9500;
+  position: fixed; z-index: var(--plan-menu);
   display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-0);
   width: max-content; max-width: min(460px, calc(100vw - var(--sp-4)));
   padding: var(--sp-1); border-radius: var(--r-feuille);
@@ -639,3 +640,6 @@ li.nv-trad { list-style: none; margin: 0 0 .6em; }
 .carnet-gestes label { flex: 1 1 220px; }
 /* Le paragraphe qu'on vient de rejoindre. */
 .nv-repere { border-radius: var(--r-trait); background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 16%, transparent); transition: background var(--transition3), box-shadow var(--transition3); }
+/* Une source qui limite les demandes répond après plusieurs essais : au bout de huit secondes, on le dit. */
+.novel-lent { max-width: 34ch; margin: 0; font-family: var(--font-body); font-size: var(--t-s); line-height: 1.5; text-align: center; visibility: hidden; animation: novel-lent 0s linear 8s forwards; }
+@keyframes novel-lent { to { visibility: visible; } }

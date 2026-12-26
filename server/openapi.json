@@ -316,6 +316,37 @@
         }
       }
     },
+    "/app/emplacements/chiffrement": {
+      "get": {
+        "summary": "Le disque qui porte les données est-il chiffré ?",
+        "x-summary-en": "Is the disk holding the data encrypted?",
+        "operationId": "Emplacements_chiffrement",
+        "tags": [
+          "Hub et version"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
     "/app/emplacements": {
       "get": {
         "summary": "Où Inko range ses fichiers sur cette machine",
@@ -10156,6 +10187,9 @@
                   "redirection": {
                     "type": "string",
                     "maxLength": 2048
+                  },
+                  "app": {
+                    "type": "boolean"
                   }
                 }
               }
@@ -12291,7 +12325,7 @@
       "get": {
         "summary": "L’état de ton accès OPDS",
         "x-summary-en": "The state of your OPDS access",
-        "description": "L'accès se gère depuis l'application (session ordinaire). Le flux, lui, n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une liseuse qui parcourt son catalogue n'est jamais freinée, un essai de jetons au hasard l'est après 12 refus.",
+        "description": "L'accès se gère depuis l'application (session ordinaire). Le flux, lui, n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce jeton n'ouvre rien d'autre. `refusLimiter` ne compte que les refus : une liseuse qui parcourt son catalogue n'est jamais freinée, un essai de jetons au hasard l'est après 12 refus.",
         "operationId": "Opds_etat",
         "tags": [
           "Liseuses et flux"
@@ -12419,6 +12453,125 @@
         }
       }
     },
+    "/me/kobo": {
+      "get": {
+        "summary": "Tes liseuses Kobo",
+        "x-summary-en": "Your Kobo e-readers",
+        "description": "INT-05 : une liseuse Kobo prend ses livres dans Inko au lieu de la boutique. Le jeton est dans l'adresse, un par liseuse (kobo.controller.js).",
+        "operationId": "Kobo_lister",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "Ajoute une liseuse Kobo ; son adresse n’est rendue qu’une fois",
+        "x-summary-en": "Adds a Kobo e-reader; its address is returned only once",
+        "operationId": "Kobo_ajouter",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "nom": {
+                    "type": "string",
+                    "maxLength": 60
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/kobo/{id}": {
+      "delete": {
+        "summary": "Retire une liseuse Kobo",
+        "x-summary-en": "Removes a Kobo e-reader",
+        "operationId": "Kobo_retirer",
+        "tags": [
+          "Liseuses et flux"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/opds": {
       "get": {
         "summary": "L’accueil du catalogue OPDS : à reprendre, nouveautés, bibliothèque, fichiers",
@@ -12429,7 +12582,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [],
         "responses": {
           "200": {
@@ -12451,7 +12604,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [],
         "responses": {
           "200": {
@@ -12473,7 +12626,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "rayon",
@@ -12504,7 +12657,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "id",
@@ -12535,7 +12688,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12574,7 +12727,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12622,7 +12775,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [],
         "responses": {
           "200": {
@@ -12644,7 +12797,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "rayon",
@@ -12675,7 +12828,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "id",
@@ -12706,7 +12859,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12745,7 +12898,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12792,7 +12945,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12839,7 +12992,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12886,7 +13039,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12933,7 +13086,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -12980,7 +13133,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "source",
@@ -13019,7 +13172,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "id",
@@ -13050,7 +13203,7 @@
         ],
         "security": [],
         "x-auth": "aucune",
-        "x-rate-limit": "authLimiter",
+        "x-rate-limit": "refusLimiter",
         "parameters": [
           {
             "name": "id",
@@ -13744,6 +13897,668 @@
           },
           "401": {
             "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/a-deux": {
+      "post": {
+        "summary": "Commence une lecture à deux, et rend son code",
+        "x-summary-en": "Starts reading together, and returns its code",
+        "operationId": "ADeux_ouvrir",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "writeLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mangaId": {
+                    "type": "string",
+                    "maxLength": 191
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "chapitre": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 191
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 191
+                      }
+                    ]
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                },
+                "required": [
+                  "mangaId",
+                  "chapitre"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/a-deux/{code}/rejoindre": {
+      "post": {
+        "summary": "Entre dans une lecture à deux avec son code",
+        "x-summary-en": "Joins a shared reading with its code",
+        "operationId": "ADeux_rejoindre",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "authLimiter",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/a-deux/{code}": {
+      "get": {
+        "summary": "Attend le prochain changement de page",
+        "x-summary-en": "Waits for the next page change",
+        "operationId": "ADeux_attendre",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "put": {
+        "summary": "Dit à l’autre écran où l’on est",
+        "x-summary-en": "Tells the other screen where you are",
+        "operationId": "ADeux_aller",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "moi": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "chapitre": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 191
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 191
+                      }
+                    ]
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5000
+                  }
+                },
+                "required": [
+                  "moi",
+                  "chapitre"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Quitte la lecture à deux",
+        "x-summary-en": "Leaves the shared reading",
+        "operationId": "ADeux_quitter",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/lire-texte": {
+      "post": {
+        "summary": "Le texte d’un morceau de planche, par le moteur du hub",
+        "x-summary-en": "The text of a piece of a page, through the hub’s engine",
+        "operationId": "Moteurs_lireTexte",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "maxLength": 1500000
+                  },
+                  "langue": {
+                    "type": "string",
+                    "maxLength": 10
+                  },
+                  "vertical": {
+                    "type": "boolean"
+                  },
+                  "epars": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "image",
+                  "langue"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/synchro": {
+      "get": {
+        "summary": "Dit quel hub et quel compte répondent",
+        "x-summary-en": "Tells which hub and account answer",
+        "operationId": "SynchroHubs_qui",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      }
+    },
+    "/me/synchro/photo": {
+      "get": {
+        "summary": "Ta bibliothèque entière, pour un autre hub",
+        "x-summary-en": "Your whole library, for another hub",
+        "operationId": "SynchroHubs_servirPhoto",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/synchro/appliquer": {
+      "post": {
+        "summary": "Écrit ce qu’un autre hub a de plus récent",
+        "x-summary-en": "Writes what another hub has newer",
+        "operationId": "SynchroHubs_servirAppliquer",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "table": {
+                    "type": "string",
+                    "maxLength": 32
+                  },
+                  "ecrire": {
+                    "type": "array",
+                    "maxItems": 50000,
+                    "items": {
+                      "type": "object"
+                    }
+                  },
+                  "effacer": {
+                    "type": "array",
+                    "maxItems": 50000,
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "required": [
+                  "table"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/synchro/sauvegarder": {
+      "post": {
+        "summary": "Sauvegarde ce hub avant une première synchronisation",
+        "x-summary-en": "Backs up this hub before a first sync",
+        "operationId": "SynchroHubs_servirSauvegarde",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/me/synchro/lien": {
+      "get": {
+        "summary": "L’autre hub relié, et le dernier bilan",
+        "x-summary-en": "The linked hub and the last summary",
+        "operationId": "SynchroHubs_servirEtat",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      },
+      "post": {
+        "summary": "Relie un autre hub et synchronise",
+        "x-summary-en": "Links another hub and syncs",
+        "operationId": "SynchroHubs_servirRelier",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 255
+                  },
+                  "jeton": {
+                    "type": "string",
+                    "maxLength": 512
+                  }
+                },
+                "required": [
+                  "url",
+                  "jeton"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Oublie l’autre hub",
+        "x-summary-en": "Forgets the other hub",
+        "operationId": "SynchroHubs_servirOublier",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/me/synchro/lien/passage": {
+      "post": {
+        "summary": "Synchronise maintenant",
+        "x-summary-en": "Syncs now",
+        "operationId": "SynchroHubs_servirPassage",
+        "tags": [
+          "Appareils"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "force": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
           }
         }
       }
@@ -16691,6 +17506,135 @@
                   "action": {
                     "type": "string",
                     "maxLength": 16
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "403": {
+            "description": "Réservé à l’administrateur"
+          }
+        }
+      }
+    },
+    "/recherche-sens": {
+      "get": {
+        "summary": "Si la recherche par l’histoire est prête, et combien d’œuvres elle connaît",
+        "x-summary-en": "Whether story search is ready, and how many works it knows",
+        "operationId": "Sens_etat",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          }
+        }
+      },
+      "post": {
+        "summary": "Les œuvres dont l’histoire ressemble à une phrase",
+        "x-summary-en": "Works whose story resembles a sentence",
+        "operationId": "Sens_chercher",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "searchLimiter",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "q": {
+                    "type": "string",
+                    "maxLength": 400
+                  }
+                },
+                "required": [
+                  "q"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "400": {
+            "description": "Un champ n’a pas la forme attendue : la réponse le nomme"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/instance/recherche-sens": {
+      "post": {
+        "summary": "Relève les résumés des œuvres, ou arrête ce relevé",
+        "x-summary-en": "Collects the works’ summaries, or stops doing so",
+        "operationId": "Sens_regler",
+        "tags": [
+          "Diagnostic"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "admin",
+        "parameters": [],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "arreter": {
+                    "type": "boolean"
                   }
                 }
               }

@@ -59,7 +59,7 @@
             <label>Adresse<input class="champ" name="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="${s ? s.url : ''}" required></label>
             <label data-compte>Identifiant<input class="champ" name="utilisateur" autocomplete="off" autocapitalize="off" value="${s ? s.utilisateur : ''}"></label>
             <label><span data-libelle-cle></span><input class="champ" type="password" name="secret" autocomplete="new-password" placeholder="${s ? 'Inchangé' : ''}"></label>
-            <p class="serveur-aide" data-aide></p>
+            <p class="serveur-aide"><span data-aide></span> <a href="aide.html#relier-mon-serveur-suwayomi-komga-ou-kavita">Mode d’emploi</a></p>
             <label>Nom affiché<input class="champ" name="nom" maxlength="60" autocomplete="off" value="${s ? s.nom : ''}"></label>
             <p class="champ-erreur" role="alert"></p>
             <button type="submit" hidden tabindex="-1" aria-hidden="true"></button>`;

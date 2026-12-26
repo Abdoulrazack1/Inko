@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { extraire } = require('../../helpers/extraire');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'serie.js'), 'utf8');
+const SRC = require('../../helpers/source-lecteur').sourcePage('serie.js');
 const ligneVerif = new Function(extraire(SRC, '    function ligneVerif(checkedAt, local, relatif = (d) => MH.relTime(d)) {') + 'return ligneVerif;')();
 const rel = (t) => '@' + t;
 

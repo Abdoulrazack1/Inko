@@ -48,6 +48,8 @@
         if (!carte) return;
         carte.classList.add('cf-mode--ici');
         carte.querySelector('.cf-ici').hidden = false;
+        // Sans PC, ces services-là sont interrogés par le téléphone lui-même.
+        if (mode === 'seul') document.querySelectorAll('.cf-qui[data-seul]').forEach((q) => { q.setAttribute('data-qui', 'app'); q.textContent = 'Ton appareil'; });
     }
 
     const familleDe = (r) => (r.startsWith('Source') ? 'source' : r === '—' ? 'autre' : 'service');

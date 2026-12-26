@@ -158,3 +158,18 @@ test('le moteur est chargé AVANT api.js dans le paquet mobile', () => {
             'le moteur doit précéder api.js dans la page construite');
     }
 });
+
+test('une série sans chapitre lisible dit combien l’éditeur en publie (MBW-11)', async () => {
+    const { w } = charger();
+    const demandes = [];
+    w.fetch = async (url) => {
+        demandes.push(url);
+        const corps = { total: /includeExternalUrl=1/.test(url) ? 24 : 0, data: [] };
+        return { ok: true, json: async () => corps, text: async () => JSON.stringify(corps) };
+    };
+    const r = await w.INKO_SOURCES_EMBARQUEES.defaut.chapters('abc-123', { lang: 'en' });
+    assert.equal(r.results.length, 0);
+    assert.equal(r.externes, 24);
+    assert.equal(demandes.length, 2);
+    assert.match(demandes[1], /limit=1(&|$)/);
+});

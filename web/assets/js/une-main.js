@@ -81,7 +81,7 @@
            toucher — et on se retrouve avec un écran amputé sans savoir
            pourquoi. */
         .mh-une-main-bande{
-            position:fixed;top:0;left:0;right:0;z-index:2147481200;
+            position:fixed;top:0;left:0;right:0;z-index:var(--plan-feuille);
             display:flex;align-items:flex-end;justify-content:center;
             padding-bottom:10px;
             background:linear-gradient(to bottom,var(--bg),transparent);

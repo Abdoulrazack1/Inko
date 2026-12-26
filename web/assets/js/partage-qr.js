@@ -38,7 +38,7 @@
         return Math.max(3, Math.min(8, Math.floor(240 / Math.max(1, nbModules))));
     }
 
-    async function partagerLien(/** @type {any} */ { titre = 'Partager', url, texte = '' } = {}) {
+    async function partagerLien(/** @type {any} */ { titre = 'Partager', url, texte = '', aide = 'Scanne-le avec l\'appareil photo d\'un téléphone pour ouvrir la liste.' } = {}) {
         if (!lienValide(url)) throw new Error('Lien de partage invalide');
         if (!window.MH.feuille) await window.MH.charger('assets/js/feuille.js');
         const contenu = document.createElement('div');
@@ -46,7 +46,7 @@
         contenu.innerHTML = String(window.MH.html`
             ${texte ? window.MH.html`<p class="pqr-texte">${texte}</p>` : ''}
             <div class="pqr-qr" id="pqrQr" role="img" aria-label="QR du lien de partage"></div>
-            <p class="pqr-aide">Scanne-le avec l'appareil photo d'un téléphone pour ouvrir la liste.</p>
+            <p class="pqr-aide">${aide}</p>
             <input class="pqr-lien" id="pqrLien" type="text" readonly value="${url}" aria-label="Lien de partage">`);
 
         const actions = [{

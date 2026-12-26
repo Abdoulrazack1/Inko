@@ -43,11 +43,11 @@ test('garder un genre, en écarter un autre, borner les années, puis tout effac
     await panneau.locator('[data-genre="action"]').click();
     await expect(page.locator(OEUVRES)).toHaveCount(2);
     await expect(page.locator('[data-genre="action"]')).toBeFocused();
-    await expect(page.locator('[data-genre="action"]')).toHaveAttribute('aria-label', 'Action : gardé');
+    await expect(page.locator('[data-genre="action"]')).toHaveAccessibleName(/Action · 2\s*: gardé$/);
 
     await page.locator('[data-genre="romance"]').click();   // gardé
     await page.locator('[data-genre="romance"]').click();   // écarté
-    await expect(page.locator('[data-genre="romance"]')).toHaveAttribute('aria-label', 'Romance : écarté');
+    await expect(page.locator('[data-genre="romance"]')).toHaveAccessibleName(/Romance · 2\s*: écarté$/);
     await expect(page.locator(OEUVRES)).toHaveCount(1);
     await expect(page.locator(OEUVRES)).toContainText('Lame du Nord');
     await expect(page.locator('#seFiltres .se-filtres-n')).toHaveText('2');
@@ -181,4 +181,18 @@ test('les sources interrogées : au bout du champ, tout reprendre d’un geste, 
     await bloc.locator('summary').click();
     await page.locator('#seSub').click({ position: { x: 4, y: 4 } });
     await expect(bloc).not.toHaveAttribute('open', '');
+});
+
+test('un seul résultat est montré en grand, et une série commencée reprend au bon chapitre', async ({ page }) => {
+    await page.route('**/api/me/progress', (r) => r.fulfill({ json: { b2: { chapterId: 'c7', chapter: '7', source: 'beta', page: 2, updatedAt: '2026-12-12T10:00:00Z' } } }));
+    await page.route('**/api/me/favorites', (r) => r.fulfill({ json: [{ mangaId: 'b2', source: 'beta', title: 'Ciel de cendres' }] }));
+    await ouvrir(page, '/recherche.html?q=ciel&g=romance,-comedie', 1);
+    const grand = page.locator('.se-meilleur');
+    await expect(grand.locator('h2')).toHaveText('Ciel de cendres');
+    const reprendre = grand.getByRole('link', { name: /^Reprendre\s+Chap\. 7$/ });
+    await expect(reprendre).toHaveAttribute('href', /^chapitre\.html\?manga=b2&chapter=c7&source=beta$/);
+    await expect(grand.locator('.btn-primary')).toHaveCount(1);
+    await expect(grand.getByRole('link', { name: 'Ouvrir la fiche' })).toHaveAttribute('href', 'serie.html?id=b2&source=beta');
+    const axe = await bloquantes(page);
+    expect(axe.nombre, axe.rapport).toBe(0);
 });

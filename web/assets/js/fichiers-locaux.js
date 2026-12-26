@@ -62,7 +62,7 @@
         req.onerror = () => ko(req.error);
     });
 
-    const id = () => 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const id = () => 'f' + Date.now().toString(36) + crypto.getRandomValues(new Uint16Array(2)).join('');
 
     // Le format se déduit de l'extension : c'est ce que fait déjà le serveur,
     // et `localreader.js` s'en sert pour choisir son moteur de rendu.
@@ -83,7 +83,8 @@
     async function lister() {
         try {
             const m = await transaction('readonly');
-            const tout = await promesse(m.getAll());
+            const L = window.InkoLecteurSeul, gardes = await promesse(m.getAll());
+            const tout = L ? await L.visibles('fichiers', gardes, (e) => e.id) : gardes;   // MOB-32
             return tout.sort((a, b) => (b.addedAt || '').localeCompare(a.addedAt || '')).map(fiche);
         } catch (e) {
             // Une base qui ne s'ouvre pas ne doit pas empêcher la page de

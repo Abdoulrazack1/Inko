@@ -9,6 +9,7 @@ GET /health  Dit si le hub et sa base répondent  | Tells whether the hub and it
 GET /app/version-precedente  La version installée avant celle-ci  | The version installed before this one
 POST /app/update  Installe la dernière version, sur l’application de bureau  | Installs the latest version, on the desktop app
 POST /app/avant-fermeture  Fait la sauvegarde du jour avant que l’application ferme  | Makes the daily backup before the app closes
+GET /app/emplacements/chiffrement  Le disque qui porte les données est-il chiffré ?  | Is the disk holding the data encrypted?
 GET /app/emplacements  Où Inko range ses fichiers sur cette machine  | Where Inko keeps its files on this machine
 POST /app/emplacements/:cle/ouvrir  Ouvre un de ces dossiers dans l’explorateur  | Opens one of these folders in the file explorer
 GET /docs  Mène à cette page  | Leads to this page
@@ -317,6 +318,9 @@ GET /me/opds  L’état de ton accès OPDS  | The state of your OPDS access
 POST /me/opds  Crée ou renouvelle ton accès OPDS  | Creates or renews your OPDS access
 PUT /me/opds  Dit si une liseuse fait avancer ta lecture  | Sets whether an e-reader moves your reading forward
 DELETE /me/opds  Révoque ton accès OPDS  | Revokes your OPDS access
+GET /me/kobo  Tes liseuses Kobo  | Your Kobo e-readers
+POST /me/kobo  Ajoute une liseuse Kobo ; son adresse n’est rendue qu’une fois  | Adds a Kobo e-reader; its address is returned only once
+DELETE /me/kobo/:id  Retire une liseuse Kobo  | Removes a Kobo e-reader
 GET /opds  L’accueil du catalogue OPDS : à reprendre, nouveautés, bibliothèque, fichiers  | The OPDS catalogue’s home: resume, new chapters, library, files
 GET /opds/recherche.xml  Dit à la liseuse comment chercher (OpenSearch)  | Tells the e-reader how to search (OpenSearch)
 GET /opds/rayon/:rayon  Un rayon : reprendre, nouveautes, bibliotheque, listes, fichiers ou recherche  | One shelf: reprendre, nouveautes, bibliotheque, listes, fichiers or recherche
@@ -356,6 +360,20 @@ GET /devices  Tes appareils reliés  | Your paired devices
 DELETE /devices/:id  Retire un appareil  | Removes a device
 POST /devices/push-token  Enregistre où prévenir cet appareil  | Saves where to notify this device
 DELETE /devices/push-token  Oublie où prévenir cet appareil  | Forgets where to notify this device
+POST /me/a-deux  Commence une lecture à deux, et rend son code  | Starts reading together, and returns its code
+POST /me/a-deux/:code/rejoindre  Entre dans une lecture à deux avec son code  | Joins a shared reading with its code
+GET /me/a-deux/:code  Attend le prochain changement de page  | Waits for the next page change
+PUT /me/a-deux/:code  Dit à l’autre écran où l’on est  | Tells the other screen where you are
+DELETE /me/a-deux/:code  Quitte la lecture à deux  | Leaves the shared reading
+POST /lire-texte  Le texte d’un morceau de planche, par le moteur du hub  | The text of a piece of a page, through the hub’s engine
+GET /me/synchro  Dit quel hub et quel compte répondent  | Tells which hub and account answer
+GET /me/synchro/photo  Ta bibliothèque entière, pour un autre hub  | Your whole library, for another hub
+POST /me/synchro/appliquer  Écrit ce qu’un autre hub a de plus récent  | Writes what another hub has newer
+POST /me/synchro/sauvegarder  Sauvegarde ce hub avant une première synchronisation  | Backs up this hub before a first sync
+GET /me/synchro/lien  L’autre hub relié, et le dernier bilan  | The linked hub and the last summary
+POST /me/synchro/lien  Relie un autre hub et synchronise  | Links another hub and syncs
+DELETE /me/synchro/lien  Oublie l’autre hub  | Forgets the other hub
+POST /me/synchro/lien/passage  Synchronise maintenant  | Syncs now
 GET /me/remote/stream  Reçoit les ordres de la télécommande, en continu  | Receives remote control orders, continuously
 POST /me/remote  Tourne la page sur un autre écran  | Turns the page on another screen
 GET /me/remote/ecrans  Les écrans qu’on peut commander  | The screens you can control
@@ -432,6 +450,9 @@ POST /instance/serveurs/:id/extensions  Installe, met à jour ou retire des exte
 POST /instance/serveurs/:id/depots  Ajoute ou retire un dépôt d’extensions Mihon  | Adds or removes a Mihon extension repository
 GET /instance/moteur-mihon  Où en est le moteur des extensions Mihon  | The state of the Mihon extensions engine
 POST /instance/moteur-mihon  Installe, arrête ou retire le moteur des extensions Mihon  | Installs, stops or removes the Mihon extensions engine
+GET /recherche-sens  Si la recherche par l’histoire est prête, et combien d’œuvres elle connaît  | Whether story search is ready, and how many works it knows
+POST /recherche-sens  Les œuvres dont l’histoire ressemble à une phrase  | Works whose story resembles a sentence
+POST /instance/recherche-sens  Relève les résumés des œuvres, ou arrête ce relevé  | Collects the works’ summaries, or stops doing so
 GET /moteurs  Ce que les moteurs du hub savent faire  | What the hub's engines can do
 POST /traduire  Traduit des paragraphes avec le moteur du hub  | Translates paragraphs with the hub's engine
 POST /voix  Dit une phrase avec le moteur de voix du hub, et rend le son  | Speaks a sentence with the hub's voice engine and returns the audio

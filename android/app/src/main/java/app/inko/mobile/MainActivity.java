@@ -45,7 +45,6 @@ public class MainActivity extends BridgeActivity {
         // dès la première image, et SceneDemarrage prend la suite (UXD-131).
         BarresPlugin.pagePrete = false;
         SplashScreen.installSplashScreen(this);
-        Tls13.installer();   // avant la première requête de la page
         // Enregistré AVANT super.onCreate, et ce n'est pas un détail : c'est
         // `onCreate` qui construit le pont à partir du `Bridge.Builder`.
         // Enregistrer après reviendrait à ajouter le greffon à un constructeur
@@ -61,6 +60,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TelechargementPlugin.class);
         registerPlugin(VoixPlugin.class);
         registerPlugin(MihonPlugin.class);
+        registerPlugin(EmpreintePlugin.class);
+        registerPlugin(FichiersPlugin.class);
+        registerPlugin(AncragePlugin.class);
+        registerPlugin(OuverturePlugin.class);
+        // Avant super.onCreate, qui rejoue l'intention de départ dans onNewIntent.
+        if (savedInstanceState != null) OuverturePlugin.ignorer(getIntent());
         super.onCreate(savedInstanceState);
         SceneDemarrage.poser(this, !BarresPlugin.dernierSombre(this));
         annoncerTele();
@@ -69,7 +74,7 @@ public class MainActivity extends BridgeActivity {
         // L'intention de lancement est DÉPOSÉE ici ; c'est la page qui viendra
         // la chercher quand elle sera prête. Naviguer depuis `onCreate`
         // partirait dans le vide : le WebView n'a encore rien chargé.
-        RaccourcisPlugin.deposer(getIntent());
+        if (!OuverturePlugin.deposer(this, getIntent())) RaccourcisPlugin.deposer(getIntent());
     }
 
     /**
@@ -89,6 +94,21 @@ public class MainActivity extends BridgeActivity {
         getBridge().getWebView().post(() -> getBridge().reload());
     }
 
+    /** Application à l'écran : la veille de fond n'a rien à faire (MOB-29). */
+    static volatile boolean visible;
+
+    @Override
+    public void onStart() {
+        super.onStart();
+        visible = true;
+    }
+
+    @Override
+    public void onStop() {
+        visible = false;
+        super.onStop();
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -96,7 +116,7 @@ public class MainActivity extends BridgeActivity {
         // relance pas l'activité, il livre une nouvelle intention. Sans ce
         // second point d'entrée, le raccourci ne marcherait qu'au tout premier
         // lancement — et paraîtrait cassé ensuite.
-        RaccourcisPlugin.deposerEtPrevenir(intent);
+        if (!OuverturePlugin.deposer(this, intent)) RaccourcisPlugin.deposerEtPrevenir(intent);
     }
 
     @Override

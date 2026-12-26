@@ -58,7 +58,8 @@ test('enregistrer « terminé » sur une recherche, la rouvrir, couper l’alert
     // Rouvrir la recherche rend ses critères : seul Vagabond, terminé, reste.
     await ligne.locator('a').click();
     await expect(page.locator('.se-chip[data-statut="completed"]')).toHaveClass(/\bon\b/);
-    await expect(page.locator('.se-grid .se-card')).toHaveCount(1);
+    await expect(page.locator('.se-meilleur')).toHaveCount(1);
+    await expect(page.locator('.se-grid .se-card')).toHaveCount(0);
 
     await page.goto('/recherche.html');
     await page.locator('.se-enreg-liste li [data-rech-retirer]').click();

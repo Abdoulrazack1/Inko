@@ -130,7 +130,7 @@
             b.className = 'lib2-source-morte';
             b.setAttribute('role', 'status');
             b.innerHTML = `<span></span>
-                <button type="button" class="btn btn-secondary btn-sm" data-act="migrate">Migrer ces séries</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-act="migrate">Changer ces séries de source</button>
                 ${m.raison === 'muette' ? '<a class="btn btn-ghost btn-sm" href="sources.html">Voir la source</a>' : ''}
                 <button type="button" class="btn btn-ghost btn-sm" data-act="later">Plus tard</button>`;
             b.querySelector('span').textContent = phrase(m, nom);

@@ -89,7 +89,7 @@
     @media (prefers-reduced-motion:reduce){.itr-anim *{animation:none !important}}
     /* Astuce contextuelle (audit AMEL-111) : un mot au bas de la page, à
        l'encre pour se détacher de ce qu'il commente. */
-    .itr-astuce{position:fixed;left:50%;bottom:24px;z-index:9500;width:max-content;max-width:min(560px,calc(100vw - 32px));
+    .itr-astuce{position:fixed;left:50%;bottom:24px;z-index:var(--plan-menu);width:max-content;max-width:min(560px,calc(100vw - 32px));
       display:flex;align-items:center;gap:var(--sp-4);padding:var(--sp-3) var(--sp-3) var(--sp-3) var(--sp-5);
       border-radius:var(--r-carte);background:var(--text);color:var(--bg);box-shadow:var(--shadow-3);
       font-size:var(--t-s);line-height:1.5;text-wrap:pretty;
@@ -223,6 +223,8 @@
         // n'en font aucune.
         // Ni par-dessus une feuille, un menu ou une fenêtre qu'on vient d'ouvrir.
         if (veil || document.querySelector('dialog[open], .pl-voile, .mh-feuille, .mh-contexte, .novel-settings-pop, .reader-settings-pop')) return false;
+        // Ni sur une page d'erreur ou vide : elle en couvrait le bouton.
+        if ([...document.querySelectorAll('.mh-etat-vide--oeuvre, .mh-etat-vide[role="alert"]')].some((e) => /** @type {HTMLElement} */ (e).offsetParent)) return false;
         marquerAstuceVue(page);
         injecterStyles();
         const el = document.createElement('div');

@@ -231,7 +231,7 @@ html[data-theme="contrast"] .st-panel, html[data-encre] .st-panel { border: 1px 
 .so-tete h2 { margin-bottom: 0; }
 .so-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-4); }
 .so-vide { color: var(--text3); font-size: var(--t-s); }
-.so-ligne { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
+.so-ligne { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
 .so-atteint .so-texte { color: var(--green-text); font-weight: 600; }
 .so-barre { height: var(--jauge-epaisse, 8px); border-radius: var(--r-pastille); background: var(--bg4); overflow: hidden; margin-top: var(--sp-2); }
 .so-barre span { display: block; width: var(--part); height: 100%; background: var(--accent); transition: width var(--transition2); }
@@ -303,7 +303,10 @@ html[data-theme="contrast"] .st-panel, html[data-encre] .st-panel { border: 1px 
 /* Au téléphone, l'affiche tient dans le premier écran. */
 @media (max-width: 640px) {
   .st-une { min-height: 398px; gap: var(--sp-5); padding: var(--sp-5) var(--sp-4) var(--sp-4); --decor-texte: 100%; }
-  .st-cards { gap: var(--sp-4) var(--sp-2); }
+  .st-cards { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-2); }
+  .st-card:first-child { flex: 1 0 100%; }
+  .st-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2) var(--sp-4); }
+  .st-head p { flex: 1 1 160px; }
   .st-card .v { font-size: var(--t-2xl); }
   .st-card .l { font-size: var(--t-xs); line-height: 1.3; margin-top: var(--sp-1); max-width: 12ch; }
   .st-card:first-child .l { max-width: none; margin-top: var(--sp-2); font-size: var(--t-m); }

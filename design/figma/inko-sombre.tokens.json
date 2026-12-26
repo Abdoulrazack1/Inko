@@ -63,6 +63,7 @@
     "bouton": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.1843, 0.1843, 0.2118], "alpha": 1, "hex": "#2f2f36" } },
     "voile": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.075, "hex": "#e9e7e0" } },
     "voile2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.14, "hex": "#e9e7e0" } },
+    "bouton-trait": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.34, "hex": "#e9e7e0" } },
     "glass-bg": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.1098, 0.1098, 0.1255], "alpha": 1, "hex": "#1c1c20" } },
     "glass-border": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.17, "hex": "#e9e7e0" } }
   },
@@ -72,6 +73,7 @@
     "affiche-texte2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.86, "hex": "#ffffff" } },
     "affiche-texte3": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.78, "hex": "#ffffff" } },
     "affiche-trait": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.2, "hex": "#ffffff" } },
+    "affiche-bouton": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.46, "hex": "#ffffff" } },
     "affiche-voile": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.15, "hex": "#ffffff" } },
     "affiche-voile2": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.25, "hex": "#ffffff" } },
     "affiche-accent": { "$type": "color", "$value": { "colorSpace": "srgb", "components": [1, 0.6353, 0.4196], "alpha": 1, "hex": "#ffa26b" } },
@@ -104,6 +106,15 @@
     "t-2xl": { "$type": "dimension", "$value": { "value": 32, "unit": "px" } },
     "t-3xl": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
     "t-4xl": { "$type": "dimension", "$value": { "value": 56, "unit": "px" } }
+  },
+  "plan": {
+    "plan-menu": { "$type": "number", "$value": 9500 },
+    "plan-accueil": { "$type": "number", "$value": 15000 },
+    "plan-feuille": { "$type": "number", "$value": 20000 },
+    "plan-fenetre": { "$type": "number", "$value": 30000 },
+    "plan-message": { "$type": "number", "$value": 40000 },
+    "plan-bulle": { "$type": "number", "$value": 50000 },
+    "plan-verrou": { "$type": "number", "$value": 60000 }
   },
   "rayon": {
     "r-trait": { "$type": "dimension", "$value": { "value": 3, "unit": "px" } },

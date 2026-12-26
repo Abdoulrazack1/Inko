@@ -14,9 +14,8 @@ const fs = require('fs');
 const path = require('path');
 
 const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'server', 'lib', 'updates.js'), 'utf8');
-const { extraire } = require('../../helpers/extraire');
-// eslint-disable-next-line no-new-func
-const contenu = new Function(extraire(SRC, 'function contenuNotification(') + 'return contenuNotification;')();
+const R = require('../../../web/assets/js/nouveautes-regles.js');
+const contenu = (f, resume) => R.contenu({ ...f, resume });
 
 test('un retour après une pause se dit comme tel, en mois', () => {
     const c = contenu({ title: 'Berserk', status: 'paused', retour: { jours: 410 }, unreadCount: 1 }, { chapter: 375 });
@@ -32,6 +31,10 @@ test('une série suivie normalement garde ses notifications d\'avant', () => {
 
 test('la tâche de fond revoit les abandonnées (une fois par semaine) et ne les signale qu\'à leur retour', () => {
     assert.match(SRC, /scanUserUpdates\(u\.user_id, \{ scope: 'active', notifyOnly: true, abandonnees: true \}\)/);
-    assert.match(SRC, /x\.status !== 'dropped' \|\| x\.retour/);
+    const u = { hasNew: true, latest: { chapter: 9 }, category: 'Secrète' }, rien = new Set();
+    assert.ok(R.aAnnoncer({ ...u, status: 'reading' }, rien));
+    assert.ok(!R.aAnnoncer({ ...u, status: 'dropped' }, rien));
+    assert.ok(R.aAnnoncer({ ...u, status: 'dropped', retour: { jours: 90 } }, rien));
+    assert.ok(!R.aAnnoncer(u, new Set(['Secrète'])), 'une catégorie cachée ne s’annonce jamais');
     assert.match(SRC, /Date\.now\(\) - new Date\(f\.checked_at\)\.getTime\(\) > SEMAINE/);
 });

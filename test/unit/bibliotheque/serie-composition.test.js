@@ -21,7 +21,7 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', '..', ...p), 'utf8');
 const CSS = lire('web', 'assets', 'css', 'serie.css').replace(/\r\n/g, '\n');
-const JS = lire('web', 'assets', 'js', 'serie.js').replace(/\r\n/g, '\n');
+const JS = require('../../helpers/source-lecteur').sourcePage('serie.js').replace(/\r\n/g, '\n');
 const SIMILAIRES = lire('web', 'assets', 'js', 'serie-similaires.js').replace(/\r\n/g, '\n');
 const HTML = lire('web', 'serie.html').replace(/\r\n/g, '\n');
 

@@ -120,6 +120,19 @@ test('une couverture qui n’est pas venue est redemandée à la page suivante',
     assert.equal(compte(), 3, 'tout est arrivé : plus rien à redire');
 });
 
+test('une série retirée quitte le widget, même si sa couverture n’est jamais venue', async () => {
+    const file = [], manquent = [], p = ouvrir({ file, manquent, reseau: { ok: false } });
+    Object.defineProperty(p.w.document, 'hidden', { value: true });
+    const veille = async () => { p.w.document.dispatchEvent(new p.w.Event('visibilitychange')); await souffler(); };
+    await veille();                                   // vide, et noté comme affiché
+    file.push({ id: 'a', source: 's', title: 'A', cover: 'https://img.test/a.webp' });
+    manquent.push(p.N.vignette('https://img.test/a.webp').cle);
+    await veille();
+    file.pop();
+    await veille();
+    assert.deepEqual(p.appels.filter(([n]) => n === 'maj').map(([, o]) => o.total), [0, 1, 0]);
+});
+
 test('les widgets parlent la langue d’Inko', async () => {
     const p = ouvrir();
     p.w.MH.lang = 'es';

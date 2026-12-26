@@ -88,7 +88,7 @@ window.MHLecteur.planche = function (L) {
 
     // ── Le menu d'une planche ───────────────────────────────
     async function octets(img) {
-        const r = await fetch(img.currentSrc || img.src);
+        const r = await fetch(img.dataset.origine || img.currentSrc || img.src);      // jamais la version redessinée (LEC-14)
         if (!r.ok) throw new Error('Cette image ne peut pas être récupérée.');
         return r.blob();
     }
@@ -149,9 +149,50 @@ window.MHLecteur.planche = function (L) {
             await MH.charger('assets/js/lecteur-reactions.js');
             reactions = reactions || window.MHLecteur.reactions(L);
             await reactions.charger(auBout);
+            demanderMoteur();
             return reactions;
         } catch (e) { MH.err?.('lecteur-planche.js', e); }
     }
+
+    // ── Lire une bulle (LEC-15) ─────────────────────────────
+    let moteurTexte = null, demande = null;
+    /** Le menu ne propose de lire que si le hub a un moteur pour ça. */
+    function demanderMoteur() {
+        if (!window.API.moteurs) return Promise.resolve();
+        return (demande = demande || (async () => {
+            await (window.API.ready || Promise.resolve());
+            if (!window.API.isLoggedIn()) { demande = null; return; }
+            try { moteurTexte = (await window.API.moteurs.ouverts()).texte || null; } catch (e) { demande = null; }
+            boutonLire(document.getElementById('btnLirePage'));
+        })());
+    }
+    async function lireBulle(img) {
+        await MH.charger('assets/js/lecteur-texte.js');
+        await window.MHLecteur.texte(L).lire(img, moteurTexte, octets);
+    }
+
+    // ── Le texte de la page, case par case (A11-07) ─────────
+    let ecoute = null;
+    const ecouter = () => (ecoute = ecoute || MH.charger('assets/js/lecteur-texte.js').then(() => MH.charger('assets/js/lecteur-ecoute.js'))
+        .then(() => window.MHLecteur.ecoute(L, moteurTexte, octets)));
+    async function lirePage() {
+        try {
+            await demanderMoteur();
+            if (!moteurTexte) { MH.toast('Aucun moteur de lecture n’est relié au hub.'); return; }
+            await (await ecouter()).ouvrir();
+        } catch (e) { MH.toastErreur(e); }
+    }
+    const boutonLire = (b) => { if (b) { b.hidden = !moteurTexte; b.onclick = lirePage; } };
+    /** À chaque page affichée : rien, sauf si on a demandé qu'elle soit lue. */
+    async function pageTournee() {
+        if (!ecoute && !window.Storage?.getPref?.('ecoute_pages')) return;
+        try { await demanderMoteur(); if (moteurTexte) (await ecouter()).pageAffichee(); } catch (e) { MH.err?.('lecteur-planche.js', e); }
+    }
+
+    // ── Les petits scans redessinés (LEC-14) ────────────────
+    let net = null;
+    const nettete = () => (net = net || MH.charger('assets/js/lecteur-nettete.js').then(() => window.MHLecteur.nettete(L)));
+    const petite = (img) => img.tagName === 'IMG' && img.naturalWidth > 0 && (!!img.dataset.origine || img.naturalWidth <= 1300) && !!window.WebGL2RenderingContext;
 
     const fermer = () => document.getElementById('menuPlanche')?.remove();
     function ouvrir(img, x, y) {
@@ -159,11 +200,14 @@ window.MHLecteur.planche = function (L) {
         const natif = !!window.INKO_NATIF?.dansApp;
         // Une application Android n'a ni téléchargement par lien ni partage web.
         const actions = [
+            !!moteurTexte && ['Lire une bulle', lireBulle],
+            !!moteurTexte && ['Texte de la page', lirePage],
             !natif && ['Enregistrer l’image', enregistrer],
             !!navigator.canShare && ['Partager l’image', partager],
             !!window.ClipboardItem && !!navigator.clipboard?.write && ['Copier l’image', copier],
             window.API.isLoggedIn() && ['Noter cette page', (im) => L.noterPage(numero(im))],
             window.API.isLoggedIn() && ['Définir comme couverture', enCouverture],
+            petite(img) && ['Netteté : avant et après', async (im) => (await nettete()).comparer(im, { x, y })],
             ['Recharger la planche', recharger],
             ['Copier le diagnostic', copierDiagnostic],
         ].filter(Boolean);
@@ -195,6 +239,7 @@ window.MHLecteur.planche = function (L) {
     function installer(zone) {
         if (!zone || zone.dataset.menuPlanche) return;
         zone.dataset.menuPlanche = '1';
+        if (window.Storage?.getPref?.('reader_net') === '1') nettete().then((n) => n.suivre()).catch((e) => MH.err?.('lecteur-planche.js', e));
         zone.addEventListener('contextmenu', (e) => {
             // Maj + clic droit : le menu du navigateur, comme partout.
             if (e.shiftKey && e.button === 2) return;
@@ -238,5 +283,5 @@ window.MHLecteur.planche = function (L) {
         window.addEventListener('scroll', fermer, { passive: true });
     }
 
-    return { afficherEchec, imageDePage, installer, diagnostic, reagir };
+    return { afficherEchec, imageDePage, installer, diagnostic, reagir, lirePage, boutonLire, pageTournee, nettete };
 };

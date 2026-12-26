@@ -82,3 +82,26 @@ test('un contenu court prend sa hauteur, et grandit jusqu’au cran si on l’al
     await expect.poll(() => haut(page)).toBeLessThanOrEqual(0);
     expect(await page.locator('.mh-feuille-corps').evaluate((c) => c.scrollHeight > c.clientHeight)).toBe(true);
 });
+
+// MOB-36 : le voile d'une feuille recouvrait la confirmation et « Annuler ».
+test('un message et « Annuler » restent devant une feuille ouverte, et se touchent', async ({ page }) => {
+    await ouvrir(page);
+    await page.evaluate(() => {
+        const MH = /** @type {any} */ (window).MH;
+        MH.toast('Rangé dans la liste');
+        MH.annuler('Retiré de la liste', { surAnnulation: () => { document.body.dataset.annule = 'oui'; } });
+    });
+    const devant = (sel) => page.locator(sel).evaluate((e) => {
+        const r = e.getBoundingClientRect();
+        const vu = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return !!vu && (e.contains(vu) || vu.contains(e) && vu !== document.body && vu !== document.documentElement);
+    });
+    await expect(page.locator('#mh-toasts > *').first()).toBeVisible();
+    await expect.poll(() => devant('.undo-bar .undo-bar-action')).toBe(true);
+    // Le message ne recouvre ni la feuille ni la barre « Annuler ».
+    const haute = await page.locator('.undo-bar').evaluate((e) => e.getBoundingClientRect().bottom);
+    expect(haute).toBeLessThan(300);
+    await page.locator('.undo-bar .undo-bar-action').click();
+    await expect(page.locator('body')).toHaveAttribute('data-annule', 'oui');
+    await expect(page.locator('.mh-feuille')).toBeVisible();
+});

@@ -209,6 +209,13 @@
       </div>
     </div>
 
+    <!-- MOB-26 : dans l'application sans PC, ce qu'il apporterait à la rubrique (parametres-telephone.js). -->
+    <div class="set-card set-card--pc" data-groupe="compte" id="pcCompte" data-avec-pc hidden>
+      <h2>Avec un PC</h2>
+      <div class="sub">Relie ton PC pour avoir aussi des profils séparés à la maison, des limites pour les enfants et le partage avec le foyer.</div>
+      <a class="btn btn-secondary btn-sm" href="#cardTonPc">Connecter un PC</a>
+    </div>
+
     <!-- LECTEUR -->
     <div class="set-card" data-groupe="lecture">
       <h2>Lecture</h2>
@@ -278,7 +285,7 @@
       <div class="set-row">
         <div>
           <div class="set-row-label" id="selLangueNom">Langue de l’interface</div>
-          <div class="set-row-desc" id="selLangueAide">Les chapitres gardent la langue de leur source. Une langue « en partie » traduite se complète en anglais. <a href="https://github.com/Abdoulrazack1/Inko/blob/main/docs/guides/traduire.md" target="_blank" rel="noopener noreferrer">Aider à traduire</a></div>
+          <div class="set-row-desc" id="selLangueAide">Les chapitres gardent la langue de leur source. <a href="https://github.com/Abdoulrazack1/Inko/blob/main/docs/guides/traduire.md" target="_blank" rel="noopener noreferrer">Aider à traduire</a></div>
         </div>
         <select class="champ" id="selLangue" data-langues aria-labelledby="selLangueNom" aria-describedby="selLangueAide"></select>
       </div>
@@ -450,7 +457,7 @@
         </div>
         <div class="set-gestes">
           <button class="btn btn-secondary btn-sm" id="btnOpenMusic">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
             Ouvrir le lecteur
           </button>
         </div>
@@ -583,7 +590,7 @@
          (synchro.js), comme Spotify entre ses appareils. -->
     <div class="set-card" data-groupe="appareils" id="cardTonPc" hidden>
       <h2>Ton PC</h2>
-      <div class="sub">L'app fonctionne seule. Appairée à ton PC, elle échange bibliothèque, progression, chapitres lus et notes dès qu'il est joignable.</div>
+      <div class="sub">L'app fonctionne seule. Appairée à ton PC, elle échange bibliothèque, progression, chapitres lus et notes dès qu'il est joignable. Il apporte aussi la lecture sur liseuse et les flux RSS.</div>
       <div class="set-row">
         <div>
           <div class="set-row-label" id="pcEtat">—</div>
@@ -693,10 +700,13 @@
       </div>
     </div>
 
+    <!-- KOREADER, dans l'application mobile (MOB-35) : koreader-reglage.js -->
+    <div class="set-card" data-groupe="appareils" id="cardKoreader" hidden></div>
+
     <!-- LISEUSES (FEA-28, INT-01) : catalogue OPDS de la bibliothèque et des fichiers -->
     <div class="set-card" data-groupe="appareils" id="cardOpds" hidden>
       <h2>Liseuses (OPDS)</h2>
-      <div class="sub">Lis ta bibliothèque et tes fichiers depuis KOReader, Moon+ Reader, Librera, Panels ou Thorium, sur le même réseau.</div>
+      <div class="sub">Lis ta bibliothèque et tes fichiers depuis KOReader, Moon+ Reader, Librera, Panels, Thorium ou Mihon, sur le même réseau.</div>
       <div class="set-row">
         <div>
           <div class="set-row-label" id="opdsEtat">Accès fermé</div>
@@ -722,10 +732,14 @@
           <div><dt>Mot de passe</dt><dd><code id="opdsJeton"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsJeton" aria-label="Copier : Mot de passe">Copier</button></dd></div>
           <div><dt>Adresse OPDS 2.0</dt><dd><code id="opdsAdresse2"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsAdresse2" aria-label="Copier : Adresse OPDS 2.0">Copier</button></dd></div>
           <div><dt>Serveur KOReader</dt><dd><code id="opdsKoreader"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsKoreader" aria-label="Copier : Serveur KOReader">Copier</button></dd></div>
+          <div><dt>Serveur Komga</dt><dd><code id="opdsKomga"></code><button type="button" class="btn btn-ghost btn-sm" data-copier="opdsKomga" aria-label="Copier : Serveur Komga">Copier</button></dd></div>
         </dl>
-        <p class="opds-note">L’adresse OPDS 2.0 sert aux applications qui la demandent, comme Thorium. Le serveur KOReader garde ta page dans un fichier téléchargé : extension « Synchronisation de la progression », serveur personnalisé, puis « Se connecter » avec le même nom et le même mot de passe.</p>
+        <p class="opds-note">L’adresse OPDS 2.0 sert aux applications qui la demandent, comme Thorium. Le serveur Komga sert à Mihon et Komikku, avec leur extension « Komga ». Le serveur KOReader garde ta page dans un fichier téléchargé : extension « Synchronisation de la progression », serveur personnalisé, puis « Se connecter » avec le même nom et le même mot de passe.</p>
       </div>
     </div>
+
+    <!-- INT-05 : liseuses Kobo (kobo-reglage.js) -->
+    <div class="set-card" data-groupe="appareils" id="cardKobo" hidden></div>
 
     <!-- MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties -->
     <div class="set-card" data-groupe="appareils" id="cardFlux" hidden>
@@ -934,6 +948,12 @@
     </div>
 
     <!-- SANTE DE L'INSTANCE (audit AMEL-116) -->
+    <div class="set-card set-card--pc" data-groupe="donnees" id="pcDonnees" data-avec-pc hidden>
+      <h2>Avec un PC</h2>
+      <div class="sub">Relie ton PC pour ranger des copies à un autre endroit, lire les dossiers de fichiers qu’il surveille et garder ta bibliothèque sur les deux appareils.</div>
+      <a class="btn btn-secondary btn-sm" href="#cardTonPc">Connecter un PC</a>
+    </div>
+
     <!-- /api/health repond par oui/non : il sert de sonde Docker. Il ne dit ni
          depuis quand, ni si les sauvegardes tournent, ni s'il reste de la
          place — donc rien de ce qu'on veut savoir AVANT que ca casse. -->
@@ -1101,6 +1121,13 @@
       <ul class="jeton-liste" id="jetonListe" aria-label="Jetons existants"></ul>
     </div>
 
+    <!-- SAU-09 : la même bibliothèque sur deux hubs (synchro-hubs.js) -->
+    <div class="set-card" data-groupe="hub" id="cardSynchroHubs" hidden>
+      <h2>Un deuxième hub</h2>
+      <div class="sub">Inko tourne aussi sur un NAS ou un autre ordinateur ? Ce compte et celui de là-bas gardent la même bibliothèque.</div>
+      <div data-synchro></div>
+    </div>
+
     <!-- ROM-16 : des programmes installés chez soi, que tout le hub partage -->
     <div class="set-card" data-groupe="hub" id="cardMoteurs" hidden>
       <h2>Moteurs du hub</h2>
@@ -1255,6 +1282,10 @@
   <script src="assets/js/exports.js"></script>
   <script src="assets/js/touches-lecteur.js"></script>
   <script src="assets/js/parametres-rubriques.js"></script>
+  <script src="assets/js/parametres-compte.js"></script>
+  <script src="assets/js/parametres-sauvegardes.js"></script>
+  <script src="assets/js/parametres-liseuses.js"></script>
+  <script src="assets/js/parametres-anilist.js"></script>
   <script src="assets/js/parametres.js"></script>
   <script src="assets/js/parametres-sommaire.js"></script>
   <script src="assets/js/feuille.js"></script>

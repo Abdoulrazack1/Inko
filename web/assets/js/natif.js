@@ -26,6 +26,37 @@
     // (pas de pied de page de site, pas de surbrillance au toucher…).
     if (dansApp) document.documentElement.classList.add('inko-app');
 
+    /**
+     * MOB-42 : parler au PC sans figer l'app.
+     *
+     * Android sert les fichiers de l'app un par un, et Capacitor fait passer
+     * les `fetch` GET vers l'extérieur par ce même guichet, qui attend alors la
+     * connexion et la réponse. PC éteint ou recherche longue : plus aucune page
+     * ne s'ouvrait pendant ce temps. Les écritures passent déjà par le client
+     * natif, qui attend à part ; les lectures de l'API le prennent aussi.
+     * Les fichiers (livres, images) gardent `fetch`, qui les lit au fil de l'eau.
+     */
+    const fetchDOrigine = window.fetch;
+    if (dansApp && window.Capacitor.getPlatform?.() === 'android' && fetchDOrigine) window.fetch = function (quoi, o = {}) {
+        const url = typeof quoi === 'string' ? quoi : '', H = P().CapacitorHttp;
+        const entetes = new Headers(o.headers || {});
+        const lecture = /^get$/i.test(o.method || 'GET') && /^https?:\/\/[^?#]*\/api\//.test(url) && !url.startsWith(location.origin + '/')
+            && (/json/.test(entetes.get('accept') || '') || /\/api\/health$/.test(url));
+        if (!lecture || !H) return fetchDOrigine.apply(this, arguments);
+        return new Promise((ok, ko) => {
+            const arret = () => ko(Object.assign(new Error('abort'), { name: 'AbortError' }));
+            if (o.signal?.aborted) { arret(); return; }
+            o.signal?.addEventListener('abort', arret, { once: true });
+            H.request({ url, method: 'GET', headers: Object.fromEntries(entetes), responseType: 'text', connectTimeout: 10000, readTimeout: 600000 }).then((r) => {
+                const h = new Headers();
+                for (const [k, v] of Object.entries(r.headers || {})) try { h.set(k, v); } catch (_) { /* en-tête mal formé : on s'en passe */ }
+                // Android rend le JSON déjà lu ; `Response` attend du texte.
+                const lu = /json/i.test(h.get('content-type') || '') && !(typeof r.data === 'string' && r.status >= 400);
+                ok(new Response([204, 205, 304].includes(r.status) ? null : lu ? JSON.stringify(r.data) : r.data, { status: r.status, headers: h }));
+            }).catch((e) => ko(new TypeError(e?.message || 'Failed to fetch')));
+        });
+    };
+
     // Toute méthode peut échouer : un greffon absent, une permission refusée,
     // une version d'Android qui ne l'implémente pas. Aucune de ces situations
     // ne doit interrompre ce que l'utilisateur était en train de faire — la
@@ -190,7 +221,13 @@
                 window.addEventListener('offline', () => rappel({ connecte: false, type: 'aucun' }));
                 return false;
             }
+            // Android prévient à chaque variation du signal, toutes les deux ou trois secondes
+            // en Wi-Fi : sans ce tri, le téléphone relié se resynchronisait sans fin.
+            let dernier = '';
             Net.addListener('networkStatusChange', (s) => {
+                const cle = s.connected ? s.connectionType || 'inconnu' : 'aucun';
+                if (cle === dernier) return;
+                dernier = cle;
                 rappel({ connecte: !!s.connected, type: s.connectionType || 'inconnu' });
             });
             return true;
@@ -213,6 +250,17 @@
         // celle mémorisée lors de l'appairage. Se connecter au premier service
         // trouvé reviendrait à faire confiance à n'importe quelle machine du
         // réseau, ce que l'audit signale explicitement comme dangereux.
+        /**
+         * CNF-10 : ne plus parler qu'à un hub qui a cette clé (`null` : l'oublier).
+         * false : application trop ancienne, le hub reste joint en http.
+         */
+        saitAncrer: () => !!P().InkoAncrage,
+        ancrer(cle, hote) {
+            const A = P().InkoAncrage;
+            if (!A) return Promise.resolve(false);
+            return sûr(async () => { await A.ancrer(cle ? { cle, hote } : {}); return true; }, false);
+        },
+
         decouvrirHubs(dureeMs) {
             const D = P().InkoDecouverte;
             if (!D) return Promise.resolve({ hubs: [], raison: 'découverte indisponible' });
@@ -245,6 +293,8 @@
                         consequence: 'tu ne seras pas prévenu des nouveaux chapitres ; '
                             + 'la vérification manuelle depuis la bibliothèque continue de marcher.' };
                 }
+                // Firebase passe par un hub : seul, le téléphone n'en a que faire.
+                if (!window.INKO_HUB) return { ok: false, raison: 'sans PC' };
                 const jeton = await new Promise((resolve) => {
                     // Un seul des deux arrive. Sans le minuteur, une erreur
                     // silencieuse de FCM laisserait l'écran de réglages figé
@@ -325,7 +375,15 @@
             if (!V) return { ok: false, raison: 'veille indisponible' };
             const url = window.INKO_HUB;
             const jeton = window.INKO_TOKEN;
-            if (!url || !jeton) {
+            // MOB-29 : sans PC, le téléphone cherche lui-même dans ses sources.
+            if (!url) {
+                return sûr(async () => {
+                    if (!V.configurerSeule) return { ok: false, raison: 'veille indisponible' };
+                    const r = await V.configurerSeule(typeof wifi === 'boolean' ? { wifi } : {});
+                    return { ok: true, transport: 'seule', wifi: !!r.wifi };
+                }, { ok: false, raison: 'erreur' });
+            }
+            if (!jeton) {
                 return { ok: false, raison: 'appareil pas encore appairé',
                     consequence: 'Appaire ce téléphone au hub, puis reviens activer les notifications.' };
             }
@@ -555,6 +613,29 @@
         window.location.href = page;
     }
 
+    // ── Un livre reçu d'une autre application (MOB-23) ──────
+    // « Ouvrir avec Inko » ou « Partager » depuis Fichiers, un mail, WhatsApp.
+    // La page Importer fait le reste ; tant que personne n'est connecté, le
+    // fichier attend côté Android et rien ne se perd.
+    N.fichiersRecus = {
+        prendre: async () => (await P().InkoOuverture.prendre()).fichiers || [],
+        async lire(f) {
+            const r = await fetch(f.adresse);
+            if (!r.ok) throw new Error('L’application d’origine ne donne plus accès à ce fichier.');
+            return new File([await r.blob()], f.nom);
+        },
+    };
+    async function suivreOuvertures() {
+        const O = P().InkoOuverture;
+        if (!O) return;
+        const nombre = await sûr(async () => (await O.enAttente()).nombre, 0);
+        if (!nombre) return;
+        await sûr(() => window.API?.ready, null);
+        if (!window.API?.isLoggedIn?.()) return;
+        if (window.MH?.importerRecus) window.MH.importerRecus();
+        else if (!/\/import\.html$/.test(location.pathname)) window.location.href = 'import.html';
+    }
+
     // ── Barres du système à la couleur du thème ─────────────
     // Capacitor les accorde au thème du téléphone ; celui d'Inko se choisit
     // dans l'application. La couleur est LUE dans la page plutôt que recopiée
@@ -642,5 +723,10 @@
         // Au retour à l'écran aussi, si l'annonce est passée pendant la veille.
         sûr(() => P().InkoRaccourcis?.addListener?.('demande', suivreRaccourci), null);
         document.addEventListener('visibilitychange', () => { if (!document.hidden && document.readyState === 'complete') suivreRaccourci(); });
+        // Sans attendre « load » : la personne veut son livre, pas les images de l'accueil.
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', suivreOuvertures);
+        else suivreOuvertures();
+        // Inko déjà ouvert quand le livre arrive.
+        P().InkoOuverture?.addListener?.('ouverture', suivreOuvertures);
     }
 })();

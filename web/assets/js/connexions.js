@@ -7,7 +7,7 @@
     const MH = window.MH, esc = MH.esc;
 
     const CONN_LOGOS = {
-        anilist: '<svg viewBox="0 0 24 24" fill="#02a9ff" width="22" height="22"><path d="M6.361 2.943 0 21.056h4.942l1.077-3.133H11.4l1.052 3.133H22.9c.71 0 1.1-.392 1.1-1.101V17.53c0-.71-.39-1.101-1.1-1.101h-6.483V4.045c0-.71-.392-1.102-1.101-1.102h-2.422c-.71 0-1.101.392-1.101 1.102v1.064l-.758-2.166zm2.324 5.948 1.688 5.018H7.144z"/></svg>',
+        anilist: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="#02a9ff" width="22" height="22"><path d="M6.361 2.943 0 21.056h4.942l1.077-3.133H11.4l1.052 3.133H22.9c.71 0 1.1-.392 1.1-1.101V17.53c0-.71-.39-1.101-1.1-1.101h-6.483V4.045c0-.71-.392-1.102-1.101-1.102h-2.422c-.71 0-1.101.392-1.101 1.102v1.064l-.758-2.166zm2.324 5.948 1.688 5.018H7.144z"/></svg>',
     };
 
     // Ici et pas dans une feuille de page : profil et paramètres s'en servent.
@@ -23,10 +23,11 @@
           background: var(--bg3);
         }
         .conn-body { flex: 1; min-width: 0; }
-        .conn-name { font-size: var(--t-m); font-weight: 600; display: flex; align-items: center; gap: var(--sp-2); }
+        .conn-name { flex-wrap: wrap; font-size: var(--t-m); font-weight: 600; display: flex; align-items: center; gap: var(--sp-2); }
         .conn-desc { font-size: var(--t-s); color: var(--text2); margin-top: var(--sp-1); line-height: 1.4; }
         .conn-desc code { background: var(--bg4); padding: 1px var(--sp-1); border-radius: var(--r-trait); font-size: var(--t-xs); }
         .conn-pill {
+          white-space: nowrap;
           font-size: var(--pastille-taille); font-weight: var(--pastille-graisse);
           padding: var(--pastille-rembourrage); border-radius: var(--pastille-rayon); color: var(--text2);
           background: var(--bg4); border: 1px solid var(--border);

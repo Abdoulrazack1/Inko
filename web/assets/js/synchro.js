@@ -66,10 +66,13 @@
         [/^\w+ \/me\/read-chapters\/bulk/, 'Chapitres marqués lus'],
         [/^\w+ \/me\/read-chapters/, 'Chapitre lu'],
         [/^\w+ \/me\/notes/, 'Note'],
+        [/^\w+ \/ratings\//, 'Avis'],
         [/^\w+ \/me\/mots/, 'Mot'],
+        [/^\w+ \/me\/bookmarks/, 'Signet'],
         [/^\w+ \/me\/library\//, 'Statut de lecture'],
         [/^\w+ \/me\/lists/, 'Liste'],
         [/^PUT \/me\/sagas/, 'Saga'],
+        [/^\w+ \/me\/categories/, 'Catégorie'],
         [/^PUT \/me\/tomes/, 'Collection papier'],
         [/^DELETE \/me\/history/, 'Retrait de l’historique'],
     ];
@@ -84,7 +87,7 @@
 
     // Ce qui voyage. Les réglages de l'appareil (thème, lecteur), les
     // notifications locales et AniList restent propres au téléphone.
-    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|notes|lists|library|history|sagas|tomes|mots)(\/|$|\?)/;
+    const SYNCHRONISABLE = /^\/me\/(favorites|progress|read-chapters|categories|notes|lists|library|history|sagas|tomes|mots|bookmarks)(\/|$|\?)|^\/ratings\//;
 
     // ── 1. La boîte d'envoi ────────────────────────────────
     const repondreOrigine = ML.repondre;
@@ -134,11 +137,24 @@
         try { const h = await appel('GET', '/health', null, 4000); return !!h?.ok; } catch (e) { return false; }
     }
 
+    /** Séries rangées par valeur : une opération par catégorie, pas une par série. */
+    function grouper(series, valeurs) {
+        const m = new Map();
+        for (const f of series) for (const v of valeurs(f)) m.set(v, [...(m.get(v) || []), f.mangaId]);
+        return m;
+    }
+    /** Sans ce qui est vide : le PC garde alors sa valeur par défaut. */
+    const plein = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null && v !== ''));
+    const signetsLocaux = () => (ML._etat().bookmarks || []).slice().reverse().map(({ id: _id, at: _at, ...b }) => ({ m: 'POST', c: '/me/bookmarks', b: plein(b) }));
     // État complet du téléphone, en opérations — pour la première fois.
     function operationsInitiales() {
         const s = ML._etat();
         const ops = [];
         for (const f of s.favorites || []) ops.push({ m: 'POST', c: '/me/favorites', b: { mangaId: f.mangaId, source: f.source, title: f.title, cover: f.cover } });
+        // Le rangement ne partait pas : au premier appairage, les catégories et les étiquettes posées au téléphone disparaissaient.
+        for (const [cat, l] of grouper(s.favorites || [], (f) => (f.category ? [f.category] : []))) ops.push({ m: 'POST', c: '/me/favorites/category-bulk', b: { mangaIds: l, category: cat } });
+        for (const [e, l] of grouper(s.favorites || [], (f) => f.etiquettes || [])) ops.push({ m: 'POST', c: '/me/favorites/etiquettes', b: { mangaIds: l, ajouter: [e], retirer: [] } });
+        for (const f of s.favorites || []) if (f.archivedAt) ops.push({ m: 'PUT', c: '/me/favorites/' + encodeURIComponent(f.mangaId) + '/archive', b: { archive: true } });
         const sagas = new Map();
         for (const f of s.favorites || []) if (f.saga) sagas.set(f.saga, [...(sagas.get(f.saga) || []), f]);
         for (const [nom, l] of sagas) ops.push({ m: 'PUT', c: '/me/sagas', b: { nom, series: l.sort((x, y) => (x.sagaRang ?? 999) - (y.sagaRang ?? 999)).map(f => f.mangaId) } });
@@ -147,6 +163,13 @@
         for (const [m, p] of Object.entries(s.progress || {})) ops.push({ m: 'PUT', c: '/me/progress/' + encodeURIComponent(m), b: { ...p, clientAt: p.updatedAt } });
         for (const [m, l] of Object.entries(s.readChapters || {})) if (l.length) ops.push({ m: 'POST', c: '/me/read-chapters/bulk', b: { mangaId: m, chapters: l.map(x => ({ chapterId: x.chapterId, chapter: x.chapter })) } });
         for (const n of (s.notes || []).slice().reverse()) if (String(n.id).startsWith('l')) ops.push({ m: 'POST', c: '/me/notes', b: n, idLocal: n.id });
+        ops.push(...signetsLocaux());
+        // Une liste faite au téléphone porte un identifiant local : ses séries le citent, il est remplacé au retour du PC.
+        for (const l of s.lists || []) if (String(l.id).startsWith('l')) {
+            ops.push({ m: 'POST', c: '/me/lists', b: plein({ name: l.name, description: l.description, rules: l.rules }), idLocal: l.id });
+            for (const x of l.items || []) ops.push({ m: 'POST', c: `/me/lists/${l.id}/items`, b: plein({ mangaId: String(x.mangaId ?? x.id), source: x.source, title: x.title, cover: x.cover }) });
+        }
+        for (const [m, n] of Object.entries(s.ratings || {})) ops.push({ m: 'PUT', c: '/ratings/' + encodeURIComponent(m), b: { rating: n.rating, review: n.review ?? undefined } });
         for (const m of s.mots || []) ops.push({ m: 'POST', c: '/me/mots', b: m });
         for (const [m, t] of Object.entries(s.tomes || {})) ops.push({ m: 'PUT', c: '/me/tomes/' + encodeURIComponent(m), b: { source: t.source, title: t.title, cover: t.cover, total: t.total, poser: t.tomes } });
         return ops;
@@ -194,7 +217,12 @@
         if (!etat().premiere) {
             boite = [...operationsInitiales(), ...boite];
             ecrireJson(CLE_BOITE, boite);
-            poserEtat({ premiere: true });
+            poserEtat({ premiere: true, signets: true });
+        } else if (!etat().signets) {
+            // Déjà appairé avant que les signets ne voyagent : ceux du téléphone partent avant de recevoir ceux du PC.
+            boite = [...signetsLocaux(), ...boite];
+            ecrireJson(CLE_BOITE, boite);
+            poserEtat({ signets: true });
         }
         const correspondances = lireJson('inko_sync_ids', {});
         let envoyees = 0;
@@ -246,10 +274,11 @@
 
     // ── 3. Rapatrier ───────────────────────────────────────
     async function rapatrier() {
-        const [favoris, progres, lus, notes, listes, biblio, tomes, mots] = await Promise.all([
+        const [favoris, progres, lus, notes, listes, biblio, tomes, mots, signets, avis] = await Promise.all([
             appel('GET', '/me/favorites'), appel('GET', '/me/progress'), appel('GET', '/me/read-chapters'),
             appel('GET', '/me/notes?limit=1000'), appel('GET', '/me/lists').catch(() => null), appel('GET', '/me/library').catch(() => null),
-            appel('GET', '/me/tomes').catch(() => null), appel('GET', '/me/mots').catch(() => null),
+            appel('GET', '/me/tomes').catch(() => null), appel('GET', '/me/mots').catch(() => null), appel('GET', '/me/bookmarks').catch(() => null),
+            appel('GET', '/me/ratings').catch(() => null),
         ]);
         // Une modification faite PENDANT le rapatriement est dans la boîte :
         // on n'écrase alors rien, le prochain cycle la poussera d'abord.
@@ -258,13 +287,15 @@
         const avant = visible(s);
         const liste = (x) => Array.isArray(x) ? x : (x?.items || []);
         s.favorites = liste(favoris).map(f => ({ mangaId: f.mangaId, title: f.title, cover: f.cover, source: f.source,
-            category: f.category ?? null, addedAt: f.addedAt, status: f.status ?? null, unreadCount: f.unreadCount ?? null, latestAt: f.latestAt ?? null, lastChapter: f.lastChapter ?? null, rythme: f.rythme ?? null, rythmeJours: f.rythmeJours ?? null,
+            category: f.category ?? null, archivedAt: f.archivedAt ?? null, addedAt: f.addedAt, status: f.status ?? null, unreadCount: f.unreadCount ?? null, latestAt: f.latestAt ?? null, lastChapter: f.lastChapter ?? null, rythme: f.rythme ?? null, rythmeJours: f.rythmeJours ?? null,
             etiquettes: f.etiquettes || [], perso: f.perso ?? null, liees: f.liees || [], saga: f.saga ?? null, sagaRang: f.sagaRang ?? null }));
         s.progress = progres || {};
         s.readChapters = lus || {};
         s.notes = notes?.notes || [];
         if (listes) s.lists = liste(listes);
         if (Array.isArray(mots?.mots)) s.mots = mots.mots.map(({ attente, ...m }) => m);
+        if (Array.isArray(signets)) s.bookmarks = signets;
+        if (Array.isArray(avis)) s.ratings = Object.fromEntries(avis.map(({ mangaId, ...n }) => [mangaId, n]));
         if (Array.isArray(tomes)) s.tomes = Object.fromEntries(tomes.map((t) => [t.mangaId, t]));
         if (biblio) {
             s.library = {};
@@ -364,14 +395,26 @@
         return true;
     }
 
-    window.INKO_SYNCHRO = { synchroniser: () => synchroniser({ manuel: true }), resume, conflits, resoudre, journal: () => lireJson(CLE_JOURNAL, []) };
+    /** Après une restauration sur le téléphone : tout repart vers le PC avant de recevoir. */
+    function toutRenvoyer() { poserEtat({ premiere: false }); planifier(500); }
+
+    window.INKO_SYNCHRO = { toutRenvoyer, synchroniser: () => synchroniser({ manuel: true }), resume, conflits, resoudre, journal: () => lireJson(CLE_JOURNAL, []) };
+
+    // Chaque page ouverte et chaque retour au premier plan passent par ici : tout
+    // redemander au PC dix fois en une minute n'apprenait rien et usait la batterie.
+    const RECENT = 60 * 1000;
+    function rattraper() {
+        const age = Date.now() - (etat().derniere || 0);
+        if (!etat().erreur && age >= 0 && age < RECENT && !lireJson(CLE_BOITE, []).length) return;
+        synchroniser();
+    }
 
     // Démarrage et rattrapages.
     if (window.INKO_HUB) {
-        setTimeout(() => synchroniser(), 2500);
+        setTimeout(rattraper, 2500);
         setInterval(() => { if (document.visibilityState === 'visible') synchroniser(); }, 3 * 60 * 1000);
         window.addEventListener('online', () => planifier(1500));
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') planifier(1000); });
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(rattraper, 1000); });
         window.INKO_NATIF?.surReseau?.((e) => { if (e.connecte) planifier(2000); });
     }
 })();

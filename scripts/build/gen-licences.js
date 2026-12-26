@@ -35,6 +35,8 @@ const VENDOR = {
     'qrcode.min.js': { nom: 'qrcode-generator 2.0.4', licence: 'MIT', url: 'https://github.com/kazuhikoarase/qrcode-generator', texte: () => MIT('Copyright (c) 2009 Kazuhiko Arase') },
     'three.min.js': { nom: 'three.js r147', licence: 'MIT', url: 'https://github.com/mrdoob/three.js', texte: () => MIT('Copyright 2010-2022 Three.js Authors') },
     'jszip.min.js': { nom: 'JSZip 3.10.1 (comprend pako, MIT)', licence: 'MIT, choisie parmi MIT ou GPLv3', url: 'https://github.com/Stuk/jszip', texte: () => MIT('Copyright (c) 2009-2016 Stuart Knightley, David Duponchel, Franz Buchinger, António Afonso') },
+    // LEC-14 : les poids seuls ; le calcul est le nôtre (assets/js/agrandir-image.js).
+    'anime4k/': { nom: 'Anime4K v3.2, poids du réseau « Upscale Denoise CNN x2 (VL) », tirés de anime4k-webgpu 1.0.0', licence: 'MIT', url: 'https://github.com/bloc97/Anime4K', texte: () => MIT('Copyright (c) 2019 bloc97\nCopyright (c) Anime4KWebBoost Team') },
     'pdf.min.js': { nom: 'PDF.js', licence: 'Apache-2.0', url: 'https://github.com/mozilla/pdf.js', texte: () => 'Copyright 2023 Mozilla Foundation\n\nTexte : voir « Apache License 2.0 » en fin de document.' },
     'pdf.worker.min.js': null,   // même composant que pdf.min.js
     // FMT-01 : décodeur d'archives (CBR, CB7, CBT), chargé à la demande par archives.js.

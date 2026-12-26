@@ -18,7 +18,7 @@ const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', '..', ..
     .replace(/\r\n/g, '\n');
 const GLOBAL_JS = lire('web', 'assets', 'js', 'global.js');
 const GLOBAL_CSS = lire('web', 'assets', 'css', 'global.css');
-const SERIE_JS = ['serie.js', 'serie-commentaires.js'].map((f) => lire('web', 'assets', 'js', f)).join('\n');
+const SERIE_JS = require('../../helpers/source-lecteur').sourcePage('serie.js') + lire('web', 'assets', 'js', 'serie-commentaires.js');
 
 test('le plan de la page ne saute pas de niveau de titre', () => {
     // Mesuré sur les 24 pages qui portent le pied de page commun :

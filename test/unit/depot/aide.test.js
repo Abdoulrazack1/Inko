@@ -6,12 +6,37 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { loadScripts } = require('../../helpers/dom');
-const { lire, ancre } = require('../../../scripts/build/gen-aide');
+const { lire, ancre, relier, empreinte } = require('../../../scripts/build/gen-aide');
 const RACINE = path.join(__dirname, '..', '..', '..');
 
 test('aide.json est à jour', () => {
     const md = fs.readFileSync(path.join(RACINE, 'docs/guides/aide.md'), 'utf8');
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(RACINE, 'web/assets/aide.json'), 'utf8')), lire(md));
+});
+
+test('l’aide en anglais suit le français, sujet par sujet', () => {
+    const texte = (f) => fs.readFileSync(path.join(RACINE, f), 'utf8');
+    const francais = lire(texte('docs/guides/aide.md'));
+    const { sujets, soucis } = relier(francais, lire(texte('docs/guides/en/aide.md'), 'en'));
+    assert.deepEqual(soucis, [], 'corrige docs/guides/en/aide.md, puis : node scripts/build/gen-aide.js --relu');
+    assert.deepEqual(JSON.parse(texte('web/assets/aide.en.json')), sujets);
+    // Les mêmes ancres, dans le même ordre : un lien vers un sujet vaut dans les deux langues.
+    assert.deepEqual(sujets.map((s) => s.id), francais.map((s) => s.id));
+    // Les mêmes blocs : une étape ou une commande oubliée se verrait ici.
+    const forme = (s) => s.id + ' ' + s.blocs.map((b) => b[0]).join(' ');
+    assert.deepEqual(sujets.map(forme), francais.map(forme));
+    // Rien de resté en français : ni guillemets, ni noms de réglages.
+    assert.deepEqual(sujets.filter((s) => /[«»]|Paramètres|Réglages|Téléchargements/.test(JSON.stringify(s))).map((s) => s.titre), []);
+});
+
+test('un sujet français modifié, ajouté ou retiré est nommé', () => {
+    const [f] = lire('## Lire\n<!-- thème : Lire -->\n\nOuvre un livre.\n');
+    const en = (tete, marque) => lire(`## ${tete}\n${marque}\n\nOpen a book: “x”.\n`, 'en');
+    const bon = relier([f], en('Read', `<!-- de : lire ${empreinte(f)} -->`));
+    assert.deepEqual(bon, { sujets: [{ id: 'lire', titre: 'Read', theme: 'Lire', blocs: [['p', 'Open a book: “x”.']] }], soucis: [] });
+    assert.match(relier([f], en('Read', '<!-- de : lire 00000000 -->')).soucis.join(), /« Lire » a changé : relis « Read »/);
+    assert.match(relier([f], []).soucis.join(), /« Lire » manque en anglais/);
+    assert.match(relier([], en('Read', '')).soucis.join(), /ne suit aucun sujet français/);
 });
 
 test('chaque sujet est rangé dans un thème que la page connaît', () => {

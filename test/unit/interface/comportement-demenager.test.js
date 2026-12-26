@@ -76,7 +76,7 @@ test('arrivée : aperçu, import, puis tout est vérifié et les sources absente
     p.routes['GET /me/demenagement/bilan'] = { tables: { favorites: 2, read_chapters: 5 }, fichiersImportes: 0 };
     deposer(p, fichier);
     await p.attendre(() => !p.$('#dmApercu').hidden, 'l’aperçu');
-    assert.match(p.$('#dmApercuTitre').textContent, /Compte « Lina »/);
+    assert.match(p.$('#dmApercuTitre').textContent, /Compte «\sLina\s»/);
     p.$('#dmImporter').click();
     await p.attendre(() => !p.$('#dmVerif').hidden, 'la vérification');
     assert.equal(p.$('#dmVerdict').textContent.startsWith('Tout est arrivé.'), true);

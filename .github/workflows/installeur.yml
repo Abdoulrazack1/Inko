@@ -14,6 +14,11 @@ on:
       - 'scripts/build/build-web.js'
       - 'scripts/release/essayer-installeur.ps1'
       - 'scripts/release/verifier-installeur.js'
+      - 'scripts/release/faire-portable.js'
+      - 'scripts/release/essayer-portable.ps1'
+      - 'server/lib/embedded-db.js'
+      - 'server/lib/chiffrement-disque.js'
+      - 'scripts/release/essayer-chiffrement.js'
       - '.github/workflows/installeur.yml'
   workflow_dispatch:
 
@@ -56,9 +61,23 @@ jobs:
           (cd desktop-tauri && npm ci)
           npm ci --ignore-scripts
 
+      # CNF-09 : la question se pose au vrai Windows ; ailleurs, elle est imitée.
+      - name: Le disque est-il chiffré ?
+        shell: bash
+        run: node scripts/release/essayer-chiffrement.js
+
       - name: Construire
         working-directory: desktop-tauri
         run: npm run build
+
+      # PLT-09 : avant l'installation, pour que rien ne se confonde avec elle.
+      - name: Version portable, ouverture, déplacement
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem "desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1).FullName
+          node scripts/release/faire-portable.js $setup Inko-Portable.zip
+          if ($LASTEXITCODE) { exit 1 }
+          ./scripts/release/essayer-portable.ps1 -Zip Inko-Portable.zip
 
       - name: Contenu, installation, démarrage, désinstallation
         shell: pwsh

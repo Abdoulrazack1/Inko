@@ -28,20 +28,49 @@
             relie: 'Moteur relié. Les voix se choisissent pendant l’écoute d’un roman.',
             detail: (m) => `${m.voix} voix : ${m.langues.map(nomLangue).slice(0, 8).join(', ')}`,
         },
+        texte: {
+            nom: 'Texte des bulles', sans: 'Pas de moteur. Le texte d’une planche ne peut pas être copié ni traduit.',
+            quoi: 'Tesseract lit le texte d’une image, chez toi. Une fois lancé, donne son adresse.',
+            commande: 'docker run -d -p 8884:8884 hertzg/tesseract-server',
+            exemple: 'http://192.168.1.20:8884', cle: 'Clé, si ton serveur en demande une',
+            relie: 'Moteur relié. « Lire une bulle » est dans le menu d’une planche.',
+            detail: (m) => { const l = m.langues.map(nomLangue); return `${l.length} langue${l.length > 1 ? 's' : ''} : ${l.slice(0, 6).join(', ')}${l.length > 6 ? '…' : ''}`; },
+        },
+        sens: {
+            nom: 'Recherche par l’histoire', sans: 'Pas de moteur. La recherche se fait par titre.',
+            quoi: 'Ollama compare des histoires entre elles, chez toi. Une fois lancé, ajoute-lui le modèle bge-m3, puis donne son adresse.',
+            commande: 'docker run -d -p 11434:11434 --name ollama ollama/ollama\ndocker exec ollama ollama pull bge-m3',
+            exemple: 'http://192.168.1.20:11434', cle: 'Clé, si ton serveur en demande une',
+            relie: 'Moteur relié. Il reste à relever les résumés.',
+            detail: (m) => m.modele,
+        },
     };
-    let regles = {};
+    /** DEC-11 : où en est le relevé des résumés, et le geste qui va avec. */
+    const suiteSens = () => (!sens || !regles.sens ? '' : MH.html`<div class="moteur-suite"><span role="status">${sens.enCours ? `${sens.enCours.fait} œuvres relevées, ${sens.enCours.source}…`
+        : sens.echec || (sens.oeuvres ? `${sens.oeuvres} œuvres connues, relevées le ${MH.date(sens.date)}` : 'Il reste à relever les résumés des œuvres les plus suivies. Compte une demi-heure.')}</span>
+        <button type="button" class="btn btn-secondary btn-sm" data-sens="${sens.enCours ? 'arreter' : 'preparer'}">${sens.enCours ? 'Arrêter' : sens.oeuvres ? 'Mettre à jour' : 'Relever'}</button></div>`);
+    async function suivreSens() {
+        clearTimeout(minuteur);
+        if (!regles.sens || !API.sens) { sens = null; return; }
+        try { sens = await API.sens.etat(); } catch (e) { return; }
+        const tenu = carte.contains(document.activeElement) && /** @type {HTMLElement} */ (document.activeElement).dataset.sens;
+        peindre();
+        if (tenu) /** @type {HTMLElement} */ (carte.querySelector('[data-sens]'))?.focus();
+        if (sens.enCours && carte.isConnected) minuteur = setTimeout(suivreSens, 3000);
+    }
+    let regles = {}, sens = null, minuteur = null;
 
     function peindre() {
         carte.querySelector('[data-moteurs]').innerHTML = MH.html`${Object.entries(MOTEURS).map(([type, t]) => {
             const m = regles[type];
             return MH.html`<div class="set-row"><div>
                 <div class="set-row-label">${t.nom}</div>
-                <div class="set-row-desc">${m ? MH.html`<span data-no-i18n>${m.url.replace(/^https?:\/\//, '')}</span> · <span>${t.detail(m)}</span>` : t.sans}</div></div>
+                <div class="set-row-desc">${m ? MH.html`<span data-no-i18n>${m.url.replace(/^https?:\/\//, '')}</span> · <span>${t.detail(m)}</span>` : t.sans}</div>${type === 'sens' ? suiteSens() : ''}</div>
                 <div class="set-row-gestes">${m ? MH.html`<button type="button" class="btn btn-ghost btn-sm" data-retirer="${type}" aria-label="${'Retirer : ' + t.nom}">Retirer</button>` : ''}
                 <button type="button" class="btn btn-secondary btn-sm" data-regler="${type}" aria-label="${(m ? 'Modifier : ' : 'Relier : ') + t.nom}">${m ? 'Modifier' : 'Relier'}</button></div></div>`;
         })}`.toString();
     }
-    async function charger() { regles = await API.moteurs.lister(); peindre(); }
+    async function charger() { regles = await API.moteurs.lister(); peindre(); suivreSens(); }
 
     function ouvrir(type) {
         const t = MOTEURS[type], m = regles[type], f = document.createElement('form');
@@ -65,6 +94,7 @@
                 regles[type] = await API.moteurs.regler(type, { url: champ('url').value.trim(), cle: champ('cle').value });
                 feuille.fermer();
                 peindre();
+                if (type === 'sens') suivreSens();
                 MH.toast(t.relie);
             } catch (e) { erreur.textContent = e.data?.error || MH.messageErreur(e, { onRetry: null }).titre; }
             finally { enCours = false; b.disabled = false; b.textContent = 'Relier'; }
@@ -90,7 +120,8 @@
         try { await charger(); } catch (e) { return; }      // serveur plus ancien : pas de carte
         carte.hidden = false;
         carte.addEventListener('click', (e) => {
-            const b = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-regler], [data-retirer]'));
+            const b = /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target).closest('[data-regler], [data-retirer], [data-sens]'));
+            if (b?.dataset.sens) { API.sens[b.dataset.sens]().then(suivreSens).catch((x) => MH.toastErreur(x)); return; }
             if (b?.dataset.regler) ouvrir(b.dataset.regler); else if (b) retirer(b.dataset.retirer);
         });
     }

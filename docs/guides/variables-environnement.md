@@ -21,6 +21,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `MIGRATE_SANS_SAUVEGARDE` | `1` applique une migration non réversible même si la sauvegarde préalable échoue (à éviter) |
 | `SEED_DEMO` | `1` : `npm run init-db` crée un compte de démonstration |
 | `INKO_EMBEDDED_DB_PORT` | port de la base embarquée de l'app de bureau (`3406`) |
+| `INKO_PORTABLE` | `1` : version portable, posée par l'application ; la base embarquée est toujours utilisée et aucune mise à jour ne s'installe |
 | `INKO_MARIADB_DIR` | dossier de MariaDB embarquée, s'il n'est pas à l'emplacement livré |
 | `INKO_DB_FALLBACK` | posée par le serveur lui-même quand il bascule sur la base embarquée ; à ne pas définir |
 
@@ -41,6 +42,7 @@ elle-même ses variables (`APP_VERSION`, `PORT`, `LOCAL_MODE`,
 | `DISABLE_HSTS` | `1` : coupe HSTS en production |
 | `LOCAL_MODE` | `1` : un seul compte local connecté automatiquement (app de bureau) |
 | `INSCRIPTIONS` | `fermees` : plus d'inscription libre après le premier compte ; `invitation` : seulement avec un lien d'invitation. Valeur de départ : un administrateur peut changer le mode dans les Paramètres, et ce choix l'emporte |
+| `INKO_HTTPS_LOCAL` | `0` : le hub ne répond qu'en http sur son port (par défaut, le même port accepte aussi le https, avec un certificat propre au hub) |
 | `INKO_MDNS` | `0` : n'annonce pas le hub sur le réseau local (mDNS) |
 | `APP_VERSION` | version de l'app installée ; sa présence signale l'application de bureau |
 | `INKO_LANCEMENT` | jeton de lancement que l'écran de démarrage vérifie (posé par l'app de bureau) |

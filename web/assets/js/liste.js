@@ -22,7 +22,7 @@
             liste = await API.listes.lire(id);
         } catch (e) {
             if (e.status !== 404) {
-                if (!e.status) { e.network = true; e.message = ''; }   // `fetch` n'a pas abouti
+                if (!e.status && !e.data) { e.network = true; e.message = ''; }   // `fetch` n'a pas abouti
                 MH.poserEtatErreur(wrap, e, { niveau: 1, onRetry: () => location.reload() });
                 return;
             }
@@ -43,12 +43,13 @@
         wrap.innerHTML = MH.html`<div class="affiche cd-affiche"><div class="cd-texte">
             <h1 class="cd-title">${liste.name}</h1>
             ${liste.description ? MH.html`<p class="cd-desc">${liste.description}</p>` : ''}
-            <p class="cd-faits"><span>${window.MHListe.compte(items.length)}</span>${liste.owner ? MH.html` · par <a href="u.html?u=${encodeURIComponent(liste.owner)}">${liste.owner}</a>` : ''}<span id="plAbonnes">${abonnes(liste.abonnes)}</span></p>
+            <p class="cd-faits"><span>${window.MHListe.compte(items.length)}</span>${!liste.owner ? '' : liste.distante ? MH.html` · par ${liste.owner}` : MH.html` · par <a href="u.html?u=${encodeURIComponent(liste.owner)}">${liste.owner}</a>`}<span id="plAbonnes">${abonnes(liste.abonnes)}</span></p>
+            ${liste.copieDu ? MH.html`<p class="cd-faits" role="status">Le PC qui la partage ne répond pas. Voici ta copie du ${MH.date(liste.copieDu)}.</p>` : ''}
             <div class="cd-actions">
                 ${autre ? MH.html`<button type="button" class="btn ${liste.suivie ? 'btn-ghost' : 'btn-primary'}" id="plSuivre" aria-pressed="${liste.suivie ? 'true' : 'false'}">${liste.suivie ? 'Ne plus suivre' : 'Suivre'}</button>` : ''}
                 ${liste.aMoi ? MH.html`<a class="btn btn-primary" href="collection-detail.html?id=${encodeURIComponent(liste.id)}">Ouvrir dans mes listes</a>` : ''}
                 ${items.length && autre ? MH.html`<button type="button" class="btn btn-ghost" id="plCopier">Copier chez moi</button>` : ''}
-                ${autre ? MH.html`<button type="button" class="df-plus" id="plPlus" aria-haspopup="menu" aria-label="Autres actions sur la liste">${MH.brut(MH.icon('points', 20))}</button>` : MH.html`<button type="button" class="btn btn-ghost" id="plQr">Partager</button>`}
+                ${autre && !liste.distante ? MH.html`<button type="button" class="df-plus" id="plPlus" aria-haspopup="menu" aria-label="Autres actions sur la liste">${MH.brut(MH.icon('points', 20))}</button>` : MH.html`<button type="button" class="btn btn-ghost" id="plQr">Partager</button>`}
             </div></div><div class="eventail" aria-hidden="true"></div></div>
             ${items.length ? MH.html`<ul class="cd-series-grid">${items.map((m) => window.MHListe.carte(m))}</ul>` : MH.html`<div id="plVide"></div>`}`.toString();
         MH.eventail(wrap.querySelector('.cd-affiche'), items, 1);
@@ -68,7 +69,7 @@
     async function partager() {
         try {
             if (!MH.partagerLien) await MH.charger('assets/js/partage-qr.js');
-            await MH.partagerLien({ titre: 'Partager la liste', url: API.lien(), texte: liste.name });
+            await MH.partagerLien({ titre: 'Partager la liste', url: liste.distante ? liste.id : API.lien(), texte: liste.name });
         } catch (err) { MH.toastErreur(err); }
     }
 

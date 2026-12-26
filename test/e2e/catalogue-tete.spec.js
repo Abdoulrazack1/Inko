@@ -69,9 +69,15 @@ test('« Suivre » ajoute la série montrée, puis le dit', async ({ page }) => 
     expect(recu.cover).toContain('couvertures.invalid');
 });
 
-test('la session ouverte après la grille : « Suivre » arrive quand même', async ({ page }) => {
-    await ouvrir(page, { avant: () => page.route(/\/api\/auth\//, async (r) => { await new Promise((f) => setTimeout(f, 1500)); return r.fallback(); }) });
+test('« Suivre » est là même quand la session arrive après la grille', async ({ page }) => {
+    await ouvrir(page, { avant: () => page.route(/\/api\/auth\/local/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); return r.continue(); }) });
     await expect(page.locator('.ct-dit').getByRole('button', { name: 'Suivre' })).toBeVisible();
+});
+
+test('la source garde son vrai nom même quand la liste des sources arrive après', async ({ page }) => {
+    await ouvrir(page, { avant: () => page.route(/\/api\/sources(\?|$)/, async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); return r.continue(); }) });
+    await expect(page.locator('.ct-rang')).toHaveText('N° 1 sur Weeb Central');
+    await expect(page.locator('.ct-nom')).toHaveText('Les plus populaires sur Weeb Central');
 });
 
 test('un filtre, un autre tri ou trop peu de séries : la grille seule', async ({ page }) => {
@@ -120,4 +126,29 @@ test('retour arrière : la tête revient avec la grille', async ({ page }) => {
     await page.goBack();
     await expect(tete(page).locator('.ct-une')).toHaveCount(5);
     await expect(page.locator('#resultsGrid .manga-card-title').first()).toHaveText('Série 6');
+});
+
+test('ouvrir une série d’une autre source, puis revenir : le catalogue garde la sienne', async ({ page }) => {
+    await ouvrir(page);
+    await page.goto('/serie.html?id=t1&source=mangadex');
+    await expect(page.locator('h1')).toContainText('Série 2');
+    expect(await page.evaluate(() => window.API.sources.current)).toBe('mangadex');
+    await page.goto('/catalogue.html');
+    await expect(page.locator('.ct-nom')).toHaveText('Les plus populaires sur Weeb Central');
+});
+
+test('une série à lire chez l’éditeur le dit, puis quitte la tête à la visite suivante (MBW-11)', async ({ page }) => {
+    await ouvrir(page, { avant: async () => {
+        await page.addInitScript(() => localStorage.setItem('mh_source', 'mangadex'));
+        await page.route(/\/api\/sources\/mangadex\/mangas\/t\d+\/chapters/, (r) => {
+            const vide = /\/t0\//.test(r.request().url());
+            return r.fulfill({ json: vide ? { total: 0, results: [], externes: 24 } : { total: 1, results: [{ id: 'c1', chapter: 1 }], externes: 0 } });
+        });
+    } });
+    await expect(page.locator('.ct-ailleurs')).toContainText('24 chapitres sur le site de l’éditeur');
+    await expect(page.locator('.ct-une').first().locator('small')).toContainText('Chez l’éditeur');
+    await expect(page.locator('.ct-une').nth(1).locator('small')).not.toContainText('Chez l’éditeur');
+    await page.goto('/catalogue.html?page=1');
+    await expect(page.locator('.ct-une strong').first()).toHaveText('Série 2');
+    await expect(page.locator('#resultsGrid .manga-card').first().locator('.mc-ailleurs')).toHaveText('Chez l’éditeur');
 });

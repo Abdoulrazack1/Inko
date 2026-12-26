@@ -215,3 +215,84 @@ test('un tome ajouté au téléphone part vers le PC (BIB-17)', async () => {
     assert.equal(ML.repondre('PUT', '/me/tomes/m1', { oter: [1, 2] }).tomes.length, 0);
     assert.equal(ML.repondre('GET', '/me/tomes').length, 0);
 });
+
+test('une note donnée loin du PC part vers lui, et celles du PC arrivent (MBM-06)', async () => {
+    const { w, ML, S, pc } = telephone({ donneesLocales: { version: 1, ratings: { a: { rating: 8, review: null, updatedAt: '2026-12-01T10:00:00Z' } } } });
+    w.INKO_HORS_LIGNE = true;
+    ML.repondre('PUT', '/ratings/b', { rating: 6, review: 'Bien.' });
+    w.INKO_HORS_LIGNE = false;
+    const base = w.fetch;
+    w.fetch = async (url, o) => (/\/me\/ratings$/.test(url) ? { ok: true, status: 200, json: async () => [{ mangaId: 'pc-1', rating: 10, review: null, updatedAt: '2026-12-02T10:00:00Z' }] } : base(url, o));
+    await S.synchroniser();
+    const recus = pc.recus.filter((o) => o.chemin.startsWith('/ratings/')).map((o) => [o.chemin, o.corps.rating]);
+    assert.ok(recus.some(([c, n]) => c === '/ratings/a' && n === 8) && recus.some(([c, n]) => c === '/ratings/b' && n === 6), JSON.stringify(recus));
+    assert.deepEqual(Object.keys(ML._etat().ratings), ['pc-1']);
+});
+
+test('une copie rendue au téléphone relié repart vers le PC avant de recevoir (MOB-22)', async () => {
+    const { w, ML, S, pc } = telephone();
+    w.MH = { ...(w.MH || {}), charger: async (f) => w.eval(lire(f.replace('assets/js/', ''))) };
+    await S.synchroniser();
+    pc.recus.length = 0;
+    assert.equal(ML.repondre('POST', '/me/import', { tables: {} }), ML.ABSENT, 'la copie d’un PC va au PC');
+    assert.equal(ML.repondre('GET', '/me/export'), ML.ABSENT);
+    await ML.repondre('POST', '/me/import', { donnees: { favorites: [{ mangaId: 'rendue', title: 'Rendue', source: 'mangadex' }] } });
+    await S.synchroniser();
+    assert.ok(pc.recus.some((o) => o.chemin === '/me/favorites' && o.corps.mangaId === 'rendue'));
+    assert.ok(ML.repondre('GET', '/me/favorites').some((f) => f.mangaId === 'rendue'));
+});
+
+test('au premier appairage, catégories, étiquettes, signets et listes du téléphone partent aussi', async () => {
+    const { S, pc } = telephone({ donneesLocales: { version: 1,
+        favorites: [{ mangaId: 'a', title: 'A', source: 'mangadex', category: 'Voyage', etiquettes: ['prêté'] }, { mangaId: 'b', title: 'B', source: 'mangadex', category: 'Voyage' }],
+        bookmarks: [{ id: 'l1', at: '2026-12-01T10:00:00Z', mangaId: 'a', chapterId: 'c1', page: 3 }],
+        lists: [{ id: 'labc', name: 'Été', items: [{ mangaId: 'a', title: 'A' }] }] } });
+    await S.synchroniser();
+    const recu = (c) => pc.recus.filter((o) => o.chemin === c).map((o) => o.corps);
+    assert.deepEqual(recu('/me/favorites/category-bulk'), [{ mangaIds: ['a', 'b'], category: 'Voyage' }]);
+    assert.deepEqual(recu('/me/favorites/etiquettes'), [{ mangaIds: ['a'], ajouter: ['prêté'], retirer: [] }]);
+    assert.deepEqual(recu('/me/bookmarks'), [{ mangaId: 'a', chapterId: 'c1', page: 3 }]);
+    assert.deepEqual(recu('/me/lists'), [{ name: 'Été' }]);
+    assert.ok(pc.recus.some((o) => /^\/me\/lists\/[^/]+\/items$/.test(o.chemin) && o.corps.mangaId === 'a'));
+});
+
+test('un téléphone déjà appairé envoie ses signets une fois, avant de recevoir ceux du PC', async () => {
+    const { w, S, pc } = telephone({ donneesLocales: { version: 1, bookmarks: [{ id: 'l1', at: '2026-12-01T10:00:00Z', mangaId: 'a', chapterId: 'c1', page: 3 }] } });
+    w.localStorage.setItem('inko_sync_etat', JSON.stringify({ premiere: true }));
+    await S.synchroniser(); await S.synchroniser();
+    assert.equal(pc.recus.filter((o) => o.chemin === '/me/bookmarks').length, 1);
+});
+
+test('une page ouverte juste après une synchronisation ne redemande pas tout au PC', async () => {
+    const attendre = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+    const ouvrir = async (etat, boite = []) => {
+        const { w, pc } = telephone();
+        w.localStorage.setItem('inko_sync_etat', JSON.stringify({ premiere: true, erreur: null, ...etat }));
+        w.localStorage.setItem('inko_sync_boite', JSON.stringify(boite));
+        let demandes = 0;
+        w.fetch = (...a) => { demandes++; return pc.fetch(...a); };
+        await attendre(2800);
+        return demandes;
+    };
+    const envoi = { m: 'POST', c: '/me/favorites', b: { mangaId: 'tel-1' }, at: Date.now() };
+    const [recente, ancienne, enAttente, echec] = await Promise.all([
+        ouvrir({ derniere: Date.now() }), ouvrir({ derniere: Date.now() - 120000 }),
+        ouvrir({ derniere: Date.now() }, [envoi]), ouvrir({ derniere: Date.now(), erreur: 'Envoi interrompu' })]);
+    assert.equal(recente, 0);
+    assert.ok(ancienne > 5, 'plus d’une minute : on redemande');
+    assert.ok(enAttente > 5, 'une modification attend : elle part');
+    assert.ok(echec > 5, 'la dernière a échoué : on réessaie');
+});
+
+test('Android signale chaque variation du signal : seul un vrai changement de réseau compte', () => {
+    const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' });
+    const w = dom.window;
+    fenetres.push(w);
+    let signaler;
+    w.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { Network: { addListener: (nom, f) => { signaler = f; }, getStatus: async () => ({ connected: true, connectionType: 'wifi' }) } } };
+    w.eval(lire('natif.js'));
+    const vus = [];
+    w.INKO_NATIF.surReseau((e) => vus.push(e.connecte ? e.type : 'aucun'));
+    for (const [connected, connectionType] of [[true, 'wifi'], [true, 'wifi'], [true, 'wifi'], [false, 'none'], [false, 'none'], [true, 'wifi'], [true, 'cellular']]) signaler({ connected, connectionType });
+    assert.deepEqual(vus, ['wifi', 'aucun', 'wifi', 'cellular']);
+});

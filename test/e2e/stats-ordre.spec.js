@@ -76,7 +76,7 @@ for (const [nom, l, h, theme] of [['bureau', 1440, 900, 'dark'], ['téléphone',
     const hauts = await page.locator('.st-card').evaluateAll((es) => new Set(es.map((e) => Math.round(e.getBoundingClientRect().top))).size);
     // UXD-88 : le total en grand, les quatre autres sur une ligne ; le record sous la série en cours.
     expect(hauts).toBe(2);
-    await expect(page.locator('.st-card.accent')).toHaveText(/6\s*Jours d’affilée\s*Record : 23/);
+    await expect(page.locator('.st-card.accent')).toHaveText(/6\s*Jours d’affilée\s*Record\s:\s*23/);
     for (const s of await page.locator('.st-panel').evaluateAll((es) => es.filter((e) => /** @type {HTMLElement} */ (e).offsetParent).map((e) => { const c = getComputedStyle(e); return [c.backgroundColor, c.borderLeftWidth, c.borderTopWidth].join(); }))) expect(s).toMatch(/^rgb\(.*\),0px,0px$/);
     await expect(page.locator('#retroPanel dd').nth(2)).toHaveText('4 chapitres 6 janvier 2026');
     await expect(page.locator('#retroPanel dt')).toHaveText(['Chapitres lus', 'Jours de lecture', 'Meilleure journée', 'Mois le plus dense', 'Plus longue série']);

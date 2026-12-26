@@ -386,7 +386,7 @@ test('une vérification de mise à jour ratée ne se déguise pas en « à jour 
     const path = require('path');
     const JS = path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js');
     const global_ = fs.readFileSync(path.join(JS, 'mise-a-jour.js'), 'utf8');
-    const param = fs.readFileSync(path.join(JS, 'parametres.js'), 'utf8');
+    const param = require('../../helpers/source-lecteur').sourcePage('parametres.js');
 
     // Le résultat doit porter la RAISON de l'échec, pas seulement son absence.
     const bloc = /async check\(\{ forcer = false \} = \{\} \)?\s*\{([\s\S]*?)\n        \},/.exec(global_)

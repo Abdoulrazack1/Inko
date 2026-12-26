@@ -96,7 +96,7 @@ test('CPT-11 : quitter un profil enfant demande son code, un faux code le redema
         await p.attendre(() => p.envois('/auth/profils/choisir').length > n, 'l’envoi du code');
     };
     p.$('.pf-profil[data-id="1"]').click();
-    await saisir('1111', /« Lina » est un profil enfant/);
+    await saisir('1111', /«\sLina\s» est un profil enfant/);
     await saisir('2468', /Code incorrect/);
     await p.attendre(() => p.w.sessionStorage.getItem('inko_profil_ok'), 'le profil de Maman ouvert');
     assert.deepEqual(p.envois('/auth/profils/choisir').map((a) => a.corps), [{ id: 1 }, { id: 1, code: '1111' }, { id: 1, code: '2468' }]);

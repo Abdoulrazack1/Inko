@@ -124,6 +124,7 @@ body.page-body { padding-top: var(--reader-tb); padding-bottom: 0; }
 }
 
 .reader-chap-select { --champ-bordure: var(--border); height: 32px; max-width: 200px; cursor: pointer; }
+.reader-chap-select selectedcontent { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* la liste dessinée par la page (listes.css) coupait le nom net */
 .reader-chap-select:focus { outline: none; border-color: var(--orange); }
 
 .toolbar-right {
@@ -218,7 +219,9 @@ body.page-body { padding-top: var(--reader-tb); padding-bottom: 0; }
   .reader-toolbar .toolbar-back { justify-content: center; min-width: 32px; height: 32px; padding: 0; font-size: var(--t-m); }
   .toolbar-back-titre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .reader-toolbar .toolbar-center { flex: 1; min-width: 0; }
-  .reader-toolbar .toolbar-right { gap: var(--sp-1); }
+  /* La liste prend ce qui reste, jamais la largeur de son plus long titre : l'icône d'à côté passait sous le crayon. */
+  .reader-toolbar .reader-chap-select { flex: 1 1 0; width: 0; min-width: 0; max-width: none; }
+  .reader-toolbar .toolbar-right { flex: none; gap: var(--sp-1); }
   #btnPrevChap, #btnNextChap, #btnFullscreen { display: none; }
   .toolbar-sep { display: none; }
   .toolbar-chap { display: none; }
@@ -269,6 +272,15 @@ body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-ind
 .toolbar-ici { display: none; }
 .rs-telephone { display: none; }
 @media (max-width: 480px), (hover: none) { .rs-telephone { display: block; } }
+/* Téléphone debout : la planche et ses commandes remplissent l'écran. Sans
+   cela, « À suivre » dépassait à moitié sous une page courte, dès la première.
+   127 px : la barre du haut, le trait, les commandes et la marge de la carte. */
+@media (max-width: 480px) {
+  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged {
+    min-height: calc(100vh - var(--reader-tb, 0px) - 127px); min-height: calc(100dvh - var(--reader-tb, 0px) - 127px);
+    max-height: none; height: 0; align-items: safe center;
+  }
+}
 @media (max-width: 480px) {
   #readerToolbar { height: 48px; }
   #readerToolbar .reader-chap-select, #readerToolbar #btnNotes, #readerToolbar #btnDownload { display: none; }

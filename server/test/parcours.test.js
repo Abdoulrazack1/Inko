@@ -6,17 +6,19 @@ const P = require('../lib/parcours');
 const CP = require('../lib/controle-parental');
 const C = require('../lib/suivi/commun');
 
-test('la liste : des clés uniques, une phrase dans les deux langues, une année plausible', () => {
+const LANGUES = ['', '_en', '_es', '_de', '_it', '_pt'];
+
+test('la liste : des clés uniques, une phrase dans chaque langue, une année plausible', () => {
     const cles = P.PARCOURS.flatMap((p) => p.oeuvres.map((o) => o.cle)), ids = P.PARCOURS.map((p) => p.id);
     assert.equal(new Set(cles).size, cles.length);
     assert.equal(new Set(ids).size, ids.length);
     for (const p of P.PARCOURS) {
         assert.match(p.id, /^[a-z]+$/);
         assert.ok(p.signe[0].length === 1 && p.signe[1] >= 0 && p.signe[1] < 360, p.id);
-        for (const c of ['titre', 'titre_en', 'sous', 'sous_en']) assert.ok(p[c], `${p.id}.${c}`);
+        for (const c of LANGUES.flatMap((l) => ['titre' + l, 'sous' + l])) assert.ok(p[c] && p[c].length <= 90, `${p.id}.${c}`);
         assert.ok(p.oeuvres.length >= 5 && p.oeuvres.length <= 8, p.id);
         for (const o of p.oeuvres) {
-            for (const c of ['titre', 'de', 'dit', 'dit_en']) assert.ok(o[c] && o[c].length <= 90, `${o.cle}.${c}`);
+            for (const c of ['titre', 'de', ...LANGUES.map((l) => 'dit' + l)]) assert.ok(o[c] && o[c].length <= 90, `${o.cle}.${c}`);
             assert.ok(o.an > 1960 && o.an < 2027, o.cle);
             assert.ok([undefined, 'suggestive', 'adult'].includes(o.note), o.cle);
         }

@@ -32,8 +32,9 @@ const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
 
-const SRC = fs.readFileSync(
-    path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'profil.js'), 'utf8');
+const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', f), 'utf8');
+// L'historique est un module de la page (ING-04) : il se charge avant elle.
+const SRC = lire('profil-historique.js') + lire('profil.js');
 
 // Le balisage que les filtres exigent — celui de profil.html, réduit.
 const PAGE = `<!doctype html><html><body>

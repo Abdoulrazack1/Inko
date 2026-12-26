@@ -265,3 +265,17 @@ test('apparierChapitres : doublons, numéros vides et ordre des absents', () => 
     assert.strictEqual(A.normaliserNumero(NaN), null);
     assert.strictEqual(A.normaliserNumero(undefined), null);
 });
+
+test('motCle : le plus long mot du titre, s’il est assez long (MBM-04)', () => {
+    assert.strictEqual(A.motCle('Yotsuba to!'), 'yotsuba');
+    assert.strictEqual(A.motCle('Le petit robot'), 'petit', 'cinq lettres suffisent, et le premier l’emporte à égalité');
+    assert.strictEqual(A.motCle('Sakura Yukata'), 'sakura');
+    assert.strictEqual(A.motCle('Air Gear'), '', 'quatre lettres ramèneraient n’importe quoi');
+    assert.strictEqual(A.motCle('Berserk'), '', 'un seul mot : le titre entier a déjà été cherché');
+    assert.strictEqual(A.motCle(''), '');
+});
+
+test('porteLeMot : le mot entier, pas un morceau', () => {
+    assert.strictEqual(A.porteLeMot('Yotsuba&!', 'yotsuba'), true);
+    assert.strictEqual(A.porteLeMot('Yotsubato', 'yotsuba'), false);
+});

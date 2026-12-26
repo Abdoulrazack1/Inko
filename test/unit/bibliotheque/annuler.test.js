@@ -87,10 +87,10 @@ test('les quatre gestes destructeurs l’utilisent', () => {
         ['downloads-page.js', /MH\.annuler\(`\$\{quoi\} supprimé/],
     ];
     for (const [f, motif] of attendus) {
-        assert.match(lire('web', 'assets', 'js', f), motif, `${f} propose une annulation`);
+        assert.match(require('../../helpers/source-lecteur').sourcePage(f), motif, `${f} propose une annulation`);
     }
     // La fiche série ne construit plus la sienne à la main.
-    const serie = lire('web', 'assets', 'js', 'serie.js');
+    const serie = require('../../helpers/source-lecteur').sourcePage('serie.js');
     assert.ok(!/undoMarkBar|undoMarkGo|undoMarkClose/.test(serie),
         'les identifiants en dur ont disparu');
 });

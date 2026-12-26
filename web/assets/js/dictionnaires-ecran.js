@@ -22,7 +22,7 @@
                 <button type="button" class="btn btn-secondary btn-sm" id="dicoFichier">Ajouter depuis un fichier…</button>
                 <input type="file" id="dicoInput" multiple hidden accept=".zip,.gz,.tgz,.ifo,.idx,.dict,.dz">
             </div>
-            <form class="dico-adresse" id="dicoAdresse"${window.INKO_AUTONOME && !window.INKO_HUB ? MH.brut(' hidden') : ''}>
+            <form class="dico-adresse" id="dicoAdresse">
                 <label for="dicoLien">Ou l’adresse d’une archive .zip</label>
                 <div><input type="url" id="dicoLien" class="champ" placeholder="https://…/dictionnaire.zip" autocomplete="off" required>
                 <button class="btn btn-secondary btn-sm">Télécharger</button></div>
@@ -34,7 +34,7 @@
             let dicos = [];
             try { dicos = await D.liste(); } catch (e) { etat('Les dictionnaires ne peuvent pas être gardés dans ce navigateur.'); return; }
             $('#dicoListe').innerHTML = dicos.length
-                ? MH.html`${dicos.map(d => MH.html`<li><span><strong>${d.nom}</strong> · ${d.mots.toLocaleString('fr-FR')} mots · ${LANGUES[d.langue] || 'Autre'} · ${taille(d.octets || 0)}</span><button type="button" class="btn btn-ghost btn-sm" data-retirer="${d.id}">Retirer</button></li>`)}`
+                ? MH.html`${dicos.map(d => MH.html`<li><span><strong>${d.nom}</strong> · ${d.mots.toLocaleString(MH.locale())} mots · ${LANGUES[d.langue] || 'Autre'} · ${taille(d.octets || 0)}</span><button type="button" class="btn btn-ghost btn-sm" data-retirer="${d.id}">Retirer</button></li>`)}`
                 : MH.html`<li class="dico-vide">Aucun dictionnaire sur cet appareil.</li>`;
             $('#dicoToucherLigne').hidden = !dicos.length;
             $('#dicoToucher').checked = window.Storage?.getPref?.('dico_toucher') === '1';
@@ -44,7 +44,7 @@
             etat('Lecture du dictionnaire…');
             try {
                 const d = await D.ajouter(fichiers, $('#dicoLangue').value, (fait, total) => { if (total > 1) etat(`Lecture du dictionnaire… ${Math.round((fait / total) * 100)} %`); });
-                etat(`« ${d.nom} » ajouté : ${d.mots.toLocaleString('fr-FR')} mots.`);
+                etat(`« ${d.nom} » ajouté : ${d.mots.toLocaleString(MH.locale())} mots.`);
                 // Sans espaces entre les mots, choisir le bon à la main est un travail : le toucher s'en charge.
                 if (D_ASIE.includes(d.langue) && window.Storage?.getPref?.('dico_toucher') === undefined) window.Storage?.setPref?.('dico_toucher', '1');
             } catch (e) { etat(e.network ? 'Réseau indisponible.' : (e.data && e.data.error) || e.message || 'Ajout impossible.'); }

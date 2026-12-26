@@ -89,6 +89,7 @@
             "bouton": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
             "voile": { "$value": { "colorSpace": "srgb", "components": [0.1098, 0.1059, 0.098], "alpha": 0.055, "hex": "#1c1b19" } },
             "voile2": { "$value": { "colorSpace": "srgb", "components": [0.1098, 0.1059, 0.098], "alpha": 0.11, "hex": "#1c1b19" } },
+            "bouton-trait": { "$value": { "colorSpace": "srgb", "components": [0.1098, 0.1059, 0.098], "alpha": 0.32, "hex": "#1c1b19" } },
             "glass-bg": { "$value": "{surface.bg2}" },
             "glass-border": { "$value": "{trait.border2}" }
           },
@@ -100,6 +101,7 @@
             "affiche-texte2": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.86, "hex": "#ffffff" } },
             "affiche-texte3": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.78, "hex": "#ffffff" } },
             "affiche-trait": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.2, "hex": "#ffffff" } },
+            "affiche-bouton": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.46, "hex": "#ffffff" } },
             "affiche-voile": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.15, "hex": "#ffffff" } },
             "affiche-voile2": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "alpha": 0.25, "hex": "#ffffff" } },
             "affiche-accent": { "$value": { "colorSpace": "srgb", "components": [1, 0.6353, 0.4196], "hex": "#ffa26b" } },
@@ -138,6 +140,17 @@
             "t-2xl": { "$value": { "value": 1.5, "unit": "rem" }, "$extensions": { "app.inko": { "fluide": { "min": 1.5, "pied": 1.2, "vw": 1.15, "max": 2 } } } },
             "t-3xl": { "$value": { "value": 1.875, "unit": "rem" }, "$extensions": { "app.inko": { "fluide": { "min": 1.875, "pied": 1.4, "vw": 1.6, "max": 2.75 } } } },
             "t-4xl": { "$value": { "value": 2.125, "unit": "rem" }, "$extensions": { "app.inko": { "fluide": { "min": 2.125, "pied": 1.4, "vw": 2.4, "max": 3.5 } } } }
+          },
+          "plan": {
+            "$type": "number",
+            "$description": "Ce qui passe devant quoi, au-dessus de la page. Un nom par étage ; sur le même, le dernier arrivé passe devant.",
+            "plan-menu": { "$value": 9500 },
+            "plan-accueil": { "$value": 15000 },
+            "plan-feuille": { "$value": 20000 },
+            "plan-fenetre": { "$value": 30000 },
+            "plan-message": { "$value": 40000 },
+            "plan-bulle": { "$value": 50000 },
+            "plan-verrou": { "$value": 60000 }
           },
           "rayon": {
             "$type": "dimension",
@@ -221,7 +234,8 @@
             "$type": "color",
             "bouton": { "$value": "{surface.bg4}" },
             "voile": { "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.075, "hex": "#e9e7e0" } },
-            "voile2": { "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.14, "hex": "#e9e7e0" } }
+            "voile2": { "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.14, "hex": "#e9e7e0" } },
+            "bouton-trait": { "$value": { "colorSpace": "srgb", "components": [0.9137, 0.9059, 0.8784], "alpha": 0.34, "hex": "#e9e7e0" } }
           },
           "ombre": {
             "$type": "shadow",
@@ -400,12 +414,17 @@
               "hm3": { "$value": { "colorSpace": "srgb", "components": [0.5333, 0.2706, 0.0941], "hex": "#884518" } },
               "hm4": { "$value": { "colorSpace": "srgb", "components": [0.3529, 0.149, 0.0235], "hex": "#5a2606" } }
             },
+            "controle": {
+              "$type": "color",
+              "bouton-trait": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "alpha": 0.65, "hex": "#000000" } }
+            },
             "affiche": {
               "$type": "color",
               "affiche-fond": { "$value": { "colorSpace": "srgb", "components": [0, 0, 0], "hex": "#000000" } },
               "affiche-texte2": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
               "affiche-texte3": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
-              "affiche-trait": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } }
+              "affiche-trait": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } },
+              "affiche-bouton": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1], "hex": "#ffffff" } }
             },
             "sceau": {
               "$type": "color",

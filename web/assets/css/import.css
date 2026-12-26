@@ -29,7 +29,7 @@
 .im-r-couv img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
 html[data-encre] .im-r-couv { box-shadow: none; }
 .im-r-dit { min-width: 0; }
-.im-r-dit h2 { margin: 0; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.im-r-dit h2 { margin: 0 0 -.09em; padding-bottom: .09em; font-family: var(--font-head); font-size: var(--t-3xl); font-weight: 700; line-height: 1.04; letter-spacing: -.02em; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .im-r-dit p { margin: var(--sp-2) 0 0; color: var(--text2); }
 .im-r-jauge { display: block; max-width: 340px; height: 4px; margin-top: var(--sp-4); overflow: hidden; border-radius: var(--r-pastille); background: var(--voile2); }
 .im-r-jauge i { display: block; width: var(--part); height: 100%; border-radius: inherit; background: var(--accent-text); }
@@ -150,7 +150,6 @@ html[data-encre] .im-r-couv { box-shadow: none; }
   .im-drop:not(.vide) .im-drop-texte, .im-wrap:has(.im-drop:not(.vide)) .im-head p { display: none; }
   .im-drop.vide { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding: 0 var(--sp-4) var(--sp-4); }
   .im-drop.vide .im-rayon { grid-area: 1 / 1; justify-content: center; margin: var(--sp-5) calc(-1 * var(--sp-4)) var(--sp-5); border-bottom: 2px solid var(--border2); zoom: .82; }
-  .im-drop.vide .im-drop-texte { text-align: center; }
   .im-rien-encore .im-chemins { grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 }
 @media (max-width: 600px) {

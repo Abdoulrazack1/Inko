@@ -58,8 +58,19 @@
          le nom change à chaque chapitre (`*.mangadex.network`). -->
     <domain-config cleartextTrafficPermitted="false">
         <domain includeSubdomains="true">mangadex.org</domain>
+        <domain includeSubdomains="true">koreader.rocks</domain>
         <domain includeSubdomains="true">mangadex.network</domain>
         <domain includeSubdomains="true">anilist.co</domain>
+        <domain includeSubdomains="true">mangaupdates.com</domain>
+        <domain includeSubdomains="true">openlibrary.org</domain>
+        <domain includeSubdomains="true">kitsu.app</domain>
+        <domain includeSubdomains="true">bgm.tv</domain>
+        <domain includeSubdomains="true">mangabaka.org</domain>
+        <domain includeSubdomains="true">myanimelist.net</domain>
+        <domain includeSubdomains="true">shikimori.io</domain>
+        <domain includeSubdomains="true">discord.com</domain>
+        <domain includeSubdomains="true">telegram.org</domain>
+        <domain includeSubdomains="true">ntfy.sh</domain>
         <!-- MOB-02 : la page Confidentialité annonçait le clair interdit vers
              TOUTES les sources du mode autonome ; seules les trois premières
              l'étaient. La liste suit désormais la page. -->

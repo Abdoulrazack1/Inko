@@ -66,6 +66,6 @@ test('la page a sa section, rendue avec l’onglet Mises à jour', () => {
     assert.match(html, /<section id="updAVenir"[^>]*hidden>/);
     // Le titre n'existe qu'une fois la section remplie : elle s'y relie à ce moment-là.
     assert.ok(SRC.includes("el.setAttribute('aria-labelledby', 'updAVenirTitre')"));
-    const PAGE = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'bibliotheque.js'), 'utf8');
+    const PAGE = require('../../helpers/source-lecteur').sourcePage('bibliotheque.js');
     assert.ok(PAGE.split('rendreSorties();').length - 1 >= 2, 'rendue à l’ouverture de l’onglet et après une vérification');
 });

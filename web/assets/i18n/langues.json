@@ -12,21 +12,21 @@
   {
     "code": "de",
     "nom": "Deutsch",
-    "taux": 13
+    "taux": 100
   },
   {
     "code": "es",
     "nom": "Español",
-    "taux": 13
+    "taux": 100
   },
   {
     "code": "it",
     "nom": "Italiano",
-    "taux": 13
+    "taux": 100
   },
   {
     "code": "pt",
     "nom": "Português",
-    "taux": 13
+    "taux": 100
   }
 ]

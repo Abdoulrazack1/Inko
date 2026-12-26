@@ -158,7 +158,7 @@ test('un livre audio : durée, chapitres, son par morceaux et couverture, sans e
 
 test('un fichier déguisé est refusé sur son CONTENU, et n’est pas gardé sur le disque', async (t) => {
     if (!disponible) return t.skip('MySQL indisponible');
-    const avant = fichiersDe(idA).length;
+    const avant = new Set(fichiersDe(idA));
     const pdf = await envoyer(A, 'faux.cbz', PDF(100));
     assert.strictEqual(pdf.statut, 400);
     assert.match(pdf.json.error, /contenu détecté : pdf/);
@@ -166,7 +166,9 @@ test('un fichier déguisé est refusé sur son CONTENU, et n’est pas gardé su
     assert.match(rar.json.error, /archive RAR/);
     const texte = await envoyer(A, 'faux.pdf', Buffer.from('<html>pas un pdf</html>'));
     assert.match(texte.json.error, /contenu détecté : inconnu/);
-    assert.strictEqual(fichiersDe(idA).length, avant, 'aucun fichier refusé ne reste sur le disque');
+    // Les noms, pas le nombre : un fichier supprimé par le test d'avant peut
+    // partir du disque juste après la réponse, donc pendant celui-ci.
+    assert.deepStrictEqual(fichiersDe(idA).filter((f) => !avant.has(f)), [], 'aucun fichier refusé ne reste sur le disque');
 });
 
 test('vignette : une image en data-URI est gardée, une adresse distante jamais', async (t) => {

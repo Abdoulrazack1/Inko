@@ -75,7 +75,7 @@ test('les touches du lecteur ne déclenchent plus les raccourcis globaux', () =>
 });
 
 test('la bibliothèque rouvre la page marquée et montre la phrase', () => {
-    const biblio = lire('web/assets/js/bibliotheque.js');
+    const biblio = require('../../helpers/source-lecteur').sourcePage('bibliotheque.js');
     assert.match(biblio, /MH\.readerHref\(b\.mangaId, b\.chapterId, b\.source, b\.page\)/);
     assert.match(biblio, /<q class="bm-note">\$\{MH\.esc\(b\.note\)\}<\/q>/);
 });

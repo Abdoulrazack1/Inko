@@ -25,6 +25,7 @@ const EXCLUES = new Set([
     'source_migrations', 'spotify_accounts', 'library', 'local_imports',
     'opds_access',   // FEA-28 : jeton des liseuses, secret de CETTE installation
     'api_tokens',    // INT-03 : jetons d'API, secrets de CETTE installation
+    'kobo_acces',    // INT-05 : jetons des liseuses Kobo, secrets de CETTE installation
     'flux_prives',   // MAJ-06 : jeton des flux RSS et ICS, secret de CETTE installation
     'suivi_comptes', // SUI-02 : jetons des services de suivi, chiffrés avec la clé de CE hub
     'suivi_envois',  // SUI-06 : ce qui attend de partir avec ces jetons
@@ -38,6 +39,7 @@ const EXCLUES = new Set([
     'connexions_journal',  // CPT-16 : adresses et appareils vus par CE hub
     'listes_suivies',      // PAGE-18 : des listes d'autres comptes de CE hub
     'liste_membres',       // SOC-05 : des listes d'autres comptes de CE hub
+    'synchro_hubs',        // SAU-09 : l'adresse et la clé d'un autre hub
     'club_membres', 'club_messages',   // SOC-09 : des clubs partagés avec d'autres comptes de CE hub
 ]);
 // Les fichiers importés vivent sur le disque du hub (server/uploads) : ils ne

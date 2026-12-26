@@ -548,25 +548,24 @@
             (list || []).forEach(s => {
                 map[s.id] = s.type || 'manga';
                 units[s.id] = s.unit || 'chapter';
-                // SRC-02 : dire « WeebCentral ne répond pas » et non
-                // « weebcentral ». On lit le nom au même endroit et au même
-                // moment que le type — un second cache divergerait.
+                // SRC-02 : dire « WeebCentral ne répond pas » et non « weebcentral ».
                 if (s.name) noms[s.id] = s.name;
                 if (s.nsfw) adultes.add(s.id);
             });
             window.MH._sourceTypes = map;
             window.MH._sourceUnits = units;
             window.MH._sourceNoms = noms;
+            try { localStorage.setItem('inko_noms_sources', JSON.stringify(noms)); } catch (e) { /* stockage plein ou fermé : on relira */ }
             window.MH._sourcesAdultes = adultes;
             _sourceTypesAt = Date.now();
         } catch (e) { window.MH._sourceTypes = window.MH._sourceTypes || {}; }
         return window.MH._sourceTypes;
     };
     window.addEventListener('source:change', () => { _sourceTypesAt = 0; });
-    // Nom lisible d'une source. Retombe sur l'identifiant, qui reste
-    // compréhensible (« sushiscan »), plutôt que sur un vide.
+    // Nom lisible d'une source : celui de la dernière fois en attendant la liste, sinon l'identifiant avec sa majuscule.
+    try { window.MH._sourceNoms = JSON.parse(localStorage.getItem('inko_noms_sources')) || undefined; } catch (e) { /* illisible : la liste arrive */ }
     window.MH.sourceName = function (id) {
-        return (window.MH._sourceNoms && window.MH._sourceNoms[id]) || id || '';
+        const NOMS = { mangadex: 'MangaDex', sushiscan: 'SushiScan', weebcentral: 'Weeb Central', novelbin: 'NovelBin', novelfull: 'NovelFull', royalroad: 'Royal Road', gutenberg: 'Project Gutenberg', 'gutenberg-fr': 'Livres en français', 'internet-archive': 'Internet Archive', 'wikisource-en': 'Wikisource (anglais)' }; return window.MH._sourceNoms?.[id] || NOMS[id] || (id ? String(id).charAt(0).toUpperCase() + String(id).slice(1) : '');
     };
 
     // ── Objectif hebdomadaire : UNE seule définition ─────────
@@ -859,8 +858,8 @@
             file.id = 'mh-toasts';
             document.body.appendChild(file);
         }
-        // DS-08 : deux messages se recouvraient exactement, seul le dernier se
-        // lisait. Ils s'empilent, trois au plus ; le même, répété, repart à zéro.
+        if (!file.children.length) file.classList.toggle('en-haut', window.MH.dialogueOuvert());
+        // DS-08 : ils s'empilent, trois au plus ; le même, répété, repart à zéro.
         const pareil = [...file.children].find((x) => x.textContent === [].concat(msg).join(' '));
         pareil?.remove();
         while (file.children.length >= 3) file.firstElementChild.remove();
@@ -893,7 +892,7 @@
        Une seule à la fois : deux bandeaux empilés, on ne sait plus lequel
        « Annuler » annule. */
     window.MH.poserStyle('mh-bandeau-css', `
-        .mh-bandeau{position:fixed;left:12px;right:12px;z-index:2147482000;
+        .mh-bandeau{position:fixed;left:12px;right:12px;z-index:var(--plan-message);
             display:flex;align-items:center;gap:10px;
             background:var(--glass-bg);color:var(--text);
             -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
@@ -1115,7 +1114,7 @@
            dépend la visibilité). Fondu de sortie via .closing uniquement.
            Le voile assombrit la page : teinté du fond, il blanchissait tout
            dans l'édition claire. */
-        .mh-modal-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147482000;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
+        .mh-modal-veil{position:fixed;top:0;right:0;bottom:0;left:0;z-index:var(--plan-fenetre);display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;
           background:var(--rideau);opacity:1}
         .mh-modal-veil.closing{opacity:0;transition:opacity var(--transition)}
         /* Jamais plus haute que l'écran : elle défile, ses boutons restent en bas. */
@@ -1131,9 +1130,9 @@
           border-radius:10px;padding:11px 13px;font-size:var(--t-m);outline:none;transition:border-color var(--transition)}
         .mh-modal-input:focus{border-color:var(--accent)}
         .mh-modal-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:20px}
-        .mh-modal>.mh-modal-actions:last-child{position:sticky;bottom:0;margin:8px calc(-1*var(--mh-bord)) 0;padding:12px var(--mh-bord) 20px;background:inherit}
+        .mh-modal>.mh-modal-actions:last-child{position:sticky;bottom:0;z-index:2;margin:8px calc(-1*var(--mh-bord)) 0;padding:12px var(--mh-bord) 20px;background:inherit}
         .mh-modal-btn{border:none;cursor:pointer;border-radius:var(--r-controle);min-height:40px;padding:9px 18px;font-size:var(--t-s);font-weight:600;transition:background var(--transition),transform var(--transition)}
-        .mh-modal-btn:active{transform:scale(.97)}
+        .mh-modal-btn:active{transform:scale(.97)} .mh-modal-btn:disabled{opacity:.45;cursor:default;pointer-events:none}
         .mh-modal-btn.ghost{background:var(--voile);color:var(--text)}
         .mh-modal-btn.ghost:hover{background:var(--voile2)}
         .mh-modal-btn.primary{background:var(--accent);color:var(--sur-couleur);box-shadow:var(--bouton-arete)}
@@ -1162,8 +1161,8 @@
      * Trois choses, donc, et toujours les trois ensemble : entrer dans le
      * dialogue, y retenir Tab, et rendre le focus à la fermeture.
      *
-     * Retourne la fonction qui libère — à appeler quand le dialogue part.
-     */
+     * Retourne la fonction qui libère, à appeler quand le dialogue part. */
+    window.MH.dialogueOuvert = () => !!window.MH.piegerFocus.pile?.some((d) => d.isConnected);
     window.MH.piegerFocus = function piegerFocus(dialogue, /** @type {any} */ { surEchap, origine } = {}) {
         if (!dialogue) return () => {};
         const venaitDe = origine || document.activeElement;
@@ -1469,7 +1468,7 @@
     /* ── Favoris : icône cœur SVG + état partagé ─────────── */
     window.MH.heartIcon = function (filled) {
         const d = 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 1 0-7.78 7.78L12 21.23l8.84-8.84a5.5 5.5 0 0 0 0-7.78z';
-        return `<svg viewBox="0 0 24 24" width="17" height="17" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+        return `<svg viewBox="0 0 24 24" width="17" height="17" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
     };
 
     // Cache du jeu d'IDs favoris de l'utilisateur connecté
@@ -1663,9 +1662,9 @@
     window.MH.poserEtatVide = function (cible, options) {
         const el = typeof cible === 'string' ? document.getElementById(cible) : cible;
         if (!el) return null;
-        el.innerHTML = '';
         const v = window.MH.etatVide(options);
-        el.appendChild(v);
+        el.innerHTML = ''; el.appendChild(v);
+        if (options.reessai) window.MH.charger('assets/js/reessai-seul.js').then(() => window.MH.reessaiSeul(v, options.reessai)).catch(() => {});   // MOB-37
         return v;
     };
 
@@ -1708,7 +1707,7 @@
         window.MH.fermerAnnulation();
 
         const bar = document.createElement('div');
-        bar.className = 'undo-bar';
+        bar.className = window.MH.dialogueOuvert() ? 'undo-bar en-haut' : 'undo-bar';
         // `status` et non `alert` : on informe, on n'interrompt pas.
         bar.setAttribute('role', 'status');
         const texte = document.createElement('span');
@@ -1889,7 +1888,7 @@
         const st = e.status;
         const src = ctx.source || '';
         const seul = !!window.INKO_AUTONOME && !window.INKO_HUB;
-        const nomSource = e.sourceNom || (src ? window.MH._sourceNoms?.[src] || src.charAt(0).toUpperCase() + src.slice(1) : 'La source');
+        const nomSource = e.sourceNom || (window.MH.sourceName(src) || 'La source');
         const brut = String(e.message || '').trim();
         // Règle 1 : jamais de code technique à l'écran. Il va au diagnostic.
         // Un `TypeError` du navigateur (« Failed to fetch », « x is undefined ») n'est pas une phrase non plus.
@@ -1947,10 +1946,10 @@
                 actions: [{ libelle: 'Se connecter', href: 'connexion.html?retour=' + encodeURIComponent(location.pathname.replace(/^.*\//, '') + location.search) }],
             };
         }
-        // SOURCE_LIMITEE — attendre suffit, ne pas proposer de réessayer tout de suite
-        if (st === 429) {
+        // SOURCE_LIMITEE — attendre suffit : l'écran réessaie de lui-même (MOB-37)
+        if (st === 429 || e.data?.code === 'SOURCE_LIMITEE') {
             return {
-                icone: 'horloge', code: 'SOURCE_LIMITEE',
+                icone: 'horloge', code: 'SOURCE_LIMITEE', reessai: ctx.onRetry && (e.data?.code || 'SOURCE_LIMITEE') === 'SOURCE_LIMITEE' ? { rejouer: ctx.onRetry, apres: e.retryAfter } : null,
                 titre: `${nomSource} limite les requêtes`,
                 texte: duServeur || 'Réessaie dans un instant — la source refuse temporairement les appels.',
                 actions: [...reessayer, ...ailleurs],
@@ -1960,7 +1959,7 @@
         if ([502, 503, 504].includes(st) && !/^(DB_UNAVAILABLE|BASE_INDISPONIBLE)$/.test(e.data?.code || '')) {   // la base de données du PC : cas suivant
             const enPause = e.data?.code === 'SOURCE_EN_PAUSE';
             return {
-                icone: 'globe', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE',
+                icone: 'globe', code: enPause ? 'SOURCE_EN_PAUSE' : 'SOURCE_INDISPONIBLE', reessai: enPause && ctx.onRetry && e.retryAfter ? { rejouer: ctx.onRetry, apres: e.retryAfter } : null,
                 titre: enPause ? `${nomSource} est au repos` : `${nomSource} ne répond pas`,
                 texte: duServeur || 'Le site consulté est injoignable pour l’instant. Ce n’est pas ta connexion.',
                 actions: [...reessayer, ...ailleurs],
@@ -2072,10 +2071,10 @@
         const m = window.MH.messageErreur(err, ctx);
         const { densite, grille, niveau } = ctx;
         const el = window.MH.poserEtatVide(cible, { ...m, densite, grille, niveau });
-        if (el) {
-            el.setAttribute('role', 'alert');
-            el.dataset.codeErreur = m.code;   // diagnostic, jamais affiché
-        }
+        el?.setAttribute('role', 'alert');
+        if (el) el.dataset.codeErreur = m.code;   // diagnostic, jamais affiché
+        // La base du PC était arrêtée : la page repart d'elle-même quand elle revient.
+        if (el && ctx.onRetry && /^(DB_UNAVAILABLE|BASE_INDISPONIBLE)$/.test(err?.data?.code || '')) window.MH.charger('assets/js/base-revenue.js').then(() => window.MH.quandLaBaseRevient(el, ctx.onRetry), () => {});
         return el;
     };
 
@@ -2340,7 +2339,7 @@
         window.addEventListener('api:lent', () => {
             if (bloc || !attend()) return;
             bloc = document.createElement('div');
-            bloc.className = 'attente-longue';
+            bloc.className = 'attente-longue'; window.MH.poserStyle('mh-attente-css', '.attente-longue{position:fixed;left:50%;top:calc(72px + var(--zone-haut));transform:translateX(-50%);z-index:var(--plan-message);display:flex;align-items:center;gap:var(--sp-3);width:max-content;max-width:calc(100vw - 24px);padding:var(--sp-3) var(--sp-4);background:var(--bg2);color:var(--text);font-size:var(--t-s);border:1px solid var(--border2);border-radius:var(--radius);box-shadow:var(--shadow-3)}');
             bloc.setAttribute('role', 'status');
             bloc.innerHTML = '<span>C’est plus long que d’habitude.</span><button type="button" class="btn btn-primary btn-sm">Réessayer</button>';
             bloc.querySelector('button').addEventListener('click', () => location.reload());
@@ -2419,25 +2418,25 @@
 
     /* ── DS-10 : la réserve sous la barre d'onglets suit sa hauteur réelle ──
      *
-     * `--mh-barre-onglets` valait 64 px, écrit à la main. La barre, elle,
-     * grandit : texte agrandi (67 px à 150 %), libellés traduits sur deux
-     * lignes, police du système plus haute. Tout ce qui s'ancre au-dessus
-     * d'elle (réserve de la page, bouton « remonter », dock musical, bandeau,
-     * messages) restait calé sur 64 et passait dessous.
-     *
-     * La hauteur est mesurée — encoche exclue, chaque règle l'ajoute déjà par
-     * env() — et republiée à chaque changement. Barre masquée (grand écran) :
-     * la variable est retirée, les feuilles reprennent leur valeur.
+     * Tout ce qui s'ancre au-dessus d'elle la suit : elle grandit en grand texte
+     * et en langue plus longue. Mesurée sans l'encoche, que chaque règle ajoute par
+     * env() — et republiée à chaque changement. Retirée quand la barre est masquée.
      */
+    // Grand texte d'Android : il grossit après les feuilles de style. Six mots coupés se lisent moins bien que six mots un peu plus petits.
+    function ajusterOnglets(nav) {
+        const mesurer = () => Math.min(1, ...[...nav.querySelectorAll('.mnav-label')].map((l) => (l.scrollWidth > l.clientWidth ? (l.clientWidth - 1) / l.scrollWidth : 1)));
+        nav.style.removeProperty('--onglets-part'); nav.classList.remove('serree'); let part = mesurer(); if (part < 1) { nav.classList.add('serree'); part = mesurer(); }   // d'abord, « Plus » cède de la place à « Bibliothèque »
+        if (part > 0 && part < 1) nav.style.setProperty('--onglets-part', Math.max(.7, part).toFixed(3));
+    }
+    /** MOB-34 : le titre rapetisse un peu pour tenir ; au-delà, coquille.css le met sur deux lignes. */ function ajusterTitre(t) { if (!t) return; t.style.removeProperty('--titre-part'); t.classList.add('une-ligne'); const p = t.clientWidth / t.scrollWidth; if (p < 1) t.style.setProperty('--titre-part', Math.max(.8, p - .01).toFixed(3)); t.classList.toggle('une-ligne', p > .8); }
     function reserverHauteurBarre(nav) {
         const racine = document.documentElement;
         const mesurer = () => {
-            const s = getComputedStyle(nav);
-            const h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
+            ajusterOnglets(nav); const s = getComputedStyle(nav), h = nav.offsetHeight - (parseFloat(s.paddingBottom) || 0);
             if (h > 0 && s.display !== 'none') racine.style.setProperty('--mh-barre-onglets', Math.ceil(h) + 'px');
             else racine.style.removeProperty('--mh-barre-onglets');
         };
-        mesurer();
+        mesurer(); document.fonts?.ready?.then(mesurer);   // la police de secours est plus large
         if ('ResizeObserver' in window) new ResizeObserver(mesurer).observe(nav);
         window.addEventListener('resize', mesurer, { passive: true });
     }
@@ -2448,17 +2447,18 @@
     function renderMobileNav(activePage) {
         if (activePage === 'chapitre') return;            // lecture : plein écran
         if (document.getElementById('inkoMobileNav')) return;
+        const dessin = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
         const I = {
-            home:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
-            book:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>',
-            lib:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>',
-            search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>',
-            user:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
-            menu:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>',
+            home:   '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+            book:   '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>',
+            lib:    '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
+            search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+            user:   '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+            menu:   '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
         };
         const item = (href, id, label, svg, extra = '') =>
             `<a href="${href}" class="mnav-item ${activePage === id ? 'active' : ''}" aria-label="${label}">
-                <span class="mnav-icon">${svg}${extra}</span><span class="mnav-label">${label}</span>
+                <span class="mnav-icon">${dessin(svg)}${extra}</span><span class="mnav-label">${label}</span>
             </a>`;
         const nav = document.createElement('nav');
         nav.id = 'inkoMobileNav';
@@ -2478,7 +2478,7 @@
             item('recherche.html', 'recherche', 'Recherche', I.search) +
             item('profil.html', 'profil', 'Profil', I.user) +
             `<button type="button" class="mnav-item" id="mnavMore" aria-label="Plus de sections" aria-haspopup="dialog">
-                <span class="mnav-icon">${I.menu}</span><span class="mnav-label">Plus</span>
+                <span class="mnav-icon">${dessin(I.menu)}</span><span class="mnav-label">Plus</span>
             </button>`;
         document.body.appendChild(nav);
         nav.querySelector('#mnavMore')?.addEventListener('click', () => window.MH.openCommandPalette());
@@ -2539,7 +2539,7 @@
                 if (fresh.length) {
                     const names = fresh.slice(0, 2).map(u => u.title).filter(Boolean).join(', ');
                     MH.toast(`Nouveaux chapitres : ${names}${fresh.length > 2 ? ` (+${fresh.length - 2})` : ''}`);
-                } else if (newCount > 0) {
+                } else if (force && newCount > 0) {   // d'elle-même, le badge suffit
                     MH.toast(`${newCount} série(s) avec des chapitres non lus`);
                 } else if (force) {
                     // BUG-13 : le serveur garde 15 min entre deux scans complets
@@ -2811,7 +2811,7 @@
           <a href="profil.html" class="header-user" title="${esc(u.username)}">
             <div class="header-avatar">${u.photo
                 // CPT-14 : la photo importée ; la lettre revient si elle ne charge pas.
-                ? `<img src="${esc((window.API?.base || '/api') + u.photo)}" alt="" data-repli="lettre" data-repli-lettre="${esc(u.avatar || u.username[0].toUpperCase())}">`
+                ? `<img src="${esc(window.API.auth.photoDe(u.photo))}" alt="" data-repli="lettre" data-repli-lettre="${esc(u.avatar || u.username[0].toUpperCase())}">`
                 : esc(u.avatar || u.username[0].toUpperCase())}</div>
             <div class="user-label">${esc(u.username)}<span class="user-sublabel">Ma bibliothèque</span></div>
           </a>` : '';
@@ -2846,7 +2846,7 @@
           </div>
           <div class="header-actions">
             ${activePage === 'chapitre' ? outilsHTML('header-icon-btn') : ''}
-            <button class="header-icon-btn" id="btnMusic" title="Musique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
+            <button class="header-icon-btn" id="btnMusic" title="Musique"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></button>
             ${bell}
             ${adminBtn}
             ${userBlock}
@@ -3060,8 +3060,8 @@
             + '<span class="appbar-titre"></span>';
         h.querySelector('.header-logo')?.after(el);
         const titre = el.querySelector('.appbar-titre');
-        const maj = () => { titre.textContent = titreCourant(nom); };
-        maj();
+        const maj = () => { titre.textContent = titreCourant(nom); ajusterTitre(titre); };
+        maj(); if (typeof ResizeObserver === 'function') { const r = new ResizeObserver(() => requestAnimationFrame(() => ajusterTitre(titre))); r.observe(el); r.observe(titre); } else window.addEventListener('resize', maj, { passive: true });   // la police et les boutons « ⋯ » arrivent après
         // Les fiches posent leur titre après chargement (« Inko — One Piece »).
         const t = document.querySelector('title');
         if (t) new MutationObserver(maj).observe(t, { childList: true, characterData: true, subtree: true });
@@ -3917,7 +3917,7 @@
         btn.id = 'btnBackTop';
         btn.title = 'Retour en haut';
         btn.setAttribute('aria-label', 'Retour en haut');
-        btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="18 15 12 9 6 15"/></svg>';
+        btn.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><polyline points="18 15 12 9 6 15"/></svg>';
         btn.addEventListener('click', (e) => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
             // Au clavier, il va disparaître sous le focus : le lien d'évitement le reçoit.

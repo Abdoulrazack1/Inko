@@ -9,10 +9,7 @@ const path = require('path');
 
 const DOSSIER = path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js');
 const PLAFOND = 1200;
-const RESTE = {
-    'global.js': 4210, 'bibliotheque.js': 2170, 'serie.js': 2140, 'api.js': 1950, 'parametres.js': 1850,
-    'profil.js': 1460, 'chapitre.js': 1440, 'catalogue.js': 1430, 'lecture.js': 1340,
-};
+const RESTE = { 'global.js': 4210, 'api.js': 1950 };
 const lignes = (f) => fs.readFileSync(path.join(DOSSIER, f), 'utf8').split('\n').length;
 
 test('aucun script ne grossit au-delà de son plafond', () => {

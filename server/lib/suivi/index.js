@@ -111,7 +111,8 @@ async function connecter(uid, id, champs) {
 // OAuth : l'état et le vérificateur PKCE restent sur le hub, 10 minutes.
 const ETATS = new Map();
 const VIE_ETAT = 10 * 60 * 1000;
-function autoriser(uid, id, redirection) {
+/** `app` : la demande vient de l'application du téléphone ; suivi-retour.js y ramène grâce à l'état « app. ». */
+function autoriser(uid, id, redirection, app = false) {
     const a = service(id);
     if (a.connexion !== 'oauth') throw new C.ErreurSuivi('ENTREE', `${a.nom} ne passe pas par une page d’autorisation.`);
     const c = client(id);
@@ -120,7 +121,7 @@ function autoriser(uid, id, redirection) {
     try { u = new URL(String(redirection || '')); } catch (e) { u = null; }
     if (!u || !/^https?:$/.test(u.protocol) || u.pathname !== '/suivi-retour.html' || u.search || u.hash) throw new C.ErreurSuivi('ENTREE', 'Adresse de retour invalide.');
     for (const [k, v] of ETATS) if (v.expire < Date.now()) ETATS.delete(k);
-    const etat = crypto.randomBytes(18).toString('base64url');
+    const etat = (app ? 'app.' : '') + crypto.randomBytes(18).toString('base64url');
     const verificateur = crypto.randomBytes(48).toString('base64url');   // 64 caractères, dans la plage PKCE
     ETATS.set(etat, { uid, id, verificateur, redirection: u.href, expire: Date.now() + VIE_ETAT });
     return { url: a.autoriser({ client: c, etat, defi: verificateur, redirection: u.href }), etat };
@@ -207,50 +208,8 @@ async function ecrire(uid, id, distantId, entree) {
 const liste = (uid, id) => avecSession(uid, id, (s) => service(id).liste(s));
 
 // ── SUI-04 : association en lot ──
-const normaliser = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9぀-ヿ一-鿿]+/g, ' ').trim();
-function ressemblance(a, b) {
-    const x = normaliser(a), y = normaliser(b);
-    if (!x || !y) return 0;
-    if (x === y) return 1;
-    const paires = (t) => { const m = new Map(); for (let i = 0; i < t.length - 1; i++) { const p = t.slice(i, i + 2); m.set(p, (m.get(p) || 0) + 1); } return m; };
-    const px = paires(x), py = paires(y);
-    let commun = 0;
-    for (const [p, n] of px) commun += Math.min(n, py.get(p) || 0);
-    return Math.round((2 * commun / Math.max(1, (x.length - 1) + (y.length - 1))) * 100) / 100;
-}
-const MAX_LOT = 30;
-/**
- * Pour chaque série, la fiche la plus probable : d'abord dans la liste que la
- * personne a déjà sur le service (aucune recherche), sinon par une recherche
- * du titre. `confiance` va de 0 à 1 ; l'interface coche d'office au-dessus de 0,9.
- */
-async function proposer(uid, id, series) {
-    const a = service(id);
-    const lot = (Array.isArray(series) ? series : []).slice(0, MAX_LOT).filter(x => x && x.mangaId && x.titre);
-    return avecSession(uid, id, async (s) => {
-        let distante = [];
-        try { distante = await a.liste(s); } catch (e) { if (e.code === 'RECONNECTER') throw e; }
-        const rendu = [];
-        for (const x of lot) {
-            let meilleur = null;
-            for (const d of distante) {
-                const r = ressemblance(x.titre, d.titre);
-                if (!meilleur || r > meilleur.confiance) meilleur = { candidat: { id: d.id, titre: d.titre }, confiance: r, sur: 'liste' };
-            }
-            if (!meilleur || meilleur.confiance < 0.9) {
-                try {
-                    const res = await a.chercher(String(x.titre).slice(0, 200), s);
-                    for (const c of res.slice(0, 5)) {
-                        const r = ressemblance(x.titre, c.titre);
-                        if (!meilleur || r > meilleur.confiance) meilleur = { candidat: { id: c.id, titre: c.titre, annee: c.annee || null }, confiance: r, sur: 'recherche' };
-                    }
-                } catch (e) { if (e.code === 'RECONNECTER') throw e; }
-            }
-            rendu.push({ mangaId: x.mangaId, source: x.source || '', titre: x.titre, ...(meilleur && meilleur.confiance >= 0.3 ? meilleur : { candidat: null, confiance: 0, sur: null }) });
-        }
-        return rendu;
-    });
-}
+// La fiche la plus probable de chaque série : suivi-regles.js (proposer).
+const proposer = (uid, id, series) => avecSession(uid, id, (s) => C.proposer(service(id), s, series));
 async function lierEnLot(uid, id, liens) {
     let n = 0;
     for (const l of (Array.isArray(liens) ? liens : []).slice(0, 500)) {
@@ -271,32 +230,15 @@ async function coteInko(uid) {
     return favs.map(f => ({ mangaId: f.manga_id, source: f.source || '', titre: f.title || f.manga_id,
         entree: { statut: f.status || 'reading', chapitre: chap[f.manga_id] ?? null, note: note[f.manga_id] ?? null } }));
 }
-const COMPARES = ['statut', 'chapitre', 'note'];
-const egal = (c, a, b) => (c === 'note' ? Math.round((a ?? 0) * 2) === Math.round((b ?? 0) * 2) : (a ?? null) === (b ?? null) || (c === 'chapitre' && (a ?? 0) === (b ?? 0)));
 async function ecarts(uid, id) {
     const a = service(id);
     const inko = await coteInko(uid);
     const [ls] = await pool.query('SELECT manga_id, source, distant_id, distant_titre FROM suivi_liens WHERE user_id = ? AND service = ?', [uid, id]);
-    const lien = new Map(ls.map(l => [`${l.manga_id}|${l.source}`, l]));
-    const distante = new Map((await liste(uid, id)).map(d => [d.id, d]));
-    const champs = COMPARES.filter(c => a.capacites.includes(c));
-    const lignes = [];
-    let nonAssociees = 0, identiques = 0;
-    for (const s of inko) {
-        const l = lien.get(`${s.mangaId}|${s.source}`) || lien.get(`${s.mangaId}|`);
-        if (!l) { nonAssociees++; continue; }
-        const d = distante.get(String(l.distant_id));
-        const service_ = d ? d.entree : null;
-        const differents = champs.filter(c => !service_ || !egal(c, s.entree[c], service_[c]));
-        if (!differents.length) { identiques++; continue; }
-        lignes.push({ mangaId: s.mangaId, source: s.source, titre: s.titre, distantId: l.distant_id, distantTitre: l.distant_titre,
-            absent: !service_, champs: differents, inko: s.entree, service: service_ });
-    }
-    return { champs, lignes, identiques, nonAssociees };
+    return C.ecarts(a, inko, ls, await liste(uid, id));
 }
 
 module.exports = {
     SERVICES, ADAPTATEURS, ErreurSuivi: C.ErreurSuivi, service,
     configClients, poserClient, services, connecter, autoriser, retour, deconnecter,
-    chercher, liens, lier, lire, ecrire, liste, proposer, lierEnLot, ecarts, ressemblance, _etats: ETATS,
+    chercher, liens, lier, lire, ecrire, liste, proposer, lierEnLot, ecarts, ressemblance: C.ressemblance, _etats: ETATS,
 };

@@ -136,8 +136,21 @@
             </div>`).join('');
     }
 
+    /** Rien de sorti, rien d'attendu : l'onglet le dit au lieu de rester blanc. */
+    function direSiVide() {
+        const el = document.getElementById('updList');
+        const vide = ['updAVenir', 'updChrono'].every((id) => document.getElementById(id)?.hidden !== false);
+        if (!vide) { el?.querySelector('[data-sorties-vide]')?.remove(); return; }
+        if (!el || el.firstChild) return;   // le résultat d'une vérification reste
+        const suivies = page.liste().length;
+        const v = MH.poserEtatVide(el, suivies
+            ? { signe: ['待', 45], titre: 'Rien de sorti ce mois-ci', texte: 'Lance une vérification : les nouveaux chapitres de tes séries se rangent ici, du plus récent au plus ancien.' }
+            : { signe: ['待', 45], titre: 'Aucune série suivie', texte: 'Ajoute une série à ta bibliothèque : ses nouveaux chapitres apparaîtront ici.', actions: [{ libelle: 'Parcourir le catalogue', href: 'catalogue.html' }] });
+        v?.setAttribute('data-sorties-vide', '');
+    }
+
     window.MHSorties = {
         /** @param {any} contexte */
-        rendre(contexte) { page = contexte; renderAVenir(); renderChronologie(); },
+        rendre(contexte) { page = contexte; renderAVenir(); renderChronologie(); direSiVide(); },
     };
 })();

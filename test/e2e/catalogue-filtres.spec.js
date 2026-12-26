@@ -98,3 +98,23 @@ test('au téléphone : dix genres puis tous, « Effacer » vide, et ce qui filtr
     await expect(feuille.locator('.filter-tag.active')).toHaveCount(0);
     await expect(actifs).toBeHidden();
 });
+
+test('quatorze sources : des noms entiers, rien par-dessus, la rangée se parcourt à la souris', async ({ page }) => {
+    const noms = ['MangaDex', 'Weeb Central', 'SushiScan', 'Chireads', 'NovelBin', 'NovelFull', 'Royal Road', 'Project Gutenberg', 'Livres en français', 'Wikisource', 'Wikisource (anglais)', 'Internet Archive', 'MANGA Plus', 'WEBTOON'];
+    await page.setViewportSize({ width: 1100, height: 720 });
+    await figer(page, 'light');
+    await page.route(/\/api\/(v1\/)?sources(\?|$)/, (r) => r.fulfill({ json: noms.map((name, i) => ({ id: i === 1 ? 'weebcentral' : 's' + i, name, lang: 'fr', type: 'manga', unit: 'chapter', version: '1', nsfw: false, baseUrl: 'https://x.invalid', description: '' })) }));
+    await page.goto('/catalogue.html', { waitUntil: 'load' });
+    const barre = page.locator('#sourceBar'), cadre = page.locator('.cat-sources');
+    await expect(barre.locator('button')).toHaveCount(noms.length + 1);
+    expect(await barre.locator('button').evaluateAll((l) => l.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent))).toEqual([]);
+    expect(await barre.evaluate((l) => [getComputedStyle(l).scrollbarWidth, l.offsetHeight - l.clientHeight])).toEqual(['none', 0]);
+    await barre.evaluate((l) => { l.scrollLeft = 0; });
+    await expect(cadre.locator('.defile-fleche--avant')).toBeHidden();
+    await cadre.locator('.defile-fleche--apres').click();
+    await expect.poll(() => barre.evaluate((l) => l.scrollLeft)).toBeGreaterThan(100);
+    await expect(cadre.locator('.defile-fleche--avant')).toBeVisible();
+    await barre.hover();
+    await page.mouse.wheel(0, 5000);
+    await expect(cadre.locator('.defile-fleche--apres')).toBeHidden();
+});

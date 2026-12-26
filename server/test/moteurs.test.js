@@ -52,7 +52,7 @@ const regler = (body) => appeler(M.regler, body, { type: 'traduction' });
 const traduire = (textes, de = 'en', vers = 'fr') => appeler(M.traduire, { de, vers, textes });
 
 test('sans moteur : la page le sait, et traduire le dit', async () => {
-    assert.deepEqual(await appeler(M.ouverts), { statut: 200, traduction: null, voix: null });
+    assert.deepEqual(await appeler(M.ouverts), { statut: 200, traduction: null, voix: null, texte: null, sens: null });
     assert.equal((await traduire(['Hello'])).statut, 404);
 });
 
@@ -151,4 +151,43 @@ test('voix : les moins écoutées partent les premières, et tout part avec le m
     assert.deepEqual(reste(), ['aa1', 'cc3']);
     assert.equal((await appeler(M.oublier, {}, { type: 'voix' })).ok, true);
     assert.deepEqual(reste(), []);
+});
+
+// ── Le texte des bulles (LEC-15) ────────────────────────────
+test('bulles : les langues installées se découvrent, et une bulle est recollée', async () => {
+    const recus = [], faux = http.createServer((req, res) => {
+        const bouts = [];
+        req.on('data', (d) => bouts.push(d));
+        req.on('end', () => {
+            if (req.url !== '/tesseract') { res.writeHead(404); return res.end(); }
+            const brut = Buffer.concat(bouts).toString('latin1'), o = JSON.parse(/name="options"\r\n\r\n(.*)\r\n/.exec(brut)[1]);
+            assert.match(brut, /name="file"; filename="bulle"/);
+            recus.push([...o.languages, o.pageSegmentationMethod]);
+            const connue = ['eng', 'fra', 'jpn', 'jpn_vert'].includes(o.languages[0]);
+            const stdout = { fra: 'JE N’Y CROIS PAS…\nC’EST impos-\nsible !\n\nEt toi ?\n\f', jpn_vert: 'お前 は\nもう\n' }[o.languages[0]] || '';
+            res.writeHead(200, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ data: { exit: { code: connue ? 0 : 1, signal: null }, stderr: '', stdout: connue ? stdout : '' } }));
+        });
+    });
+    await new Promise((f) => faux.listen(0, '127.0.0.1', f));
+    try {
+        const ici = `http://127.0.0.1:${faux.address().port}`, PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10, 1]).toString('base64');
+        const lire = (corps) => appeler(M.lireTexte, { image: PNG, langue: 'fr', ...corps });
+        assert.equal((await lire({})).statut, 404, 'sans moteur');
+        assert.match((await appeler(M.regler, { url: ici + '/ailleurs' }, { type: 'texte' })).error, /Tesseract/);
+        assert.deepEqual((await appeler(M.regler, { url: ici }, { type: 'texte' })).langues, ['fr', 'en', 'ja']);
+        assert.deepEqual((await appeler(M.ouverts)).texte.ailleurs, null);
+        assert.equal((await lire({})).texte, 'JE N’Y CROIS PAS… C’EST impossible !\nEt toi ?');
+        assert.equal((await lire({ langue: 'ja', vertical: true })).texte, 'お前はもう');
+        assert.deepEqual(recus.at(-1), ['jpn_vert', 5]);
+        await lire({ langue: 'ja' });
+        assert.deepEqual(recus.at(-1), ['jpn', 6]);
+        // A11-07 : une case entière, où le texte est épars et les traits passent pour des lettres.
+        assert.equal((await lire({ epars: true })).texte, 'JE N’Y CROIS PAS…\nC’EST impossible !\nEt toi ?');
+        assert.deepEqual(recus.at(-1), ['fra', 11]);
+        const { recollerEpars } = require('../lib/moteurs/texte');
+        assert.equal(recollerEpars('| |\n\nWHERE ARE\n\nYOU?\n\n~ j\n\n=— /\n\nHERE!\n', 'en'), 'WHERE ARE YOU?\nHERE!');
+        assert.equal((await lire({ langue: 'ko' })).statut, 422);
+        assert.equal((await lire({ image: Buffer.from('<svg>').toString('base64') })).statut, 415);
+    } finally { await appeler(M.oublier, {}, { type: 'texte' }); await new Promise((f) => faux.close(f)); }
 });

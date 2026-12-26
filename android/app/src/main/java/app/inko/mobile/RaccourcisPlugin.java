@@ -63,6 +63,16 @@ public class RaccourcisPlugin extends Plugin {
     static void deposer(Intent intent) {
         if (intent == null) return;
 
+        // MOB-38 — la réponse d'un service de suivi. Rouverte depuis les
+        // applications récentes, Android rejoue la même intention : elle a
+        // déjà servi.
+        if (Intent.ACTION_VIEW.equals(intent.getAction())) {
+            if ((intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+            String page = retourDeSuivi(intent.getDataString());
+            if (page != null) enAttente = page;
+            return;
+        }
+
         // P3.5 — texte partagé depuis une autre application. On lit une
         // recommandation dans une discussion, on partage le titre, et la
         // recherche s'ouvre dessus : c'est tout l'intérêt, comparé à le
@@ -127,6 +137,18 @@ public class RaccourcisPlugin extends Plugin {
         // que suspendre l'écriture de l'historique.
         if (!page.matches("[A-Za-z0-9_-]+\\.html(\\?(reprendre|invite)=1)?")) return;
         enAttente = page;
+    }
+
+    /**
+     * inko://suivi-retour?code=…&state=… → la page qui termine la connexion, ou
+     * nul. N'importe quel site peut ouvrir cette adresse : on n'en garde que
+     * trois paramètres sans caractère spécial, et la page refuse un état
+     * qu'elle n'a pas demandé.
+     */
+    static String retourDeSuivi(String adresse) {
+        if (adresse == null || adresse.length() > 8192) return null;
+        return adresse.matches("inko://suivi-retour/?\\?(?:(?:code|state|error|error_description)=[A-Za-z0-9_.~%+-]*&?){1,4}")
+                ? "suivi-retour.html" + adresse.substring(adresse.indexOf('?')) : null;
     }
 
     @PluginMethod
