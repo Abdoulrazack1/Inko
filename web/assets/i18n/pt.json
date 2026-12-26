@@ -25,6 +25,10 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Le classement et la saison viennent de ce site. Ce n’est pas ta connexion.": "A classificação e a temporada vêm deste site. O problema não é a sua conexão.",
+    "Les tendances viennent d’internet. Tes chapitres téléchargés se lisent sans.": "As tendências vêm da internet. Seus capítulos baixados podem ser lidos sem ela.",
+    "AniList ne répond pas": "O AniList não responde",
+    "Hauteur de la voix": "Tom da voz",
     "Liseuse introuvable": "Leitor não encontrado",
     "Elle ne recevra plus rien d’Inko. Remets l’ancienne ligne api_endpoint pour retrouver la boutique Kobo.": "Ele não receberá mais nada do Inko. Recoloque a linha api_endpoint antiga para voltar à loja Kobo.",
     "Retirer cette Kobo ?": "Remover este Kobo?",
@@ -6064,8 +6068,7 @@
     "Retélécharger": "Baixar de novo",
     "Chapitre retéléchargé": "Capítulo baixado de novo",
     "Revenir à ce jour": "Voltar a este dia",
-    "avant un retour en arrière": "antes de voltar no tempo",
-    "Hauteur de la voix": "Tom da voz"
+    "avant un retour en arrière": "antes de voltar no tempo"
   },
   "patterns": [
     [
