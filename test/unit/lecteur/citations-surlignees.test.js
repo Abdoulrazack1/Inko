@@ -78,7 +78,7 @@ test('l’export suit l’ordre du livre, un titre par chapitre', () => {
 });
 
 test('branché aux deux lecteurs de texte, au journal, et sans toucher au DOM du chapitre', () => {
-    const lecture = web('assets', 'js', 'lecture.js');
+    const lecture = require('../../helpers/source-lecteur').sourcePage('lecture.js');
     assert.equal(lecture.split('redessiner();   // FEA-14 : les nœuds ont changé').length - 1, 2,
         'redessiné après chaque passage de la recherche (F), qui découpe les nœuds de texte');
     for (const page of ['lecture.html', 'localreader.html']) assert.match(web(page), /assets\/js\/surlignages\.js/, page);

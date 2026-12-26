@@ -17,6 +17,7 @@ const lire = (...p) => fs.readFileSync(path.join(...p), 'utf8');
 /** Pourquoi ces styles-là restent où ils sont. */
 const ADMIS = {
     'chapitre.js': [/^width:\$\{b\.w\}px;height:\$\{b\.h\}px$/, /^\$\{styleBande\(/],   // la place d'une planche, calculée avant son image
+    'lecteur-suite.js': [/^width:\$\{b\.w\}px;height:\$\{b\.h\}px$/],                  // la même place, pour le chapitre accroché dessous
     'lecteur-zones.js': [/^\$\{place\(z\)\}$/],                              // le rectangle d'une zone de toucher, réglé par la personne
     'livre-vers-epub.js': [/^text-align:(center|right)$/, /^\$\{esc\(style\)\}$/],   // du contenu de livre, pas de l'interface
 };
