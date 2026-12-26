@@ -223,10 +223,11 @@
         const partout = window.MH.raccourcis()
             .filter(r => r.touche)
             .map(r => [r.touche, r.label])
-            .concat([['Ctrl+K', 'Palette de commandes'], ['Échap', 'Fermer']]);
+            .concat([['Ctrl+K', 'Palette de commandes'], ['Ctrl+Z', 'Annuler la dernière action'], ['Échap', 'Fermer']])
+            .concat(window.__TAURI__ ? [['F11', 'Plein écran'], ['Ctrl++', 'Agrandir l’interface'], ['Ctrl+-', 'Réduire l’interface'], ['Ctrl+0', 'Taille normale']] : []);
         const deLecture = (window.MHTouches?.liste() || []).filter(r => r.touche)
             .map(r => [r.touche, r.label + (r.ou.length === 2 ? '' : r.ou[0] === 'images' ? ' (mangas)' : ' (romans)')]);
-        const touches = (k) => (k.length > 1 ? k.split('+') : [k]).map((x) => `<kbd class="pal-touche">${esc(x)}</kbd>`).join('');
+        const touches = (k) => (k.length > 1 ? k.split(/\+(?=.)/) : [k]).map((x) => `<kbd class="pal-touche">${esc(x)}</kbd>`).join('');
         const liste = (titre, l) => (l.length ? `<section><h3>${titre}</h3><ul>${l.map(([k, t]) => `<li><span>${esc(t)}</span><span>${touches(k)}</span></li>`).join('')}</ul></section>` : '');
         aide = MH.fenetre(`
             <div class="mh-modal-title">Raccourcis clavier</div>
