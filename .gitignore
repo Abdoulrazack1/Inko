@@ -15,6 +15,7 @@ server/catalogues/
 server/journaux/
 server/reglages/
 server/livres/
+server/romans/
 server/voix/
 server/moteur-mihon/
 server/config/google.json

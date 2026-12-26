@@ -453,6 +453,10 @@ POST /instance/moteur-mihon  Installe, arrête ou retire le moteur des extension
 GET /recherche-sens  Si la recherche par l’histoire est prête, et combien d’œuvres elle connaît  | Whether story search is ready, and how many works it knows
 POST /recherche-sens  Les œuvres dont l’histoire ressemble à une phrase  | Works whose story resembles a sentence
 POST /instance/recherche-sens  Relève les résumés des œuvres, ou arrête ce relevé  | Collects the works’ summaries, or stops doing so
+GET /instance/romans  Les extensions de romans installées, en bref  | The installed novel extensions, in short
+GET /instance/romans/extensions  Les extensions de romans du catalogue de LNReader  | The novel extensions in the LNReader catalogue
+PUT /instance/romans/catalogue  Ajoute ou retire le catalogue de LNReader  | Adds or removes the LNReader catalogue
+POST /instance/romans/extensions  Installe, met à jour ou retire une extension de romans  | Installs, updates or removes a novel extension
 GET /moteurs  Ce que les moteurs du hub savent faire  | What the hub's engines can do
 POST /traduire  Traduit des paragraphes avec le moteur du hub  | Translates paragraphs with the hub's engine
 POST /voix  Dit une phrase avec le moteur de voix du hub, et rend le son  | Speaks a sentence with the hub's voice engine and returns the audio

@@ -25,6 +25,110 @@
     "footer.legal": "Note legali"
   },
   "strings": {
+    "Extensions de romans et livres gratuits": "Estensioni di romanzi e libri gratuiti",
+    ": si tu ajoutes le catalogue de LNReader, le hub contacte": ": se aggiungi il catalogo di LNReader, l’hub contatta",
+    "et le site de chaque extension installée. Une bibliothèque ajoutée fait contacter la sienne :": "e il sito di ogni estensione installata. Una biblioteca aggiunta fa contattare il proprio:",
+    "Extensions de romans": "Estensioni di romanzi",
+    "Livres gratuits": "Libri gratuiti",
+    "Des bibliothèques en ligne, sans compte. Leurs livres se lisent dans Inko.": "Biblioteche online, senza account. I loro libri si leggono in Inko.",
+    "Le catalogue public de LNReader, tenu par des bénévoles et sans lien avec Inko. Une extension est un programme : elle tourne à part, sans accès à tes fichiers. Beaucoup de ces sites publient des traductions de fans, à toi de vérifier ce que permet ton pays.": "Il catalogo pubblico di LNReader, gestito da volontari e senza legami con Inko. Un’estensione è un programma: funziona a parte, senza accesso ai tuoi file. Molti di questi siti pubblicano traduzioni di fan: verifica cosa consente il tuo paese.",
+    "Catalogue retiré. Ses extensions installées restent.": "Catalogo rimosso. Le sue estensioni installate restano.",
+    "Retirer le catalogue": "Rimuovi il catalogo",
+    "Des romans et light novels en 17 langues, dont le français. Rien d’autre à installer sur ton PC.": "Romanzi e light novel in 17 lingue, francese compreso. Nient’altro da installare sul PC.",
+    "Parcourir les extensions de romans": "Sfoglia le estensioni di romanzi",
+    "Ebooks libres et gratuits": "Ebooks libres et gratuits",
+    "Environ 3 000 livres en français, relus par des bénévoles.": "Circa 3.000 libri in francese, riletti da volontari.",
+    "Les livres numériques de la Bibliothèque nationale de France.": "I libri digitali della Biblioteca nazionale di Francia.",
+    "Ajoutée": "Aggiunta",
+    "Introuvable dans cette source.": "Non trovato in questa fonte.",
+    "Ce roman ne se lit pas sur ce site.": "Questo romanzo non si può leggere su questo sito.",
+    "Ce chapitre est vide sur le site.": "Questo capitolo è vuoto sul sito.",
+    "Cette extension utilise un format qu’Inko ne lit pas encore.": "Questa estensione usa un formato che Inko non legge ancora.",
+    "Le catalogue de LNReader ne répond pas. Réessaie dans un instant.": "Il catalogo di LNReader non risponde. Riprova tra un attimo.",
+    "Le catalogue de LNReader a répondu autre chose que prévu.": "Il catalogo di LNReader ha risposto in modo imprevisto.",
+    "fichier modifié depuis son installation": "file modificato dopo l’installazione",
+    "Cette extension n’est plus dans le catalogue.": "Questa estensione non è più nel catalogo.",
+    "Cette extension n’est pas installée.": "Questa estensione non è installata.",
+    "Ajoute d’abord le catalogue.": "Aggiungi prima il catalogo.",
+    "Ce site demande une vérification anti-robot. Inko ne la contourne pas.": "Questo sito chiede una verifica anti-bot. Inko non la aggira.",
+    "Ce site reçoit trop de demandes. Réessaie dans quelques minutes.": "Questo sito riceve troppe richieste. Riprova tra qualche minuto.",
+    "Introuvable sur ce site.": "Non trovato su questo sito.",
+    "Ce roman n’est plus sur ce site.": "Questo romanzo non è più su questo sito.",
+    "Ce chapitre n’est plus sur ce site.": "Questo capitolo non è più su questo sito.",
+    "Ce site demande un compte. Inko ne peut pas s’y connecter.": "Questo sito richiede un account. Inko non può accedervi.",
+    "Ce site a répondu autre chose que prévu.": "Questo sito ha risposto in modo imprevisto.",
+    "Ce site ne répond pas.": "Questo sito non risponde.",
+    "Démarrage. La première fois, compte une minute.": "Avvio in corso. La prima volta ci vuole circa un minuto.",
+    "Prêt. Ajoute un catalogue, puis choisis tes extensions.": "Pronto. Aggiungi un catalogo, poi scegli le tue estensioni.",
+    "Ajouter le catalogue": "Aggiungi il catalogo",
+    "Gallica refuse cette recherche : essaie avec d’autres mots": "Gallica rifiuta questa ricerca: prova con altre parole",
+    "Lecture du catalogue…": "Lettura del catalogo…",
+    "Presque toutes les extensions de Mihon et Komikku. Il vient de Keiyoushi, un projet sans lien avec Inko, qui ne vérifie pas les sites qu’elles ouvrent.": "Quasi tutte le estensioni di Mihon e Komikku. Viene da Keiyoushi, un progetto senza legami con Inko, che non verifica i siti che aprono.",
+    "Parcourir les extensions": "Sfoglia le estensioni",
+    "Plus de sources": "Altre fonti",
+    "Extensions Mihon": "Estensioni Mihon",
+    "Ce hub ne peut pas faire tourner les extensions lui-même. Connecte un serveur Suwayomi dans « Mes serveurs », plus bas : ses extensions se gèrent ensuite d’ici.": "Questo hub non può eseguire le estensioni da solo. Collega un server Suwayomi in «I miei server», più in basso: poi le sue estensioni si gestiscono da qui.",
+    "À l’arrêt. Ses sources ne sont pas dans le catalogue.": "Fermo. Le sue fonti non sono nel catalogo.",
+    "Arrêter le moteur": "Arresta il motore",
+    "Retirer le moteur": "Rimuovi il motore",
+    "Retirer le moteur ?": "Rimuovere il motore?",
+    "Choisir les sources visibles": "Scegli le fonti visibili",
+    "Ses sources quittent le catalogue et la place est rendue. Tes séries restent dans ta bibliothèque, et se rouvriront si tu le réinstalles.": "Le sue fonti lasciano il catalogo e lo spazio viene liberato. Le tue serie restano nella tua biblioteca e si riapriranno se lo reinstalli.",
+    "Dépôts": "Repository",
+    "La même adresse que dans Mihon ou Komikku. Une extension est un programme : n’ajoute que des dépôts en qui tu as confiance.": "Lo stesso indirizzo di Mihon o Komikku. Un’estensione è un programma: aggiungi solo repository di cui ti fidi.",
+    "Chargement des extensions…": "Caricamento delle estensioni…",
+    "Afficher la suite": "Mostra altro",
+    "Ajoute le catalogue, ou un autre dépôt, pour voir ses extensions.": "Aggiungi il catalogo, o un altro repository, per vedere le sue estensioni.",
+    "Ce dépôt ne propose rien pour l’instant.": "Questo repository non offre nulla per ora.",
+    "Aucune extension à ce nom.": "Nessuna estensione con questo nome.",
+    "Abandonnée par son dépôt": "Abbandonata dal suo repository",
+    "Retrait…": "Rimozione…",
+    "Installée, mais le catalogue est plein : 300 sources au plus. Masques-en dans « Gérer ».": "Installata, ma il catalogo è pieno: 300 fonti al massimo. Nascondine alcune in «Gestisci».",
+    "Lecture du dépôt…": "Lettura del repository…",
+    "Dépôt retiré. Ses extensions installées restent.": "Repository rimosso. Le sue estensioni installate restano.",
+    "Coche les sources que tu veux voir dans Inko.": "Spunta le fonti che vuoi vedere in Inko.",
+    "Sources des extensions": "Fonti delle estensioni",
+    "Sources mises à jour": "Fonti aggiornate",
+    "L’extension a échoué.": "L’estensione non ha funzionato.",
+    "Par les extensions Mihon, sur ce téléphone.": "Tramite le estensioni Mihon, su questo telefono.",
+    "Toutes les extensions de Mihon et Komikku, à installer d’un clic. Sans PC.": "Tutte le estensioni di Mihon e Komikku, da installare con un clic. Senza PC.",
+    ": si tu en installes sur ce téléphone, il contacte aussi le catalogue ou le dépôt que tu as ajouté et le site de chaque extension.": ": se ne installi su questo telefono, contatta anche il catalogo o il repository che hai aggiunto e il sito di ogni estensione.",
+    "Celles de ton PC s’installent depuis le PC, sur cette même page.": "Quelle del tuo PC si installano dal PC, in questa stessa pagina.",
+    "Aucun dépôt d’extensions Mihon à cette adresse.": "Nessun repository di estensioni Mihon a questo indirizzo.",
+    "Cette extension vient d’un autre dépôt. Retire-la d’abord.": "Questa estensione viene da un altro repository. Prima rimuovila.",
+    "Plus assez de place pour installer cette extension.": "Non c’è abbastanza spazio per installare questa estensione.",
+    "Ce fichier n’est pas une extension.": "Questo file non è un’estensione.",
+    "Ce fichier n’est pas l’extension attendue.": "Questo file non è l’estensione prevista.",
+    "Cette extension demande une version d’Inko plus récente.": "Questa estensione richiede una versione di Inko più recente.",
+    "Cette extension n’annonce aucune source.": "Questa estensione non dichiara alcuna fonte.",
+    "La signature de cette extension n’est pas celle de son dépôt : elle n’a pas été installée.": "La firma di questa estensione non è quella del suo repository: non è stata installata.",
+    "Cette source n’est plus dans son extension.": "Questa fonte non è più nella sua estensione.",
+    "Cette extension demande une fonction qu’Inko n’a pas encore.": "Questa estensione richiede una funzione che Inko non ha ancora.",
+    "Cette source ne sait pas faire cela.": "Questa fonte non sa farlo.",
+    "Par les extensions Mihon.": "Tramite le estensioni Mihon.",
+    "Le moteur des extensions Mihon démarre encore. Réessaie dans un instant.": "Il motore delle estensioni Mihon si sta ancora avviando. Riprova tra un attimo.",
+    "Le moteur des extensions Mihon ne répond pas encore. Réessaie dans un instant, ou relance-le depuis la page Sources.": "Il motore delle estensioni Mihon non risponde ancora. Riprova tra un attimo o riavvialo dalla pagina Fonti.",
+    "Ce moteur se retire depuis « Extensions Mihon ».": "Questo motore si rimuove da «Estensioni Mihon».",
+    "Le fichier reçu n’est pas celui attendu.": "Il file ricevuto non è quello previsto.",
+    "Le fichier reçu n’est pas celui attendu : il a été effacé sans être ouvert.": "Il file ricevuto non è quello previsto: è stato eliminato senza aprirlo.",
+    "L’archive ne s’ouvre pas. Vérifie la place libre sur le disque.": "L’archivio non si apre. Controlla lo spazio libero sul disco.",
+    "Le moteur n’existe pas pour cette machine. Connecte plutôt un serveur Suwayomi.": "Il motore non esiste per questa macchina. Collega invece un server Suwayomi.",
+    "Il faut environ 1,2 Go de place libre pour l’installation.": "Per l’installazione servono circa 1,2 GB di spazio libero.",
+    "L’archive ne contient pas le moteur attendu.": "L’archivio non contiene il motore previsto.",
+    "Le moteur ne sait pas donner d’identifiant au proxy choisi dans Réseau.": "Il motore non può autenticarsi con il proxy scelto in Rete.",
+    "Le moteur n’est pas installé.": "Il motore non è installato.",
+    "Démarrage annulé.": "Avvio annullato.",
+    "Le moteur ne répond pas après trois minutes.": "Il motore non risponde dopo tre minuti.",
+    "Une opération est déjà en cours.": "Un’operazione è già in corso.",
+    "Le téléchargement s’est interrompu. Vérifie la connexion, puis réessaie.": "Il download si è interrotto. Controlla la connessione e riprova.",
+    "Action inconnue.": "Azione sconosciuta.",
+    "Extension inconnue.": "Estensione sconosciuta.",
+    "Extension introuvable dans tes dépôts.": "Estensione non trovata nei tuoi repository.",
+    "L’extension ne s’est pas installée.": "L’estensione non è stata installata.",
+    "Adresse invalide. Colle l’adresse complète du dépôt, qui commence par https://.": "Indirizzo non valido. Incolla l’indirizzo completo del repository, che inizia con https://.",
+    "L’adresse d’un dépôt commence par https://.": "L’indirizzo di un repository inizia con https://.",
+    "Le site de ce dépôt ne répond pas pour l’instant. Réessaie dans quelques minutes.": "Il sito di questo repository non risponde per ora. Riprova tra qualche minuto.",
+    "Aucun dépôt d’extensions Mihon à cette adresse. Vérifie-la dans Mihon : Réglages, Parcourir, Dépôts d’extensions.": "Nessun repository di estensioni Mihon a questo indirizzo. Controllalo in Mihon: Impostazioni, Sfoglia, Repository delle estensioni.",
     "Le classement et la saison viennent de ce site. Ce n’est pas ta connexion.": "La classifica e la stagione arrivano da questo sito. Non è la tua connessione.",
     "Les tendances viennent d’internet. Tes chapitres téléchargés se lisent sans.": "Le tendenze arrivano da internet. I capitoli scaricati si leggono anche senza.",
     "AniList ne répond pas": "AniList non risponde",
@@ -6072,6 +6176,38 @@
   },
   "patterns": [
     [
+      "^Contacter (.+)$",
+      "Contatta $1"
+    ],
+    [
+      "^(\\d+) extensions dans ton catalogue\\.$",
+      "$1 estensioni nel tuo catalogo."
+    ],
+    [
+      "^(\\d+) extension dans ton catalogue\\.$",
+      "$1 estensione nel tuo catalogo."
+    ],
+    [
+      "^Ajouter (Ebooks libres et gratuits|Gallica \\(EPUB\\)|\\d+)$",
+      "Aggiungi $1"
+    ],
+    [
+      "^Ce roman a beaucoup de chapitres : (\\d+) pages? lues sur (\\d+)\\. Réessaie pour lire la suite\\.$",
+      "Questo romanzo ha molti capitoli: $1 pagine lette su $2. Riprova per leggere il resto."
+    ],
+    [
+      "^Ce fichier n’est pas une extension LNReader \\(« (.+) » manque\\)\\.$",
+      "Questo file non è un’estensione LNReader (manca «$1»)."
+    ],
+    [
+      "^Cette extension demande un module qu’Inko ne fournit pas \\(« (.+) »\\)\\.$",
+      "Questa estensione richiede un modulo che Inko non fornisce («$1»)."
+    ],
+    [
+      "^« (.+) » ne se charge pas : (.+)$",
+      "«$1» non si carica: $2"
+    ],
+    [
       "^Dernière synchronisation (.+)$",
       "Ultima sincronizzazione $1"
     ],
@@ -12030,6 +12166,78 @@
     [
       "^(\\d+) vues au plus : supprimes-en une d’abord$",
       "Al massimo $1 viste: prima eliminane una"
+    ],
+    [
+      "^Téléchargement : (\\d+) Mo sur (\\d+)$",
+      "Download: $1 di $2 MB"
+    ],
+    [
+      "^(\\d+) sources? dans ton catalogue, sur ce téléphone\\.$",
+      "Fonti nel tuo catalogo, su questo telefono: $1."
+    ],
+    [
+      "^Cette extension ne marche pas dans Inko \\((.+)\\)\\.$",
+      "Questa estensione non funziona in Inko ($1)."
+    ],
+    [
+      "^(.+) demande une vérification anti-robot : Inko ne la contourne pas\\.$",
+      "$1 chiede una verifica anti-bot: Inko non la aggira."
+    ],
+    [
+      "^Le site refuse les applications \\((\\d+)\\)\\.$",
+      "Il sito rifiuta le app ($1)."
+    ],
+    [
+      "^Le site a répondu par une erreur \\((\\d+)\\)\\.$",
+      "Il sito ha risposto con un errore ($1)."
+    ],
+    [
+      "^(\\d+) sources? dans ton catalogue\\.$",
+      "Fonti nel tuo catalogo: $1."
+    ],
+    [
+      "^Toutes les extensions de Mihon et Komikku, à installer d’un clic\\. Un moteur libre, Suwayomi, s’installe d’abord sur ton PC : (\\d+) Mo à télécharger\\.$",
+      "Tutte le estensioni di Mihon e Komikku, da installare con un clic. Prima si installa sul PC un motore libero, Suwayomi: $1 MB da scaricare."
+    ],
+    [
+      "^Suwayomi (.+)\\. Le moteur s’arrête tout seul quand tu quittes Inko\\.$",
+      "Suwayomi $1. Il motore si ferma da solo quando esci da Inko."
+    ],
+    [
+      "^Mettre à jour (.+)$",
+      "Aggiorna $1"
+    ],
+    [
+      "^Extensions de (.+)$",
+      "Estensioni di $1"
+    ],
+    [
+      "^« (.+) » retirée$",
+      "«$1» rimossa"
+    ],
+    [
+      "^« (.+) » mise à jour$",
+      "«$1» aggiornata"
+    ],
+    [
+      "^« (.+) » est dans ton catalogue$",
+      "«$1» è nel tuo catalogo"
+    ],
+    [
+      "^Le moteur s’est arrêté en démarrant\\. Son journal : (.+)$",
+      "Il motore si è fermato durante l’avvio. Il suo registro: $1"
+    ],
+    [
+      "^Le moteur s’arrête sans cesse\\. Son journal : (.+)$",
+      "Il motore si ferma di continuo. Il suo registro: $1"
+    ],
+    [
+      "^Le moteur n’a pas pu être installé \\((.+)\\)\\.$",
+      "Non è stato possibile installare il motore ($1)."
+    ],
+    [
+      "^(.+) est trop ancien pour gérer ses extensions d’ici : il faut Suwayomi 2\\.3 ou plus récent\\.$",
+      "$1 è troppo vecchio per gestirne le estensioni da qui: serve Suwayomi 2.3 o più recente."
     ],
     [
       "^Inko ne sait pas ouvrir « (.+) »\\. Un dossier entier s’ajoute depuis la page Importer\\.$",

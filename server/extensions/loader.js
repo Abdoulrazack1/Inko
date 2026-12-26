@@ -195,6 +195,8 @@ function loadAll() {
         registry.set(s.id, s);
         require('../lib/reglages-sources').appliquer(s);
     }
+    // SRC-14 : les extensions de romans de LNReader, isolées elles aussi.
+    for (const s of require('../lib/romans').sources()) registry.set(s.id, s);
 
     return registry;
 }
@@ -244,6 +246,8 @@ function manifest() {
         // SRC-01 : tourne dans son propre processus, avec ces seuls sites.
         // SRC-12 : vient d'un serveur de la maison, { id, type, nom }. null sinon.
         serveur:      (/** @type {any} */ (s)).serveur || null,
+        // SRC-14 : extension LNReader ; elle se gère depuis sa propre feuille.
+        ...((/** @type {any} */ (s)).romans ? { romans: true } : {}),
         isolee:       !!(/** @type {any} */ (s)).isolee,
         hotes:        (/** @type {any} */ (s)).isolee ? ((/** @type {any} */ (s)).hotesDeclares || []) : null,
         nsfw:         !!s.nsfw,

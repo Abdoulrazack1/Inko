@@ -80,7 +80,7 @@ try {
 
 // ── Chargement et description ──
 let src;
-try { src = require(cheminExtension); }
+try { src = droits.adaptateur ? require(droits.adaptateur)(cheminExtension, droits.infos) : require(cheminExtension); }
 catch (e) { process.send({ type: 'echec', erreur: String(e && e.message || e) }); process.exit(1); }
 
 function decrire(s) {

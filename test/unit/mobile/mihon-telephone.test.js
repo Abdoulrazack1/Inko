@@ -40,7 +40,7 @@ function telephone({ sources, hub = null, pc = {} } = {}) {
         return { ok: false, status: 503, headers: { get: () => null }, json: async () => ({}), text: async () => '{}' };
     };
     w.INKO_EXTENSIONS = { charger() {} };
-    w.eval(js('mihon-telephone.js')); w.eval(js('sources-embarquees.js')); w.eval(js('api.js') + '\n;window.API = window.API || API;');
+    w.eval(js('mihon-telephone.js')); w.eval(js('sources-embarquees.js')); w.eval(js('api.js') + '\n;window.API = window.API || API;'); w.eval(js('api-extensions.js'));
     return { w, appels, etat, distants, moteur: w.INKO_SOURCES_EMBARQUEES };
 }
 

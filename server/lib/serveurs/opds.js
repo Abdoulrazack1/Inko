@@ -33,8 +33,23 @@ async function ailleurs(c, adresse, max) {
     }
     return Buffer.concat(morceaux);
 }
+/**
+ * Gallica ne rend ses livres qu'avec le filtre que portent ses propres rayons,
+ * mais son modèle de recherche et ses liens « page suivante » l'oublient : la
+ * réponse est alors vide, ou refusée. Vérifié sur le site le 25 décembre 2026.
+ */
+function completer(adresse) {
+    const u = new URL(adresse);
+    if (u.hostname !== 'gallica.bnf.fr') return u;
+    u.protocol = 'https:';
+    const q = u.searchParams.get('query');
+    if (!q || !/\/opds$/.test(u.pathname)) return u;
+    if (!/"epub/.test(q)) u.searchParams.set('query', `${q} and dc.formatspecific all "epub"`);
+    if (!u.searchParams.has('filter')) u.searchParams.set('filter', 'provenance all "bnf.fr"');
+    return u;
+}
 async function prendre(c, adresse, /** @type {any} */ { max = MAX_FLUX, accept = 'application/atom+xml, application/xml;q=0.9, */*;q=0.5', delai } = {}) {
-    let u = new URL(adresse);
+    let u = completer(adresse);
     const chez = new URL(c.serveur.url).origin;
     for (let saut = 0; saut < 5; saut++) {
         if (u.origin !== chez) return { octets: await ailleurs(c, u.href, max), adresse: u.href };
@@ -315,4 +330,4 @@ function sources(c) {
     return [source];
 }
 
-module.exports = { nom: 'Catalogue OPDS', cleRequise: false, adresseEntiere: true, entetes, essayer, sources, image, oublier, _internes: { lireFlux } };
+module.exports = { nom: 'Catalogue OPDS', cleRequise: false, adresseEntiere: true, entetes, essayer, sources, image, oublier, _internes: { lireFlux, completer } };

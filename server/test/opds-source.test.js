@@ -154,3 +154,19 @@ test('retirer le catalogue efface sa correspondance et ses livres', async () => 
     assert.deepEqual(fs.readdirSync(process.env.INKO_LIVRES_DIR), []);
     assert.ok(!fs.existsSync(path.join(process.env.INKO_REGLAGES_DIR, `livres-${id}.json`)));
 });
+
+test('Gallica : la recherche et la page suivante reçoivent le filtre que ses rayons portent', () => {
+    const { completer, lireFlux } = require('../lib/serveurs/opds')._internes;
+    const lu = (a) => { const u = completer(a); return [u.protocol, u.searchParams.get('query'), u.searchParams.get('filter'), u.searchParams.get('startRecord')]; };
+    // Adresses relevées sur le site : modèle de recherche, puis lien « next » d'un rayon.
+    assert.deepEqual(lu('http://gallica.bnf.fr/services/engine/search/opds?operation=searchRetrieve&version=1.2&query=(gallica%20all%20%22hugo%22)'),
+        ['https:', '(gallica all "hugo") and dc.formatspecific all "epub"', 'provenance all "bnf.fr"', null]);
+    assert.deepEqual(lu('https://gallica.bnf.fr/opds?query=sdewey+all+%2284%22%29+and+dc.formatspecific+all+%22epub%22&startRecord=15&maximumRecords=15'),
+        ['https:', 'sdewey all "84") and dc.formatspecific all "epub"', 'provenance all "bnf.fr"', '15']);
+    for (const a of ['https://gallica.bnf.fr/opds', 'https://gallica.bnf.fr/ark:/12148/bpt6k9691769g.epub', 'http://ailleurs.example/opds?query=x']) assert.equal(completer(a).href, a);
+
+    // Une entrée de chaque bibliothèque proposée d'un clic, telle que publiée.
+    const f = (liens) => lireFlux(Buffer.from(flux(`<entry><title>T</title>${liens}</entry>`)), 'https://www.ebooksgratuits.com/opds/feed.php');
+    assert.equal(f('<link type="application/atom+xml" href="/opds/feed.php?mode=author&amp;id=150" rel="related"/><link type="application/epub+zip" href="https://www.ebooksgratuits.com/newsendbook.php?id=3542&amp;format=epub" rel="http://opds-spec.org/acquisition"/>').livres[0].lien, 'https://www.ebooksgratuits.com/newsendbook.php?id=3542&format=epub');
+    assert.equal(f('<link type="application/epub+zip" href="http://gallica.bnf.fr/ark:/12148/bpt6k9691769g.epub" rel="http://opds-spec.org/acquisition" title="Ouvrir le livre"/>').livres.length, 1);
+});

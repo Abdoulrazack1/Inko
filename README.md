@@ -370,6 +370,14 @@ Inko n'héberge aucune extension : ce catalogue est celui du dépôt public
 [Keiyoushi](https://github.com/keiyoushi/extensions), sans lien avec Inko. Il
 n'est jamais ajouté d'office, et se retire dans **Dépôts**. Docker, NAS, limites : [guide des extensions Mihon](docs/guides/extensions-mihon.md).
 
+### Les extensions de romans et les livres gratuits
+
+[LNReader](https://github.com/LNReader/lnreader-plugins) est aux romans ce que Mihon est aux mangas.
+Dans **Sources › Extensions de romans**, ajoute son catalogue puis installe les extensions
+voulues, sans autre moteur à télécharger. Elles tournent sur le PC ; le téléphone relié en profite.
+Juste en dessous, **Livres gratuits** ajoute des bibliothèques en ligne d'un clic.
+Limites et sécurité : [guide des extensions de romans](docs/guides/extensions-romans.md).
+
 > **L'état d'une source dépend d'un site tiers**, qui peut changer sa structure,
 > limiter les accès ou se placer derrière un anti-bot du jour au lendemain. Aucune
 > table figée ne peut le garantir : l'état réel est visible dans **Sources**, et le

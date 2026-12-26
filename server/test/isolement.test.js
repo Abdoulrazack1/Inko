@@ -70,3 +70,14 @@ test('trop de mémoire : le processus s’arrête seul, le serveur non', async (
 test('les hôtes déclarés sont nettoyés', () => {
     assert.deepEqual(I.hotesValides(['API.Exemple.org', '*.cdn.exemple.org', 'http://x.org', '1.2.3.4', 'localhost', 'api.exemple.org']), ['api.exemple.org', '*.cdn.exemple.org']);
 });
+
+test('au repos, le processus s’arrête ; il repart au premier appel', async () => {
+    const r = I.charger(fichier, { hotes: [], repos: 200, description: { meta: { id: 'isolee', name: 'Isolée' }, methodes: ['pid'] } });
+    fs.appendFileSync(fichier, '\nmodule.exports.pid = async () => process.pid;');
+    const un = await r.pid();
+    assert.equal(await r.pid(), un, 'le même tant qu’on s’en sert');
+    await new Promise((f) => setTimeout(f, 700));
+    assert.throws(() => process.kill(un, 0), { code: 'ESRCH' });
+    assert.notEqual(await r.pid(), un);
+    r._arreter();
+});

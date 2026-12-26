@@ -738,9 +738,8 @@
     // ── Proxy de couvertures ──────────────────────────────────
     // Réécrit vers /api/img (cache serveur + bon Referer + compat Cloudflare)
     // UNIQUEMENT les hôtes lents ou protégés (sources de romans). Les hôtes
-    // manga rapides (MangaDex, WeebCentral) chargent en direct via HTTP/2,
-    // c'est plus rapide qu'un détour serveur. Les data:/URLs locales passent.
-    // « inko.invalid » : une image d'un serveur de la maison, que seul le hub sait traduire (mes-serveurs.js).
+    // manga rapides (MangaDex, WeebCentral) chargent en direct via HTTP/2. Les data:/URLs locales passent.
+    // « inko.invalid » : image d'un serveur de la maison, que seul le hub sait traduire (mes-serveurs.js).
     const PROXY_HOSTS = ['inko.invalid', 'chireads.com', 'novelfull.com', 'royalroad.com', 'royalroadcdn.com', 'sushiscan.fr', 'sushiscan.net'];
     function shouldProxy(u) {
         try {
@@ -1113,17 +1112,7 @@
             depotApercu:   (url)               => post('/extensions/depots/apercu', { url }),
             depotAjouter:  (url, empreinteCle) => post('/extensions/depots', { url, empreinteCle }),
             depotRetirer:  (url)               => post('/extensions/depots/retirer', { url }),
-            // SRC-12 : Komga, Kavita, Suwayomi (administrateur)
-            serveurs:         ()  => get('/instance/serveurs').then((r) => r.serveurs || []),
-            serveurEssayer:   (s) => post('/instance/serveurs/essai', s),
-            serveurAjouter:   (s) => post('/instance/serveurs', s),
-            serveurRetirer:   (id) => del('/instance/serveurs/' + encodeURIComponent(id)),
-            // SRC-13 : les extensions Mihon, par Suwayomi (administrateur)
-            moteurMihon:       ()               => get('/instance/moteur-mihon'),
-            moteurMihonAction: (action)         => post('/instance/moteur-mihon', { action }),
-            extensionsDe:      (id, frais)      => request('GET', '/instance/serveurs/' + encodeURIComponent(id) + '/extensions' + (frais ? '?frais=1' : ''), null, { timeout: 200000 }),
-            extensionsAgir:    (id, ids, action, langues) => request('POST', '/instance/serveurs/' + encodeURIComponent(id) + '/extensions', { ids, action, langues }, { timeout: 200000, sansFile: true }),
-            extensionsDepot:   (id, url, retirer) => request('POST', '/instance/serveurs/' + encodeURIComponent(id) + '/depots', { url, retirer: !!retirer }, { timeout: 200000, sansFile: true }),
+            appel:            request,   // ce qu'une seule page demande vit dans son fichier (api-extensions.js)
             // Test de connectivité d'une source + santé globale
             test:         (id)    => get('/extensions/' + encodeURIComponent(id) + '/test'),
             // Essayer une source sur UNE serie, sans l'activer : la chaine
