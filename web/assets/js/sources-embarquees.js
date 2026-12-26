@@ -250,7 +250,13 @@
             // `results`, comme le hub et les neuf extensions de référence :
             // c'est la seule clé que lisent serie.js, chapitre.js et lecture.js.
             // `{ chapters }` ouvrait une série MangaDex sans aucun chapitre.
-            return { total: out.length, results: out };
+            // MBW-11 : aucun ici, mais peut-être chez l'éditeur ; le hub le dit aussi.
+            let externes = 0;
+            if (!out.length) {
+                const d = await appel(`/manga/${encodeURIComponent(mangaId)}/feed`, { limit: 1, 'translatedLanguage[]': langues, 'contentRating[]': RATINGS, includeExternalUrl: 1 }, 60000);
+                externes = Number(d.total) || 0;
+            }
+            return { total: out.length, results: out, externes };
         },
 
         async pages(chapterId) {

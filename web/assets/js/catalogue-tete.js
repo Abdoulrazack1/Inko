@@ -13,6 +13,7 @@
     'use strict';
 
     const COMBIEN = 5;
+    const RENVOIENT = ['mangadex'];   // les sources qui citent des chapitres publiés ailleurs
     const MINIMUM = 12;   // en dessous, il n'y a pas de classement à montrer
     const STATUTS = { ongoing: 'En cours', completed: 'Terminé', hiatus: 'En pause', cancelled: 'Annulé' };
 
@@ -28,23 +29,25 @@
      */
     function prendre(liste, voilee) {
         if (!Array.isArray(liste) || liste.length < MINIMUM) return null;
-        const tete = [];
-        liste.forEach((m, i) => { if (tete.length < COMBIEN && m.cover && !voilee(m)) tete.push({ m, rang: i + 1 }); });
+        const tete = [], src = API.sources.current;
+        // MBW-11 : une série qu'Inko ne peut pas faire lire garde sa place dans la grille, pas ici.
+        liste.forEach((m, i) => { if (tete.length < COMBIEN && m.cover && !voilee(m) && !API.sources.ailleurs(src, m.id)) tete.push({ m, rang: i + 1 }); });
         if (tete.length < COMBIEN) return null;
         const prises = new Set(tete.map((t) => t.m));
         return { tete, reste: liste.filter((m) => !prises.has(m)) };
     }
 
-    const faits = (m) => [m.author, m.year, STATUTS[m.status]].filter(Boolean).join(' · ');
+    const faits = (m) => [m.ailleurs ? 'Chez l’éditeur' : '', m.author, m.year, STATUTS[m.status]].filter(Boolean).join(' · ');
 
     function dire({ m, rang }, /** @type {any} */ { src, nom, suivies }) {
-        const resume = (m.description || '').trim();
+        const resume = (m.description || '').trim(), dits = faits({ ...m, ailleurs: 0 });
         const genres = (m.tags || []).filter(Boolean).slice(0, 3);
         return MH.html`<p class="ct-rang">${`N° ${rang} sur ${nom}`}</p>
             <h3 class="ct-titre"><a href="${lien(m, src)}">${m.title || m.id}</a></h3>
-            ${faits(m) ? MH.html`<p class="ct-faits">${faits(m)}</p>` : ''}
+            ${dits ? MH.html`<p class="ct-faits">${dits}</p>` : ''}
             ${resume ? MH.html`<p class="ct-resume" lang="">${resume.slice(0, 400)}</p>`
                 : m.lue ? '' : MH.html`<p class="ct-resume" aria-hidden="true"><span class="skeleton">&nbsp;</span><span class="skeleton">&nbsp;</span></p>`}
+            ${m.ailleurs ? MH.html`<p class="ct-ailleurs">${`Rien à lire dans Inko : ${m.ailleurs} chapitre(s) sur le site de l’éditeur.`}</p>` : ''}
             ${genres.length ? MH.html`<p class="ct-genres" data-no-i18n>${genres.map((g) => MH.html`<span>${window.MHGenres.nom(g)}</span>`)}</p>` : ''}
             <div class="ct-gestes"><a class="btn btn-primary" href="${lien(m, src)}">Voir la série</a>
                 ${!suivies ? '' : suivies.has(String(m.id))
@@ -151,6 +154,20 @@
         // Au téléphone les cinq cartes se voient ensemble : celles dont la liste
         // ne dit que le titre sont complétées, une à la fois.
         (async () => { for (let i = 1; i < tete.length; i++) if (pauvre(tete[i].m)) await completer(i); })();
+        // MBW-11 : ces cinq-là ont-elles des chapitres ? Seules les sources qui
+        // renvoient vers l'éditeur le disent ; la réponse sert quatorze jours.
+        (async () => {
+            if (!RENVOIENT.includes(src)) return;
+            const lang = window.Storage?.getPref?.('readingLang') || 'fr,en';
+            for (let i = 0; i < tete.length && bloc.isConnected; i++) {
+                const { m } = tete[i];
+                if (API.sources.ailleurs(src, m.id) === null) try { await API.mangas.chaptersFor(src, m.id, { lang, prio: 'low' }); } catch (e) { return; }
+                m.ailleurs = API.sources.ailleurs(src, m.id);
+                if (!m.ailleurs) continue;
+                /** @type {HTMLElement} */ (unes[i].querySelector('small')).textContent = faits(m);
+                if (i === choisie && !dit.contains(document.activeElement)) peindre();
+            }
+        })();
         // `getFavSet` attend la session : demandé avant, « Suivre » manquait à la première page ouverte.
         MH.getFavSet().then((s) => { if (!API.isLoggedIn()) return; contexte.suivies = s; if (bloc.isConnected && !dit.contains(document.activeElement)) peindre(); });
     }
