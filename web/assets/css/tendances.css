@@ -3,6 +3,7 @@
 @media (max-width: 768px) { .td-page { padding-block: var(--sp-4); } }
 .td-page h1 { margin: 0; }
 .td-page section { margin-bottom: var(--sp-7); }
+#tdPanne { margin-bottom: var(--sp-4); }
 .td-page h2 { margin: 0 0 var(--sp-4); font-size: var(--t-xl); }
 .td-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-4); }
 .td-tete h2 { margin: 0; }

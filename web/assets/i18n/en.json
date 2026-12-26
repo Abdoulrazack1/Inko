@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Le classement et la saison viennent de ce site. Ce n’est pas ta connexion.": "The ranking and the season come from this site. It isn't your connection.",
+    "Les tendances viennent d’internet. Tes chapitres téléchargés se lisent sans.": "Trends come from the internet. Your downloaded chapters can be read without it.",
+    "AniList ne répond pas": "AniList isn't responding",
     "Hauteur de la voix": "Voice pitch",
     "Liseuse introuvable": "E-reader not found",
     "Elle ne recevra plus rien d’Inko. Remets l’ancienne ligne api_endpoint pour retrouver la boutique Kobo.": "It won’t receive anything from Inko any more. Put the old api_endpoint line back to use the Kobo store again.",
