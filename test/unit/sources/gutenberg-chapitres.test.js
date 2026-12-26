@@ -84,3 +84,18 @@ test('rien ne se perd au découpage, accents d’un vieux fichier compris', asyn
         assert.match(morceaux[0], /Dédicace à ma mère/);
     }, 'latin1');
 });
+
+test('C48 : les lignes coupées à 70 signes se recollent, les vers et les adresses restent', async () => {
+    const roman = 'Il marchait le long du quai sans se presser, et regardait les bateaux\nrentrer au port avant la nuit, pendant que les gens de la ville\nfermaient leurs volets.';
+    const vers = 'Oui, je viens dans son temple adorer l’Éternel sans détour ni remords ;\nJe viens, selon l’usage antique et solennel, au milieu de la foule en deuil,\nCélébrer avec vous la fameuse journée.';
+    const adresse = 'À Monsieur le directeur du port,\nquai des Brumes,\nau Havre.';
+    for (const id of LES_DEUX) {
+        await avecLivre(id, [roman, vers, adresse].join('\n\n'), async (x) => {
+            const p = (await x.getText('7:full')).content.split('</p>');
+            assert.doesNotMatch(p[0], /<br>/);
+            assert.match(p[0], /les bateaux rentrer au port/);
+            assert.equal(p[1].match(/<br>/g).length, 2, 'un vers garde sa ligne');
+            assert.equal(p[2].match(/<br>/g).length, 2);
+        });
+    }
+});

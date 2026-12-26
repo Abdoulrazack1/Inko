@@ -165,9 +165,25 @@ function corpsDuLivre(raw) {
     if (end !== -1) t = t.slice(0, end);
     return t.trim();
 }
+// Un fichier de Gutenberg coupe ses lignes vers 70 signes (C48). On les recolle
+// quand la coupure vient de la largeur, pas de l'auteur : le mot suivant n'aurait
+// pas tenu, ou la phrase continue en minuscule après une ligne déjà longue. Des
+// vers s'ouvrent par une majuscule, une adresse s'arrête tôt : ils restent.
+const LARGEUR_MIN = 55, LONGUE = 40;
+function estReplie(lignes) {
+    const large = Math.max(...lignes.map((l) => l.length)), suites = lignes.slice(1);
+    if (!suites.length || large < LARGEUR_MIN) return false;
+    if (suites.every((l) => /^[^\p{L}\d]*\p{Lu}/u.test(l))) return false;
+    const part = (test) => suites.filter((l, i) => test(l, lignes[i])).length / suites.length;
+    return part((l, avant) => avant.length + 1 + l.split(' ')[0].length >= large) >= 0.9
+        || (part((l, avant) => avant.length >= LONGUE) >= 0.9 && part((l) => /^[^\p{L}\d]*\p{Ll}/u.test(l)) >= 0.6);
+}
 function textToHtml(texte) {
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return texte.split(/\n\s*\n/).map(p => `<p>${esc(p.trim()).replace(/\n/g, '<br>')}</p>`).join('\n');
+    return texte.split(/\n\s*\n/).map((p) => {
+        const lignes = p.trim().split('\n').map((l) => l.trim());
+        return `<p>${esc(lignes.join(estReplie(lignes) ? ' ' : '\n')).replace(/\n/g, '<br>')}</p>`;
+    }).join('\n');
 }
 
 // ── Découper un livre en chapitres ──────────────────────────
@@ -382,7 +398,7 @@ module.exports = {
         // « :full » : le livre entier, l'identifiant d'avant le découpage. Les
         // lectures commencées et les liens gardés s'ouvrent toujours.
         if (rang === 'full') return { title: l.titre, content: textToHtml(l.texte) };
-        const c = /^\d+$/.test(rang) && l.chapitres[rang - 1];
+        const c = /^\d+$/.test(rang) && l.chapitres[Number(rang) - 1];
         if (!c) throw new Error('Chapitre introuvable dans ce livre');
         return { title: c.titre, content: textToHtml(c.texte) };
     },
