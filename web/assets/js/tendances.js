@@ -51,21 +51,24 @@
     // Le classement, les séries qui commencent et la saison viennent du même
     // site : quand tout manque, une seule carte le dit, et la page passe tout
     // de suite à ce qui marche sans lui (les sources, les parcours).
-    const pannes = { listes: false, saison: false };
+    const pannes = { listes: null, saison: null };
     const section = (id) => /** @type {HTMLElement} */ ($(id).closest('section'));
-    function noterPanne(partie, muette) {
-        pannes[partie] = muette;
-        const tout = pannes.listes && pannes.saison, zone = $('tdPanne'), etait = !zone.hidden;
+    function noterPanne(partie, erreur) {
+        pannes[partie] = erreur;
+        const tout = !!(pannes.listes && pannes.saison), zone = $('tdPanne'), etait = !zone.hidden;
         zone.hidden = !tout;
         $('tdGenres').hidden = tout;
         section('tdMonte').hidden = section('tdAnime').hidden = tout;
         if (!tout) { zone.innerHTML = ''; return; }
         if (etait) return;
         const coupe = navigator.onLine === false;
+        const recommencer = () => { noterPanne('listes', null); noterPanne('saison', null); peindreListes(); peindreSaison(); };
+        // Le PC éteint ou en panne n'est pas AniList : la phrase commune le dit.
+        if (!coupe && !/AniList/.test(erreur.message || '')) { MH.poserEtatErreur(zone, erreur, { onRetry: recommencer }); return; }
         const el = MH.poserEtatVide(zone, {
             signe: ['黙', 285], titre: coupe ? 'Pas de réseau' : 'AniList ne répond pas',
             texte: coupe ? 'Les tendances viennent d’internet. Tes chapitres téléchargés se lisent sans.' : 'Le classement et la saison viennent de ce site. Ce n’est pas ta connexion.',
-            actions: [{ libelle: 'Réessayer', onClick: () => { noterPanne('listes', false); noterPanne('saison', false); peindreListes(); peindreSaison(); } },
+            actions: [{ libelle: 'Réessayer', onClick: recommencer },
                 coupe ? { libelle: 'Mes téléchargements', href: 'downloads.html' } : { libelle: 'Ouvrir le catalogue', href: 'catalogue.html' }],
         });
         el.setAttribute('role', 'alert');
@@ -80,9 +83,9 @@
         zone.innerHTML = attente(6);
         let r;
         try { r = await window.API.tendancesSaison(SAISONS[saison.rang][0], saison.annee); }
-        catch (e) { if (moi === tourSaison) { MH.poserEtatErreur(zone, e, { onRetry: peindreSaison, niveau: 3 }); noterPanne('saison', true); } return; }
+        catch (e) { if (moi === tourSaison) { MH.poserEtatErreur(zone, e, { onRetry: peindreSaison, niveau: 3 }); noterPanne('saison', e); } return; }
         if (moi !== tourSaison) return;
-        noterPanne('saison', false);
+        noterPanne('saison', null);
         const l = r.oeuvres;
         if (!l.length) { MH.poserEtatVide(zone, { signe: ['暦', 45], titre: 'Rien d’annoncé pour cette saison', niveau: 3 }); return; }
         const { jours, reste } = laSemaine(l);
@@ -173,9 +176,9 @@
         reserver();
         let r;
         try { r = await window.API.tendances(genre); }
-        catch (e) { if (moi === tourListes) { MH.poserEtatErreur(monte, e, { onRetry: peindreListes, niveau: 3 }); section('tdNeuf').hidden = true; noterPanne('listes', true); } return; }
+        catch (e) { if (moi === tourListes) { MH.poserEtatErreur(monte, e, { onRetry: peindreListes, niveau: 3 }); section('tdNeuf').hidden = true; noterPanne('listes', e); } return; }
         if (moi !== tourListes) return;
-        noterPanne('listes', false);
+        noterPanne('listes', null);
         const rien = (z, titre) => MH.poserEtatVide(z, { signe: ['熱', 20], titre, niveau: 3 });
         if (r.montent.length) {
             // UXD-105 : les trois premières sur un podium, chacune à la couleur de sa couverture ; les autres en liste.

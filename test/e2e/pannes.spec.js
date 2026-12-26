@@ -14,7 +14,7 @@ const PANNES = {
 // [page, ce qu'elle charge pour elle, où elle le dit]
 const PAGES = [
     ['historique.html', /\/api\/me\/history/, '#hiListe'],
-    ['tendances.html', /\/api\/tendances/, '#tdMonte'],
+    ['tendances.html', /\/api\/tendances/, '#tdPanne'],
     ['sources.html', /\/api\/(sources|extensions\/health)(\?|$)/, 'main'],
     ['parcours.html', /\/api\/parcours/, 'main'],
     ['liste.html?id=1', /\/api\/lists\/1/, 'main'],

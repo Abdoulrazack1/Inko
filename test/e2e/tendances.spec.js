@@ -161,6 +161,15 @@ test('AniList muet : une seule carte le dit, le reste de la page sert, et tout r
     await expect(page.locator('#tdGenres')).toBeVisible();
 });
 
+test('le PC en panne n’est pas AniList : la carte ne l’accuse pas', async ({ page }) => {
+    await figer(page, 'light');
+    await page.route(/\/api\/tendances/, (r) => r.fulfill({ status: 500, json: { error: 'panne simulée' } }));
+    await page.goto('/tendances.html');
+    await expect(page.locator('#tdPanne [role="alert"]')).toContainText('Le serveur a rencontré un problème');
+    await expect(page.locator('#tdPage [role="alert"]:visible')).toHaveCount(1);
+    await expect(page.locator('#tdPanne')).not.toContainText('AniList');
+});
+
 test('une seule partie manque : elle seule le dit', async ({ page }) => {
     await figer(page, 'light');
     await page.route(/\/api\/tendances/, (r) => (r.request().url().includes('/saison') ? r.fulfill({ status: 502, json: { error: 'AniList ne répond pas pour le moment.', code: 'TENDANCES_INDISPONIBLES' } })
