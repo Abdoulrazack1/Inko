@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-19c1a0';
+const CACHE_VERSION = 'inko-2.9.0-833ed7';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -156,6 +156,7 @@ const STATIC_ASSETS = [
     '/assets/js/cartes-gestes.js',
     '/assets/js/catalogue-filtres.js',
     '/assets/js/catalogue-memoire.js',
+    '/assets/js/catalogue-reglages.js',
     '/assets/js/catalogue-tete.js',
     '/assets/js/catalogue.js',
     '/assets/js/categories-cachees.js',
@@ -305,7 +306,11 @@ const STATIC_ASSETS = [
     '/assets/js/onboarding.js',
     '/assets/js/ouvrir-bureau.js',
     '/assets/js/palette.js',
+    '/assets/js/parametres-anilist.js',
+    '/assets/js/parametres-compte.js',
+    '/assets/js/parametres-liseuses.js',
     '/assets/js/parametres-rubriques.js',
+    '/assets/js/parametres-sauvegardes.js',
     '/assets/js/parametres-sommaire.js',
     '/assets/js/parametres-telephone.js',
     '/assets/js/parametres.js',
@@ -321,6 +326,7 @@ const STATIC_ASSETS = [
     '/assets/js/prechauffe.js',
     '/assets/js/premier-lancement.js',
     '/assets/js/presence-discord.js',
+    '/assets/js/profil-historique.js',
     '/assets/js/profil.js',
     '/assets/js/profils-reglage.js',
     '/assets/js/profils-seul.js',

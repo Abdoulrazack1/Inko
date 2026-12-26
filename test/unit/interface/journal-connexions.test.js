@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { extraire } = require('../../helpers/extraire');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'parametres.js'), 'utf8');
+const SRC = require('../../helpers/source-lecteur').sourcePage('parametres.js');
 const echecsRecents = new Function(extraire(SRC, '    function echecsRecents(lignes, maintenant = Date.now()) {') + 'return echecsRecents;')();
 
 test('échecs des 30 derniers jours seulement', () => {
