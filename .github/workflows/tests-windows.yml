@@ -1,0 +1,39 @@
+name: Tests sous Windows
+
+# Tout le reste tourne sous Linux. Six tests de l'app Android passaient ici et
+# échouaient sur le PC Windows où l'on développe : personne ne pouvait le voir
+# (MBW-10). Rien n'est construit ni publié.
+on:
+  pull_request:
+    paths:
+      - 'test/unit/**'
+      - 'scripts/**'
+      - 'android/**'
+      - 'package-lock.json'
+      - '.github/workflows/tests-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unitaires-windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Dépendances
+        run: npm ci --ignore-scripts
+
+      - name: Tests unitaires
+        run: npm test

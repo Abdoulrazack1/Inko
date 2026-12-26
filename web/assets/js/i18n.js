@@ -45,7 +45,8 @@
     }
     MH.pseudo = pseudo;
     const langueAdresse = (() => {
-        try { return new URLSearchParams(location.search).get('langue') === PSEUDO ? PSEUDO : null; } catch (e) { return null; }
+        // « ?langue=es » : relire une traduction en cours, le temps d'une page.
+        try { return (/^(pseudo|[a-z]{2})$/.exec(new URLSearchParams(location.search).get('langue') || '') || [null])[0]; } catch (e) { return null; }
     })();
     MH.lang = langueAdresse || (() => { try { return localStorage.getItem(KEY) || 'fr'; } catch (e) { return 'fr'; } })();
     MH.t = (k, fb) => dict[k] || fb || k;
@@ -56,13 +57,18 @@
     // en sont ; `scripts/qualite/check-langues.js` l'écrit.
     let fiche = null;                 // { nom, locale, et } de la langue chargée
     let listeLangues = null;
+    const PRETE = 90;                 // en pour cent, comme dans check-langues.js
     const LANGUES_SURES = [{ code: 'fr', nom: 'Français', taux: 100 }, { code: 'en', nom: 'English', taux: 100 }];
     MH.langues = () => (listeLangues ||= fetch('/assets/i18n/langues.json').then((r) => r.json())
         .then((l) => (Array.isArray(l) ? l : LANGUES_SURES))
         .catch(() => { listeLangues = null; return LANGUES_SURES; }));
-    MH.locale = () => (fiche && fiche.locale) || (MH.lang === 'en' ? 'en-GB' : 'fr-FR');
+    // Les pages écrivent leurs dates avant que le dictionnaire soit lu : sans
+    // cette table, elles restaient en français dans les autres langues.
+    const LOCALES = { en: 'en-GB', es: 'es-ES', pt: 'pt-BR', de: 'de-DE', it: 'it-IT' };
+    MH.locale = () => (fiche && fiche.locale) || LOCALES[MH.lang] || 'fr-FR';
+    const ETS = { en: ' and ', es: ' y ', pt: ' e ', de: ' und ', it: ' e ' };
     /** « Alex », « Alex et Sam », « Alex, Lou et Sam ». */
-    MH.enumerer = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ((fiche && fiche.et) || (MH.lang === 'en' ? ' and ' : ' et ')) + l[l.length - 1]);
+    MH.enumerer = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ((fiche && fiche.et) || ETS[MH.lang] || ' et ') + l[l.length - 1]);
 
     // Audit I18N-05 : revenir au français imposait un rechargement complet —
     // « les textes déjà traduits ne peuvent pas être détraduits de façon
@@ -82,7 +88,7 @@
     // choisi par la personne : il reste comme elle l'a écrit.
     const QUAND = /^(il y a|hier|aujourd|dans \d|à l.instant)/;
     function remplir(modele, m) {
-        return modele.replace(/(“?)\$(\d)/g, (_, guillemet, k) => {
+        return modele.replace(/([“„«]?)\$(\d)/g, (_, guillemet, k) => {
             const v = m[k] ?? '';
             if (guillemet) return guillemet + v;
             const mot = v.trim(), dit = strMap[mot] ?? (QUAND.test(mot) ? trText(mot) : mot);
@@ -106,6 +112,11 @@
             // un « · » laisserait sa moitié en français. On découpe d'abord.
             if (m.some((v, k) => k && v && /(^| )·( |$)/.test(v))) { large ||= [patterns[i][1], m]; continue; }
             return lead + remplir(patterns[i][1], m) + tail;
+        }
+        // « · il y a 2 j », seul dans sa balise après un nombre coloré.
+        if (t.startsWith('· ') && t.length > 2) {
+            const dit = trText(t.slice(2));
+            if (dit !== t.slice(2)) return lead + '· ' + dit + tail;
         }
         // « 12 séries · à jour · 3 jamais vérifiées » : chaque partie se traduit
         // seule, au lieu d'un motif par combinaison possible.
@@ -174,17 +185,22 @@
        l'écran, « (s) » n'est ni un singulier ni un pluriel : c'est le code qui
        se montre. Le nombre est dans la phrase, juste avant ; on accorde donc
        ici, une fois, plutôt qu'à chaque endroit qui compte quelque chose.
-       Sans nombre avant (« Source(s) »), le texte reste tel quel. */
-    const MARQUE = /\((?:s|x)\)/;
+       Sans nombre avant (« Source(s) »), le texte reste tel quel.
+       Les autres langues ont leurs propres marques (« Serie(n) »), et écrivent
+       les deux formes quand le mot change : « {capitolo|capitoli} ». */
+    const MARQUE = /\((?:s|x|n|en|e|es|se|m)\)|\{[^{}|]+\|[^{}|]+\}/;
+    const MARQUES = { fr: 's|x', en: 's|es', es: 's|es|n', de: 's|n|en|e|se', pt: 's|es|m' };
     const NOMBRE = /\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?/g;
     function accorder(texte, avant = '', langue = 'fr') {
         if (!texte || !MARQUE.test(texte)) return texte;
-        return texte.replace(/([a-zà-ÿœ])\((s|x)\)/gi, (tout, lettre, fin, place) => {
+        const marque = new RegExp(`([a-zà-ÿœ])\\((${MARQUES[langue] || 's|x'})\\)|\\{([^{}|]+)\\|([^{}|]+)\\}`, 'gi');
+        return texte.replace(marque, (tout, lettre, fin, un, plusieurs, place) => {
             const nombres = (avant + ' ' + texte.slice(0, place)).match(NOMBRE);
-            if (!nombres) return tout;
+            if (!nombres) return plusieurs || tout;
             const n = parseFloat(nombres[nombres.length - 1].replace(/[ \u00a0\u202f]/g, '').replace(',', '.'));
-            // En français zéro est singulier, et le pluriel commence à deux.
-            const pluriel = langue === 'en' ? n !== 1 : n >= 2;
+            // En français et en portugais zéro est singulier, et le pluriel commence à deux.
+            const pluriel = langue === 'fr' || langue === 'pt' ? n >= 2 : n !== 1;
+            if (un) return pluriel ? plusieurs : un;
             return lettre + (pluriel ? fin : '');
         });
     }
@@ -197,10 +213,15 @@
         return t;
     }
     const HORS_ACCORD = 'script, style, textarea, code, [data-no-i18n], .lr-text, .novel-content, .comment-text';
+    /* « Pas intéressé » se coupait entre le guillemet et le mot : un « seul en
+       bout de ligne, ou un point d'interrogation seul au début de la suivante.
+       L'espace devient insécable à l'affichage ; les sources gardent la leur. */
+    const COUPABLE = /« | [»?!;:](?=$|[\s.,)…])/;
+    const insecables = (t) => (COUPABLE.test(t) ? t.replace(/« /g, '«\u00a0').replace(/ ([»?!;:])(?=$|[\s.,)…])/g, '\u00a0$1') : t);
     function accorderNoeud(node) {
-        const v = node.nodeValue;
-        if (!MARQUE.test(v) || node.parentElement?.closest(HORS_ACCORD)) return;
-        const t = accorder(v, avantNoeud(node));
+        const v = node.nodeValue, compte = MARQUE.test(v);
+        if (!(compte || COUPABLE.test(v)) || node.parentElement?.closest(HORS_ACCORD)) return;
+        const t = insecables(compte ? accorder(v, avantNoeud(node)) : v);
         if (t !== v) { accordes.set(node, { brut: v, rendu: t }); node.nodeValue = t; }
     }
     // Un compteur mis à jour seul dans sa balise change aussi le mot qui suit.
@@ -209,7 +230,7 @@
         for (let s = el && el.nextSibling; s; s = s.nextSibling) {
             const a = accordes.get(s);
             if (!a || s.nodeValue !== a.rendu) continue;
-            a.rendu = accorder(a.brut, avantNoeud(s));
+            a.rendu = insecables(accorder(a.brut, avantNoeud(s)));
             if (s.nodeValue !== a.rendu) s.nodeValue = a.rendu;
         }
     }
@@ -229,7 +250,8 @@
         root.querySelectorAll(ATTRS.map((a) => `[${a}*="(s)"]`).join()).forEach(accorderAttributs);
         // `includes` d'abord : presque aucun ajout n'en contient, et le
         // parcours d'arbre ne coûte alors rien.
-        if (!root.textContent.includes('(s)') && !root.textContent.includes('(x)')) return;
+        const texte = root.textContent;
+        if (!texte.includes('(s)') && !texte.includes('(x)') && !COUPABLE.test(texte)) return;
         const walker = (root.ownerDocument || document).createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
         const todo = [];
         let n; while ((n = walker.nextNode())) todo.push(n);
@@ -255,7 +277,7 @@
             const v = el.getAttribute(a);
             const saved = originalAttr.get(el) || {};
             if (v && saved[a]?.vu !== v) {
-                const t = accorder(trText(v), '', 'en');
+                const t = accorder(trText(v), '', MH.lang);
                 if (t !== v) {
                     // Mémorise la valeur française avant de l'écraser (I18N-05)
                     saved[a] = { fr: v, vu: t };
@@ -269,7 +291,7 @@
     function applyText(node) {
         const v = node.nodeValue;
         if (original.get(node)?.vu === v) return;   // déjà traduit, et pas changé depuis
-        const t = accorder(trText(v), '', 'en');
+        const dit = trText(v), t = MARQUE.test(dit) ? accorder(dit, avantNoeud(node), MH.lang) : dit;
         if (t === v) return;
         original.set(node, { fr: v, vu: t });
         node.nodeValue = t;
@@ -499,15 +521,16 @@
     };
 
     /* Le choix de la langue : tout `<select data-langues>` se remplit avec les
-       langues qui existent, et change la page au même instant. Une langue
-       encore incomplète le dit dans son nom. */
+       langues prêtes, et change la page au même instant. Une langue commencée
+       n'y est pas : elle laisserait l'essentiel en anglais. Qui l'avait déjà
+       choisie la garde, avec la mention. */
     MH.choixLangue = async (racine = document) => {
         const listes = [...racine.querySelectorAll('select[data-langues]')];
         if (!listes.length) return;
-        const langues = await MH.langues();
+        const langues = (await MH.langues()).filter((l) => l.taux >= PRETE || l.code === MH.lang);
         for (const s of listes) {
             s.replaceChildren(...langues.map((l) => Object.assign(document.createElement('option'),
-                { value: l.code, textContent: l.taux < 90 ? `${l.nom} · en partie` : l.nom, lang: l.code })));
+                { value: l.code, textContent: l.taux < PRETE ? `${l.nom} · en partie` : l.nom, lang: l.code })));
             if (langues.some((l) => l.code === MH.lang)) s.value = MH.lang;
         }
     };

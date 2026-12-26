@@ -301,5 +301,8 @@
         return [...l, reste];
     }
 
-    window.MHTraduction = { couper, creer };
+    /** Vers quelle langue, quand rien n'est choisi : celle du lecteur, jamais celle du texte. */
+    const versParDefaut = (de) => [pref('trad_vers'), interfaceLangue(), de === 'en' ? 'fr' : 'en'].find((l) => l && l !== de);
+
+    window.MHTraduction = { couper, creer, moteur, versParDefaut };
 })();

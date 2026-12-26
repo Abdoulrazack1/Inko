@@ -94,12 +94,16 @@ async function fichierDe(userId, doc) {
     return null;
 }
 
-/** La position d'Inko pour le fichier `id` (user_settings.localReaderProgress). */
-async function positionInko(userId, id) {
+/** Les positions d'Inko, par fichier, puis celle du fichier `id` (user_settings.localReaderProgress). */
+async function positionsInko(userId) {
     const [[s]] = await pool.query('SELECT data FROM user_settings WHERE user_id = ?', [userId]);
     let data = s && s.data;
     if (typeof data === 'string') { try { data = JSON.parse(data); } catch (e) { data = null; } }
-    const p = data && data.localReaderProgress && data.localReaderProgress[String(id)];
+    const p = data && data.localReaderProgress;
+    return p && typeof p === 'object' ? p : {};
+}
+async function positionInko(userId, id) {
+    const p = (await positionsInko(userId))[String(id)];
     return p && typeof p === 'object' ? p : null;
 }
 
@@ -173,4 +177,4 @@ async function positionFichier(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { authKo, creerCompte, autorise, sante, envoyer, lire, positionFichier, _fichierDe: fichierDe };
+module.exports = { authKo, creerCompte, autorise, sante, envoyer, lire, positionFichier, positionsInko, completerEmpreintes, _fichierDe: fichierDe };

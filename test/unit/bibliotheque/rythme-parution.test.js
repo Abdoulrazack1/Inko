@@ -13,11 +13,7 @@ const fs = require('fs');
 const path = require('path');
 
 const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', '..', f), 'utf8');
-const SRC = lire('server/lib/updates.js');
-const debut = SRC.indexOf('const ARRET_JOURS');
-const fin = SRC.indexOf('async function scanUserUpdates(');
-// eslint-disable-next-line no-new-func
-const rythmeDe = new Function(SRC.slice(debut, fin) + 'return rythmeDe;')();
+const { rythmeDe } = require('../../../web/assets/js/nouveautes-regles.js');
 const MAINTENANT = Date.UTC(2026, 9, 20, 12);
 const chap = (...joursAvant) => joursAvant.map(j => ({ publishedAt: new Date(MAINTENANT - j * 86400000).toISOString() }));
 

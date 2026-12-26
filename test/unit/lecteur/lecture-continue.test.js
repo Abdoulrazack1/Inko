@@ -16,10 +16,8 @@
 
 const { test } = require('node:test');
 const assert = require('node:assert');
-const fs = require('fs');
-const path = require('path');
 
-const SRC = fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'chapitre.js'), 'utf8');
+const SRC = require('../../helpers/source-lecteur').sourceLecteur();
 const extraire = (debut) => require('../../helpers/extraire').extraire(SRC, debut);
 
 test('la suite se prépare à l\'avant-dernière planche, en défilement seulement, si l\'option est active', () => {
@@ -63,6 +61,7 @@ test('la bascule met à jour tout ce qui nomme le chapitre, sans rechargement', 
 });
 
 test('un nouveau rendu (zoom, mode) oublie la suite accrochée', () => {
-    assert.match(extraire('function renderScroll('), /suite = null;/);
+    assert.match(extraire('function renderScroll('), /oublierSuite\(\);/);
+    assert.match(SRC, /const oublierSuite = \(\) => \{ suite = null; \};/);
     assert.match(SRC, /rs\.continu = window\.Storage\?\.getPref\('reader_continu'\) === '0' \? '0' : '1';/);
 });

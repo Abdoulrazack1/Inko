@@ -227,7 +227,23 @@ function variantesDeTitre(titre) {
         .map(x => x.v);
 }
 
+/**
+ * MBM-04 : le mot qui porte le titre, pour une source qui n'a rien rendu.
+ * « Yotsuba to! » (MangaDex) s'appelle « Yotsuba&! » chez Weeb Central : le
+ * titre entier n'y trouve rien, « Yotsuba » si. Vide quand il n'y a qu'un mot,
+ * ou aucun d'assez long pour ne pas ramener n'importe quoi.
+ */
+function motCle(titre) {
+    const m = mots(titre).split(' ');
+    if (m.length < 2) return '';
+    const long = m.reduce((a, b) => (b.length > a.length ? b : a), '');
+    return long.length >= 5 ? long : '';
+}
+/** Ce que ce mot a ramené n'est gardé que si le titre le contient en entier. */
+const porteLeMot = (titre, mot) => mots(titre).split(' ').includes(mot);
+
 module.exports = {
+    motCle, porteLeMot,
     variantesDeTitre,
     normaliserTitre, mots, scoreTitre,
     normaliserNumero, apparierChapitres,

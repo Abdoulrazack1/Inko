@@ -172,7 +172,6 @@ public class TelechargementWorker extends Worker {
         Telechargeur.Fin fin = Telechargeur.Fin.OK;
         try {
             synchronized (GARDE) { actif = true; encore = false; }
-            Tls13.installer();
             plein = false;
             regles = Regles.lire(prefs);
             if (regles.pause) return Result.success();

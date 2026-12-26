@@ -25,7 +25,6 @@
 
 @media (max-width: 1000px) {
   .db-une { grid-template-columns: minmax(0, 1fr) minmax(0, 36%); }
-  .db-une .eventail { --ev-large: 150px; --ev-pas: 5deg; }
 }
 /* Au téléphone : l'éventail au-dessus, tenu par le bord du haut du texte. */
 @media (max-width: 640px) {

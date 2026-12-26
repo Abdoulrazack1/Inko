@@ -111,7 +111,7 @@
   .cl-gens ul { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 }
 @media (max-width: 640px) {
-  .cl-page { padding-block: var(--sp-3) var(--sp-6); }
+  .cl-page { padding-block: var(--page-haut) var(--sp-6); }
   .cl-tete { grid-template-columns: 104px minmax(0, 1fr); align-items: start; gap: var(--sp-4); padding: var(--sp-4); }
   .cl-tete .cl-dit { display: contents; }
   .cl-tete .cl-dit > * { grid-column: 1 / -1; }

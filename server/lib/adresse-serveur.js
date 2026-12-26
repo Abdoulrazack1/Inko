@@ -7,7 +7,7 @@
 'use strict';
 const net = require('net');
 
-const erreur = (message, status = 400) => Object.assign(new Error(message), { status });
+const erreur = (message, status = 400) => Object.assign(new Error(message), { status, lisible: true });
 
 /** Un nom sans point est celui d'un conteneur ou d'une machine du réseau. */
 function hoteLocal(hote) {

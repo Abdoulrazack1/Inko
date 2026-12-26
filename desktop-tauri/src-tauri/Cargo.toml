@@ -27,6 +27,11 @@ tauri-plugin-notification = "2"
 # Greffon officiel de Tauri.
 tauri-plugin-window-state = "2"
 
+# MBW-09 : le greffon de notification ne dit pas, sous Windows, qu'on a cliqué.
+# Cette caisse, dont il se sert déjà par notify-rust, le dit.
+[target.'cfg(windows)'.dependencies]
+tauri-winrt-notification = "0.8"
+
 [profile.release]
 strip = true
 lto = true

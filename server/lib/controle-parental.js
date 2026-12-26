@@ -8,20 +8,13 @@
 // sources. Masquer à l'écran ne suffirait pas : une adresse tapée à la main
 // passerait. L'écran se contente d'expliquer ce qui est refusé.
 //
-// Les sources ne classent pas toutes leurs œuvres. Une œuvre sans
-// classification passe, sauf si sa source se déclare elle-même pour adultes :
-// la liste des sources permises est donc le vrai garde-fou, et l'écran de
-// réglage le dit.
+// Ce qui est permis est écrit dans web/assets/js/parental-regles.js.
 'use strict';
 const { pool } = require('../config/db');
-const { calme, heureLocale, fuseauValide } = require('./notif-horaires');
+const { heureLocale, fuseauValide } = require('./notif-horaires');
+const Regles = require('./du-site')('assets/js/parental-regles.js');   // les mêmes que le téléphone sans PC
 
-const NIVEAUX = ['enfant', 'ado', 'tous'];
-const ADULTE = /^(erotica|pornographic|adult|hentai|nsfw|smut)$/i;
-const SUGGESTIF = /^(suggestive|ecchi|mature)$/i;
-const TAGS_ADULTES = /^(hentai|smut|adult|pornographic|erotica)$/i;
-const TAGS_SUGGESTIFS = /^(ecchi|mature|suggestive|gore)$/i;
-const plageValide = (p) => (/^([01]?\d|2[0-3])-([01]?\d|2[0-4])$/.test(p || '') ? p : null);
+const { NIVEAUX, plageValide, ouvertA, sourcePermise, oeuvrePermise, messageFerme } = Regles;
 
 const cache = new Map();   // userId → { v, t }
 const DUREE = 15000;
@@ -64,37 +57,6 @@ async function enfantsExistent() {
     return nbEnfants.v > 0;
 }
 
-/** La plage « 8-20 » ouvre de 8 h à 20 h. On réutilise le calcul des heures calmes, inversé. */
-function ouvert(c, date = new Date()) {
-    if (!c || !c.plage) return true;
-    const [d, f] = c.plage.split('-').map(Number);
-    if (d === f % 24) return true;
-    const h = heureLocale(date, c.fuseau);
-    return calme(`${d}-${f % 24}`, h);
-}
-
-function sourcePermise(c, src) {
-    if (!c) return true;
-    if (!src) return false;
-    if (c.classification !== 'tous' && src.nsfw) return false;
-    return !c.sources || c.sources.includes(String(src.id));
-}
-
-/** Une œuvre (carte de liste ou fiche) que ce profil peut voir. */
-function oeuvrePermise(c, m) {
-    if (!c || c.classification === 'tous') return true;
-    if (!m || typeof m !== 'object') return true;
-    const note = String(m.contentRating || '').trim();
-    const tags = (Array.isArray(m.tags) ? m.tags : []).map((t) => String(t && t.name ? t.name : t).trim());
-    if (ADULTE.test(note) || tags.some((t) => TAGS_ADULTES.test(t))) return false;
-    if (c.classification === 'enfant' && (SUGGESTIF.test(note) || tags.some((t) => TAGS_SUGGESTIFS.test(t)))) return false;
-    return true;
-}
-
-function heureTexte(h) { return `${h % 24} h`; }
-function messageFerme(c) {
-    const [d, f] = c.plage.split('-').map(Number);
-    return `La lecture est ouverte de ${heureTexte(d)} à ${heureTexte(f)} sur ce profil.`;
-}
+const ouvert = (c, date = new Date()) => !c || !c.plage || ouvertA(c, heureLocale(date, c.fuseau));
 
 module.exports = { de, oublier, enfantsExistent, ouvert, sourcePermise, oeuvrePermise, messageFerme, lireLigne, plageValide, NIVEAUX };

@@ -78,6 +78,8 @@ window.MHLecteur.fin = function (L) {
 
     // BIB-15 : une série finie n'est pas toujours la fin de l'histoire.
     async function ensuiteDansLaSaga(el) {
+        // Le dernier chapitre peut s'afficher avant que la session soit ouverte.
+        await API.ready?.catch?.(() => false);
         if (!API.isLoggedIn()) return;
         try {
             const favs = await API.me.favorites();

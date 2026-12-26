@@ -8,6 +8,7 @@
 
     /* ── Mises à jour de l'app (releases GitHub publiées par l'admin) ── */
     const UPDATE_EXE = 'https://github.com/Abdoulrazack1/Inko/releases/latest/download/Inko-Setup.exe';
+    const UPDATE_PORTABLE = 'https://github.com/Abdoulrazack1/Inko/releases/latest/download/Inko-Portable.zip';
     function cmpVer(a, b) {
         const pa = String(a || '0').replace(/^v/, '').split('.'), pb = String(b || '0').replace(/^v/, '').split('.');
         for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
@@ -84,7 +85,7 @@
             const verdict = (latest, echec, deCache, notes) => ({
                 current: h.version, latest: latest || null,
                 hasUpdate: !!latest && cmpVer(latest, h.version) > 0,
-                echec: echec || null, deCache: !!deCache,
+                echec: echec || null, deCache: !!deCache, portable: h.portable === true,
                 notes: Array.isArray(notes) ? notes : [],
             });
 
@@ -174,6 +175,16 @@
             let r = info;
             if (!r) { try { r = await this.check(); } catch (e) { r = null; } }
             const notes = (r && r.notes) || [];
+            // PLT-09 : rien ne s'installe sur l'ordinateur prêté.
+            if (r && r.portable) {
+                if (await MH.confirm('Télécharger la nouvelle version portable ?', {
+                    title: 'Inko v' + r.latest,
+                    message: (notes.length ? 'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n') + '\n\n' : '')
+                        + 'Ferme Inko, puis remplace tout son dossier par le nouveau, sauf « Donnees » : ta bibliothèque y est.',
+                    okText: 'Télécharger',
+                })) window.open(UPDATE_PORTABLE, '_blank');
+                return;
+            }
             const ok = await MH.confirm('Installer la mise à jour maintenant ?', {
                 title: r && r.latest ? 'Inko v' + r.latest : undefined,
                 message: (notes.length ? 'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n') + '\n\n' : '')

@@ -2,7 +2,7 @@
 const router  = require('express').Router();
 const auth    = require('../middleware/auth');
 const { adminRequired, pasDepuisUnAppareil } = require('../middleware/admin');
-const { apiLimiter, authLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
+const { apiLimiter, authLimiter, refusLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter } = require('../middleware/security');
 const { saisieSaine, champsTexte } = require('../middleware/saisie');
 const { schema, T } = require('../lib/schema');   // ING-06
 const Auth    = require('../controllers/auth.controller');
@@ -31,6 +31,7 @@ const Opds    = require('../controllers/opds.controller');
 const OpdsLecture = require('../controllers/opds-lecture.controller');   // INT-01
 const Flux    = require('../controllers/flux.controller');
 const Koreader = require('../controllers/koreader.controller');   // INT-02
+const Kobo = require('../controllers/kobo.controller');   // INT-05
 const Migration = require('../controllers/migration.controller');   // audit XIII.1
 const Devices   = require('../controllers/devices.controller');     // audit VIII.5.1
 const Remote    = require('../controllers/remote.controller');      // audit P3.1
@@ -110,9 +111,12 @@ router.get('/health', async (req, res) => {
         api: require('../lib/contrat-api').API,
         apiMin: require('../lib/contrat-api').API_MIN,
         ...(id ? { hubId: id } : {}),
+        // CNF-10 : ce hub parle aussi HTTPS sur ce port, avec cette clé.
+        ...(require('../lib/tls-local').active() ? { cle: require('../lib/tls-local').active() } : {}),
         ...(dbOk ? {} : { error: 'Base de données injoignable' }),
         ...(process.env.APP_VERSION ? { version: process.env.APP_VERSION } : {}),
         ...(process.env.INKO_DB_FALLBACK === '1' ? { dbFallback: true } : {}),
+        ...(process.env.INKO_PORTABLE === '1' ? { portable: true } : {}),   // PLT-09
         // DSK-12 : l'écran de démarrage prouve qu'il parle au serveur qu'il a
         // lancé. Le secret n'est jamais renvoyé, seulement « ok » ou « autre ».
         ...(process.env.INKO_LANCEMENT && req.query.lancement
@@ -277,6 +281,12 @@ const Moteurs = require('../lib/moteurs');
 router.get   ('/moteurs',                auth.authRequired, Moteurs.ouverts);
 router.post  ('/traduire',               auth.authRequired, relayLimiter, schema({ de: T.texte(10).requis(), vers: T.texte(10).requis(), textes: T.liste(T.texte(8000), 40).requis() }), Moteurs.traduire);
 router.post  ('/voix',                   auth.authRequired, relayLimiter, schema({ texte: T.texte(1000).requis(), voix: T.texte(80).requis() }), Moteurs.parler);
+router.post  ('/lire-texte',             auth.authRequired, relayLimiter, schema({ image: T.texte(1500000).requis(), langue: T.texte(10).requis(), vertical: T.booleen(), epars: T.booleen() }), Moteurs.lireTexte);   // LEC-15
+// DEC-11 : chercher par l'histoire. Le relevé est un geste d'administrateur.
+const Sens = require('../lib/recherche-sens');
+router.get   ('/recherche-sens',          auth.authRequired, Sens.etat);
+router.post  ('/recherche-sens',          auth.authRequired, searchLimiter, parental.garde('partout'), schema({ q: T.texte(400).requis() }), Sens.chercher);
+router.post  ('/instance/recherche-sens', auth.authRequired, adminRequired, schema({ arreter: T.booleen() }), Sens.regler);
 router.get   ('/instance/moteurs',       auth.authRequired, adminRequired, Moteurs.lister);
 router.put   ('/instance/moteurs/:type', auth.authRequired, adminRequired, relayLimiter, schema({ url: T.texte(2048).requis(), cle: T.texte(1024) }), Moteurs.regler);
 router.delete('/instance/moteurs/:type', auth.authRequired, adminRequired, Moteurs.oublier);
@@ -490,35 +500,48 @@ router.get   ('/me/api-tokens',           auth.authRequired, JetonsApi.lister);
 router.post  ('/me/api-tokens',           auth.authRequired, writeLimiter, schema({ nom: T.texte(1000), portee: T.texte(16), jours: T.numero() }), JetonsApi.creer);
 router.delete('/me/api-tokens/:id',       auth.authRequired, JetonsApi.revoquer);
 
+// ── SAU-09 : la même bibliothèque sur deux hubs ──
+// Les quatre premières répondent à l'autre hub, avec un jeton d'API ; les
+// suivantes se règlent ici. Donner une adresse à visiter est un geste d'administrateur.
+const SynchroHubs = require('../lib/synchro-hubs');
+router.get   ('/me/synchro',              auth.authRequired, SynchroHubs.qui);
+router.get   ('/me/synchro/photo',        auth.authRequired, relayLimiter, SynchroHubs.servirPhoto);
+router.post  ('/me/synchro/appliquer',    auth.authRequired, relayLimiter, schema({ table: T.texte(32).requis(), ecrire: T.liste(T.objet(), 50000), effacer: T.liste(T.objet(), 50000) }), SynchroHubs.servirAppliquer);
+router.post  ('/me/synchro/sauvegarder',  auth.authRequired, relayLimiter, schema({}), SynchroHubs.servirSauvegarde);
+router.get   ('/me/synchro/lien',         auth.authRequired, adminRequired, SynchroHubs.servirEtat);
+router.post  ('/me/synchro/lien',         auth.authRequired, adminRequired, relayLimiter, schema({ url: T.texte(255).requis(), jeton: T.texte(512).requis() }), SynchroHubs.servirRelier);
+router.delete('/me/synchro/lien',         auth.authRequired, adminRequired, SynchroHubs.servirOublier);
+router.post  ('/me/synchro/lien/passage', auth.authRequired, adminRequired, relayLimiter, schema({ force: T.booleen() }), SynchroHubs.servirPassage);
+
 // ── FEA-28, INT-01 : catalogue OPDS de la bibliothèque et des fichiers, pour les liseuses ──
 // L'accès se gère depuis l'application (session ordinaire). Le flux, lui,
 // n'accepte QUE le jeton dédié en HTTP Basic (opds.controller.js) — et ce
-// jeton n'ouvre rien d'autre. `authLimiter` ne compte que les échecs : une
+// jeton n'ouvre rien d'autre. `refusLimiter` ne compte que les refus : une
 // liseuse qui parcourt son catalogue n'est jamais freinée, un essai de
 // jetons au hasard l'est après 12 refus.
 router.get   ('/me/opds',                 auth.authRequired, Opds.etat);
 router.post  ('/me/opds',                 auth.authRequired, schema({}), Opds.creer);
 router.put   ('/me/opds',                 auth.authRequired, writeLimiter, schema({ progression: T.booleen().requis() }), Opds.regler);
 router.delete('/me/opds',                 auth.authRequired, Opds.revoquer);
-router.get   ('/opds',                    authLimiter, Opds.authOpds, OpdsLecture.racine);
-router.get   ('/opds/recherche.xml',      authLimiter, Opds.authOpds, OpdsLecture.descriptionRecherche);
-router.get   ('/opds/rayon/:rayon',       authLimiter, Opds.authOpds, OpdsLecture.rayon);
-router.get   ('/opds/liste/:id',          authLimiter, Opds.authOpds, OpdsLecture.liste);
-router.get   ('/opds/serie/:source/:id',  authLimiter, Opds.authOpds, OpdsLecture.serie);
-router.get   ('/opds/chapitre/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.chapitre);
+router.get   ('/opds',                    refusLimiter, Opds.authOpds, OpdsLecture.racine);
+router.get   ('/opds/recherche.xml',      refusLimiter, Opds.authOpds, OpdsLecture.descriptionRecherche);
+router.get   ('/opds/rayon/:rayon',       refusLimiter, Opds.authOpds, OpdsLecture.rayon);
+router.get   ('/opds/liste/:id',          refusLimiter, Opds.authOpds, OpdsLecture.liste);
+router.get   ('/opds/serie/:source/:id',  refusLimiter, Opds.authOpds, OpdsLecture.serie);
+router.get   ('/opds/chapitre/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.chapitre);
 // Les mêmes rayons en OPDS 2.0 (JSON). Les fichiers, eux, n'ont qu'une adresse.
-router.get   ('/opds/v2',                 authLimiter, Opds.authOpds, OpdsLecture.racine);
-router.get   ('/opds/v2/rayon/:rayon',    authLimiter, Opds.authOpds, OpdsLecture.rayon);
-router.get   ('/opds/v2/liste/:id',       authLimiter, Opds.authOpds, OpdsLecture.liste);
-router.get   ('/opds/v2/serie/:source/:id', authLimiter, Opds.authOpds, OpdsLecture.serie);
-router.get   ('/opds/v2/chapitre/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.chapitre);
-router.get   ('/opds/page/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.page);
-router.get   ('/opds/manifeste/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.manifeste);
-router.get   ('/opds/cbz/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.cbz);
-router.get   ('/opds/epub/:source/:serie/:id', authLimiter, Opds.authOpds, OpdsLecture.epub);
-router.get   ('/opds/couverture/:source/:serie', authLimiter, Opds.authOpds, OpdsLecture.couverture);
-router.get   ('/opds/fichier/:id',        authLimiter, Opds.authOpds, Opds.fichier);
-router.get   ('/opds/vignette/:id',       authLimiter, Opds.authOpds, Opds.vignette);
+router.get   ('/opds/v2',                 refusLimiter, Opds.authOpds, OpdsLecture.racine);
+router.get   ('/opds/v2/rayon/:rayon',    refusLimiter, Opds.authOpds, OpdsLecture.rayon);
+router.get   ('/opds/v2/liste/:id',       refusLimiter, Opds.authOpds, OpdsLecture.liste);
+router.get   ('/opds/v2/serie/:source/:id', refusLimiter, Opds.authOpds, OpdsLecture.serie);
+router.get   ('/opds/v2/chapitre/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.chapitre);
+router.get   ('/opds/page/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.page);
+router.get   ('/opds/manifeste/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.manifeste);
+router.get   ('/opds/cbz/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.cbz);
+router.get   ('/opds/epub/:source/:serie/:id', refusLimiter, Opds.authOpds, OpdsLecture.epub);
+router.get   ('/opds/couverture/:source/:serie', refusLimiter, Opds.authOpds, OpdsLecture.couverture);
+router.get   ('/opds/fichier/:id',        refusLimiter, Opds.authOpds, Opds.fichier);
+router.get   ('/opds/vignette/:id',       refusLimiter, Opds.authOpds, Opds.vignette);
 // MAJ-06 : flux RSS des nouveautés et agenda ICS des sorties. Le jeton est
 // dans l'adresse (un lecteur de flux ne sait pas s'authentifier) et n'ouvre
 // que ces deux flux, en lecture (flux.controller.js).
@@ -534,6 +557,18 @@ router.get   ('/koreader/users/auth',     authLimiter, Koreader.authKo, Koreader
 router.get   ('/koreader/healthcheck',    Koreader.sante);
 router.put   ('/koreader/syncs/progress', authLimiter, Koreader.authKo, schema({ document: T.texte(64).requis(), progress: T.texte(512).requis(), percentage: T.nombre(), device: T.texte(100), device_id: T.texte(100) }), Koreader.envoyer);
 router.get   ('/koreader/syncs/progress/:document', authLimiter, Koreader.authKo, Koreader.lire);
+
+// INT-10 : la bibliothèque telle qu'une application Komga (Mihon, Komikku…)
+// la lit. Adresse à donner : …/api/komga. Même jeton que les liseuses. Ces
+// routes suivent la documentation de Komga, pas la nôtre : fichier à part.
+router.use('/komga', require('./komga'));
+
+// INT-05 : une liseuse Kobo prend ses livres dans Inko au lieu de la boutique.
+// Le jeton est dans l'adresse, un par liseuse (kobo.controller.js).
+router.get   ('/me/kobo',                 auth.authRequired, Kobo.lister);
+router.post  ('/me/kobo',                 auth.authRequired, writeLimiter, schema({ nom: T.texte(60) }), Kobo.ajouter);
+router.delete('/me/kobo/:id',             auth.authRequired, writeLimiter, Kobo.retirer);
+router.use('/kobo', require('./kobo'));
 
 // ── Profils publics ─────────────────────────────
 router.get   ('/users/profile/:username', auth.authOptional, Profile.publicProfile);
@@ -619,6 +654,13 @@ router.post  ('/me/recherches/relancer',  auth.authRequired, writeLimiter, schem
 router.get   ('/me/foyer',                auth.authRequired, Reco.foyer);
 // SOC-07 : réagir à une planche ; le foyer ne le voit qu'après l'avoir lue.
 router.get   ('/me/reactions',            auth.authRequired, Reactions.lire);
+// SOC-08 : la même page sur deux écrans. En mémoire, rien en base.
+const ADeux = require('../controllers/lecture-a-deux.controller');
+router.post  ('/me/a-deux',                 auth.authRequired, writeLimiter, schema({ mangaId: T.id().requis(), source: T.texte(64), chapitre: T.ou(T.id(), T.texte(191)).requis(), page: T.entier(1, 5000) }), ADeux.ouvrir);
+router.post  ('/me/a-deux/:code/rejoindre', auth.authRequired, authLimiter, schema({}), ADeux.rejoindre);
+router.get   ('/me/a-deux/:code',           auth.authRequired, ADeux.attendre);
+router.put   ('/me/a-deux/:code',           auth.authRequired, schema({ moi: T.texte(64).requis(), chapitre: T.ou(T.id(), T.texte(191)).requis(), page: T.entier(1, 5000) }), ADeux.aller);
+router.delete('/me/a-deux/:code',           auth.authRequired, ADeux.quitter);
 router.put   ('/me/reactions',            auth.authRequired, writeLimiter, schema({ mangaId: T.id().requis(), source: T.texte(64), chapitre: T.ou(T.id(), T.texte(191)).requis(), numero: T.nombre(), page: T.entier(0, 5000), reaction: T.texte(16) }), Reactions.poser);
 // STA-10 : les mots gardés en lisant, revus à intervalles de plus en plus longs.
 // Pas de `writeLimiter` : une révision envoie une réponse par mot, en rafale.
@@ -687,7 +729,7 @@ router.delete('/me/suivi/envois/:id',                 auth.authRequired, Suivi.r
 router.post  ('/me/suivi/:service/envoyer',           auth.authRequired, writeLimiter, schema({ series: T.liste(T.objet(), 1000) }), Suivi.envoyer);
 router.put   ('/me/suivi/:service/auto',              auth.authRequired, schema({ auto: T.booleen() }), Suivi.regler);
 router.post  ('/me/suivi/:service/connecter',         auth.authRequired, authLimiter, schema({ identifiant: T.texte(255), motDePasse: T.texte(1024), jeton: T.texte(8192) }), Suivi.connecter);
-router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, schema({ redirection: T.texte(2048) }), Suivi.autoriser);
+router.post  ('/me/suivi/:service/autoriser',         auth.authRequired, schema({ redirection: T.texte(2048), app: T.booleen() }), Suivi.autoriser);
 router.delete('/me/suivi/:service',                   auth.authRequired, Suivi.deconnecter);
 router.get   ('/me/suivi/:service/chercher',          auth.authRequired, relayLimiter, Suivi.chercher);
 router.put   ('/me/suivi/:service/lien',              auth.authRequired, schema({ mangaId: T.id(), source: T.texte(64), distantId: T.ou(T.id(64), T.texte(64)), distantTitre: T.texte(2000) }), Suivi.lier);
@@ -715,6 +757,7 @@ router.post  ('/me/backups/:file/verifier', auth.authRequired, adminRequired, pa
 // HUB-07 : où sont les données, et les montrer dans l'explorateur.
 const Emplacements = require('../controllers/emplacements.controller');
 router.get   ('/app/emplacements',              auth.authRequired, adminRequired, pasDepuisUnAppareil, Emplacements.lire);
+router.get   ('/app/emplacements/chiffrement',  auth.authRequired, adminRequired, pasDepuisUnAppareil, Emplacements.chiffrement);
 router.post  ('/app/emplacements/:cle/ouvrir',  auth.authRequired, adminRequired, pasDepuisUnAppareil, writeLimiter, schema({}), Emplacements.ouvrir);
 // INT-08 : Discord tourne sur l'ordinateur qui héberge Inko, le réglage s'y fait.
 const Discord = require('../controllers/presence-discord.controller');

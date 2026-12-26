@@ -61,8 +61,12 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
   display: flex; align-items: center; gap: var(--sp-2);
 }
 .set-card .sub { max-width: 64ch; margin: var(--sp-1) 0 0; color: var(--text2); font-size: var(--t-s); line-height: 1.5; }
+/* Ce qu'un PC apporterait à la rubrique : une note, pas un réglage. */
+.set-card--pc { background: none; padding-block: var(--sp-2) var(--sp-3); }
 .set-card h2 + :not(.sub), .set-card .sub + * { margin-top: var(--sp-4); }
 .set-card h2 + .set-row, .set-card .sub + .set-row, .set-card h2 + * > .set-row:first-child, .set-card .sub + * > .set-row:first-child { margin-top: var(--sp-1); border-top: 0; }
+/* Les lignes réservées au PC, masquées, passent avant : la première visible n'a pas de trait non plus. */
+.set-card > .sub ~ :nth-child(1 of .set-row:not([hidden])) { border-top: 0; }
 .set-card h2 + :has(> .set-row:first-child), .set-card .sub + :has(> .set-row:first-child) { margin-top: 0; }
 .set-card > .set-row:last-child, .set-card > :last-child > .set-row:last-child { padding-bottom: 0; }
 .set-nom { display: flex; gap: var(--sp-2); width: min(100%, 380px); }
@@ -224,6 +228,8 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .opds-champs dd { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: 0; min-width: 0; }
 .opds-champs dd .btn { flex: none; }
 .opds-champs code { min-width: 0; overflow-wrap: anywhere; user-select: all; }
+.kobo-etapes { display: grid; gap: var(--sp-2); list-style: decimal; margin: 0; padding-left: 1.2em; font-size: var(--t-s); }
+.kobo-etapes code { overflow-wrap: anywhere; }
 @media (max-width: 640px) {
   .opds-champs > div { grid-template-columns: minmax(0, 1fr); padding-top: var(--sp-2); }
 }
@@ -300,6 +306,17 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .jeton-expire .jeton-nom { color: var(--text3); text-decoration: line-through; }
 .jeton-vide { font-size: var(--t-s); color: var(--text3); }
 
+/* SAU-09 : un deuxième hub */
+.synchro-faits { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: var(--sp-4) 0 0; padding: 0; list-style: none; }
+.synchro-faits strong { display: block; font: 700 var(--t-l)/1.2 var(--font-head); font-variant-numeric: tabular-nums; }
+.synchro-faits span { font-size: var(--t-s); color: var(--text2); }
+.synchro-alerte { margin-top: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-carte); background: var(--bg); }
+.synchro-alerte p { margin: 0 0 var(--sp-3); }
+.synchro-gestes { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
+.synchro-conflits { margin-top: var(--sp-4); font-size: var(--t-s); }
+.synchro-conflits ul { margin: var(--sp-2) 0 0; padding: 0; list-style: none; color: var(--text2); }
+.synchro-conflits li { padding: var(--sp-1) 0; }
+
 /* INT-09 : trois morceaux à coller dans Home Assistant */
 .ha-blocs { list-style: none; counter-reset: ha; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-5); }
 .ha-blocs > li { min-width: 0; }
@@ -319,7 +336,7 @@ html[data-theme="contrast"] .set-card, html[data-encre] .set-card { border: 1px 
 .suivi-champ { display: grid; gap: var(--sp-1); font-size: var(--t-s); color: var(--text2); }
 .suivi-champ .set-input { min-height: 44px; }
 .suivi-note { font-size: var(--t-xs); color: var(--text3); line-height: 1.5; margin: 0; }
-.suivi-note code { word-break: break-all; }
+.suivi-note code { overflow-wrap: anywhere; }
 .suivi-erreur { color: var(--red-text); font-size: var(--t-s); margin: 0; }
 
 /* FMT-02 : dossiers surveillés */
@@ -514,6 +531,8 @@ html[data-theme="contrast"] .set-som-groupe svg, html[data-encre] .set-som-group
 
 /* ROM-16 : relier un moteur du hub. */
 .set-row-gestes { display: flex; flex: none; gap: var(--sp-1); }
+.moteur-suite { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--t-s); color: var(--text2); }
 .moteur-form { display: grid; gap: var(--sp-4); }
 .moteur-form label { display: grid; gap: var(--sp-1); color: var(--text2); font-size: var(--t-s); }
 .moteur-form pre { margin: 0; padding: var(--sp-3); overflow-x: auto; border-radius: var(--r-controle); background: var(--bg3); font-size: var(--t-xs); line-height: 1.5; }
+#btnSauvegarder { margin: var(--sp-2) 0 var(--sp-3); }

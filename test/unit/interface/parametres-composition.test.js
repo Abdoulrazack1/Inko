@@ -21,7 +21,7 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', '..', ...p), 'utf8');
 const HTML = lire('web', 'parametres.html').replace(/\r\n/g, '\n');
-const JS = lire('web', 'assets', 'js', 'parametres.js').replace(/\r\n/g, '\n');
+const JS = require('../../helpers/source-lecteur').sourcePage('parametres.js').replace(/\r\n/g, '\n');
 
 test('la page a enfin une feuille de style', () => {
     const chemin = path.join(__dirname, '..', '..', '..', 'web', 'assets', 'css', 'parametres.css');

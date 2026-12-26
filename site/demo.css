@@ -1,0 +1,4 @@
+/* Le bandeau de la démonstration, au-dessus de l'application. */
+.site-demo { position: relative; z-index: 1; padding: var(--sp-2) var(--sp-4); background: var(--accent); color: var(--sur-couleur); font-size: var(--t-s); text-align: center; }
+.site-demo a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.site-demo a:focus-visible { outline: 2px solid var(--sur-couleur); outline-offset: 2px; }

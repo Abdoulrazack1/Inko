@@ -37,7 +37,9 @@ public class WidgetFile extends AppWidgetProvider {
         v.setImageViewBitmap(R.id.widget_affiche, prunier(ctx, largeur, hauteur, vide));
         v.setViewVisibility(R.id.widget_vide, vide ? View.VISIBLE : View.GONE);
         v.setViewVisibility(R.id.widget_entrees, vide ? View.GONE : View.VISIBLE);
-        v.setViewPadding(R.id.widget_vide, 0, 0, Widgets.px(ctx, largeur * .32f), 0);
+        // Étroit, le conseil prend toute la largeur ; haut, il a droit à plus de lignes.
+        v.setViewPadding(R.id.widget_vide, 0, 0, largeur < 220 ? 0 : Widgets.px(ctx, largeur * .32f), 0);
+        v.setInt(R.id.widget_vide, "setMaxLines", Math.max(2, (hauteur - 56) / 18));
         int total = d.optInt("total", l.length());
         v.setTextViewText(R.id.widget_compte, total > 0 ? String.valueOf(total) : "");
 

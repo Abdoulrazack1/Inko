@@ -21,7 +21,7 @@
     window.MH.menuContexte = function (o) {
         fermer?.();
         window.MH.poserStyle('mh-contexte-css', `
-        .mh-contexte{position:fixed;z-index:9500;min-width:230px;max-width:min(340px,calc(100vw - 16px));
+        .mh-contexte{position:fixed;z-index:var(--plan-menu);min-width:230px;max-width:min(340px,calc(100vw - 16px));
             max-height:calc(100vh - 16px);overflow-y:auto;padding:6px;background:var(--bg2);color:var(--text);
             border:1px solid var(--border2);border-radius:var(--r-carte);box-shadow:var(--shadow-3)}
         .mh-contexte-titre{padding:var(--sp-1) 10px var(--sp-2);color:var(--text3);font-size:var(--t-xs);

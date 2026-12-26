@@ -4,6 +4,7 @@
 
     <!-- UXD-16 : le geste de retour montre où il mène (Android 14 et plus). -->
     <application
+        android:name=".InkoApplication"
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
@@ -42,6 +43,63 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
+            </intent-filter>
+
+            <!-- MOB-38 : MyAnimeList et Shikimori rendent la main par
+                 inko://suivi-retour, depuis le navigateur du téléphone. Cette
+                 adresse et aucune autre : voir RaccourcisPlugin.retourDeSuivi. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="inko" android:host="suivi-retour" />
+            </intent-filter>
+
+            <!-- MOB-23 : « Ouvrir avec » et « Partager » un livre. La plupart des
+                 applications ne connaissent ni CBZ ni MOBI et les annoncent en
+                 octet-stream : sans lui, Inko n'apparaitrait pas pour un manga.
+                 Un fichier qu'Inko ne lit pas est refuse avec un message. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/vnd.comicbook+zip" />
+                <data android:mimeType="application/vnd.comicbook-rar" />
+                <data android:mimeType="application/x-cbz" />
+                <data android:mimeType="application/x-cbr" />
+                <data android:mimeType="application/x-cb7" />
+                <data android:mimeType="application/x-cbt" />
+                <data android:mimeType="application/x-mobipocket-ebook" />
+                <data android:mimeType="application/vnd.amazon.ebook" />
+                <data android:mimeType="application/vnd.amazon.mobi8-ebook" />
+                <data android:mimeType="application/x-fictionbook+xml" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="audio/x-m4b" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/vnd.comicbook+zip" />
+                <data android:mimeType="application/vnd.comicbook-rar" />
+                <data android:mimeType="application/x-cbz" />
+                <data android:mimeType="application/x-cbr" />
+                <data android:mimeType="application/x-cb7" />
+                <data android:mimeType="application/x-cbt" />
+                <data android:mimeType="application/x-mobipocket-ebook" />
+                <data android:mimeType="application/vnd.amazon.ebook" />
+                <data android:mimeType="application/vnd.amazon.mobi8-ebook" />
+                <data android:mimeType="application/x-fictionbook+xml" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
+                <data android:mimeType="text/markdown" />
+                <data android:mimeType="audio/x-m4b" />
+                <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
         
@@ -157,6 +215,10 @@
          ne change avant que la feuille monte. Permission normale : elle ne
          provoque aucune demande à l'utilisateur. -->
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Ouvrir Inko avec l'empreinte ou le visage (EmpreintePlugin.java).
+         Permission normale : le système montre sa propre fenêtre et ne dit
+         à l'application que oui ou non. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!-- P2.8 — découverte du hub par mDNS (`NsdManager`).
          Sans CHANGE_WIFI_MULTICAST_STATE, le Wi-Fi filtre les paquets

@@ -29,7 +29,7 @@ const path = require('path');
 
 const lire = (...p) => fs.readFileSync(path.join(__dirname, '..', '..', '..', ...p), 'utf8');
 const CSS = lire('web', 'assets', 'css', 'bibliotheque.css').replace(/\r\n/g, '\n');
-const JS = lire('web', 'assets', 'js', 'bibliotheque.js');
+const JS = require('../../helpers/source-lecteur').sourcePage('bibliotheque.js');
 
 const regle = (sel) => {
     const m = new RegExp('(^|\\n)[^\\n{}]*\\' + sel + '(?![a-z0-9-])[^\\n{}]*\\{([^}]*)\\}').exec(CSS);

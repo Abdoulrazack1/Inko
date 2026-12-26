@@ -19,12 +19,12 @@ const PAUSE = parseInt(process.env.OPDS_RAFALE_MS || '2000', 10);
 const APPAREIL = { id: 'opds', nom: 'Liseuse' };
 const rafales = new Map();   // « compte|chapitre » → { premiere, minuterie, … }
 
-async function ecrire({ user, source, serie, chapitre, numero, premiere, total }) {
+async function ecrire({ user, source, serie, chapitre, numero, premiere, total, appareil = APPAREIL }) {
     const page = premiere + 1;
     const [[p]] = await pool.query('SELECT chapter_id, chapter_number, page FROM progress WHERE user_id = ? AND manga_id = ?', [user.id, serie]);
     const ou = p && p.chapter_number != null ? parseFloat(p.chapter_number) : null;
     const enArriere = p && (p.chapter_id === chapitre ? (p.page || 1) >= page : ou != null && numero != null && ou > numero);
-    const req = { user, body: {}, headers: {}, appareil: APPAREIL };
+    const req = { user, body: {}, headers: {}, appareil };
     if (!enArriere) await enregistrerPosition(req, serie, { chapterId: chapitre, chapter: numero, page, totalPages: total, source });
     if (page >= total) await marquerLu(req, { mangaId: serie, chapterId: chapitre, chapter: numero });
 }
@@ -42,4 +42,4 @@ function noter(o) {
     r.minuterie.unref();
 }
 
-module.exports = { noter };
+module.exports = { noter, ecrire };

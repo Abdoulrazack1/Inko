@@ -12,6 +12,7 @@ const COMMANDES: &[&str] = &[
     "ouvrir_site",
     "ouvertures_en_attente",
     "lire_fichier",
+    "annoncer",
     "ouvrir_lecteur",
     "lecteur_a_part",
     "definir_lecteur_a_part",

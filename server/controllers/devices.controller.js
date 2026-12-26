@@ -101,6 +101,9 @@ async function emettreCode(req, res, next) {
                 // ancienne adresse ». C'est ici, et seulement ici, que le lien
                 // se noue : ce QR ne s'obtient que devant le PC.
                 hubId: await require('../lib/identite-hub').hubId(),
+                // CNF-10 : de quoi reconnaître le certificat du hub. Lue ici,
+                // devant l'écran, elle ne doit rien au réseau.
+                cle: require('../lib/tls-local').active() || undefined,
             }),
             // Toutes les adresses connues du hub, et pas seulement la première :
             // le téléphone peut les essayer tour à tour, l'identité vérifiée à

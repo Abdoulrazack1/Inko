@@ -30,6 +30,34 @@ function service(vus, pannes = []) {
 }
 const reponse = () => ({ c: 200, status(c) { this.c = c; return this; }, json(b) { this.b = b; } });
 
+test('sans PC, le téléphone rend les mêmes propositions que le hub', async () => {
+    F._cache.clear?.();
+    const fs = require('fs'), path = require('path'), vm = require('vm');
+    const lire = (f) => fs.readFileSync(path.join(__dirname, '..', '..', 'web', 'assets', 'js', f), 'utf8');
+    let strict = false, pannes = [];
+    const MH = { modeStrict: () => strict, charger: async () => {} }, faux = (vus) => service(vus, pannes), vus = [];
+    const request = async (o) => {
+        const u = new URL(o.url), nom = /anilist/.test(u.host) ? 'AniList' : /mangaupdates/.test(u.host) ? 'MangaUpdates' : 'Open Library';
+        return { status: 200, data: await faux(vus)({ url: u.origin + u.pathname, corps: o.data, params: Object.fromEntries(u.searchParams) }, nom) };
+    };
+    const window = { MH, Capacitor: { Plugins: { CapacitorHttp: { request } } } };
+    const monde = { window, URLSearchParams, AbortController, setTimeout, clearTimeout, sessionStorage: {} };
+    vm.createContext(monde);
+    vm.runInContext(lire('fiches-services.js'), monde); vm.runInContext(lire('anilist-seul.js'), monde);
+    const demander = async (chemin, o) => JSON.parse(JSON.stringify(await window.InkoAnilistSeul.repondre(chemin, new URLSearchParams(o))));
+    assert.deepEqual(await demander('/fiche/propositions', { titre: 'Berserk', livre: '1' }), await F.chercher('Berserk', { livre: true }, service([])));
+    assert.deepEqual((await demander('/fiche/propositions/detail', { service: 'mangaupdates', id: '52' })).fiche, await F.SERVICES.mangaupdates.detail('52', service([])));
+    assert.equal((await demander('/fiche/propositions/detail', { service: 'openlibrary', id: 'OL1W' })).fiche.resume, 'Un résumé.');
+    await assert.rejects(demander('/fiche/propositions/detail', { service: 'toString', id: '1' }), /introuvable/);
+    pannes = ['MangaUpdates'];
+    assert.deepEqual((await demander('/fiche/propositions', { titre: 'Berserk' })).muets, ['MangaUpdates']);
+    pannes = ['AniList', 'MangaUpdates', 'Open Library'];
+    await assert.rejects(demander('/fiche/propositions', { titre: 'Berserk' }), /Aucun des trois/);
+    strict = true; vus.length = 0;
+    await assert.rejects(demander('/fiche/propositions', { titre: 'Berserk' }), /Mode strict/);
+    assert.equal(vus.length, 0, 'rien ne part');
+});
+
 test('le bon titre devant, un doublon une seule fois, le texte sans balise', async () => {
     F._cache.clear?.();
     const vus = [];

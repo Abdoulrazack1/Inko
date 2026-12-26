@@ -57,7 +57,7 @@
         return MH.html`<div class="se-card au-carte"${voile}>
             <a class="se-cover" href="${href(p)}"${voile} tabindex="-1" aria-hidden="true">
                 <img src="${MH.brut(MH.cover(w.cover, MH.placeholderCover(p.id)))}" alt="" loading="lazy">
-                ${dans && MH.html`<span class="se-lib-badge">Dans ta bibliothèque</span>`}
+                ${dans && MH.html`<span class="se-lib-badge">Chez toi</span>`}
             </a>
             <div class="se-title"><a class="se-card-lien" href="${href(p)}"${voile}>${w.title}</a></div>
             ${meta && MH.html`<div class="se-meta">${meta}</div>`}

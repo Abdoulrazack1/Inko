@@ -276,7 +276,7 @@
             window.MH?.poserEtatErreur?.(zone, e);
             return;
         }
-        langue = window.MH.lang === 'en' ? 'en' : 'fr';
+        langue = window.MH.lang === 'fr' ? 'fr' : 'en';
         tout = operations(doc, langue);
         // L'adresse d'un sujet vient de son nom français : un lien partagé marche dans les deux langues.
         sujets = (doc.tags || []).map((t) => ({ name: t.name, cle: cleDe(t.name), ...(langue === 'en' && t['x-en'] ? { titre: t['x-en'].name, propos: t['x-en'].description } : { titre: t.name, propos: t.description }) }));

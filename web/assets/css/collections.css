@@ -3,7 +3,7 @@
 .ls-page { max-width: 1200px; padding-block: var(--sp-5) var(--sp-7); }
 .lists-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-3) var(--sp-5); margin-bottom: var(--sp-6); }
 .lists-head h1 { margin: 0; }
-.ls-actions { display: flex; align-items: center; gap: var(--sp-2); }
+.ls-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--sp-2); }
 /* Une seule invitation à créer quand il n'y a rien : celle du milieu. */
 .sans-liste .ls-actions { display: none; }
 
@@ -43,8 +43,10 @@ html[data-theme="contrast"] .list-card, html[data-encre] .list-card { border: 1p
 .ls-suivies h2 { margin: 0 0 var(--sp-5); font-size: var(--t-l); }
 
 @media (max-width: 600px) {
-  .ls-page { padding-top: var(--sp-3); }
+  .ls-page { padding-top: var(--page-haut); }
   .lists-head { justify-content: flex-end; margin-bottom: var(--sp-3); }
+  /* MOB-33 : un bouton de plus sans PC ; la rangée se partage la largeur. */
+  #btnListeLien:not([hidden]), #btnListeLien:not([hidden]) ~ .btn { flex: 1 1 auto; justify-content: center; }
   .lists-outils { margin: 0 0 var(--sp-3); }
   .ls-recherche { flex: 1; height: 44px; }
   .ls-tri { height: 44px; max-width: 46%; }

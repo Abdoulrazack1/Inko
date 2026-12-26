@@ -56,6 +56,13 @@ test('des liens périmés ne mettent pas la source au repos ; une liste introuva
     assert.ok(H.enPause('perimes') > 0);
 });
 
+test('une recherche que le site ne sait pas traiter ne met pas la source au repos', async () => {
+    const refus = () => Promise.reject(Object.assign(new Error('essaie avec d’autres mots'), { status: 422, code: 'RECHERCHE_REFUSEE' }));
+    for (let i = 0; i < 6; i++) await assert.rejects(() => H.track('refus', refus, 'recherche'), { status: 422 });
+    for (let i = 0; i < 6; i++) H.recordFail('refus', { code: 'RECHERCHE_REFUSEE' });   // « Rechercher partout »
+    assert.strictEqual(H.enPause('refus'), 0);
+});
+
 test('EXT-12 : la santé exposée dit combien de temps la source reste en pause', async () => {
     for (let i = 0; i < 4; i++) await assert.rejects(() => H.track('panne-c', panne));
     const s = H.snapshot().find(x => x.id === 'panne-c');

@@ -1,15 +1,9 @@
 // ============================================================
 // moi-local.js — les données personnelles, sur le téléphone
 // ------------------------------------------------------------
-// Un inventaire page par page l'a montré sans ambiguïté : sept pages étaient
-// INUTILISABLES sans ordinateur, et l'écrasante majorité des appels en échec
-// visaient `me.*` — favoris, progression, notes, listes, réglages, chapitres
-// lus, statistiques.
-//
-// Donner une source au téléphone (`sources-embarquees.js`) lui permet de
-// TROUVER des œuvres. Ce module lui permet d'en GARDER quelque chose. Sans
-// lui, on peut parcourir MangaDex mais rien mettre en favori, rien reprendre
-// où on s'était arrêté, rien annoter : une liseuse sans mémoire.
+// Les sources du téléphone (`sources-embarquees.js`) lui permettent de TROUVER
+// des œuvres. Ce module lui permet d'en GARDER quelque chose : favoris,
+// progression, notes, listes, réglages, chapitres lus, statistiques.
 //
 // ── Ce que ça n'est pas ─────────────────────────────────────
 //
@@ -55,13 +49,16 @@
             events: [],           // journal local, borné
             anilistLinks: {},
             notifications: [],    // [{ id, title, body, lien, mangaId, at, lu }]
-            notifPrefs: { everyHours: 6 },
-            notifWatch: {},       // mangaId → true (séries surveillées)
+            notifPrefs: { everyHours: 4 },
+            notifWatch: {},       // mangaId → false (séries en sourdine) ; absente : annoncée, comme sur le PC
             tempsLecture: {},     // 'AAAA-MM-JJ' → secondes lues ce jour-là
             tempsSeries: {},      // 'source|mangaId' → { s, dernier }  (STA-03)
             datesLecture: {},     // mangaId → { debut, fin, relectures }  (FIC-14)
             tomes: {},            // mangaId → { source, title, cover, total, tomes[] }  (BIB-17)
             mots: [],             // [{ langue, mot, definition, phrase, etape, du, … }]  (STA-10)
+            ratings: {},          // mangaId → { rating (sur 10), review, updatedAt }
+            profil: {},           // { username, avatar, photo } : comment la personne s'appelle ici
+            migrations: [],       // changements de source encore annulables (migration-seul.js)
         };
     }
 
@@ -122,7 +119,8 @@
     }
 
     const maintenant = () => new Date().toISOString();
-    const id = () => 'l' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    const tirage = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), (n) => n.toString(36)).join('');
+    const id = () => 'l' + Date.now().toString(36) + tirage();
 
     // Journal local : c'est lui qui alimente l'historique et les statistiques.
     // Borné, parce qu'un journal sans plafond finit par occuper toute la place
@@ -158,6 +156,10 @@
     // des statistiques aux noms différents — et les pages lisaient du vide.
     // On traduit à la SORTIE : le magasin garde son format, dont la
     // synchronisation dépend. `contrat-telephone.db.test.js` compare les deux.
+    const nomCategorie = (v) => String(v ?? '').trim().replace(/\s+/g, ' ').slice(0, 60) || null;
+    /** Même forme que le PC (server/lib/etiquettes.js). */
+    const etiquettesPropres = (l) => [...new Set((Array.isArray(l) ? l : []).map((x) => String(x ?? '').normalize('NFC').trim().replace(/^#+/, '').replace(/\s+/g, '-').toLowerCase()
+        .replace(/[^\p{L}\p{N}_-]/gu, '').replace(/-{2,}/g, '-').replace(/^-|-$/g, '').slice(0, 24)).filter(Boolean))];
     const numero = (v) => (v == null || v === '' ? null : (Number.isFinite(+v) ? +v : v));
     const nul = (v) => (v === undefined || v === '' ? null : v);
     const fuseau = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch (e) { return 'UTC'; } };
@@ -177,7 +179,7 @@
             perso: null, liees: [], saga: null, sagaRang: null, rappel: null, rythme: null, rythmeJours: null, unreadCount: null, source: null, title: null,
             ...f,
             status: (s.library[f.mangaId] || {}).status || f.status || null,
-            notify: !!s.notifWatch[f.mangaId], groupee: false,
+            notify: s.notifWatch[f.mangaId] !== false, groupee: false,
         }),
         progres: (p) => ({ ...p, chapter: numero(p.chapter) }),
         lu: (x) => ({ ...x, chapter: numero(x.chapter) }),
@@ -247,7 +249,7 @@
                 chapters_read: lus.length,
                 chapters_this_month: lus.filter((x) => x.readAt && new Date(x.readAt).getTime() > mois).length,
                 series_read: Object.values(s.readChapters).filter((l) => l.length).length,
-                ratings: 0,
+                ratings: Object.keys(s.ratings).length,
             },
             heatmap, streak: { current, longest }, timezone: fuseau(), local: true,
         };
@@ -367,6 +369,60 @@
         };
     }
 
+    /** Sans PC : la personne telle que l'application la montre. */
+    const personne = (s) => ({ id: 'appareil', username: 'Lecteur', role: 'user', local: true, ...s.profil });
+
+    const PHOTO_MAX = 220000;    // comme le PC : 150 Ko d'image, écrits en base64
+    /** Mêmes gestes et mêmes réponses que le compte d'un PC (CPT-14). */
+    function profilLocal(s, method, p, c) {
+        const avant = s.profil, garder = (n) => {
+            s.profil = n;
+            if (ecrire()) return { ok: true, user: personne(s) };
+            s.profil = avant;
+            throw new Error('Plus assez de place sur cet appareil pour garder cette photo.');
+        };
+        if (p === '/auth/profile') {
+            if (method !== 'PUT') return ABSENT;
+            const nom = String(c.username ?? personne(s).username).trim().slice(0, 50);
+            if (nom.length < 2) throw new Error('Nom trop court (2 caractères min)');
+            return garder({ ...avant, username: nom, avatar: String(c.avatar ?? avant.avatar ?? '').trim().slice(0, 8) || nom[0].toUpperCase() });
+        }
+        if (method === 'DELETE') { const { photo: _photo, ...reste } = avant; return garder(reste); }
+        if (method !== 'PUT') return ABSENT;
+        const image = String(c.image || '');
+        if (image.length > PHOTO_MAX || !/^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(image)) throw new Error('Envoie une image JPEG, PNG ou WebP.');
+        return garder({ ...avant, photo: image });
+    }
+
+    /** Même contrat que `/ratings/:id` du PC ; seul lecteur ici, il n'y a pas de moyenne à donner. */
+    function noteLocale(s, method, mangaId, c) {
+        const mienne = Object.prototype.hasOwnProperty.call(s.ratings, mangaId) ? s.ratings[mangaId] : null;
+        if (method === 'GET') return { average: null, count: 0, mine: mienne && { rating: mienne.rating, review: mienne.review } };
+        if (method === 'DELETE') s.ratings = sans(s.ratings, mangaId);
+        else if (method === 'PUT') {
+            const n = parseInt(c.rating, 10) * (c.scale === 5 ? 2 : 1);
+            if (!(n >= 1 && n <= 10)) throw new Error('Note entre 1 et 10 requise (demi-étoiles)');
+            // Une note seule ne dit rien de l'avis : on le garde.
+            const review = c.review === undefined ? mienne?.review ?? null : String(c.review || '').slice(0, 20000) || null;
+            s.ratings = avec(s.ratings, mangaId, { rating: n, review, updatedAt: maintenant() });
+        } else return ABSENT;
+        ecrire();
+        return { ok: true };
+    }
+
+    /** Une copie ajoute, et ne remplace que ce qu'elle connaît plus récemment (copie-locale.js). Tout, ou rien. */
+    function restaurer(s, fichier) {
+        const C = window.InkoCopie, avant = { ...s }, apres = C.fusionner(s, C.lire(fichier));
+        Object.assign(s, apres);
+        if (!ecrire()) {
+            Object.assign(s, avant);
+            throw new Error('Plus assez de place sur cet appareil pour cette copie. Rien n’a été changé.');
+        }
+        // Sans cela, le prochain échange avec le PC effacerait ce qui vient de revenir.
+        if (window.INKO_HUB) window.INKO_SYNCHRO?.toutRenvoyer();
+        return { ok: true, fusionne: true, imported: C.compter(avant, apres) };
+    }
+
     function repondre(method, chemin, corps) {
         const s = lire();
         const [p, requete] = String(chemin).split('?');
@@ -401,6 +457,29 @@
             return ABSENT;
         }
 
+        // Tendances, séries proches, illustrations, tomes : le PC s'en charge
+        // quand il est là. Seul, le téléphone demande lui-même.
+        if (method === 'GET' && /^\/(?:artwork|anilist\/similar|tendances(?:\/saison)?|fiche\/(?:edition|couvertures|propositions(?:\/detail)?)|parcours\/[\w-]+\/couvertures)$/.test(p)) {
+            if (window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
+            return window.MH.charger('assets/js/anilist-seul.js').then(() => window.InkoAnilistSeul.repondre(p, q));
+        }
+
+        // Le nom, l'avatar et la photo. Avec un PC, c'est le compte qui les tient.
+        if (!window.INKO_HUB && (p === '/auth/profile' || p === '/me/photo')) return profilLocal(s, method, p, corps || {});
+
+        // Ma note et mon avis. PC joignable : c'est lui, avec la moyenne de ses lecteurs.
+        if (seg[0] === 'ratings' && seg[1]) {
+            if (window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
+            return noteLocale(s, method, decodeURIComponent(seg[1]), corps || {});
+        }
+
+        // MOB-27 : les services de suivi. Avec un PC, les comptes sont chez lui.
+        if ((seg[0] === 'me' && seg[1] === 'suivi') || (seg[0] === 'suivi' && seg[1] === 'config')) return window.INKO_HUB ? ABSENT : suiviSeul().then((S) => S.repondre(method, seg.slice(seg[0] === 'me' ? 2 : 1).map(decodeURIComponent), q, corps));
+
+        if (!window.INKO_HUB && /^\/(?:auth\/profils(?:\/\w+)?|me\/parental|admin\/users\/\d+\/parental)$/.test(p)) return window.MH.charger('assets/js/profils-seul.js').then(() => window.InkoProfilsSeul.repondre(method, p, corps || {}));   // MOB-32
+        if (!window.INKO_HUB && /^\/(?:lists\/[^/]+|me\/listes-suivies.*|me\/lists\/copier)$/.test(p)) return window.MH.charger('assets/js/listes-seul.js').then(() => window.InkoListesSeul.repondre(method, seg, corps, lire(), ecrire));   // MOB-33
+        if (seg[0] === 'me' && seg[1] === 'notif-canaux') return window.INKO_HUB ? ABSENT : canauxSeul().then((C) => C.repondre(method, seg[2], seg[3], corps));   // MOB-30
+
         if (seg[0] !== 'me') return ABSENT;
         const quoi = seg[1];
         const arg = seg[2] ? decodeURIComponent(seg[2]) : null;
@@ -416,7 +495,7 @@
         case 'favorites': {
             // La corbeille vit aussi sur le téléphone (audit DAT-01) : mêmes
             // routes, mêmes réponses que le PC.
-            const nouveauLot = () => 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+            const nouveauLot = () => 'local-' + Date.now().toString(36) + '-' + tirage();
             const jeter = (ids, lot) => {
                 const cibles = new Set(ids.map(String));
                 const partis = s.favorites.filter((x) => cibles.has(String(x.mangaId)));
@@ -460,7 +539,7 @@
                 ecrire();
                 return { ok: true, retires, nonTrouves: ids.length - retires, lot: retires ? lot : null };
             }
-            if (method === 'POST') {
+            if (method === 'POST' && !arg) {
                 const f = corps || {};
                 if (!f.mangaId) return { ok: false };
                 const dejaLa = s.favorites.find((x) => String(x.mangaId) === String(f.mangaId));
@@ -504,8 +583,49 @@
                 if (f) { f.category = (corps || {}).category || null; ecrire(); }
                 return { ok: true };
             }
+            if (method === 'PUT' && sous === 'archive') {   // BIB-20
+                const f = s.favorites.find((x) => String(x.mangaId) === String(arg));
+                if (f) { f.archivedAt = (corps || {}).archive === true ? f.archivedAt || maintenant() : null; ecrire(); }
+                return { ok: true, archivedAt: f ? f.archivedAt : null };
+            }
+            if (method === 'POST' && (arg === 'category-bulk' || arg === 'etiquettes')) {
+                const d = corps || {}, vises = new Set((d.mangaIds || []).map(String));
+                const series = s.favorites.filter((x) => vises.has(String(x.mangaId)));
+                if (arg === 'category-bulk') {
+                    const category = nomCategorie(d.category);
+                    for (const f of series) f.category = category;
+                    ecrire();
+                    return { ok: true, count: series.length, category };
+                }
+                const ajouter = etiquettesPropres(d.ajouter), retirer = etiquettesPropres(d.retirer);
+                let modifiees = 0;
+                for (const f of series) {
+                    const avant = f.etiquettes || [], apres = [...new Set([...avant.filter((e) => !retirer.includes(e)), ...ajouter])].slice(0, 12);
+                    if (apres.join() !== avant.join()) { f.etiquettes = apres; modifiees++; }
+                }
+                ecrire();
+                return { ok: true, modifiees };
+            }
             return ABSENT;
         }
+
+        // ── Catégories : renommer ou vider, sur toute la bibliothèque ──
+        case 'categories': {
+            const d = corps || {}, de = nomCategorie(arg === 'delete' ? d.name : d.from), vers = arg === 'delete' ? null : nomCategorie(d.to);
+            if (method !== 'POST' || (arg !== 'rename' && arg !== 'delete')) return ABSENT;
+            if (!de || (arg === 'rename' && !vers)) return { ok: false, count: 0 };
+            const series = s.favorites.filter((f) => f.category === de);
+            for (const f of series) f.category = vers;
+            ecrire();
+            return { ok: true, count: series.length };
+        }
+
+        // ── Changer une série de source ────────────────────
+        // Avec un PC, c'est lui qui déménage : il connaît toutes les sources et
+        // rien de ce qu'il range ne doit diverger ici.
+        case 'migrate':
+            if (window.INKO_HUB || !window.INKO_SOURCES_EMBARQUEES) return ABSENT;
+            return window.MH.charger('assets/js/migration-seul.js').then(() => window.InkoMigrationSeul.repondre(method, arg, sous, q, corps, lire(), ecrire));
 
         // ── Sagas (BIB-15) : un nom et un rang sur des séries suivies ──
         case 'sagas': {
@@ -553,30 +673,35 @@
                 return out;
             }
             const aLu = (l, cid) => l.some(x => x.chapterId === cid);
+            const lusDe = (id) => new Map(Object.entries(s.readChapters)).get(String(id)) || [];
             if (method === 'POST' && !arg) {
                 const d = corps || {};
-                const liste = s.readChapters[d.mangaId] || (s.readChapters[d.mangaId] = []);
-                const cid = String(d.chapterId);
-                if (d.read === false) s.readChapters[d.mangaId] = liste.filter((x) => x.chapterId !== cid);
-                else if (!aLu(liste, cid)) liste.push({ chapterId: cid, chapter: d.chapter ?? null, readAt: maintenant() });
+                const liste = lusDe(d.mangaId), cid = String(d.chapterId), deja = aLu(liste, cid);
+                if (deja === (d.read === false)) {
+                    s.readChapters = avec(s.readChapters, d.mangaId, deja ? liste.filter((x) => x.chapterId !== cid) : [...liste, { chapterId: cid, chapter: d.chapter ?? null, readAt: maintenant() }]);
+                    nonLus(s, d.mangaId, deja ? 1 : -1);
+                }
                 journal('chapter', { mangaId: d.mangaId, chapter: d.chapter });
                 ecrire();
                 return { ok: true };
             }
             if (method === 'POST' && arg === 'bulk') {
                 const d = corps || {};
-                const liste = s.readChapters[d.mangaId] || (s.readChapters[d.mangaId] = []);
+                const liste = lusDe(d.mangaId).slice(), avant = liste.length;
                 for (const c of (d.chapters || [])) {
                     const cid = String(c.chapterId ?? c.id ?? c);
                     if (!aLu(liste, cid)) liste.push({ chapterId: cid, chapter: c.chapter ?? null, readAt: maintenant() });
                 }
+                s.readChapters = avec(s.readChapters, d.mangaId, liste);
+                nonLus(s, d.mangaId, avant - liste.length);
                 ecrire();
                 return { ok: true, count: (d.chapters || []).length };
             }
             if (method === 'POST' && arg === 'unmark-bulk') {
                 const d = corps || {};
-                const retirer = new Set((d.chapterIds || []).map(String));
-                s.readChapters[d.mangaId] = (s.readChapters[d.mangaId] || []).filter((x) => !retirer.has(x.chapterId));
+                const retirer = new Set((d.chapterIds || []).map(String)), avant = lusDe(d.mangaId), reste = avant.filter((x) => !retirer.has(x.chapterId));
+                s.readChapters = avec(s.readChapters, d.mangaId, reste);
+                nonLus(s, d.mangaId, avant.length - reste.length);
                 ecrire();
                 return { ok: true };
             }
@@ -829,9 +954,8 @@
         case 'journal':
             return method === 'GET' && arg === 'activite' ? activite(s, +q.get('jours')) : ABSENT;
 
-        // Les avis et leur moyenne sont tenus par le PC.
         case 'ratings':
-            return method === 'GET' ? [] : ABSENT;
+            return method === 'GET' ? Object.entries(s.ratings).map(([mangaId, n]) => ({ mangaId, ...n })).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))) : ABSENT;
 
         // FIC-14 : début, fin et relectures d'une série. Même contrat que le PC.
         // BIB-17 : la collection papier. Mêmes règles que le PC : on pose, on
@@ -879,8 +1003,8 @@
 
         // ── Mises à jour des séries suivies ────────────────
         case 'updates':
-            // Le scan de toutes les sources appartient au hub. Répondre « rien
-            // de neuf » serait un mensonge ; on dit que ce n'est pas fait ici.
+            // Une série, ou toutes à la demande : le téléphone cherche lui-même (MOB-28).
+            if (arg === 'scan' || q.get('manga')) return veilleSeule().then((V) => V.repondre(method, arg, q, corps));
             return method === 'GET'
                 ? { updates: [], failures: [], scanned: 0, skipped: 0, repris: 0, checkedAt: null, frais: false, local: true, raison: 'sans-hub' }
                 : ABSENT;
@@ -949,22 +1073,17 @@
         case 'notif-prefs': {
             if (method === 'GET') {
                 return {
-                    ...s.notifPrefs, calme: null, resume: null, categories: {}, lastScan: null, retentionDays: null, choices: FREQUENCES,
-                    local: true,   // la page masque le réglage : c'est le PC qui cherche les nouveautés
-                    followed: s.favorites.length, watched: Object.keys(s.notifWatch).length,
+                    everyHours: FREQUENCES.includes(s.notifPrefs.everyHours) ? s.notifPrefs.everyHours : 4, calme: null, resume: null, categories: {}, lastScan: null, retentionDays: null, choices: FREQUENCES,
+                    local: true,   // ni heures calmes ni résumé du jour : c'est le PC qui les tient
+                    followed: s.favorites.length, watched: s.favorites.filter((f) => s.notifWatch[f.mangaId] !== false).length,
                 };
             }
             if (method === 'PUT') {
-                // Borne : Android n'accepte pas de travail periodique en
-                // dessous de quinze minutes, et au-dela d'une semaine la
-                // fonction ne sert plus a rien.
-                // ⚠ `+x || 6` avale le ZERO : `+0 || 6` vaut 6, pas 0. Une
-                // saisie a 0 devenait donc « toutes les 6 heures » au lieu
-                // d'etre ramenee au minimum — l'utilisateur demandait le plus
-                // frequent et obtenait le defaut, en silence.
-                const brut = Number((corps || {}).everyHours);
-                const h = Number.isFinite(brut) ? Math.max(1, Math.min(168, brut)) : 6;
+                // Seulement ce que la page propose, zéro (« jamais ») compris.
+                const h = Number((corps || {}).everyHours);
+                if (!FREQUENCES.includes(h)) return ABSENT;
                 s.notifPrefs = { everyHours: h };
+                try { localStorage.removeItem('inko_veille_quand'); } catch (e) { /* au pire, le rythme d'avant une fois */ }
                 ecrire();
                 return { ok: true, everyHours: h };
             }
@@ -973,8 +1092,8 @@
 
         case 'notif-watch': {
             if (method !== 'PUT' || !arg) return ABSENT;
-            if ((corps || {}).notify) s.notifWatch = avec(s.notifWatch, arg, true);
-            else s.notifWatch = sans(s.notifWatch, arg);
+            if ((corps || {}).notify) s.notifWatch = sans(s.notifWatch, arg);
+            else s.notifWatch = avec(s.notifWatch, arg, false);
             ecrire();
             return { ok: true };
         }
@@ -994,27 +1113,21 @@
 
         // ── Export / import ────────────────────────────────
         case 'export':
-            return method === 'GET'
-                ? { version: VERSION, exporte: maintenant(), source: 'local', donnees: JSON.parse(JSON.stringify(s)) }
-                : ABSENT;
+            // Relié au PC, c'est lui qui a tout ; ici, on n'a que ce qu'il a envoyé.
+            if (window.INKO_HUB && !window.INKO_HORS_LIGNE) return ABSENT;
+            return method === 'GET' ? { version: VERSION, exporte: maintenant(), source: 'local', donnees: JSON.parse(JSON.stringify(s)) } : ABSENT;
+
+        case 'backups':   // MBM-05
+            return window.INKO_HUB ? ABSENT : sauvegardes().then((S) => S.repondre(method, arg, seg[3]));
 
         case 'import': {
             if (method !== 'POST') return ABSENT;
-            const d = (corps || {}).donnees || corps || {};
-            // On FUSIONNE plutôt que d'écraser : importer une sauvegarde ne
-            // doit pas effacer ce qui a été lu depuis.
-            const cleDe = (x) => String(x.id ?? (x.mot ? x.langue + ':' + x.mot : x.mangaId));
-            for (const cle of ['favorites', 'notes', 'lists', 'bookmarks', 'mots']) {
-                if (Array.isArray(d[cle])) {
-                    const vus = new Set(s[cle].map(cleDe));
-                    for (const x of d[cle]) if (!vus.has(cleDe(x))) s[cle].push(x);
-                }
-            }
-            for (const cle of ['progress', 'readChapters', 'library', 'settings', 'anilistLinks']) {
-                if (d[cle] && typeof d[cle] === 'object') s[cle] = { ...s[cle], ...d[cle] };
-            }
-            ecrire();
-            return { ok: true, fusionne: true };
+            const fichier = corps && typeof corps === 'object' ? corps : {};
+            // Le PC relit lui-même ses propres copies, et le téléphone reçoit le résultat.
+            if (window.INKO_HUB && !window.INKO_HORS_LIGNE && !fichier.donnees) return ABSENT;
+            // L'état d'avant se garde d'abord. S'il ne peut pas l'être, l'import a lieu quand même.
+            return sauvegardes().then((S) => (window.INKO_HUB ? null : S.garder(fichier.avant === 'restauration' ? 'restauration' : 'import'))).catch(() => null)
+                .then((sauvegarde) => ({ ...restaurer(s, fichier), ...(sauvegarde ? { sauvegarde } : {}) }));
         }
 
         default:
@@ -1042,10 +1155,41 @@
         return true;
     }
 
+    // ── Suivi sans PC (suivi-seul.js), chargé seulement s'il sert ──
+    const suiviSeul = () => window.MH.charger('assets/js/suivi-regles.js').then(() => window.MH.charger('assets/js/suivi-seul.js')).then(() => window.InkoSuiviSeul);
+    const suiviGarde = () => { try { return (!window.INKO_HUB && localStorage.getItem('inko_suivi_seul')) || ''; } catch (e) { return ''; } };
+    /** Un chapitre lu, un statut ou une note : la série associée part vers son service. */
+    function suivre(method, chemin, c) {
+        const seg = String(chemin).split('?')[0].split('/').filter(Boolean);
+        const lu = method === 'POST' && seg[1] === 'read-chapters' && seg[2] !== 'unmark-bulk' && c?.read !== false;
+        const champ = lu ? 'chapitre' : method !== 'PUT' ? null : seg[0] === 'ratings' ? 'note' : seg[1] === 'library' ? 'statut' : null;
+        if (champ && suiviGarde()) suiviSeul().then((S) => S.signaler(lu ? c.mangaId : decodeURIComponent(seg[seg.length - 1]), champ)).catch((e) => window.MH?.err?.('moi-local.js', e));
+    }
+    if (suiviGarde().includes('"attente"')) setTimeout(() => { suiviSeul().then((S) => S.tourner()).catch(() => { /* au prochain lancement */ }); }, 4000);
+
+    const sauvegardes = () => window.MH.charger('assets/js/copie-locale.js').then(() => window.MH.charger('assets/js/sauvegardes-seules.js')).then(() => window.InkoSauvegardesSeules);
+    // ── Nouveaux chapitres sans PC (veille-seule.js) ──
+    const canauxSeul = () => window.MH.charger('assets/js/canaux-regles.js').then(() => window.MH.charger('assets/js/canaux-seul.js')).then(() => window.InkoCanauxSeul);
+    const relies = () => { try { return localStorage.getItem('inko_canaux'); } catch (e) { return null; } };
+    const veilleSeule = () => Promise.resolve(relies() && canauxSeul()).then(() => window.MH.charger('assets/js/nouveautes-regles.js')).then(() => window.MH.charger('assets/js/veille-seule.js')).then(() => window.InkoVeilleSeule);
+    /** Le compteur suit la lecture entre deux vérifications, comme sur le PC. */
+    function nonLus(s, mangaId, delta) {
+        const f = delta && s.favorites.find((x) => String(x.mangaId) === String(mangaId));
+        if (f && typeof f.unreadCount === 'number') f.unreadCount = Math.max(0, f.unreadCount + delta);
+    }
+    // De lui-même, quand c'est dû. Pas pendant une lecture : ses pages passent d'abord.
+    const du = (cle) => { try { return Date.now() >= (+localStorage.getItem(cle) || 0); } catch (e) { return false; } };
+    if (!window.INKO_HUB && window.INKO_AUTONOME && !/(?:chapitre|lecture|ecouter)\.html$/.test(location.pathname)) {
+        const rate = (e) => window.MH?.err?.('moi-local.js', e);
+        if (du('inko_veille_quand') && lire().favorites.length) setTimeout(() => { veilleSeule().then((V) => V.passer()).catch(rate); }, 6000);
+        if (du('inko_sauvegarde_quand')) setTimeout(() => { sauvegardes().then((S) => S.passer()).catch(rate); }, 4000);
+    }
+
     window.INKO_MOI_LOCAL = {
         disponible: true,
         deposerNotification,
-        repondre,
+        repondre(method, chemin, corps) { const r = repondre(method, chemin, corps); suivre(method, chemin, corps); return r; },
+        personne: () => personne(lire()),
         ABSENT,
         place,
         _etat: lire,

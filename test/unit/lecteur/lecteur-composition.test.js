@@ -40,7 +40,7 @@ test('la planche tient seule', () => {
     assert.ok(!/box-shadow/.test(z), 'ni les trois ombres…');
     assert.ok(!/rgba\(255,107,26/.test(z), '…dont un anneau orange à 3 %');
     assert.ok(!/#060608/.test(z), 'ni un fond codé en dur à côté du jeton');
-    assert.match(z, /background: var\(--bg\)/, 'elle se pose sur le fond de la page');
+    assert.ok(!/background/.test(z), 'elle laisse voir le fond de la page');
     // Et la planche elle-même n'a plus de coins arrondis.
     assert.ok(!/border-radius/.test(regle('.reader-page-img')));
 });

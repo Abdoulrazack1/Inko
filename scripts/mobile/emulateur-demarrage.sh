@@ -63,6 +63,12 @@ if journal | grep -E "FATAL EXCEPTION|AndroidRuntime.*${PAQUET}"; then
 fi
 echo "✔ aucune exception fatale"
 
+# Lancé à la main sur un seul essai : une demi-heure de moins pour le corriger.
+if [[ "${ESSAI:-}" =~ ^[a-z]+$ ]]; then
+    echo "── un seul essai : $ESSAI ──"
+    exec node "scripts/mobile/essai-$ESSAI.js" /tmp
+fi
+
 # ── Le WebView s'est-il seulement construit ? ───────────────
 # Premier passage de ce contrôle : il annonçait « processus vivant, aucune
 # exception fatale » pendant que logcat contenait une pile `WebViewFactory`
@@ -198,9 +204,21 @@ avec_lien node scripts/mobile/mesure-webview.js --port 9333 --budget
 echo "── le telechargement survit-il a l'application ? ──"
 node scripts/mobile/essai-fond.js /tmp
 
+# ── Nouveaux chapitres sans PC, application fermée (MOB-29) ──
+echo "── le telephone cherche-t-il les nouveaux chapitres, application fermee ? ──"
+node scripts/mobile/essai-veille.js /tmp
+
+# ── Enregistrer et partager un fichier (MOB-31) ─────────────
+echo "── un export arrive-t-il sur le telephone ? ──"
+node scripts/mobile/essai-fichiers.js /tmp
+
 # ── Les widgets (PLT-12) ────────────────────────────────────
 echo "── les widgets se posent-ils sur l'ecran d'accueil ? ──"
 node scripts/mobile/essai-widgets.js /tmp
+
+# ── Le hub en https (CNF-10) ────────────────────────────────
+echo "── le telephone reconnait-il son hub en https, et lui seul ? ──"
+node scripts/mobile/essai-ancrage.js
 
 # ── La voix, écran éteint (ROM-07) ──────────────────────────
 echo "── la voix lit-elle ecran eteint ? ──"

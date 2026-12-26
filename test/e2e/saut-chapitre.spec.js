@@ -31,7 +31,7 @@ test('taper un numéro et Entrée mène au chapitre', async ({ page }) => {
     // Numéro absent : le plus proche, et la page le dit.
     await champ.fill('640');
     await champ.press('Enter');
-    await expect(page.locator('#chapSautInfo')).toHaveText(/Pas de chapitre 640 : le plus proche est le 6(39|41)/);
+    await expect(page.locator('#chapSautInfo')).toHaveText(/Pas de chapitre 640\s: le plus proche est le 6(39|41)/);
     await expect(page.locator('.chapter-row--saut')).toBeInViewport();
 
     // Un défilement encore en route emporte la page : elle revient au chapitre.

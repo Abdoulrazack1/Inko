@@ -76,6 +76,7 @@ interface Window {
     INKO_TOKEN?: string;
     INKO_AUTONOME?: boolean;
     INKO_NATIF?: any;
+    INKO_ANIME4K_X2?: string;
     INKO_HORS_LIGNE?: any;
     INKO_MIHON?: any;
     INKO_SOURCES_EMBARQUEES?: any;
@@ -99,6 +100,25 @@ interface Window {
     Music?: any;
     InkoTour?: any;
     InkoConditions?: any;
+    InkoMigrationSeul?: any;
+    InkoSauvegardesSeules?: any;
+    InkoAnilistSeul?: any;
+    InkoImportAdresse?: any;
+    InkoCopie?: any;
+    InkoSuiviRegles?: any;
+    InkoNouveautes?: any;
+    InkoVeilleSeule?: any;
+    InkoVeilleRetour?: any;
+    InkoKoreader?: any;
+    InkoKoreaderSeul?: any;
+    InkoCanaux?: any;
+    InkoLecteurSeul?: any;
+    InkoListesSeul?: any;
+    InkoParental?: any;
+    InkoProfilsSeul?: any;
+    InkoCanauxSeul?: any;
+    INKO_FOND_SEUL?: boolean;
+    InkoSuiviSeul?: any;
     imgFail?: any;
     // Le lecteur, commandé par la manette, la télécommande et les touches de volume.
     goToPage?: any;

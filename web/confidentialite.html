@@ -75,7 +75,8 @@
         <ul>
           <li><strong>Domaines contactés directement</strong>, seulement quand tu utilises la source correspondante :
             <code>api.mangadex.org</code>, <code>uploads.mangadex.org</code>,
-            <code>graphql.anilist.co</code> (si tu relies AniList, ou pour retrouver une couverture disparue : seul le titre ou l’identifiant de l’œuvre part),
+            <code>sync.koreader.rocks</code> (compte KOReader relié : ton nom, une clé tirée du mot de passe, l’empreinte du fichier et ta page),
+            <code>graphql.anilist.co</code> (compte relié, tendances, séries proches, illustrations et couvertures disparues : seul le titre ou l’identifiant de l’œuvre part), <code>api.mangaupdates.com</code> (titres, auteurs et édition, « Trouver la fiche » : le titre de l’œuvre), <code>openlibrary.org</code> (« Trouver la fiche » d’un livre importé : son titre),
             <code>weebcentral.com</code>, <code>temp.compsci88.com</code>, <code>sushiscan.net</code>, <code>sushiscan.fr</code>, <code>chireads.com</code>, <code>novelfull.com</code>, <code>novel-bin.com</code>, <code>www.royalroad.com</code>, <code>www.gutenberg.org</code>, <code>gutendex.com</code>, <code>fr.wikisource.org</code>, <code>en.wikisource.org</code>, <code>archive.org</code>, <code>gallica.bnf.fr</code>, <code>openapi.bnf.fr</code>, <code>wikimedia.org</code>.</li>
           <li><strong>Extensions Mihon</strong> : si tu en installes sur ce téléphone, il contacte aussi le catalogue ou le dépôt que tu as ajouté et le site de chaque extension.</li>
           <li><strong>Extensions de romans et livres gratuits</strong> : si tu ajoutes le catalogue de LNReader, le hub contacte <code>raw.githubusercontent.com</code> et le site de chaque extension installée. Une bibliothèque ajoutée fait contacter la sienne : <code>www.ebooksgratuits.com</code> ou <code>gallica.bnf.fr</code>.</li>
@@ -99,32 +100,32 @@
         <li class="cf-ligne">
           <div class="cf-nom"><h4>Tes sources</h4><p>Quand tu cherches, ouvres une fiche ou lis un chapitre.</p></div>
           <p class="cf-part">La page ou l’image demandée, rien d’autre.</p>
-          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> le site de la source, et ses hôtes d’images. Pour Weeb Central : <code>planeptune.us</code> <code>hot.planeptune.us</code> <code>lastation.us</code> <code>lowee.us</code> <code>compsci88.com</code></div>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub" data-seul>Ton hub</span> le site de la source, et ses hôtes d’images. Pour Weeb Central : <code>planeptune.us</code> <code>hot.planeptune.us</code> <code>lastation.us</code> <code>lowee.us</code> <code>compsci88.com</code></div>
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>AniList, sans compte lié</h4><p>Quand tu ouvres une fiche.</p></div>
           <p class="cf-part">Le titre de l’œuvre, pour sa note moyenne, ses séries proches et leurs couvertures.</p>
-          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>graphql.anilist.co</code> <code>s4.anilist.co</code></div>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub" data-seul>Ton hub</span> <code>graphql.anilist.co</code> <code>s4.anilist.co</code></div>
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>MangaUpdates, sans compte lié</h4><p>Quand tu ouvres « Titres, auteurs et édition ».</p></div>
           <p class="cf-part">Le titre de l’œuvre.</p>
-          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>api.mangaupdates.com</code></div>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub" data-seul>Ton hub</span> <code>api.mangaupdates.com</code></div>
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>Couvertures des tomes</h4><p>Quand tu touches « Les chercher », pour une série qui ne vient pas de MangaDex.</p></div>
           <p class="cf-part">Le titre de l’œuvre.</p>
-          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>api.mangadex.org</code></div>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub" data-seul>Ton hub</span> <code>api.mangadex.org</code></div>
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>Tendances</h4><p>Quand tu ouvres la page Tendances.</p></div>
           <p class="cf-part">Rien de ta bibliothèque : seulement la demande des titres du moment et des adaptations de la saison.</p>
-          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>graphql.anilist.co</code></div>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub" data-seul>Ton hub</span> <code>graphql.anilist.co</code></div>
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>« Trouver la fiche » d’un livre importé</h4><p>Quand tu la cherches.</p></div>
           <p class="cf-part">Le titre, jamais le fichier.</p>
-          <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>graphql.anilist.co</code> <code>api.mangaupdates.com</code> <code>openlibrary.org</code> <code>s4.anilist.co</code> <code>cdn.mangaupdates.com</code> <code>covers.openlibrary.org</code></div>
+          <div class="cf-vers"><span class="cf-qui" data-qui="hub" data-seul>Ton hub</span> <code>graphql.anilist.co</code> <code>api.mangaupdates.com</code> <code>openlibrary.org</code> <code>s4.anilist.co</code> <code>cdn.mangaupdates.com</code> <code>covers.openlibrary.org</code></div>
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>Mises à jour</h4><p>Quand Inko cherche une nouvelle version, de lui-même ou d’une extension. L’application Android le fait sans passer par le hub.</p></div>
@@ -146,8 +147,9 @@
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>Autres services de suivi</h4><p>Si tu y connectes ton compte.</p></div>
-          <p class="cf-part">Le titre ou l’identifiant des séries que tu suis, ton statut, ta progression et ta note. Un mot de passe sert une fois et n’est pas gardé ; les jetons restent chiffrés sur le hub et ne voyagent pas dans l’export.</p>
+          <p class="cf-part">Le titre ou l’identifiant des séries que tu suis, ton statut, ta progression et ta note. Un mot de passe sert une fois et n’est pas gardé ; les jetons restent chiffrés sur le hub, ou dans la mémoire privée de l’application si tu n’as pas de PC, et ne voyagent pas dans l’export.</p>
           <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>myanimelist.net</code> <code>api.myanimelist.net</code> <code>api.mangaupdates.com</code> <code>kitsu.app</code> <code>shikimori.io</code> <code>api.bgm.tv</code> <code>api.mangabaka.org</code></div>
+          <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton téléphone, sans PC</span> <code>myanimelist.net</code> <code>api.myanimelist.net</code> <code>api.mangaupdates.com</code> <code>kitsu.app</code> <code>shikimori.io</code> <code>api.bgm.tv</code> <code>api.mangabaka.org</code></div>
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>Envoi vers ta liseuse</h4><p>Quand tu envoies un livre.</p></div>
@@ -156,8 +158,9 @@
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>Notifications ailleurs</h4><p>Si tu ajoutes un canal sur la page Notifications.</p></div>
-          <p class="cf-part">Le titre et le texte de chaque notification. L’adresse et la clé du canal restent chiffrées sur le hub et ne voyagent pas dans l’export.</p>
+          <p class="cf-part">Le titre et le texte de chaque notification. L’adresse et la clé du canal restent chiffrées sur le hub, ou dans la mémoire privée de l’application si tu n’as pas de PC, et ne voyagent pas dans l’export.</p>
           <div class="cf-vers"><span class="cf-qui" data-qui="hub">Ton hub</span> <code>discord.com</code> <code>api.telegram.org</code> <code>ntfy.sh</code> ou l’adresse que tu donnes</div>
+          <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton téléphone, sans PC</span> <code>discord.com</code> <code>api.telegram.org</code> <code>ntfy.sh</code> ou l’adresse que tu donnes</div>
         </li>
         <li class="cf-ligne">
           <div class="cf-nom"><h4>Présence Discord</h4><p>Si tu l’allumes dans Paramètres, quand tu ouvres un chapitre sur l’ordinateur du hub.</p></div>
@@ -186,6 +189,11 @@
           <div class="cf-nom"><h4>Traduire un passage</h4><p>Quand tu touches « Traduire » dans un roman.</p></div>
           <p class="cf-part">Le passage. Rien ne part si ton navigateur sait traduire sur l’appareil.</p>
           <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton appareil</span> <code>www.deepl.com</code></div>
+        </li>
+        <li class="cf-ligne">
+          <div class="cf-nom"><h4>Chercher le texte d’une bulle</h4><p>Quand tu touches « Chercher sur le web » après avoir lu une bulle.</p></div>
+          <p class="cf-part">Le texte affiché dans le champ.</p>
+          <div class="cf-vers"><span class="cf-qui" data-qui="app">Ton appareil</span> <code>duckduckgo.com</code></div>
         </li>
       </ul>
     </section>

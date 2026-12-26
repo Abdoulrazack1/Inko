@@ -68,7 +68,8 @@
 
     function persist() {
         try {
-            if (_user) {
+            // Sans PC, le profil vit dans moi-local.js : le garder ici ferait croire à un compte.
+            if (_user && !_user.local) {
                 const payload = PERSIST_TOKEN
                     ? { user: _user, token: _token }
                     : { user: _user };          // le jeton reste en mémoire
@@ -259,6 +260,8 @@
         for (const [k, e] of _ecrits) if (e.t >= t) recents[k] = e.v;
         return r && typeof r === 'object' ? { ...r, ...avant, ...attente(), ...recents } : r;
     }
+    /** @type {string | null} */
+    let _sourceDeLaPage = null;   // voir `API.sources.pourLaPage`
     let _sessionPrete = false;   // `API.ready` terminée
     async function request(method, path, body, { timeout = DEFAULT_TIMEOUT, keepalive = false, sansFile = false, apresDemarrage = false, auPc = false } = {}) {
         if (ecritureDHistorique(method, path) && invite()) {
@@ -428,7 +431,7 @@
             }
             const err = new Error(data?.error || `HTTP ${res.status}`);
             err.status = res.status;
-            err.data = data;
+            err.retryAfter = +(res.headers?.get?.('Retry-After') || 0) || 0; err.data = data;
             // API-08 : la référence de la requête dans le journal du hub.
             err.rid = res.headers?.get?.('X-Request-Id') || data?.rid || null;
             // Réponse du service worker quand le réseau manque : c'est une
@@ -735,9 +738,8 @@
     // ── Proxy de couvertures ──────────────────────────────────
     // Réécrit vers /api/img (cache serveur + bon Referer + compat Cloudflare)
     // UNIQUEMENT les hôtes lents ou protégés (sources de romans). Les hôtes
-    // manga rapides (MangaDex, WeebCentral) chargent en direct via HTTP/2,
-    // c'est plus rapide qu'un détour serveur. Les data:/URLs locales passent.
-    // « inko.invalid » : une image d'un serveur de la maison, que seul le hub sait traduire (mes-serveurs.js).
+    // manga rapides (MangaDex, WeebCentral) chargent en direct via HTTP/2. Les data:/URLs locales passent.
+    // « inko.invalid » : image d'un serveur de la maison, que seul le hub sait traduire (mes-serveurs.js).
     const PROXY_HOSTS = ['inko.invalid', 'chireads.com', 'novelfull.com', 'royalroad.com', 'royalroadcdn.com', 'sushiscan.fr', 'sushiscan.net'];
     function shouldProxy(u) {
         try {
@@ -753,7 +755,7 @@
         try {
             let id = localStorage.getItem('inko_appareil');
             if (!id) {
-                id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
+                id = (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + '-' + crypto.getRandomValues(new Uint32Array(2)).join(''));
                 localStorage.setItem('inko_appareil', id);
             }
             return id;
@@ -785,17 +787,25 @@
     // Les genres d'une fiche chargée, gardés pour le profil de recommandation
     // (reco-tags.js). Une fiche seulement — pas les listes de résultats : on
     // veut les genres de ce qu'on a OUVERT, et pas cent écritures par page.
+    function garderSerie(cle, source, id, valeur) {
+        try {
+            const c = new Map(Object.entries(JSON.parse(localStorage.getItem(cle) || '{}') || {}));
+            const k = `${source || ''}|${id}`;
+            c.delete(k);
+            c.set(k, valeur);
+            localStorage.setItem(cle, JSON.stringify(Object.fromEntries([...c].slice(-400))));
+        } catch (e) { /* stockage plein ou bloqué : on s'en passe */ }
+    }
+    // MBW-11 : une série dont tous les chapitres sont chez l'éditeur (`externes`).
+    // On le retient quatorze jours, pour le dire avant d'ouvrir la fiche.
+    const VU_AILLEURS = 'inko_chez_editeur', JOUR = 864e5;
+    function noterAilleurs(d, source, id) {
+        if (d && Array.isArray(d.results) && d.externes !== undefined) garderSerie(VU_AILLEURS, source, id, [d.results.length ? 0 : Number(d.externes) || 0, Math.floor(Date.now() / JOUR)]);
+        return d;
+    }
     function noterTagsSerie(m, source) {
         if (!m?.id) return m;
-        const garder = (cle, valeur) => {
-            try {
-                const c = new Map(Object.entries(JSON.parse(localStorage.getItem(cle) || '{}') || {}));
-                const k = `${source || ''}|${m.id}`;
-                c.delete(k);
-                c.set(k, valeur);
-                localStorage.setItem(cle, JSON.stringify(Object.fromEntries([...c].slice(-400))));
-            } catch (e) { /* stockage plein ou bloqué : le profil sera plus maigre */ }
-        };
+        const garder = (cle, valeur) => garderSerie(cle, source, m.id, valeur);
         if (Array.isArray(m.tags) && m.tags.length) garder('inko_tags_series', m.tags.slice(0, 12).map(String));
         // STA-03 : l'auteur, pour le temps de lecture par auteur.
         if (typeof m.author === 'string' && m.author.trim()) garder('inko_auteurs_series', m.author.trim().slice(0, 120));
@@ -873,9 +883,11 @@
         ficheProposeeDetail: (service, id) => get(`/fiche/propositions/detail?service=${encodeURIComponent(service)}&id=${encodeURIComponent(id)}`),
         // ROM-16 : les moteurs du hub ; les trois derniers pour l'administrateur.
         moteurs: {
-            ouverts: () => get('/moteurs'), traduire: (d) => post('/traduire', d), lister: () => get('/instance/moteurs').then((r) => r.moteurs),
+            ouverts: () => get('/moteurs'), traduire: (d) => post('/traduire', d), lire: (d) => request('POST', '/lire-texte', d, { sansFile: true, timeout: 60000 }), lister: () => get('/instance/moteurs').then((r) => r.moteurs),
             regler: (type, d) => put('/instance/moteurs/' + type, d), retirer: (type) => del('/instance/moteurs/' + type),
         },
+        // DEC-11 : chercher par l'histoire.
+        sens: { etat: () => get('/recherche-sens'), chercher: (q) => post('/recherche-sens', { q }), preparer: () => post('/instance/recherche-sens', {}), arreter: () => post('/instance/recherche-sens', { arreter: true }) },
         ficheCouvertures: ({ source, id, titre }) => get(`/fiche/couvertures?source=${encodeURIComponent(source || '')}&id=${encodeURIComponent(id || '')}&titre=${encodeURIComponent(titre || '')}`),   // FIC-12
         reseau: () => get('/instance/reseau'),
         enregistrerReseau: (r) => put('/instance/reseau', r),
@@ -989,6 +1001,8 @@
                 _user = null; _token = null; persist();
                 return r;
             },
+            /** L'image à montrer : une adresse du hub, ou la photo gardée sur le téléphone. */
+            photoDe: (photo) => (/^data:image\//.test(photo) ? photo : API_BASE + photo),
             validateEmail(email) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email || ''); },
         },
 
@@ -1009,6 +1023,7 @@
             async choisir(id, code) {
                 const avant = _user && _user.id;
                 const r = await profilsAppel('/auth/profils/choisir', code ? { id, code } : { id });
+                if (r.local) return r;   // sans PC : profils-seul.js a déjà tout rangé
                 if (avant !== r.user.id) {
                     clearLocalUserData({ garder: GARDES_APPAREIL });
                     window.INKO_NATIF?.widgets?.oublier();
@@ -1046,8 +1061,8 @@
             // (pages des titres populaires lisibles, contrairement à MangaDex
             //  qui en licencie beaucoup en externalUrl). Modifiable via /sources.
             get current() {
-                let choisie = null;
-                try { choisie = localStorage.getItem('mh_source'); } catch (e) { /* stockage refusé */ }
+                let choisie = _sourceDeLaPage;
+                try { choisie = choisie || localStorage.getItem('mh_source'); } catch (e) { /* stockage refusé */ }
 
                 // ── Mode autonome : la source doit être interrogeable ──
                 //
@@ -1076,7 +1091,11 @@
                 }
                 return choisie || 'weebcentral';
             },
+            /** La source d'une fiche ou d'un chapitre ouvert : elle vaut pour cette page, sans
+             *  remplacer celle choisie au catalogue. @param {string} id */
+            pourLaPage(id) { _sourceDeLaPage = id || null; },
             set current(id) {
+                _sourceDeLaPage = null;
                 try {
                     if (id) localStorage.setItem('mh_source', id);
                     else    localStorage.removeItem('mh_source');
@@ -1093,22 +1112,7 @@
             depotApercu:   (url)               => post('/extensions/depots/apercu', { url }),
             depotAjouter:  (url, empreinteCle) => post('/extensions/depots', { url, empreinteCle }),
             depotRetirer:  (url)               => post('/extensions/depots/retirer', { url }),
-            // SRC-12 : Komga, Kavita, Suwayomi (administrateur)
-            serveurs:         ()  => get('/instance/serveurs').then((r) => r.serveurs || []),
-            serveurEssayer:   (s) => post('/instance/serveurs/essai', s),
-            serveurAjouter:   (s) => post('/instance/serveurs', s),
-            serveurRetirer:   (id) => del('/instance/serveurs/' + encodeURIComponent(id)),
-            // SRC-13 : les extensions Mihon, par Suwayomi (administrateur)
-            moteurMihon:       ()               => get('/instance/moteur-mihon'),
-            moteurMihonAction: (action)         => post('/instance/moteur-mihon', { action }),
-            extensionsDe:      (id, frais)      => request('GET', '/instance/serveurs/' + encodeURIComponent(id) + '/extensions' + (frais ? '?frais=1' : ''), null, { timeout: 200000 }),
-            extensionsAgir:    (id, ids, action, langues) => request('POST', '/instance/serveurs/' + encodeURIComponent(id) + '/extensions', { ids, action, langues }, { timeout: 200000, sansFile: true }),
-            extensionsDepot:   (id, url, retirer) => request('POST', '/instance/serveurs/' + encodeURIComponent(id) + '/depots', { url, retirer: !!retirer }, { timeout: 200000, sansFile: true }),
-            // SRC-14 : les extensions de romans de LNReader (administrateur)
-            romans:            ()               => get('/instance/romans'),
-            romansExtensions:  (frais)          => request('GET', '/instance/romans/extensions' + (frais ? '?frais=1' : ''), null, { timeout: 60000 }),
-            romansCatalogue:   (actif)          => request('PUT', '/instance/romans/catalogue', { actif }, { timeout: 60000, sansFile: true }),
-            romansAgir:        (id, action)     => request('POST', '/instance/romans/extensions', { id, action }, { timeout: 60000, sansFile: true }),
+            appel:            request,   // ce qu'une seule page demande vit dans son fichier (api-extensions.js)
             // Test de connectivité d'une source + santé globale
             test:         (id)    => get('/extensions/' + encodeURIComponent(id) + '/test'),
             // Essayer une source sur UNE serie, sans l'activer : la chaine
@@ -1139,6 +1143,13 @@
                 const rang = new Map(ord.map((id, i) => [id, i]));
                 return [...list].sort((a, b) =>
                     (rang.has(a.id) ? rang.get(a.id) : 1e9) - (rang.has(b.id) ? rang.get(b.id) : 1e9));
+            },
+            /** Chapitres à lire chez l'éditeur quand Inko n'en a aucun ; 0 s'il en a ; null si on ne sait pas. */
+            ailleurs(source, id) {
+                try {
+                    const [n, jour] = JSON.parse(localStorage.getItem(VU_AILLEURS) || '{}')[`${source}|${id}`] || [];
+                    return jour > Date.now() / JOUR - 14 ? n : null;
+                } catch (e) { return null; }
             },
             health:       ()      => avecListes(get('/extensions/health')),
             // SRC-11 : le contrôle quotidien, et le relancer (administrateur).
@@ -1194,13 +1205,14 @@
                 ? get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}`).then(mapManga).then(m => noterTagsSerie(m, source))
                 : Promise.reject(new Error(`source inconnue pour « ${id} » — requête non envoyée (BUG-01)`))),
             chapters: (id, params={}) => {
-                const d = get(API.mangas._prefix() + `/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params));
+                const src = API.sources.current;
+                const d = get(API.mangas._prefix() + `/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params)).then((r) => noterAilleurs(r, src, id));
                 return API.mangas._relais ? API.mangas._relais.chapitres(d, API.sources.current, id, params) : d;
             },
             // Même défaut que `getFrom`, mêmes conséquences : demander les
             // chapitres d'une série à un catalogue qui ne la contient pas.
             chaptersFor: (source, id, params={}) => (source
-                ? get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params))
+                ? get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params)).then((r) => noterAilleurs(r, source, id))
                 : Promise.reject(new Error(`source inconnue pour « ${id} » — requête non envoyée (BUG-01)`))),
             // BIB-09 : « @weebcentral~01J… » se demande à WeebCentral, quelle que soit la source de la série.
             _chapitre: (chapterId)  => {
@@ -1462,6 +1474,7 @@
             creerOpds:        ()           => request('POST', '/me/opds', {}),
             reglerOpds:       (b)          => request('PUT', '/me/opds', b),
             revoquerOpds:     ()           => del('/me/opds'),
+            kobos: () => get('/me/kobo'), ajouterKobo: (nom) => request('POST', '/me/kobo', { nom }), retirerKobo: (id) => del('/me/kobo/' + id),   // INT-05
             // MAJ-06 : flux RSS et agenda ICS à jeton.
             flux:             ()           => get('/me/flux'),
             creerFlux:        ()           => request('POST', '/me/flux', {}),
@@ -1470,6 +1483,11 @@
             jetonsApi:        ()           => get('/me/api-tokens'),
             creerJetonApi:    (corps)      => request('POST', '/me/api-tokens', corps),
             revoquerJetonApi: (id)         => del('/me/api-tokens/' + encodeURIComponent(id)),
+            // SAU-09 : l'autre hub. Une première synchronisation peut durer.
+            synchroHubs:      ()           => get('/me/synchro/lien'),
+            synchroRelier:    (corps)      => request('POST', '/me/synchro/lien', corps, { sansFile: true, timeout: 600000 }),
+            synchroPasser:    (force)      => request('POST', '/me/synchro/lien/passage', { force: !!force }, { sansFile: true, timeout: 600000 }),
+            synchroOublier:   ()           => del('/me/synchro/lien'),
             // Répartition des lectures par source et par mois (audit AMEL-57)
             statsPeriode:     (du, au)     => get('/me/stats/periode?du=' + du + '&au=' + au),
             distribution:     (months = 12) => get('/me/stats/distribution?months=' + months),
@@ -1523,7 +1541,10 @@
 
             // Données
             exportData:       ()           => get('/me/export'),
-            importData:       (data)       => post('/me/import', data),
+            importData(data) {
+                if (data?.donnees && !window.INKO_AUTONOME) return Promise.reject(new Error('Cette copie vient d’un téléphone. Relie ce téléphone à ton PC : tout y passera.'));
+                return post('/me/import', data);
+            },
             bilanDemenagement: ()          => get('/me/demenagement/bilan'),   // SAU-07
             clearHistory:     (days)      => post('/me/clear-history', days ? { days } : {}).then((r) => { oublierLectures(); return r; }),
             // Historique : ciblé plutôt que tout-ou-rien (audit AMEL-112/113).
@@ -1547,6 +1568,7 @@
                 request('POST', '/me/backups/' + encodeURIComponent(file) + '/revenir', { passphrase }, { timeout: 120000, sansFile: true }),
             // HUB-07 : où sont les données (administrateur).
             emplacements:      ()    => get('/app/emplacements'),
+            disqueChiffre:     ()    => get('/app/emplacements/chiffrement'),
             emplacementOuvrir: (cle) => request('POST', '/app/emplacements/' + encodeURIComponent(cle) + '/ouvrir', {}, { sansFile: true }),
             // INT-08 : ce que Discord montre de la lecture (administrateur).
             discord:           ()  => get('/app/discord'),
@@ -1645,7 +1667,9 @@
             // objet { title, cover }. Audit AMEL-25 : la vignette est extraite
             // du fichier par le client et voyage avec le téléversement.
             /** Un livre désigné par son adresse : le hub va le chercher, on en fait un fichier. */
-            async depuisAdresse(adresse) {
+            async depuisAdresse(adresse, dire) {
+                // Sans PC, le téléphone va chercher le fichier lui-même (MBM-16).
+                if (window.INKO_AUTONOME && (!window.INKO_HUB || window.INKO_HORS_LIGNE)) return window.MH.charger('assets/js/import-adresse-seul.js').then(() => window.InkoImportAdresse.prendre(adresse, dire));
                 const r = await fetch(API_BASE + '/library/import/adresse', {
                     method: 'POST', credentials: 'include',
                     headers: { 'Content-Type': 'application/json', ...(_token ? { Authorization: 'Bearer ' + _token } : {}) },
@@ -1757,7 +1781,7 @@
         suivi: {
             liste:        ()                  => avecListes(get('/me/suivi'), 'services'),
             connecter:    (svc, champs)       => post('/me/suivi/' + encodeURIComponent(svc) + '/connecter', champs),
-            autoriser:    (svc, redirection)  => post('/me/suivi/' + encodeURIComponent(svc) + '/autoriser', { redirection }),
+            autoriser:    (svc, redirection, app) => post('/me/suivi/' + encodeURIComponent(svc) + '/autoriser', { redirection, app }),
             retour:       (etat, code)        => post('/me/suivi/retour', { etat, code }),
             deconnecter:  (svc)               => del('/me/suivi/' + encodeURIComponent(svc)),
             chercher:     (svc, titre)        => get('/me/suivi/' + encodeURIComponent(svc) + '/chercher?titre=' + encodeURIComponent(titre)),
@@ -1804,6 +1828,16 @@
         remote: {
             commander(action, valeur) { return post('/me/remote', { action, valeur }); },
             ecrans()                  { return get('/me/remote/ecrans'); },
+        },
+
+        // ── SOC-08 : lire à deux ──
+        // `attendre` reste ouverte jusqu'au prochain changement, 25 s au plus.
+        aDeux: {
+            ouvrir:    (lieu)       => request('POST', '/me/a-deux', lieu, { sansFile: true }),
+            rejoindre: (code)       => request('POST', '/me/a-deux/' + encodeURIComponent(code) + '/rejoindre', {}, { sansFile: true }),
+            attendre:  (code, moi, v) => request('GET', '/me/a-deux/' + encodeURIComponent(code) + '?moi=' + encodeURIComponent(moi) + '&v=' + v, null, { timeout: 40000 }),
+            aller:     (code, d)    => request('PUT', '/me/a-deux/' + encodeURIComponent(code), d, { sansFile: true }),
+            quitter:   (code, moi)  => request('DELETE', '/me/a-deux/' + encodeURIComponent(code) + '?moi=' + encodeURIComponent(moi), undefined, { sansFile: true }),
         },
 
         // ── Migration entre sources (audit XIII.1) ──
@@ -1863,7 +1897,7 @@
             // vide — tout le magasin local était inatteignable. Rien n'est
             // retenu : au prochain chargement, un PC appairé reprend la main.
             if (window.INKO_AUTONOME && window.INKO_MOI_LOCAL) {
-                _user = { id: 'appareil', username: 'Lecteur', role: 'user', local: true };
+                _user = window.INKO_MOI_LOCAL.personne();
                 try { window.dispatchEvent(new CustomEvent('auth:change', { detail: { user: _user } })); } catch (err) { window.MH?.err?.('api.js', err); }
                 return true;
             }

@@ -32,7 +32,11 @@ test.beforeAll(async () => {
 });
 test.afterAll(() => new Promise((f) => srv.close(f)));
 // Les serveurs valent pour toute l'instance : ne rien laisser aux autres essais.
-test.afterEach(({ page }) => page.evaluate(async () => { for (const s of await API.sources.serveurs()) await API.sources.serveurRetirer(s.id); }));
+// Seule la page Sources sait les retirer (api-extensions.js).
+test.afterEach(async ({ page }) => {
+    await page.goto('/sources.html');
+    await page.evaluate(async () => { await API.ready; for (const s of await API.sources.serveurs()) await API.sources.serveurRetirer(s.id); });
+});
 const capture = async (page, nom) => { if (process.env.INKO_CAPTURE) await page.screenshot({ path: `${process.env.INKO_CAPTURE}${nom}.png` }); };
 
 test('Komga : une mauvaise clé se corrige sur place, puis la série se lit', async ({ page }) => {

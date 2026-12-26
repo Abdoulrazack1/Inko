@@ -58,7 +58,7 @@
         get quitterZoomCase() { return quitterZoomCase; },
         get readMode() { return readMode; },
         set readMode(v) { readMode = v; },
-        get reagir() { return reagir; },
+        get reagir() { return reagir; }, get lirePage() { return lirePage; }, get boutonLire() { return boutonLire; }, get nettete() { return nettete; },   // A11-07
         get refreshBookmarkBtn() { return refreshBookmarkBtn; },
         get renderModebar() { return renderModebar; },
         get renderThumbnails() { return renderThumbnails; },
@@ -92,14 +92,24 @@
         get wireDownloadBtn() { return wireDownloadBtn; },
         get zoom() { return zoom; },
         set zoom(v) { zoom = v; },
+        get duo() { return duo; },
+        get aDeux() { return aDeux; },
         get zoomCaseActif() { return zoomCaseActif; },
         get zoomerSurCase() { return zoomerSurCase; },
+        get boitePour() { return boitePour; }, get poserBoite() { return poserBoite; }, get preloadNextChapter() { return preloadNextChapter; },
+        get renderDetails() { return renderDetails; }, get renderNavigation() { return renderNavigation; },
+        get renderNextChapter() { return renderNextChapter; }, get renderPage() { return renderPage; }, get renderToolbar() { return renderToolbar; },
+        get saveProgress() { return saveProgress; }, set currentChap(v) { currentChap = v; }, set pages(v) { pages = v; },
+        set currentPage(v) { currentPage = v; }, set totalPages(v) { totalPages = v; },
+        get ancrerZoomSur() { return ancrerZoomSur; }, set autoTimer(v) { autoTimer = v; },
     };
+    const { bindWheel, bumpAutoSpeed, resetPagedScroll, scrollOrStep, stopAutoScroll, toggleAutoScroll, tourner, updateAutoBtn } = window.MHLecteur.defilement(L);
+    const { annulerEnchainement, armerEnchainement, autoNextActif, chapitreSuivant, oublierSuite, preparerSuite } = window.MHLecteur.suite(L);
     const { appliquerFiltres, enregistrerReglage, estLu, garderPourSerie, majHeure, reglagesSerie } = window.MHLecteur.confort(L);
     const { planHtml, presenterZones, zonesHtml } = window.MHLecteur.zones(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
     const { afficherReseau, fenetrePrechargement, preloadNextChapter, preloadPage } = window.MHLecteur.prechargement(L);
-    const { afficherEchec, imageDePage, installer: installerMenuPlanche, reagir } = window.MHLecteur.planche(L);
+    const { afficherEchec, imageDePage, installer: installerMenuPlanche, reagir, lirePage, boutonLire, pageTournee, nettete } = window.MHLecteur.planche(L);
     const bandes = window.MHLecteur.bandes(L);
     const { annoncerSecours, lireAilleurs, markAllManga, markUpToHere, proposerAutreAppareil, refreshBookmarkBtn, shareChapter, toggleBookmark, wireDownloadBtn } = window.MHLecteur.annexes(L);
     const { renderToolbar, showError, showLoader, couvrirAttente } = window.MHLecteur.barres(L);
@@ -151,6 +161,9 @@
         rs.continu = window.Storage?.getPref('reader_continu') === '0' ? '0' : '1';
         rs.nuitAuto = window.Storage?.getPref('reader_nuitAuto') === '1' ? '1' : '0';
     }
+    // SOC-08 : la même page sur deux écrans, chargé quand il sert.
+    let duo = null;
+    const aDeux = () => MH.charger('assets/js/lecteur-a-deux.js').then(() => (duo = duo || window.MHLecteur.aDeux(L)));
     let autoTimer = null;
     let autoDoubleDesarme = false;
     let sleepMins = 0;       // minuteur de lecture (0 = off)
@@ -164,7 +177,7 @@
         const mangaId   = params.get('manga');
         const chapterId = params.get('chapter');
         const src       = params.get('source');
-        if (src && API.sources.current !== src) API.sources.current = src; // contexte multi-sources
+        if (src) API.sources.pourLaPage(src); // contexte multi-sources
 
         if (!mangaId || !chapterId) {
             showError('Lien invalide.');
@@ -402,6 +415,7 @@
             proposerAutreAppareil();   // AVANT d'écrire notre propre position
             saveProgress();
             preloadNextChapter();
+            if (params.has('avec') || sessionStorage.getItem('inko_a_deux')) aDeux().then((d) => d.reprendre()).catch((e) => MH.err?.('chapitre.js', e));
             requestWakeLock();
             armerMinuteur(lireMinuteur(), true);   // le minuteur survit au changement de chapitre
         } catch (e) {
@@ -832,7 +846,7 @@
         scrollObservers.forEach(o => { try { o.disconnect(); } catch (e) { /* déjà libéré */ } });
         scrollObservers = [];
         loadQueue = []; loadActive = 0;
-        suite = null;   // la suite accrochée vivait dans le contenu qu'on remplace
+        oublierSuite();   // la suite accrochée vivait dans le contenu qu'on remplace
         el.innerHTML = `
         <div class="reader-page-wrapper reader-scroll-wrapper" style="--ecart:${rs.gap}px;--large:${widthPct}%">
             ${pages.map((p, i) => placeholderImg(i)).join('')}
@@ -1016,7 +1030,7 @@
 
     function updateUIPage(p) {
         currentPage = p;   // MAJ immédiate → l'affichage (numéro, barre) est toujours juste
-        MH.gesteDeLecture();
+        MH.gesteDeLecture(); duo?.page(); pageTournee();
         // Audit AMEL-14 : fenêtre ajustée à la vitesse réellement mesurée.
         const fenetre = fenetrePrechargement();
         for (let i = 1; i <= fenetre; i++) preloadPage(p + i);
@@ -1053,172 +1067,6 @@
         if (p >= totalPages) reagir(true);   // SOC-07
         if (p >= totalPages && autoNextActif() && !sleepEchu && !(readMode === 'scroll' && rs.continu === '1')) armerEnchainement(chapitreSuivant());
         else if (p < totalPages) annulerEnchainement();
-    }
-
-    // ── Enchaînement automatique (audit AMEL-15) ─────────────
-    // Arriver au bout d'un chapitre et vouloir le suivant est le geste le plus
-    // fréquent d'une session de lecture ; il fallait pourtant repasser par le
-    // sélecteur ou viser un bouton.
-    //
-    // Deux garde-fous délibérés, parce qu'une navigation qu'on n'a pas demandée
-    // est pire que pas de raccourci du tout :
-    //   · c'est une OPTION, décochée par défaut, et son état est mémorisé ;
-    //   · même activée, elle laisse un délai visible et annulable — arriver à
-    //     la dernière page ne veut pas toujours dire « continue », on peut
-    //     vouloir relire la double page ou simplement s'arrêter là.
-    let minuterieEnchainement = null;
-    const AUTONEXT_MS = 4000;
-
-    function autoNextActif() {
-        return window.Storage?.getPref('reader_autonext') === '1';
-    }
-
-    // Le chapitre suivant, calculé à la demande. renderNextChapter le connaît
-    // déjà mais dans sa portée locale, et updateUIPage en a besoin AUSSI :
-    // c'est en arrivant à la dernière page que l'enchaînement doit s'armer, pas
-    // au chargement (où l'on n'y est jamais). Sans ça, l'option était cochable
-    // mais ne se déclenchait pour personne.
-    function chapitreSuivant() {
-        if (!chapters || !currentChap) return null;
-        return neighborChapter(1);
-    }
-    // ── Lecture continue en défilement ───────────────────────
-    // En défilement, la fin d'un chapitre était un mur : un bloc « Chapitre
-    // suivant », un clic, un rechargement complet du lecteur, et on
-    // repartait en haut d'une page vide le temps que la première planche
-    // arrive. Sur un webtoon, c'est une coupure toutes les trois minutes.
-    //
-    // À l'avant-dernière planche, on va chercher les pages du chapitre suivant
-    // et on les accroche SOUS le chapitre courant, avec son titre. Quand ce
-    // titre passe au-dessus de l'écran, le lecteur bascule sur place : le
-    // chapitre suivant devient le chapitre courant (adresse, titre,
-    // progression, barre), sans rechargement. La planche sous les yeux reste
-    // au même pixel : les marque-places reçoivent les formats déjà mesurés.
-    let suite = null;   // { chap, pages, ratios, el } une fois accrochée
-    let suiteEcoute = false;
-    async function preparerSuite() {
-        if (suite || readMode !== 'scroll') return;
-        const chap = chapitreSuivant();
-        if (!chap) return;
-        const pourChap = currentChap.id;
-        suite = { chap, pages: null, ratios: [], el: null };
-        let data;
-        try { data = await API.mangas.pages(chap.id); } catch (e) { suite = null; return; }
-        // Entre-temps : mode changé, chapitre changé, ou rendu refait.
-        if (readMode !== 'scroll' || currentChap.id !== pourChap || !suite || suite.chap !== chap) return;
-        const liste = data?.pages || [];
-        if (!liste.length) { suite = null; return; }
-        suite.pages = liste;
-        const zone = document.getElementById('readerPagesArea');
-        const colonne = zone?.querySelector('.reader-scroll-wrapper');
-        if (!colonne) { suite = null; return; }
-        const widthPct = Math.max(20, Math.min(100, zoom));
-        const el = document.createElement('section');
-        el.className = 'reader-suite';
-        el.setAttribute('aria-label', `Suite : chapitre ${chap.chapter}`);
-        el.innerHTML = `<div class="reader-suite-tete">${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(String(chap.chapter))}${chap.title ? ' · ' + MH.esc(chap.title) : ''}</div>
-            <div class="reader-scroll-wrapper" style="--ecart:${rs.gap}px;--large:${widthPct}%">
-            ${liste.map((p, i) => { const b = boitePour(RATIO_DEFAUT); return `<img class="reader-page-img reader-suite-img" data-i="${i}" alt="Page ${i + 1}" loading="lazy" decoding="async"
-                style="width:${b.w}px;height:${b.h}px" src="${MH.esc(pageSrc(p))}">`; }).join('')}
-            </div>`;
-        el.querySelectorAll('.reader-suite-img').forEach(im => im.addEventListener('load', () => {
-            if (!im.naturalWidth) return;
-            im.classList.add('loaded');   // même fondu que les planches du chapitre
-            const r = im.naturalHeight / im.naturalWidth;
-            suite && (suite.ratios[+im.dataset.i] = r);
-            poserBoite(im, r, boitePour(r));
-        }, { once: true }));
-        colonne.after(el);
-        suite.el = el;
-        if (!suiteEcoute) {
-            suiteEcoute = true;
-            let prevu = false;
-            window.addEventListener('scroll', () => {
-                if (prevu) return;
-                prevu = true;
-                requestAnimationFrame(() => { prevu = false; surveillerSuite(); });
-            }, { passive: true });
-        }
-    }
-    function surveillerSuite() {
-        if (!suite?.el || readMode !== 'scroll') return;
-        const tete = suite.el.querySelector('.reader-suite-tete');
-        if (tete && tete.getBoundingClientRect().bottom <= 0) basculerSurSuite();
-    }
-    function basculerSurSuite() {
-        const s = suite;
-        // La planche sous le haut de l'écran : c'est elle qui ne doit pas bouger.
-        // (Les images de la suite portent aussi `reader-page-img` : même CSS,
-        // donc même boîte que les marque-places qui vont les remplacer.)
-        const imgs = [...s.el.querySelectorAll('.reader-suite-img')];
-        const ancre = imgs.find(im => im.getBoundingClientRect().bottom > 0) || imgs[0];
-        const k = +ancre.dataset.i, haut = ancre.getBoundingClientRect().top;
-
-        currentChap = s.chap;
-        pages = s.pages;
-        totalPages = pages.length;
-        pageRatios.clear();
-        s.ratios.forEach((r, i) => { if (r) pageRatios.set(i, r); });
-        currentPage = k + 1;
-        suite = null;
-        annulerEnchainement();
-        history.replaceState(null, '', `chapitre.html?manga=${encodeURIComponent(manga.id)}&chapter=${encodeURIComponent(currentChap.id)}&source=${encodeURIComponent(API.sources.current)}`);
-        document.getElementById('pageTitle').textContent =
-            `${manga.title} — ${MH.unitLabel(API.sources.current, { short: true })} ${currentChap.chapter}`;
-        renderToolbar();
-        renderModebar();
-        renderPage(currentPage);
-        renderThumbnails();
-        renderNavigation();
-        renderNextChapter();
-        renderDetails();
-        const img = document.querySelector(`.reader-page-img[data-page="${k + 1}"]`);
-        // `instant` : le document défile en douceur (scroll-behavior: smooth),
-        // et une compensation animée se verrait glisser.
-        if (img) window.scrollBy({ top: img.getBoundingClientRect().top - haut, behavior: 'instant' });
-        saveProgress();
-        reagir(false);
-        preloadNextChapter();
-        const hA11y = document.getElementById('readerTitreA11y');
-        if (hA11y) hA11y.textContent = `${manga.title} — chapitre ${currentChap.chapter}`;
-        MH.announce?.(`Chapitre ${currentChap.chapter}`);
-    }
-
-    function annulerEnchainement() {
-        clearTimeout(minuterieEnchainement);
-        minuterieEnchainement = null;
-        document.getElementById('autoNextCountdown')?.remove();
-    }
-    function armerEnchainement(next) {
-        annulerEnchainement();
-        if (!next || currentPage < totalPages) return;   // seulement à la fin
-
-        // En bas de l'écran, pas dans le bloc « À suivre » : en pages, il est
-        // sous la planche, et l'on partait sans avoir vu le seul bouton qui
-        // l'empêche.
-        const info = document.createElement('div');
-        info.id = 'autoNextCountdown';
-        info.className = 'fin-delai';
-        info.setAttribute('role', 'status');
-        let reste = Math.round(AUTONEXT_MS / 1000);
-        info.innerHTML = MH.html`<span>Chapitre ${next.chapter}</span> <b>${reste} s</b>
-            <button type="button" class="btn btn-secondary btn-sm">Annuler</button>`.toString();
-        info.style.setProperty('--fin-delai', AUTONEXT_MS + 'ms');
-        info.querySelector('button').addEventListener('click', () => { annulerEnchainement(); MH.toast?.('Enchaînement annulé'); });
-        const peindre = () => { info.querySelector('b').textContent = `${reste} s`; };
-        document.body.appendChild(info);
-
-        const tic = setInterval(() => {
-            reste -= 1;
-            if (reste <= 0) { clearInterval(tic); return; }
-            if (document.getElementById('autoNextCountdown')) peindre(); else clearInterval(tic);
-        }, 1000);
-
-        minuterieEnchainement = setTimeout(() => {
-            clearInterval(tic);
-            if (!document.getElementById('autoNextCountdown')) return;   // annulé entre-temps
-            window.location.href = urlChapitre(next);
-        }, AUTONEXT_MS);
     }
 
     function renderDetails() {
@@ -1284,69 +1132,6 @@
         window.goToPage(currentPage + dir);
     };
 
-    // Remet le défilement interne de la page en haut (ou en bas si retour arrière)
-    function resetPagedScroll(dir) {
-        const area = document.getElementById('readerPagesArea');
-        if (!area) return;
-        // D'un coup : la page qui arrive ne se déroule pas depuis le bas.
-        requestAnimationFrame(() => area.scrollTo({ top: dir < 0 ? area.scrollHeight : 0, behavior: 'instant' }));
-    }
-
-    // UXD-20 : téléphone couché, la page dépasse l'écran. « Suite » descend d'un
-    // écran, et ne tourne la page qu'une fois en bas.
-    function tourner(dir, autrement) {
-        if (document.body.classList.contains('lecteur-paysage')) scrollOrStep(dir);
-        else autrement();
-    }
-
-    // Molette / flèches verticales : défile DANS la page si elle dépasse, sinon tourne la page
-    function scrollOrStep(dir) {
-        const area = document.getElementById('readerPagesArea');
-        if (!area) { window.navStep(dir); return; }
-        const canScroll = area.scrollHeight > area.clientHeight + 2;
-        const atBottom  = area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
-        const atTop     = area.scrollTop <= 2;
-        if (canScroll && ((dir > 0 && !atBottom) || (dir < 0 && !atTop))) {
-            area.scrollBy({ top: dir * area.clientHeight * 0.9, behavior: 'smooth' });
-            return;
-        }
-        window.navStep(dir);
-    }
-
-    // Liaison molette (page/double) — défilement natif dans la page, tourne aux extrémités
-    let wheelLock = 0;
-    function bindWheel() {
-        const area = document.getElementById('readerPagesArea');
-        if (!area) return;
-        area.addEventListener('wheel', (e) => {
-            // Ctrl + molette → zoom (ergonomie demandée en issue #4), dans tous
-            // les modes. On empêche le zoom natif du navigateur/page.
-            if (e.ctrlKey) {
-                e.preventDefault();
-                // Audit AMEL-18 : le zoom se faisait depuis le haut de la page,
-                // si bien qu'agrandir ÉLOIGNAIT du détail visé — il fallait
-                // ensuite faire défiler pour le retrouver. On ancre au curseur :
-                // le point sous la souris reste sous la souris.
-                ancrerZoomSur({ x: e.clientX, y: e.clientY });
-                window.changeZoom(e.deltaY < 0 ? 10 : -10);
-                return;
-            }
-            if (readMode === 'scroll') return;   // défilement natif des images empilées
-            const down = e.deltaY > 0;
-            const canScroll = area.scrollHeight > area.clientHeight + 2;
-            const atBottom  = area.scrollTop + area.clientHeight >= area.scrollHeight - 2;
-            const atTop     = area.scrollTop <= 2;
-            // Page haute non terminée → on laisse le défilement natif
-            if (canScroll && ((down && !atBottom) || (!down && !atTop))) return;
-            // Sinon (extrémité atteinte, ou page qui tient à l'écran) → on tourne la page
-            e.preventDefault();
-            const now = Date.now();
-            if (now - wheelLock < 360) return;   // anti-rebond (1 cran = 1 page)
-            wheelLock = now;
-            window.navStep(down ? 1 : -1);
-        }, { passive: false });
-    }
-
     // ── Notes de lecture (journal) ──
     function notesContext() {
         return {
@@ -1377,47 +1162,6 @@
         if (readMode === 'scroll') renderScroll();
         else if (readMode === 'double') renderDouble(doubleBase);
         else renderPage(currentPage);
-    }
-
-    // ── Défilement automatique (webtoon) ──
-    function setMode(mode) {
-        readMode = mode;
-        window.Storage?.setPref('readMode', mode);
-        renderModebar();
-        renderPage(currentPage);
-    }
-    function updateAutoBtn() {
-        const b = document.getElementById('btnAutoScroll');
-        if (b) b.classList.toggle('on', !!autoTimer);
-    }
-    function stopAutoScroll() {
-        if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-        updateAutoBtn();
-    }
-    function toggleAutoScroll() {
-        if (autoTimer) { stopAutoScroll(); MH.toast?.('Défilement auto arrêté'); return; }
-        if (readMode !== 'scroll') setMode('scroll');
-        let acc = 0;
-        autoTimer = setInterval(() => {
-            acc += (+rs.autospeed || 1.4);
-            const step = Math.floor(acc);
-            if (step >= 1) { window.scrollBy(0, step); acc -= step; }
-            if (window.innerHeight + Math.ceil(window.scrollY) >= document.body.scrollHeight - 2) {
-                stopAutoScroll();
-                if (neighborChapter(1)) setTimeout(() => goChapter(1), 700);
-            }
-        }, 16);
-        updateAutoBtn();
-        MH.toast?.('Défilement auto · A pour arrêter, [ ] vitesse');
-    }
-    function bumpAutoSpeed(delta) {
-        let v = Math.round(((+rs.autospeed || 1.4) + delta) * 10) / 10;
-        v = Math.max(0.4, Math.min(8, v));
-        rs.autospeed = v;
-        window.Storage?.setPref('reader_autospeed', v);
-        const lbl = document.getElementById('rsAutoVal'); if (lbl) lbl.textContent = v.toFixed(1) + '×';
-        const rng = document.getElementById('rsAuto');    if (rng) rng.value = v;
-        if (autoTimer) MH.toast?.('Vitesse : ' + v.toFixed(1) + '×');
     }
 
     // DEC-12 : de quoi retrouver une planche plus tard, quand la page est calme.

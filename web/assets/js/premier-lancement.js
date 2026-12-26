@@ -17,7 +17,7 @@
     // Chaque `padding` avec `env()` est précédé de sa valeur simple : le WebView
     // d'Android 8 jette la déclaration entière dès qu'il rencontre `env()`.
     MH.poserStyle('pl-css', `
-    .pl-voile{position:fixed;z-index:99990;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding:20px;
+    .pl-voile{position:fixed;z-index:var(--plan-accueil);top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding:20px;
       background:var(--bg);background:color-mix(in srgb,var(--bg) 62%,transparent);
       -webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);transition:opacity var(--transition2)}
     .pl-voile.part{opacity:0;pointer-events:none}
@@ -103,7 +103,7 @@
     // ── Les conditions ──
     function conditions({ accepter, refuser }) {
         const c = cadre({ id: 'mh-eula', etiquette: 'Conditions d’utilisation' });
-        c.voile.style.zIndex = '99999';
+        c.voile.style.zIndex = 'var(--plan-verrou)';
         c.remplir({
             scene: 'vague', titre: 'Bienvenue dans Inko', sous: 'Quatre choses à savoir avant de commencer.',
             corps: MH.html`${faits([
@@ -130,7 +130,7 @@
     /** Le refus se dit dans l'application, et se reprend. */
     function refus({ revenir }) {
         const c = cadre({ id: 'mh-eula-refus', etiquette: 'Conditions refusées' });
-        c.voile.style.zIndex = '99999';
+        c.voile.style.zIndex = 'var(--plan-verrou)';
         c.remplir({
             scene: 'pont', titre: 'Conditions refusées', sous: 'Inko reste fermé tant que ce choix n’a pas changé.',
             corps: faits([

@@ -77,6 +77,13 @@
         try { if (id) localStorage.setItem(CLE_ID, id); } catch (e) { /* stockage refuse */ }
     }
 
+    // CNF-10 : la clé du hub, lue dans le QR. Une fois posée, ce téléphone ne lui
+    // parle plus qu'en https, et ne reconnaît que lui.
+    const CLE_CLE = 'inko_hub_cle';
+    function lireCle() {
+        try { return localStorage.getItem(CLE_CLE) || null; } catch (e) { return null; }
+    }
+
     window.INKO_HUB = lire();
     // Le jeton d'appareil est posé sur `window` avant `api.js`, qui s'en sert
     // comme Bearer : l'app n'a pas de cookie, l'origine du WebView n'étant pas
@@ -114,12 +121,31 @@
             // Un hub plus ancien ne renvoie pas d'identite : on ne bloque pas
             // pour autant. Refuser de fonctionner avec un serveur qui n'a pas
             // encore ete mis a jour transformerait une amelioration en panne.
-            return { ok: true, version: j.version || null, hubId: j.hubId || null, ecart: ecartDeContrat(j) };
+            return { ok: true, version: j.version || null, hubId: j.hubId || null, cle: j.cle || null, ecart: ecartDeContrat(j) };
         } catch (e) {
             return { ok: false, raison: e.name === 'AbortError'
                 ? 'pas de réponse en 6 secondes'
                 : 'injoignable' };
         } finally { clearTimeout(t); }
+    }
+
+    /**
+     * Passe cette adresse en https avec la clé donnée, si le hub la prouve.
+     * Rend l'adresse chiffrée, ou null : rien n'a alors changé.
+     */
+    async function chiffrer(origine, cle) {
+        const ancrer = window.INKO_NATIF && window.INKO_NATIF.ancrer;
+        if (!ancrer || !cle || !/^http:/.test(origine)) return null;
+        const chiffree = origine.replace(/^http:/, 'https:');
+        const avant = lireCle();
+        if (!await ancrer(cle, new URL(chiffree).hostname)) return null;
+        const r = await tester(chiffree, false);
+        if (!r.ok) {
+            await (avant && window.INKO_HUB ? ancrer(avant, new URL(window.INKO_HUB).hostname) : ancrer(null));
+            return null;
+        }
+        try { localStorage.setItem(CLE_CLE, cle); } catch (e) { /* stockage refusé : redemandé au prochain départ */ }
+        return chiffree;
     }
 
     /**
@@ -160,6 +186,8 @@
 
         try {
             localStorage.setItem(CLE_JETON, j.token);
+            // Lié en http, à un hub plus ancien : la clé du précédent n'a plus cours.
+            if (/^http:/.test(origine) && lireCle()) { localStorage.removeItem(CLE_CLE); window.INKO_NATIF?.ancrer?.(null); }
             ecrire(origine);
             // C'est ICI, et seulement ici, que le lien se noue : le QR ne
             // s'obtient que devant le PC. Tout controle ulterieur se compare a
@@ -222,7 +250,7 @@
     // Identite annoncee par le QR qui vient d'etre scanne. Elle sert de
     // TEMOIN : elle a ete obtenue physiquement devant le PC, la reponse
     // d'appairage vient du reseau. Les deux doivent coincider.
-    let _idDuQR = null;
+    let _idDuQR = null, _cleDuQR = null;
 
     function lireCharge(texte) {
         const t = String(texte || '').trim();
@@ -230,7 +258,7 @@
         if (t.startsWith('{')) {
             try {
                 const o = JSON.parse(t);
-                if (o && o.code) return { hub: o.hub || null, code: String(o.code).toUpperCase(), hubId: o.hubId || null };
+                if (o && o.code) return { hub: o.hub || null, code: String(o.code).toUpperCase(), hubId: o.hubId || null, cle: o.cle || null };
             } catch (e) { /* pas du JSON : on tente le code seul */ }
         }
         if (/^[A-Z0-9]{4}-?[A-Z0-9]{4}$/i.test(t)) return { hub: null, code: t.toUpperCase() };
@@ -351,7 +379,7 @@
 
         const valider = async () => {
             const refuser = (texte) => { bouton.disabled = false; dire(texte, 'ko'); };
-            const origine = normaliser(champ.value);
+            let origine = normaliser(champ.value);
             if (!origine) { refuser('Cette adresse n’est pas valable.'); champ.focus(); return; }
             bouton.disabled = true;
             dire('Connexion à ' + origine + '…');
@@ -367,6 +395,15 @@
             //    celle de quelqu’un d’autre (audit XVI.1).
             const code = String(champCode.value || '').trim().toUpperCase();
             if (!code) { refuser('L’ordinateur répond. Il manque le code qu’il affiche.'); champCode.focus(); return; }
+            // 3. CNF-10 : chiffrer AVANT d'envoyer le code. Avec la clé du QR, un hub
+            //    qui ne la prouve pas n'est pas le bon. Sans QR, on retient celle
+            //    qu'il annonce ; s'il n'en a pas, il reste joint en http.
+            const chiffree = await chiffrer(origine, _cleDuQR || r.cle);
+            if (chiffree) origine = chiffree;
+            else if (_cleDuQR && /^http:/.test(origine) && window.INKO_NATIF?.saitAncrer?.()) {
+                refuser('L’ordinateur qui répond n’est pas celui du QR code. Rien n’a été enregistré.');
+                return;
+            }
             const a = await appairer(origine, code, _idDuQR);
             if (!a.ok) { refuser(a.raison); return; }
             dire('Connecté. Chargement…', 'ok');
@@ -405,6 +442,7 @@
                             if (charge) {
                                 arreter();
                                 _idDuQR = charge.hubId || null;
+                                _cleDuQR = charge.cle || null;
                                 if (charge.hub) champ.value = charge.hub;
                                 champCode.value = charge.code;
                                 valider();
@@ -554,7 +592,18 @@
         if (!connu || !window.INKO_NATIF || !window.INKO_NATIF.decouvrirHubs) return false;
         const r = await window.INKO_NATIF.decouvrirHubs(4000);
         const cible = ((r && r.hubs) || []).find(h => h.hubId === connu);
-        if (!cible || !cible.url || cible.url === window.INKO_HUB) return false;
+        if (!cible || !cible.url) return false;
+        // CNF-10 : l'annonce ne prouve rien. Un hub connu par sa clé doit la
+        // montrer à sa nouvelle adresse ; jamais de retour au http.
+        if (lireCle()) {
+            if (cible.url.replace(/^http:/, 'https:') === window.INKO_HUB) return false;
+            const chiffree = await chiffrer(cible.url, lireCle());
+            if (!chiffree) return false;
+            ecrire(chiffree);
+            window.INKO_HUB = chiffree;
+            return true;
+        }
+        if (cible.url === window.INKO_HUB) return false;
 
         // On VERIFIE avant d'écrire : une annonce mDNS peut être périmée (le
         // hub vient de s'éteindre, l'annonce met des minutes à expirer).
@@ -594,6 +643,12 @@
 
     window.addEventListener('load', async () => {
         const r = await tester(window.INKO_HUB);
+        // CNF-10 : un téléphone lié avant le chiffrement y passe sans rien demander.
+        // Les pages suivantes partent de la nouvelle adresse.
+        if (r.ok && r.hubId && r.hubId === lireId() && !lireCle()) {
+            const chiffree = await chiffrer(window.INKO_HUB, r.cle);
+            if (chiffree) ecrire(chiffree);
+        }
         if (r.ok && r.ecart) bandeauContrat(r.ecart, r.version);
         if (r.ok) return;
 

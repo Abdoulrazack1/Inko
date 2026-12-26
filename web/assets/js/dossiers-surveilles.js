@@ -5,7 +5,7 @@
 // seul ; les fichiers apparaissent dans Bibliothèque › Mes fichiers.
 (function () {
     'use strict';
-    const quand = (d) => (d ? MH.date(d) + ' à ' + new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'jamais');
+    const quand = (d) => (d ? MH.date(d) + ' à ' + new Date(d).toLocaleTimeString(MH.locale?.() || 'fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'jamais');
     const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
     const messageDe = (e) => (e.network ? 'Le hub ne répond pas. Réessaie dans un instant.' : (e.data && e.data.error) || e.message);
 

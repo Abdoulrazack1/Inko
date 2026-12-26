@@ -11,10 +11,20 @@
         wireModal();
         outils = window.MHListes.brancher({ listes: () => lists, peindre: renderGrid, recharger: load });
         document.getElementById('btnNewList')?.addEventListener('click', () => openModal());
+        // MOB-33 : sans PC, les listes des autres s'ouvrent par leur lien.
+        if (seul()) {
+            document.getElementById('btnListeLien').hidden = false;
+            document.getElementById('btnListeLien').addEventListener('click', ouvrirLien);
+        }
         document.getElementById('listsGrid')?.addEventListener('click', (e) => { const b = e.target.closest('.df-plus'); if (b) menuListe(b); });
         load();
         window.addEventListener('auth:change', load);
     });
+
+    const seul = () => !!window.INKO_AUTONOME && !window.INKO_HUB;
+    async function ouvrirLien() {
+        try { await MH.charger('assets/js/listes-seul.js'); await window.InkoListesSeul.ouvrir(); } catch (e) { MH.toastErreur(e); }
+    }
 
     async function load() {
         const state = document.getElementById('listsState');
@@ -49,7 +59,7 @@
             MH.poserEtatVide(state, {
                 signe: ['束', 170], titre: "Aucune liste pour l'instant",
                 texte: 'Une liste réunit les séries que tu veux : à lire cet été, à prêter, à relire.',
-                actions: [{ libelle: 'Créer une liste', onClick: () => openModal() }],
+                actions: [{ libelle: 'Créer une liste', onClick: () => openModal() }, ...(seul() ? [{ libelle: 'Ouvrir un lien', onClick: ouvrirLien }] : [])],
             });
             return;
         }

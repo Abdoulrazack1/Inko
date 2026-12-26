@@ -69,6 +69,8 @@ test('au dernier chapitre, le lecteur nomme la suite de la saga', async ({ page 
     await figer(page, 'dark');
     const fav = (mangaId, title, sagaRang) => ({ mangaId, title, source: 'weebcentral', status: 'reading', cover: '', saga: 'Lune', sagaRang });
     await page.route(/\/me\/favorites(\?|$)/, (r) => r.fulfill({ json: [fav('ref-0', 'Le Passeur de lune', 1), fav('ref-1', 'Kaze no Uta', 2)] }));
+    // Une session lente à s'ouvrir ne doit pas faire oublier la suite.
+    await page.route(/\/auth\/(?:local|me)$/, async (r) => { await new Promise((ok) => { setTimeout(ok, 1500); }); return r.continue(); });
     await page.goto('/chapitre.html?manga=ref-0&chapter=c12&source=weebcentral&page=1');
     const fin = page.locator('#readerNextChapter .fin-carte');
     await expect(fin.locator('.fin-quand')).toHaveText('Ensuite dans Lune');

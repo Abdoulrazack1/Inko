@@ -139,16 +139,45 @@ test('la première du classement se lit sur une couverture toute blanche', async
     }
 });
 
-test('AniList muet : chaque partie le dit, et se redemande', async ({ page }) => {
+test('AniList muet : une seule carte le dit, le reste de la page sert, et tout revient d’un geste', async ({ page }) => {
     await figer(page, 'light');
     let panne = true;
     await page.route(/\/api\/tendances/, (r) => (panne ? r.fulfill({ status: 502, json: { error: 'AniList ne répond pas pour le moment.', code: 'TENDANCES_INDISPONIBLES' } })
         : r.fulfill({ json: r.request().url().includes('/saison') ? { oeuvres: SAISON } : { montent: [], nouvelles: [] } })));
     await page.goto('/tendances.html');
-    await expect(page.locator('#tdAnime [role="alert"]')).toBeVisible();
+    const carte = page.locator('#tdPanne [role="alert"]');
+    await expect(carte.getByRole('heading')).toHaveText('AniList ne répond pas');
+    await expect(page.locator('#tdPage [role="alert"]:visible')).toHaveCount(1);
+    await expect(page.getByRole('heading', { name: 'Adaptés en anime' })).toBeHidden();
+    await expect(page.locator('#tdGenres')).toBeHidden();
+    await expect(page.getByRole('link', { name: /Parcours de lecture/ })).toBeInViewport();
+    // Encore muet : la carte revient, une seule fois.
+    await carte.getByRole('button', { name: 'Réessayer' }).click();
+    await expect(carte).toBeVisible();
     panne = false;
-    await page.locator('#tdAnime').getByRole('button', { name: /Réessayer/ }).click();
+    await carte.getByRole('button', { name: 'Réessayer' }).click();
     await expect(page.locator('#tdAnime .td-carte')).toHaveCount(12);
+    await expect(page.locator('#tdPanne')).toBeHidden();
+    await expect(page.locator('#tdGenres')).toBeVisible();
+});
+
+test('le PC en panne n’est pas AniList : la carte ne l’accuse pas', async ({ page }) => {
+    await figer(page, 'light');
+    await page.route(/\/api\/tendances/, (r) => r.fulfill({ status: 500, json: { error: 'panne simulée' } }));
+    await page.goto('/tendances.html');
+    await expect(page.locator('#tdPanne [role="alert"]')).toContainText('Le serveur a rencontré un problème');
+    await expect(page.locator('#tdPage [role="alert"]:visible')).toHaveCount(1);
+    await expect(page.locator('#tdPanne')).not.toContainText('AniList');
+});
+
+test('une seule partie manque : elle seule le dit', async ({ page }) => {
+    await figer(page, 'light');
+    await page.route(/\/api\/tendances/, (r) => (r.request().url().includes('/saison') ? r.fulfill({ status: 502, json: { error: 'AniList ne répond pas pour le moment.', code: 'TENDANCES_INDISPONIBLES' } })
+        : r.fulfill({ json: { montent: [], nouvelles: [] } })));
+    await page.goto('/tendances.html');
+    await expect(page.locator('#tdAnime [role="alert"]')).toBeVisible();
+    await expect(page.locator('#tdPanne')).toBeHidden();
+    await expect(page.locator('#tdGenres')).toBeVisible();
 });
 
 test('en anglais, saisons et dates comprises', async ({ page }) => {

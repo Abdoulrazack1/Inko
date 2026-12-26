@@ -19,7 +19,6 @@
             body.innerHTML = `<div class="im-empty">${MH.guestNotice()}</div>`;
             return;
         }
-        const parAdresse = !(window.INKO_AUTONOME && !window.INKO_HUB);
         body.innerHTML = MH.html`
             <div class="im-haut">
             <div id="imReprise"></div>
@@ -27,12 +26,12 @@
                 <span class="im-drop-ico" aria-hidden="true">${MH.brut(MH.icon('upload', 28))}</span>
                 <div class="im-drop-texte">
                     <strong><span class="im-souris">Dépose tes fichiers sur cette page</span><span class="im-doigt">Ajoute tes livres et tes mangas</span></strong>
-                    <small>Livres : EPUB, PDF, MOBI, AZW3, FB2, DOCX, Markdown, TXT.<br>Mangas : CBZ, CBR, CB7, CBT. Jusqu’à 300 Mo.<br>Livres audio : M4B, M4A, MP3. Jusqu’à 1 Go.</small>
+                    <small>Livres : EPUB, PDF, MOBI, AZW3, FB2, DOCX, Markdown, TXT.<br>Mangas : CBZ, CBR, CB7, CBT. Jusqu’à 300\u00a0Mo.<br>Livres audio : M4B, M4A, MP3. Jusqu’à 1\u00a0Go.</small>
                 </div>
                 <div class="im-drop-gestes">
                     <button type="button" class="btn btn-primary" id="imChoisir">Choisir des fichiers</button>
                     <button type="button" class="btn btn-ghost" id="imChoisirDossier">Un dossier</button>
-                    ${parAdresse ? MH.html`<button type="button" class="btn btn-ghost" id="imParAdresse" aria-expanded="false" aria-controls="imAdresse">Une adresse</button>` : ''}
+                    <button type="button" class="btn btn-ghost" id="imParAdresse" aria-expanded="false" aria-controls="imAdresse">Une adresse</button>
                 </div>
                 <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.txt,.md,.markdown,.docx,.m4b,.m4a,.mp3,application/x-mobipocket-ebook,application/vnd.amazon.ebook,application/x-fictionbook+xml" multiple hidden>
                 <input type="file" id="imDossier" webkitdirectory multiple hidden>
@@ -75,10 +74,10 @@
         dossier.addEventListener('change', () => { handleFiles(dossier.files); dossier.value = ''; });
         const montrerAdresse = (oui) => {
             document.getElementById('imAdresse').hidden = !oui;
-            document.getElementById('imParAdresse')?.setAttribute('aria-expanded', String(oui));
+            document.getElementById('imParAdresse').setAttribute('aria-expanded', String(oui));
             if (oui) document.getElementById('imLien').focus();
         };
-        document.getElementById('imParAdresse')?.addEventListener('click', () => montrerAdresse(document.getElementById('imAdresse').hidden));
+        document.getElementById('imParAdresse').addEventListener('click', () => montrerAdresse(document.getElementById('imAdresse').hidden));
         document.getElementById('imQueue').addEventListener('click', (e) => {
             if (/** @type {HTMLElement} */ (e.target).closest('#imQFermer')) renderQueue([]);
         });
@@ -99,45 +98,73 @@
             if (fichiers.length) { e.preventDefault(); handleFiles(fichiers); return; }
             const texte = (e.clipboardData?.getData('text/plain') || '').trim();
             const champ = document.getElementById('imLien');
-            if (/^https?:\/\/\S+$/i.test(texte) && parAdresse) { e.preventDefault(); champ.value = texte; montrerAdresse(true); }
+            if (/^https?:\/\/\S+$/i.test(texte)) { e.preventDefault(); champ.value = texte; montrerAdresse(true); }
         });
 
         const premiereListe = loadList();
         // PLT-06 : fichiers ouverts avec l'app de bureau (double-clic, glisser).
         window.MH.importerDepuisBureau = () => premiereListe.then(importerDepuisBureau);
         if (window.__TAURI__) window.MH.importerDepuisBureau();
+        // MOB-23 : fichiers ouverts ou partagés depuis une autre application Android.
+        if (window.INKO_NATIF?.dansApp && window.INKO_NATIF.fichiersRecus) {
+            window.MH.importerRecus = () => premiereListe.then(importerRecus);
+            window.MH.importerRecus();
+        }
     });
 
-    // ── PLT-06 : fichiers ouverts avec l'app de bureau ───────
+    // ── Fichiers venus d'ailleurs (PLT-06, MOB-23) ───────────
+    // Ils suivent le chemin ordinaire de l'import ; s'il n'y en a qu'un, il
+    // s'ouvre aussitôt, qu'il vienne d'arriver ou qu'il ait déjà été là.
+    // `prendre` rend la liste, `lire` transforme une entrée en File.
+    let enCoursAilleurs = false;
+    async function importerAilleurs(prendre, lire) {
+        if (enCoursAilleurs) return;
+        enCoursAilleurs = true;
+        try {
+            // Un autre livre a pu arriver pendant l'import du premier.
+            for (let liste = await prendre(); liste.length; liste = await prendre()) {
+                const fichiers = [];
+                for (const f of liste) {
+                    try { fichiers.push(await lire(f)); }
+                    catch (e) { MH.toast?.(`${f.nom} : ${e.message || e}`, 6000); }
+                }
+                if (!fichiers.length) continue;
+                const entrees = await handleFiles(fichiers);
+                if (entrees && entrees.length === 1 && entrees[0].id) {
+                    location.href = API.local.lien(entrees[0].id, entrees[0].type);
+                    return;
+                }
+            }
+        } catch (e) { MH.err?.('import.js', e); } finally { enCoursAilleurs = false; }
+    }
+
     // ouvrir-bureau.js les a mis de côté (chemin et nom). L'app de bureau ne
-    // donne leur contenu qu'à ces chemins-là. Ils suivent ensuite le chemin
-    // ordinaire de l'import ; s'il n'y en a qu'un, il s'ouvre aussitôt, qu'il
-    // vienne d'arriver ou qu'il ait déjà été là.
+    // donne leur contenu qu'à ces chemins-là.
     const CLE_BUREAU = 'inko_ouvrir_fichiers';
-    let enCoursBureau = false;
     async function importerDepuisBureau() {
         const invoke = window.__TAURI__?.core?.invoke;
-        if (!invoke || enCoursBureau) return;
-        let liste = [];
-        try { liste = JSON.parse(sessionStorage.getItem(CLE_BUREAU) || '[]'); } catch (e) { liste = []; }
-        sessionStorage.removeItem(CLE_BUREAU);
-        if (!Array.isArray(liste) || !liste.length) return;
-        enCoursBureau = true;
-        try {
-            const fichiers = [];
-            for (const f of liste) {
-                try {
-                    const lu = await invoke('lire_fichier', { chemin: f.chemin });
-                    const octets = Array.isArray(lu) ? new Uint8Array(lu) : lu;   // le canal de repli de Tauri rend une liste
-                    fichiers.push(new File([octets], f.nom || f.chemin.split(/[\\/]/).pop()));
-                } catch (e) { MH.toast?.(`${f.nom} : ${e.message || e}`, 6000); }
-            }
-            if (!fichiers.length) return;
-            const entrees = await handleFiles(fichiers);
-            if (entrees && entrees.length === 1 && entrees[0].id) {
-                location.href = API.local.lien(entrees[0].id, entrees[0].type);
-            }
-        } finally { enCoursBureau = false; }
+        if (!invoke) return;
+        await importerAilleurs(async () => {
+            let liste = [];
+            try { liste = JSON.parse(sessionStorage.getItem(CLE_BUREAU) || '[]'); } catch (e) { liste = []; }
+            sessionStorage.removeItem(CLE_BUREAU);
+            return Array.isArray(liste) ? liste : [];
+        }, async (f) => {
+            const lu = await invoke('lire_fichier', { chemin: f.chemin });
+            const octets = Array.isArray(lu) ? new Uint8Array(lu) : lu;   // le canal de repli de Tauri rend une liste
+            return new File([octets], f.nom || f.chemin.split(/[\\/]/).pop());
+        });
+    }
+
+    const RECU_MAX = 1024 * 1024 * 1024;   // la limite annoncée d'un livre audio
+    async function importerRecus() {
+        const recus = window.INKO_NATIF.fichiersRecus;
+        await importerAilleurs(recus.prendre, async (f) => {
+            // Refusé avant d'être lu : « Partager » propose Inko pour n'importe quel fichier.
+            if (!LISIBLE.test(f.nom)) throw new Error('Inko ne sait pas lire ce format.');
+            if (f.taille > RECU_MAX) throw new Error(`Trop volumineux (${fmtSize(f.taille)} > ${fmtSize(RECU_MAX)})`);
+            return recus.lire(f);
+        });
     }
 
     // ── Dossiers entiers (FMT-04) ────────────────────────────
@@ -253,7 +280,7 @@
             if (e.fichier.adresse) {
                 e.etat = 'encours'; e.message = 'Téléchargement…'; renderQueue(entrees);
                 try {
-                    e.fichier = await API.local.depuisAdresse(e.fichier.adresse);
+                    e.fichier = await API.local.depuisAdresse(e.fichier.adresse, (p) => { e.message = `Téléchargement… ${Math.round(p * 100)} %`; renderQueue(entrees); });
                     e.nom = e.fichier.name;
                     if (e.fichier.size > placeRestante()) throw new Error(`Quota insuffisant — ${fmtSize(placeRestante())} restants`);
                 } catch (err) { e.etat = 'echec'; e.message = err.message || 'Échec'; renderQueue(entrees); continue; }
@@ -337,7 +364,9 @@
         const nom = file.name.toLowerCase();
         if (AUDIO.test(nom)) return metaAudio(file, chemin);
         if (typeof JSZip === 'undefined') return {};
-        if (!/\.(epub|cbz|zip)$/.test(nom)) return {};       // PDF : pas d'extraction ici
+        // PDF : pas d'extraction ici, mais un vrai PDF porte son nom et au moins un objet.
+        if (/\.pdf$/.test(nom)) return /%PDF-[\s\S]*?\bobj\b/.test(new TextDecoder('latin1').decode(await file.slice(0, 1 << 20).arrayBuffer())) ? {} : { abime: true };
+        if (!/\.(epub|cbz|zip)$/.test(nom)) return {};
         try {
             const zip = await JSZip.loadAsync(await file.arrayBuffer());
             if (/\.epub$/.test(nom) ? !zip.file('META-INF/container.xml') : !zip.file(/\.(jpe?g|png|webp|gif|avif|bmp)$/i).length) return { abime: true };

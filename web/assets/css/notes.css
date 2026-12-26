@@ -104,7 +104,7 @@
 .jr-toolbar { display: flex; align-items: center; gap: var(--sp-2) var(--sp-3); margin: var(--sp-5) 0 0; border-bottom: 1px solid var(--border); }
 .jr-toolbar > [hidden], .jr-filtres[hidden], .jr-moods[hidden], #jrNew[hidden] { display: none; }
 .jr-vues { display: flex; gap: var(--sp-1); align-self: stretch; }
-.jr-vue { min-height: 44px; margin-bottom: -1px; padding: 0 var(--sp-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text2); font: inherit; font-weight: 600; cursor: pointer; }
+.jr-vue { flex: none; min-height: 44px; margin-bottom: -1px; padding: 0 var(--sp-3); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text2); font: inherit; font-weight: 600; cursor: pointer; }
 .jr-vue:first-child { padding-left: 0; }
 .jr-vue:hover { color: var(--text); }
 .jr-vue[aria-pressed="true"] { border-bottom-color: var(--text); color: var(--text); }
@@ -113,7 +113,7 @@
 #jrBody > .mh-etat-vide { margin-top: var(--sp-5); }
 .jr-wrap[data-vue="mots"] :is(.jr-ouvrir-filtres, .actions-plus, .jr-filtres), .jr-wrap[data-vue="mois"] :is(.jr-ouvrir-filtres, .jr-search, .actions-plus, .jr-filtres) { display: none; }
 .jr-wrap:is([data-vue="mots"], [data-vue="mois"]) .jr-page { grid-template-columns: minmax(0, 1fr); }
-.jr-search { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-4); width: min(280px, 40%); height: 36px; margin-left: auto; }
+.jr-search { width: min(280px, 40%); height: 36px; margin-left: auto; }
 .jr-ouvrir-filtres { min-height: 36px; padding: var(--puce-rembourrage); border: 1px solid var(--border2); border-radius: var(--puce-rayon); background: none; color: var(--text); font: inherit; font-size: var(--puce-taille); white-space: nowrap; cursor: pointer; }
 .jr-toolbar .actions-plus { margin-right: calc(-1 * var(--sp-3)); }
 
@@ -167,15 +167,18 @@
 .jr-group-tete p { margin: 0; color: var(--text2); font-size: var(--t-s); }
 @media (max-width: 640px) {
   .jr-head { grid-template-columns: minmax(0, 1fr) auto; }
-  .jr-etat { grid-column: 1; margin: 0; }
-  #jrNew { grid-area: auto; }
-  .jr-toolbar { flex-wrap: wrap; gap: 0 var(--sp-2); margin-top: var(--sp-4); }
+  .jr-etat { grid-column: 1; margin: 0 0 var(--sp-4); }
+  .jr-etat:empty { display: none; }
+  #jrNew { grid-area: 1 / 2; margin-bottom: var(--sp-4); }
+  .jr-toolbar { flex-wrap: wrap; gap: 0 var(--sp-2); margin-top: 0; }
   /* La recherche et ce qui trie sur une ligne, les vues sur la suivante. */
   .jr-toolbar { border-bottom: 0; }
   .jr-search { order: -3; flex: 1 1 0; min-width: 0; height: 44px; margin: 0; }
   .jr-ouvrir-filtres { order: -2; min-height: 44px; }
   .jr-toolbar .actions-plus { order: -1; margin-right: calc(-1 * var(--sp-2)); }
-  .jr-vues { flex: 1 0 100%; margin-top: var(--sp-1); border-bottom: 1px solid var(--border); }
+  /* `scrollbar-width` n'existe pas avant Chrome 121. */
+  .jr-vues::-webkit-scrollbar { display: none; }
+  .jr-vues { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 1 0 100%; min-width: 0; margin-top: var(--sp-1); border-bottom: 1px solid var(--border); }
   .jr-pinned .jour-titre { align-items: center; }
   .jr-pinned .jour-titre svg { margin: 0; }
   .jr-group { grid-template-columns: 56px minmax(0, 1fr); gap: 0 var(--sp-3); padding: var(--sp-4) 0; }

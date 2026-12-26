@@ -5,7 +5,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
-const os = require('os');
 const path = require('path');
 const V = require('../../../scripts/qualite/types/verifier');
 
@@ -34,7 +33,9 @@ test('le reste ne parle que de fichiers qui existent', () => {
 });
 
 test('une faute de frappe se voit, avec son fichier et sa ligne', () => {
-    const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'inko-types-'));
+    // Dans le dépôt (dist/ est ignoré) : sous Windows, le dossier temporaire peut être sur un autre disque.
+    fs.mkdirSync(path.join(RACINE, 'dist'), { recursive: true });
+    const dossier = fs.mkdtempSync(path.join(RACINE, 'dist', 'inko-types-'));
     try {
         const f = path.join(dossier, 'faute.js');
         fs.writeFileSync(f, '"use strict";\nconst titres = ["Berserk"];\nconsole.log(titres.lenght);\n');

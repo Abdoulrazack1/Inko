@@ -97,9 +97,8 @@ Ouvre **Paramètres › Lecture et apparence**, puis choisis dans **Langue de
 l’interface**. La page change tout de suite, sans perdre ta place. Au premier
 lancement, l'assistant pose la même question.
 
-Le français et l'anglais sont complets. L'espagnol, le portugais, l'allemand et
-l'italien ne le sont pas encore : les écrans principaux sont traduits, et le
-reste s'affiche en anglais.
+Inko parle français, anglais, espagnol, portugais, allemand et italien. Ce centre
+d'aide est en français et en anglais : les autres langues le montrent en anglais.
 
 Ce réglage ne touche pas aux chapitres. Leur langue se choisit juste au-dessus,
 avec **Langue de lecture**.
@@ -308,6 +307,12 @@ ajoute des séries (pour en faire ta version, **Copier chez moi**). **Ne plus
 suivre** la retire. **⋯ › Signaler** envoie la liste aux administrateurs du
 hub, avec la raison que tu donnes ; ils peuvent la rendre privée.
 
+**Sur le téléphone, sans PC** : **Mes listes › Ouvrir un lien**, puis colle le
+lien reçu. **Suivre** et **Copier chez moi** marchent pareil. Le téléphone
+demande la liste au PC de la personne qui la partage : s'il est éteint, tu vois
+ta dernière copie. Une adresse qui commence par `192.168` ne s'ouvre que sur le
+même Wi-Fi que ce PC.
+
 ## Montrer une liste à quelqu'un à côté de moi
 <!-- thème : Bibliothèque et listes -->
 
@@ -473,9 +478,21 @@ connecté.
 
 Dans l'application Android, ouvre **Paramètres › Appareils** et allume **Notifications de nouveaux chapitres**. Le téléphone demande alors lui-même à ton hub ce qui est sorti, au plus toutes les quinze minutes, même application fermée.
 
+Sans PC, il cherche tout seul dans tes sources, quand tu ouvres l'application puis plusieurs fois par jour quand elle est fermée. Android choisit le moment, et attend si la batterie est faible. Le rythme se choisit dans **Notifications**, menu **⋯**, **Quand me prévenir**. Pour faire taire une série, ouvre sa fiche.
+
 Pour épargner ton forfait, allume **Vérifier seulement en Wi-Fi** : en données mobiles, il attend. Un partage de connexion depuis un autre téléphone ne compte pas comme du Wi-Fi.
 
-Quelles séries vérifier, et à quel rythme ? Cela se règle dans la bibliothèque, onglet des nouveautés, catégorie par catégorie. Le hub s'en occupe : ton téléphone ne contacte aucun site.
+Quelles séries vérifier, et à quel rythme ? Cela se règle dans la bibliothèque, onglet des nouveautés, catégorie par catégorie. Avec un PC, le hub s'en occupe : ton téléphone ne contacte aucun site.
+
+## Recevoir mes notifications sur Discord, Telegram ou ntfy
+<!-- thème : Appareils et sauvegardes -->
+
+Sur la page **Notifications**, ouvre **Où les recevoir** (sur téléphone, dans le
+menu **⋯**), puis **Ajouter un canal**. Discord, Telegram, ntfy, Gotify et les
+webhooks marchent avec ou sans PC. Le courriel demande un PC. Un essai part tout
+de suite : s'il n'arrive pas, rien n'est gardé et Inko dit quoi corriger.
+
+Sans PC, c'est le téléphone qui envoie, dès qu'il trouve un nouveau chapitre.
 
 ## Me rappeler une notification plus tard
 <!-- thème : Appareils et sauvegardes -->
@@ -507,7 +524,12 @@ complète.
 - **Paramètres › Sauvegardes automatiques** : le hub fait une sauvegarde
   chaque jour. Chaque ligne a un bouton **Restaurer** qui montre d'abord ce
   qu'elle contient.
-- Chaque sauvegarde du jour est aussitôt **relue et restaurée à blanc** : le
+- **Sur un téléphone sans PC**, la même carte garde une copie par jour quand
+  quelque chose a changé, et une avant chaque import ou retour en arrière.
+  **Revenir à ce jour** te rend la bibliothèque de ce jour-là. Ces copies restent
+  dans l'application : la désinstaller les efface. **Exporter mes données** en
+  met une ailleurs.
+- Avec un PC, chaque sauvegarde du jour est aussitôt **relue et restaurée à blanc** : le
   hub la remet dans la base sous un compte temporaire, compare table par table
   avec le fichier, puis annule tout. La liste dit « vérifiée » ou « ne se
   restaure pas entièrement » ; dans le second cas, les administrateurs
@@ -516,6 +538,10 @@ complète.
 - Les fichiers que tu as importés toi-même (EPUB, CBZ, PDF) ne sont **pas**
   dans ces sauvegardes. **Paramètres › Où sont mes données** indique leur
   dossier : copie-le à part.
+- **Paramètres › Où sont mes données** dit aussi si le disque est chiffré. S'il
+  ne l'est pas, qui prend l'ordinateur peut lire ta bibliothèque. Windows sait le
+  chiffrer : **Ouvrir le réglage** y mène. Garde sa clé de récupération ailleurs
+  que sur cet ordinateur : sans elle, plus personne ne lit le disque, toi compris.
 - **Paramètres › Où sont mes données** montre aussi la place libre sur le
   disque de chaque dossier. Sous 2 Go libres (ou 5 % du disque), la carte
   l'écrit en rouge et les administrateurs reçoivent une notification, au plus
@@ -595,7 +621,7 @@ plutôt une sauvegarde automatique et restaure-la là-bas.
 MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
 
 - **MangaUpdates, Kitsu** : identifiant et mot de passe. Le mot de passe sert
-  une fois, à ouvrir la session ; le hub ne le garde pas.
+  une fois, à ouvrir la session ; Inko ne le garde pas.
 - **Bangumi, MangaBaka** : un jeton personnel, créé dans ton compte sur le
   service, à coller dans Inko.
 - **MyAnimeList, Shikimori** : la page du service s'ouvre, tu acceptes, et tu
@@ -604,6 +630,12 @@ MangaUpdates, Kitsu, Shikimori, Bangumi et MangaBaka.
   ligne explique quoi faire.
 
 Les jetons restent chiffrés sur le hub et ne partent pas dans l'export.
+
+**Sur le téléphone, sans PC**, tout se relie de la même façon. Pour MyAnimeList
+et Shikimori, touche **Configurer**, crée ton application (gratuite) sur le site
+du service avec l'adresse de retour affichée, `inko://suivi-retour`, puis colle
+son identifiant dans Inko. Les envois partent quand Inko est ouvert. Si tu relies
+ensuite un PC, connecte tes services sur le PC : c'est lui qui s'en charge.
 
 ### Ce que je lis part tout seul
 
@@ -687,6 +719,9 @@ Les images et les tableaux d'un document Word ne le sont pas. Dans un dossier
 importé en entier, les .txt et .md sont laissés de côté (ce sont souvent des
 « lisez-moi ») : choisis-les un par un.
 
+**Une adresse** va chercher un livre à partir de son lien (celui du fichier, pas
+de la page qui le présente). Ça marche aussi sur le téléphone sans PC.
+
 **Importer un dossier entier** prend tous les fichiers lisibles d’un dossier,
 sous-dossiers compris (on peut aussi le glisser sur la zone d’import). Ceux qui
 sont déjà dans Inko sont passés : si l’import s’est arrêté en route, relance
@@ -702,6 +737,11 @@ de ComicInfo.xml ou de la fiche EPUB, sinon du nom du sous-dossier
 un fichier ajouté apparaît, un fichier supprimé disparaît. **Relire** le fait
 tout de suite. Les CBR, CB7 et CBT ne sont pas suivis : importe-les par
 **Importer un fichier**, qui les convertit.
+
+**Sur Android**, un livre reçu dans un mail, dans WhatsApp ou trouvé dans
+**Fichiers** s'ouvre directement : **Ouvrir avec › Inko**, ou **Partager › Inko**.
+Il est ajouté à tes fichiers s'il n'y était pas, puis s'ouvre au lecteur. Partage
+plusieurs fichiers à la fois pour les ajouter ensemble.
 
 **Dans l'application Windows**, un double-clic sur un CBZ, CBR, CB7, CBT ou
 EPUB l'ouvre dans Inko : il est importé s'il ne l'était pas, puis s'ouvre au
@@ -723,6 +763,26 @@ cherche le titre lu sur la page. L’extension ne lit une page que lorsque tu
 touches son bouton. Pour changer l’adresse d’Inko : clic droit sur le bouton,
 **Options**. Au téléphone, le menu **Partager** du navigateur fait la même
 chose, une fois Inko installé sur l’écran d’accueil.
+
+## Envoyer un livre à ma liseuse
+<!-- thème : Appareils et sauvegardes -->
+
+Sur la page **Mes fichiers**, ou dans **Téléchargements**, ouvre
+**⋯ › Envoyer à ma liseuse**. Une BD est convertie en EPUB, à la taille de
+l'écran d'une liseuse.
+
+- **Avec un PC** dont le hub sait envoyer des courriels : écris l'adresse de ta
+  liseuse, le livre y arrive tout seul.
+- **Dans l'application Android, sans PC** : **Envoyer** ouvre la feuille de
+  partage. Choisis l'application Kindle, un courriel ou ton stockage en ligne.
+- Partout : **Enregistrer le fichier**, puis copie-le avec un câble.
+
+## Où vont les fichiers que j'exporte sur mon téléphone ?
+<!-- thème : Appareils et sauvegardes -->
+
+Dans l'application Android, une sauvegarde, un tableau ou un livre exporté va
+dans **Téléchargements**, dossier **Inko**. Une image va dans tes photos, album
+**Inko**. Avant Android 10, le téléphone te demande où ranger chaque fichier.
 
 ## Lire ma bibliothèque sur une liseuse
 <!-- thème : Services et autres applications -->
@@ -750,6 +810,44 @@ coupe **Garder ma page**, sur la même carte.
 Les limites d’un profil s’appliquent aussi sur la liseuse : sources permises,
 classification, horaires.
 
+## Lire ma bibliothèque dans Mihon ou Komikku
+<!-- thème : Services et autres applications -->
+
+Inko répond comme un serveur **Komga**. Dans **Paramètres › Liseuses (OPDS)**,
+**Ouvrir l’accès** (ou **Nouveau jeton**) donne l’adresse **Serveur Komga** : elle
+finit par `/api/komga`. Dans Mihon ou Komikku, installe l’extension **Komga**,
+ouvre ses réglages, puis recopie cette adresse, ton nom, et le jeton comme mot
+de passe. Le téléphone doit être sur le même réseau que ton hub.
+
+Tu y trouves les mangas, webtoons et BD de ta bibliothèque, sauf les séries
+archivées ; tes listes y sont des **collections**. Les romans n’ont pas de
+planches : lis-les par OPDS.
+
+Avec le suivi **Komga** de l’application, ce que tu y lis est marqué lu dans
+Inko. Un suivi en retard n’efface jamais une lecture. **Garder ma page**, sur la
+même carte, coupe ce retour.
+
+## Synchroniser une liseuse Kobo
+<!-- thème : Services et autres applications -->
+
+Une Kobo peut prendre ses livres dans Inko, sans câble ni application en plus.
+Dans **Paramètres › Appareils et application › Liseuse Kobo**, **Relier** donne
+une ligne à copier dans un fichier de la liseuse. Fais-le une fois :
+
+1. branche la Kobo à un ordinateur ;
+2. ouvre `.kobo/Kobo/Kobo eReader.conf` (le dossier `.kobo` est masqué) ;
+3. sous `[OneStoreServices]`, note la ligne `api_endpoint`, puis remplace-la par
+   celle d’Inko ;
+4. éjecte la Kobo, et touche **Synchroniser**.
+
+Tes EPUB importés arrivent sur la liseuse, sur le même réseau que ton hub. Ta
+page suit dans les deux sens, au début du chapitre près, y compris avec
+KOReader. Un livre effacé sur la Kobo reste dans Inko et n’y revient pas.
+
+**Tant que la Kobo est reliée à Inko, tes achats de la boutique Kobo n’y arrivent
+plus.** Pour revenir à la boutique, remets l’ancienne ligne `api_endpoint`, puis
+**Retirer** dans Inko.
+
 ## Garder ma page avec KOReader
 <!-- thème : Services et autres applications -->
 
@@ -764,6 +862,13 @@ Pour un fichier importé dans Inko, la position va dans les deux sens : rouvert
 dans Inko, le livre reprend à la page lue sur la liseuse si elle est plus
 récente, et KOReader propose la page lue dans Inko. Pour un EPUB, la reprise se
 fait au début du chapitre. **Fermer l’accès** coupe aussi la synchronisation.
+
+**Sans PC**, l’application Android se branche au même serveur que ta liseuse :
+**Paramètres › Appareils et application › KOReader**, puis **Se connecter** avec
+le nom et le mot de passe choisis dans KOReader. Le serveur proposé est celui de
+KOReader ; le tien convient aussi. Le même fichier doit être sur la liseuse et
+dans **Mes fichiers**. Seules partent l’empreinte du fichier et ta page, jamais
+le titre.
 
 ## Suivre mes nouveautés dans un lecteur de flux ou un agenda
 <!-- thème : Services et autres applications -->
@@ -781,6 +886,64 @@ L'agenda ou le lecteur doit pouvoir joindre le hub : sur le même réseau, ou
 par l'adresse publique de ton serveur. Qui connaît une adresse peut lire ces
 deux flux, rien d'autre ; **Couper les adresses** les rend inutilisables
 aussitôt.
+
+## Relier mon serveur Suwayomi, Komga ou Kavita
+<!-- thème : Services et autres applications -->
+
+Les œuvres de ton serveur rejoignent le catalogue d'Inko, avec le suivi et les
+téléchargements. Rien n'est changé sur ton serveur.
+
+1. Ouvre ton serveur dans un navigateur et copie son adresse. D'habitude :
+   Suwayomi `http://192.168.1.20:4567`, Komga `http://192.168.1.20:25600`,
+   Kavita `http://192.168.1.20:5000`. Le nombre du début est l'adresse de
+   l'ordinateur où il tourne : `localhost` ne marche que si c'est aussi celui
+   d'Inko.
+2. Dans Inko, ouvre **Sources**, descends jusqu'à **Mes serveurs**, puis
+   **Connecter un serveur**.
+3. Choisis le serveur et colle son adresse.
+   - **Suwayomi** : l'identifiant et le mot de passe restent vides, sauf si tu
+     en as mis un dans ses réglages.
+   - **Komga** et **Kavita** : colle une clé d'API. Elle se crée depuis ton
+     compte, dans Komga comme dans Kavita.
+   - **Livres (OPDS)** : Calibre-Web, COPS et les autres. L'adresse finit
+     souvent par `/opds`.
+4. Avec Suwayomi, coche ensuite les sources à montrer. Sa bibliothèque est
+   toujours ajoutée.
+
+**Suwayomi n'a aucune source ?** Elles s'installent dans Suwayomi, pas dans Inko :
+ajoute un dépôt d'extensions dans ses réglages, installe les extensions voulues,
+puis reviens ici et touche **Modifier** pour les cocher.
+
+**« Connecter » échoue ?** Vérifie que l'adresse s'ouvre depuis l'ordinateur où
+tourne Inko, que les deux sont sur le même réseau et que son pare-feu laisse
+passer ce port.
+
+Tous les comptes de ton hub verront ces œuvres.
+
+## Garder la même bibliothèque sur deux hubs
+<!-- thème : Services et autres applications -->
+
+Inko peut tourner à deux endroits : l'ordinateur du salon et un NAS, la maison
+et un portable. Ton compte sur l'un et ton compte sur l'autre restent d'accord.
+
+1. Sur le premier hub, dans **Paramètres › Hub › Jetons d'API**, crée un jeton
+   « Lecture et écriture » sans échéance, et copie-le.
+2. Sur le second, dans **Paramètres › Hub**, carte **Un deuxième hub**, donne
+   l'adresse du premier et colle le jeton. Il faut un compte administrateur.
+
+Une sauvegarde est faite sur les deux, puis les deux bibliothèques sont
+réunies : rien n'est effacé la première fois. Ensuite tout se fait seul, toutes
+les demi-heures, tant que les deux sont allumés.
+
+**Ce qui voyage** : tes séries, leur statut et leur catégorie, ta progression et
+tes chapitres lus, tes notes, tes avis, tes marque-pages, tes dates de lecture
+et tes tomes. **Ce qui reste sur place** : les listes, les réglages, les
+fichiers importés et les comptes de services.
+
+Si la même série a changé des deux côtés, la modification la plus récente
+l'emporte quand Inko connaît son heure, sinon celle du hub où tu as fait le
+réglage ; la carte te dit lesquelles. Et si beaucoup de séries devaient
+disparaître d'un coup, rien ne se fait sans ton accord.
 
 ## Relier Inko à Home Assistant
 <!-- thème : Services et autres applications -->
@@ -837,8 +1000,33 @@ enfant**. On y règle :
 
 Le hub applique ces limites lui-même : une adresse tapée à la main ne les
 contourne pas. Tant qu'un profil enfant existe, lire demande d'être connecté.
-Un administrateur ne peut pas être un profil enfant. L'application Android en
-mode autonome, sans hub, n'est pas concernée.
+Un administrateur ne peut pas être un profil enfant. Sur un téléphone sans PC,
+c'est le téléphone qui les applique : voir **Partager son téléphone à plusieurs**.
+
+## Partager son téléphone à plusieurs
+<!-- thème : Comptes et foyer -->
+
+Dans l'application Android, sans PC, plusieurs personnes peuvent lire sur le même
+téléphone. **Paramètres › Profils sur cet appareil › Changer de profil** ouvre
+« Qui lit ? », et **Ajouter un profil** demande seulement un nom.
+
+- Chacun a sa bibliothèque, sa progression, ses notes et ses réglages.
+- « Qui lit ? » revient à chaque ouverture. **Demander qui lit à chaque
+  ouverture** l'enlève.
+- **Gérer** permet de retirer un profil : sa bibliothèque est alors effacée du
+  téléphone.
+- Les chapitres téléchargés et les fichiers importés sont communs à l'appareil.
+
+Coche **Profil enfant** à la création, ou **Gérer › Faire un profil enfant**,
+pour limiter les sources, l'âge et les heures de lecture. Sur un profil enfant :
+
+- le **code** est demandé pour passer à un autre profil. Personne ne peut le
+  retrouver à ta place : note-le ;
+- les Paramètres et les Sources se changent depuis un autre profil ;
+- les chapitres et les fichiers gardés par les autres ne se voient pas.
+
+Ces limites tiennent dans Inko. Elles ne remplacent pas le contrôle parental
+d'Android, qui protège tout le téléphone.
 
 ## Aller à un chapitre précis
 <!-- thème : Lire -->
@@ -970,6 +1158,19 @@ même personne**, écris ta note, ou **Retirer du carnet**. Ces corrections
 suivent ton compte. Rien n'est relevé en lecture privée, et **Paramètres ›
 Effacer mes traces** vide le carnet de l'appareil.
 
+## Lire et écouter le même livre
+<!-- thème : Lire -->
+
+Certains EPUB contiennent leur narration, lue par une personne. Importe le livre
+et ouvre-le : le bouton de lecture audio fait alors entendre cette voix. La
+phrase entendue est surlignée et la page la suit. Touche une phrase pour que le
+son y aille, ou arrête l'écoute et continue à lire : tu es déjà au bon endroit.
+
+La vitesse se change dans la barre d'écoute. Un EPUB sans
+narration se lit avec les voix de ton appareil, comme avant. Si tu as le texte et
+le livre audio séparément, un outil libre comme Storyteller sait les réunir en un
+seul EPUB.
+
 ## Relier un moteur de voix au hub
 <!-- thème : Services et autres applications -->
 
@@ -1001,6 +1202,78 @@ alors traduire un chapitre, même loin de la maison : c'est le hub qui parle au
 moteur. Compte un gigaoctet de mémoire pour trois langues ; sur un petit hub, un
 chapitre prend une à deux minutes.
 
+## Chercher par l'histoire
+<!-- thème : Services et autres applications -->
+
+« Une histoire de cuisine dans un monde de fantasy » : sur la page Recherche,
+touche **Par l'histoire** et raconte ce que tu cherches, dans ta langue. Inko
+compare ta phrase aux résumés des œuvres les plus suivies de tes sources.
+
+Les deux boutons apparaissent quand l'administrateur a relié un moteur. Ollama est
+libre et tourne chez toi :
+
+`docker run -d -p 11434:11434 --name ollama ollama/ollama`
+
+`docker exec ollama ollama pull bge-m3`
+
+Puis, dans **Paramètres › Hub**, carte **Moteurs du hub**, relie **Recherche par
+l'histoire** et touche **Relever** : le hub lit les résumés, sans se presser pour
+ne pas gêner les sources. Tu peux fermer la page. **Mettre à jour** ajoute les
+nouveautés plus tard. Seules les sources qui donnent un résumé dans leurs listes,
+comme MangaDex, y sont, et aucune œuvre adulte.
+
+## Copier ou traduire le texte d'une bulle
+<!-- thème : Lire -->
+
+Dans un manga, ouvre le menu d'une planche (appui long, ou clic droit) et touche
+**Lire une bulle**. Trace un cadre autour d'elle : le texte apparaît dans un
+champ, où tu peux corriger une lettre mal lue, puis **Copier**, **Traduire** ou
+**Chercher sur le web**. Seul ce que le cadre entoure est lu. La langue choisie
+est retenue pour la série.
+
+## Rendre un vieux scan plus net
+<!-- thème : Lire -->
+
+Une petite image étirée sur un grand écran est floue. Dans le lecteur,
+**Réglages › Image › Redessiner les petits scans** retrace les traits deux fois
+plus finement et efface les carrés des images trop compressées. Les planches déjà
+assez grandes ne changent pas.
+
+Pour juger d'abord, ouvre le menu d'une planche (appui long, ou clic droit) à
+l'endroit qui t'intéresse et touche **Netteté : avant et après**.
+
+Tout se calcule sur ton appareil, avec sa carte graphique. Sur un vieux
+téléphone, chaque page peut demander quelques secondes et un peu de batterie.
+L'image d'origine n'est pas modifiée : c'est elle qu'on enregistre ou partage.
+
+## Faire lire le texte des planches
+<!-- thème : Lire -->
+
+Dans le lecteur, touche **T**, ou **⋯ › Texte de la page** : le texte de la page
+s'affiche case par case, dans l'ordre de lecture. **Écouter** le dit avec la voix
+de l'appareil.
+
+**Pour les pages suivantes** choisit la suite : ne rien lire tout seul, annoncer
+le texte à ton lecteur d'écran, ou le dire à voix haute à chaque page. Seul le
+texte est lu : le dessin n'est pas décrit, et des lettres très stylisées peuvent
+être mal reconnues.
+
+Il faut le même moteur que pour lire une bulle.
+
+## Relier un moteur qui lit les bulles
+<!-- thème : Services et autres applications -->
+
+Lire une bulle ou une page demande un moteur, relié au hub par
+l'administrateur. Tesseract est libre et tourne chez toi :
+
+`docker run -d -p 8884:8884 hertzg/tesseract-server`
+
+Puis, dans **Paramètres › Hub**, carte **Moteurs du hub**, touche **Relier** à
+côté de **Texte des bulles**. Cette image lit l'anglais, le français, l'allemand,
+le polonais et le russe ; Inko reconnaît les autres langues que tu y ajoutes,
+japonais écrit de haut en bas compris. Pour traduire, relie aussi un moteur de
+traduction, ou lis dans un navigateur qui sait le faire.
+
 ## Lire sur une liseuse à encre électronique
 <!-- thème : Lire -->
 
@@ -1018,6 +1291,23 @@ Sur la fiche d'une série, l'onglet **Carnet** réunit tes notes de lecture et
 tes signets, dans l'ordre des chapitres. Les notes épinglées viennent en
 premier. Un clic sur « Chapitre 12, page 7 » rouvre la page où tu as pris la
 note. **Tout le journal** ouvre toutes tes notes, toutes séries confondues.
+
+## Lire à deux, la même page sur deux écrans
+<!-- thème : Lire -->
+
+Dans un chapitre, ouvre « ⋯ », **Lire à deux**, puis **Commencer ici** : un code
+de six signes s'affiche. Sur l'autre écran, le même menu et ce code suffisent ;
+**Montrer le lien** donne aussi un QR à scanner.
+
+Quand l'un tourne la page ou change de chapitre, l'autre suit. Chacun garde son
+compte, son mode de lecture et ses limites : si la série t'est fermée par le
+contrôle parental, le code ne l'ouvre pas.
+
+- Il faut un hub commun : cela marche entre deux comptes, ou entre ton
+  ordinateur et ton téléphone.
+- La pastille sous la barre dit qui est là. Touche-la, puis **Arrêter**, pour
+  partir : l'autre garde sa page.
+- Pour les mangas et les BD, pas pour les romans.
 
 ## Lire une série à plusieurs, au même rythme
 <!-- thème : Comptes et foyer -->
@@ -1102,6 +1392,13 @@ sur toutes tes sources. **Me prévenir des nouveautés** t'envoie une notificati
 quand une œuvre qui n'y était pas arrive. Une œuvre déjà connue qui paraît sur
 une source de plus n'en fait pas. Dix auteurs au plus ; ils s'affichent avec tes
 recherches enregistrées, sur la page **Recherche**.
+
+## Demander un code ou mon empreinte à l'ouverture d'Inko
+<!-- thème : Comptes et foyer -->
+
+Dans **Paramètres › Compte et sécurité › Verrou de l'application**, touche **Choisir un code**. Inko le demande à l'ouverture, ou après le délai choisi. Sur un téléphone Android 9 ou plus récent, **Empreinte ou visage** évite de le taper : la fenêtre est celle du téléphone, Inko ne voit jamais ton empreinte.
+
+Code oublié ? Dans l'application Android, Inko demande le verrouillage du téléphone, puis retire le code. Dans un navigateur, il faut se reconnecter à son compte. Ce verrou cache la bibliothèque aux regards, il ne chiffre rien.
 
 ## Prêter mon téléphone ou reprendre en un geste
 <!-- thème : Comptes et foyer -->
@@ -1302,6 +1599,31 @@ Android. Le téléphone reste utilisable seul : sans le PC, il lit et note dans
 son propre stockage et rattrape tout à la prochaine connexion. Si le PC change
 d'adresse sur le réseau (redémarrage de la box), le téléphone le retrouve
 tout seul. Un appareil se déconnecte depuis la même section.
+
+Entre les deux, tout passe **chiffré**. Le code affiché donne aussi au téléphone
+de quoi reconnaître ton PC : une autre machine du réseau ne peut ni prendre sa
+place, ni lire ce qui circule. Un téléphone déjà connecté y passe tout seul, une
+fois l'application et le PC à jour. Si l'adresse et le code sont tapés à la main
+au lieu d'être scannés, le téléphone retient le PC qui lui répond ce jour-là.
+
+Dans un navigateur, l'adresse habituelle marche aussi avec **https://** devant.
+Il affiche un avertissement la première fois : ce certificat est celui de ton
+PC, aucun organisme ne le signe.
+
+## Mettre Inko sur une clé USB
+<!-- thème : Appareils et sauvegardes -->
+
+La version portable s'ouvre sans installation, et ne laisse rien sur
+l'ordinateur. Télécharge `Inko-Portable.zip`, copie le dossier **Inko** sur la
+clé et ouvre `inko.exe`. Ta bibliothèque, tes fichiers et tes réglages vont dans
+le dossier **Donnees**, à côté.
+
+Fermer la fenêtre arrête vraiment Inko : attends quelques secondes avant de
+retirer la clé. Si Inko est aussi installé sur cet ordinateur et ouvert,
+quitte-le d'abord.
+
+Pour mettre à jour, remplace tout le dossier par le nouveau, **sauf Donnees**.
+Une clé se perd : garde une sauvegarde ailleurs (**Paramètres › Données**).
 
 ## Windows bloque l'installeur
 <!-- thème : Dépannage -->

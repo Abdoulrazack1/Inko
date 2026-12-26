@@ -31,9 +31,13 @@
     function tx(db, mode) { return db.transaction(STORE, mode).objectStore(STORE); }
     function reqP(r) { return new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); }
 
+    // MOB-32 : sur un profil enfant, ce que les autres ont téléchargé ne se voit pas.
+    const visibles = async (liste) => (window.InkoLecteurSeul ? window.InkoLecteurSeul.visibles('chapitres', liste, (c) => c.chapterId) : liste);
+
     async function getMeta(chapterId) {
         const db = await openDB();
-        return reqP(tx(db, 'readonly').get(chapterId));
+        const meta = await reqP(tx(db, 'readonly').get(chapterId));
+        return meta && (await visibles([meta]))[0];
     }
     async function putMeta(meta) {
         const db = await openDB();
@@ -62,7 +66,7 @@
 
     async function allMeta() {
         const db = await openDB();
-        return reqP(tx(db, 'readonly').getAll());
+        return visibles(await reqP(tx(db, 'readonly').getAll()));
     }
 
     // Un dossier par chapitre : supprimer un téléchargement redevient une

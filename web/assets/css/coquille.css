@@ -68,7 +68,7 @@
     transition: opacity var(--transition);
   }
   :root[data-rail="replie"] .header-nav :is(a, button):is(:hover, :focus-visible) .rail-mot { opacity: 1; }
-  :root[data-rail="replie"] .header-nav .nav-badge { position: absolute; top: 2px; right: 2px; }
+  :root[data-rail="replie"] .header-nav .nav-badge { position: absolute; top: -2px; right: -8px; }
 
   /* Application Windows : plus de bande de titre au-dessus de l'en-tête.
      L'en-tête sert de poignée, et réduire, agrandir et fermer se posent à
@@ -144,18 +144,25 @@
 .mh-sq-titre { width: 120px; height: 18px; margin-bottom: var(--sp-3); }
 .mh-sq-rang { display: flex; align-items: center; height: 43px; padding-inline: var(--sp-2); border-bottom: 1px solid var(--border); }
 .mh-sq-couv { aspect-ratio: var(--carte-ratio); border-radius: var(--carte-rayon); }
-.mh-sq-fiche { display: grid; gap: var(--sp-3); align-content: start; width: 100%; max-width: 560px; }
+.mh-sq-fiche { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; gap: var(--sp-3); align-content: start; width: 100%; max-width: 560px; }
 .mh-sq-grand { width: 70%; height: 38px; }
 .mh-sq-etiquette { width: 90px; height: 22px; border-radius: var(--r-pastille); }
 .mh-sq-boutons { display: flex; gap: var(--sp-3); margin-top: var(--sp-2); }
-.mh-sq-boutons .skeleton { width: 180px; height: 46px; border-radius: var(--r-controle); }
+.mh-sq-boutons .skeleton { flex: 0 1 auto; min-width: 0; width: 180px; height: 46px; border-radius: var(--r-controle); }
 .mh-sq-boutons .skeleton + .skeleton { width: 110px; }
 /* La phrase reste dite aux lecteurs d'écran ; elle se montre si l'attente dure (ROB-03). */
 .mh-attente-muette:not(:has(.mh-attente-lent)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Téléphone : un libellé trop long passe à la ligne au lieu d'élargir la page. */
 @media (max-width: 480px) {
-  .btn { max-width: 100%; height: auto; min-height: 34px; padding-block: var(--sp-1); white-space: normal; }
+  .btn { max-width: 100%; height: auto; min-height: 34px; padding-block: var(--sp-1); white-space: normal; text-align: center; }
+}
+/* MOB-34 : en grand texte, le titre de l'écran passe sur deux lignes au lieu de
+   se couper, et il ne prend plus sa place au bouton « Retour ». */
+@media (max-width: 768px) {
+  .appbar-retour { flex: none; }
+  .appbar-titre { display: -webkit-box; min-width: 0; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: calc(var(--t-l) * var(--titre-part, 1)); line-height: 1.1; white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
+  .appbar-titre.une-ligne { white-space: nowrap; }
 }
 
 /* UXD-33 : au téléphone, les actions secondaires d'une page sont dans « ⋯ »
@@ -175,11 +182,20 @@
   /* Un champ se vise au pouce, comme un bouton. */
   main :is(select, .champ, .set-input, .lib2-search, .jr-search, .chap-search-input):not(textarea, .champ--compact) { min-height: 44px; }
 }
+/* C15 : en grand texte, chaque onglet prend la place de son mot. */
+.mobile-nav.serree .mnav-item { flex: 1 1 auto; }
+/* C17 : au doigt, le cœur se voit d'aussi loin que les autres icônes. */
+@media (hover: none) { .card-fav-btn svg { width: 20px; height: 20px; } }
 #notifDropdown > .nt-item + .nt-item { border-top: 1px solid var(--border); }
 #notifDropdown > .nt-item.unread::before { left: 9px; }
 .nt-cloche-attente { margin: 0; padding: var(--sp-5); text-align: center; color: var(--text2); font-size: var(--t-s); }
 .nt-cloche-tout { position: sticky; bottom: 0; z-index: 2; display: grid; place-items: center; min-height: 44px; background: var(--bg2); border-top: 1px solid var(--border); color: var(--text); font-size: var(--t-s); font-weight: 600; text-decoration: none; }
 .nt-cloche-tout:hover { background: var(--bg3); }
+
+/* C19 : une seule forme pour filtrer dans une page, le champ droit et sa loupe ;
+   la pastille reste à la recherche de l'accueil et de l'en-tête. Gris moyen : il se lit sur les deux fonds. */
+main :not(.db-champ):not(.intro-recherche) > input[type="search"]:is(.champ, .lib2-search, .jr-search, .chap-search-input, .set-input) { padding-left: 38px; background-repeat: no-repeat; background-position: 13px 50%; background-size: 16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23807a72' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E"); }
 
 /* La croix d'un champ de recherche : celle du navigateur est bleue. */
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; width: 20px; height: 20px; margin-left: var(--sp-2); background: currentColor; opacity: .6; cursor: pointer;
@@ -226,6 +242,8 @@ input[type="search"]::-webkit-search-cancel-button:hover { opacity: 1; }
   .rep-suite:has(> :only-child) { grid-auto-columns: 100%; }
 }
 html[data-encre] .rep-jauge { background: var(--bg4); }
+/* Le fond de la jauge y était aussi sombre que sa part : à 1 %, elle paraissait pleine. */
+html[data-theme="contrast"] .rep-jauge { box-sizing: border-box; height: 6px; border: 1px solid var(--border2); background: none; }
 
 /* UXD-86, UXD-90 : la lettre d'une source, à sa couleur. */
 .source-icon { flex: none; width: var(--taille, 48px); height: var(--taille, 48px); border-radius: var(--r-controle); display: grid; place-items: center; font-family: var(--font-head); font-size: var(--t-xl); font-style: normal; font-weight: 700; background: var(--bg3); color: var(--text2); }

@@ -29,7 +29,7 @@ async function ouvrir(t, { role = 'user', routes = {} } = {}) {
 test('chaque service dit où il en est, avec le bon bouton', async (t) => {
     const p = await ouvrir(t);
     assert.equal(p.$('#suiviServicesBloc').hidden, false);
-    assert.match(p.ligne('mangaupdates').textContent, /Connecté : lina · 3 séries associées/);
+    assert.match(p.ligne('mangaupdates').textContent, /Connecté\s: lina · 3 séries associées/);
     assert.deepEqual(p.boutons('mangaupdates'), ['Déconnecter']);
     assert.deepEqual(p.boutons('bangumi'), ['Connecter']);
     assert.match(p.ligne('kitsu').textContent, /expiré/);

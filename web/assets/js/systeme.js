@@ -57,7 +57,7 @@
         {
             titre: 'Boutons',
             quoi: 'Le fond d’un bouton neutre, la lumière sur le bord du bouton plein, et les deux voiles du bouton discret.',
-            jetons: ['--bouton', '--bouton-arete', '--voile', '--voile2'],
+            jetons: ['--bouton', '--bouton-trait', '--bouton-arete', '--voile', '--voile2'],
         },
         { titre: 'Champ de saisie', prefixe: '--champ-', quoi: 'Le fond d’un champ, son filet, son rayon, sa taille. Une page qui veut un champ plus dense change ces jetons, pas le champ.' },
         { titre: 'Carte de série', prefixe: '--carte-', quoi: 'Les proportions d’une carte de série, son rayon et la densité de sa légende.' },
@@ -89,6 +89,7 @@
             quoi: 'Les hauteurs que plusieurs pages partagent pour s’aligner.',
             jetons: ['--header-h', '--haut-h', '--titlebar-h', '--zone-haut', '--zone-bas', '--zone-gauche', '--zone-droite', '--reader-chrome', '--reader-tb', '--mh-barre-onglets'],
         },
+        { titre: 'Plans', prefixe: '--plan-', quoi: 'Qui passe devant qui, du menu au verrou. Un message reste toujours devant la feuille ou la fenêtre qui l’a provoqué.' },
         {
             titre: 'Densité',
             quoi: 'Un nombre que les marges des listes multiplient : serré à la souris, ample au doigt, réglable dans Paramètres.',

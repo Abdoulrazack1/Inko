@@ -14,26 +14,9 @@
 'use strict';
 const auth = require('./auth');
 const CP = require('../lib/controle-parental');
+const { filtrerListe, SOURCE_FERMEE, OEUVRE_FERMEE } = require('../lib/du-site')('assets/js/parental-regles.js');
 
 function refuser(res, code, error) { return res.status(403).json({ error, code }); }
-
-function filtrerListe(c, corps, sourceDe) {
-    if (!corps || typeof corps !== 'object') return corps;
-    if (Array.isArray(corps.results)) {
-        const gardes = corps.results.filter((m) => CP.oeuvrePermise(c, m));
-        return gardes.length === corps.results.length ? corps
-            : { ...corps, results: gardes, filteredOut: (corps.filteredOut || 0) + corps.results.length - gardes.length };
-    }
-    if (Array.isArray(corps.groups)) {
-        return {
-            ...corps,
-            groups: corps.groups
-                .filter((g) => CP.sourcePermise(c, sourceDe(g.source)))
-                .map((g) => (Array.isArray(g.items) ? { ...g, items: g.items.filter((m) => CP.oeuvrePermise(c, m)) } : g)),
-        };
-    }
-    return corps;
-}
 
 /**
  * Ce qu'un compte a le droit de lire, ou null s'il n'a aucune limite.
@@ -76,13 +59,13 @@ function garde(genre) {
             }
             const sid = req.query.source || req.params.sourceId;
             const src = sid ? sourceDe(sid) : extensions.defaultSource();
-            if (src && !CP.sourcePermise(c, src)) return refuser(res, 'SOURCE_INTERDITE', c.quota ? 'Cette source n’est pas ouverte pour ce compte.' : 'Cette source n’est pas ouverte sur ce profil.');
+            if (src && !CP.sourcePermise(c, src)) return refuser(res, 'SOURCE_INTERDITE', c.quota ? 'Cette source n’est pas ouverte pour ce compte.' : SOURCE_FERMEE);
             if (genre === 'liste') res.json = (corps) => json(filtrerListe(c, corps, sourceDe));
             if (genre === 'fiche') {
                 res.json = (corps) => {
                     if (res.statusCode >= 400 || CP.oeuvrePermise(c, corps)) return json(corps);
                     res.status(403);
-                    return json({ error: 'Cette œuvre n’est pas ouverte sur ce profil.', code: 'CLASSIFICATION' });
+                    return json({ error: OEUVRE_FERMEE, code: 'CLASSIFICATION' });
                 };
             }
             next();

@@ -1,0 +1,75 @@
+/* La page de présentation (HUB-11). Le papier de l'estampe est le fond de la page. */
+:root {
+  --papier: #f3ead6; --encre: #1c1b19; --encre-2: #4a4438; --prusse: #17335c; --kaki: #a8430f; --trait: rgba(28, 27, 25, .18);
+  --titre: 'Archivo Narrow', system-ui, sans-serif; --texte: 'IBM Plex Sans', system-ui, sans-serif;
+  --cote: clamp(20px, 5vw, 88px);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--papier); color: var(--encre); font: 400 1.0625rem/1.6 var(--texte); }
+img { display: block; max-width: 100%; height: auto; }
+h1, h2, h3 { margin: 0; font-family: var(--titre); font-weight: 700; line-height: 1.08; letter-spacing: -.015em; text-wrap: balance; }
+h2 { font-size: clamp(1.875rem, 1.2rem + 2.4vw, 3.25rem); }
+h3 { font-size: 1.375rem; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--kaki); outline-offset: 3px; border-radius: 4px; }
+.passer { position: absolute; left: -999px; top: 12px; z-index: 2; padding: 12px 16px; background: var(--encre); color: var(--papier); }
+.passer:focus { left: 12px; }
+
+.tete { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px var(--cote); }
+.marque { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; font: 700 1.375rem/1 var(--titre); text-decoration: none; }
+.tete nav, .pied nav { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2.5vw, 32px); }
+.tete nav a, .pied nav a { display: inline-flex; align-items: center; min-height: 48px; text-decoration: none; }
+.tete nav a:hover, .pied nav a:hover { text-decoration: underline; }
+
+.gestes { display: flex; flex-wrap: wrap; gap: 12px; }
+.geste { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border-radius: 10px; background: rgba(28, 27, 25, .1); color: var(--encre); font-weight: 600; text-decoration: none; transition: background-color .15s; }
+.geste:hover { background: rgba(28, 27, 25, .18); }
+.geste-plein { background: var(--kaki); color: #fff; }
+.geste-plein:hover { background: #8c360a; }
+
+/* Le titre se pose dans le ciel vide, à droite de la vague. */
+.vague { position: relative; }
+.vague-image { width: 100%; height: min(67.2vw, 820px); object-fit: cover; object-position: 0 62%; }
+.vague-texte { position: absolute; top: 9%; right: var(--cote); width: 33.5vw; }
+.vague-texte h1 { font-size: clamp(2rem, 4.1vw, 4.75rem); line-height: 1; }
+.vague-texte p { margin-top: clamp(10px, 1.4vw, 22px); font-size: clamp(1rem, 1.35vw, 1.375rem); line-height: 1.45; }
+
+.ecrans, .volet, .installer { padding: clamp(64px, 9vw, 136px) var(--cote) 0; }
+.chapeau, .volet p { max-width: 34em; margin-top: 16px; color: var(--encre-2); font-size: 1.1875rem; }
+.ecrans-pose { position: relative; margin-top: clamp(28px, 4vw, 56px); padding-right: 11%; }
+.ecrans-pose img, .volet img { border-radius: clamp(8px, 1.1vw, 16px); box-shadow: 0 1px 2px rgba(28, 27, 25, .2), 0 28px 56px -28px rgba(28, 27, 25, .5); }
+.ecran-tel { position: absolute; right: 0; bottom: -7%; width: 21%; }
+
+.volet { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+.volet-inverse > div { order: 1; }
+.volet-inverse { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
+
+.installer { margin-top: clamp(64px, 9vw, 136px); padding-bottom: clamp(56px, 7vw, 104px); padding-top: clamp(56px, 7vw, 104px); background: var(--prusse); color: #fff; }
+.installer ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); margin: clamp(28px, 4vw, 56px) 0 0; padding: 0; list-style: none; }
+.installer li { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.installer li p { flex: 1; color: #d6deea; }
+.installer .geste { margin-top: 8px; }
+.installer .geste:not(.geste-plein) { background: rgba(255, 255, 255, .16); color: #fff; }
+.installer .geste:not(.geste-plein):hover { background: rgba(255, 255, 255, .26); }
+.installer :focus-visible { outline-color: #fff; }
+
+.pied { padding: 32px var(--cote) 48px; color: var(--encre-2); font-size: .9375rem; }
+.pied p { max-width: 62em; margin-top: 8px; }
+
+@media (max-width: 820px) {
+  .vague { display: flex; flex-direction: column-reverse; }
+  .vague-texte { position: static; width: auto; padding: 20px var(--cote) 32px; }
+  .vague-texte h1 { font-size: clamp(2.5rem, 12vw, 4.25rem); }
+  .vague-texte p { font-size: 1.125rem; margin-top: 16px; }
+  .vague-image { height: 74vw; object-position: 20% 50%; }
+  .volet, .volet-inverse { grid-template-columns: minmax(0, 1fr); }
+  .volet-inverse > div { order: 0; }
+  .ecrans-pose { padding-right: 0; }
+  .ecran-tel { width: 30%; right: 4%; bottom: -14%; }
+  .ecrans { padding-bottom: 32px; }
+  .installer ul { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 400px) { .tete nav a:last-child { display: none; } .gestes .geste { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .geste { transition: none; } }

@@ -329,7 +329,7 @@
             const r = v.reglages();
             panneau.innerHTML = puces('Vitesse', 'vitesse', VITESSES.map((x) => [x, fois(x)]), r.vitesse)
                 + `<div class="voix-choix"><label for="voixNom">Voix</label><div class="voix-nom"><select class="champ" id="voixNom" disabled></select></div></div>`
-                + (v.m === v.hub ? '' : puces('Hauteur', 'hauteur', HAUTEURS, r.hauteur))
+                + (v.m === v.hub ? '' : puces('Hauteur de la voix', 'hauteur', HAUTEURS, r.hauteur))
                 + puces('S’arrêter tout seul', 'arret', MINUTERIES, v.minuterie);
             panneau.onclick = (e) => {
                 const b = /** @type {HTMLElement} */ (e.target).closest('.puce');

@@ -16,6 +16,7 @@
 // ============================================================
 const helmet    = require('helmet');
 const rateLimit = require('express-rate-limit');
+const BoundedCache = require('../lib/bounded-cache');
 
 const IS_PROD = process.env.NODE_ENV === 'production';
 // Mode desktop (app Tauri installée) : le sidecar Node tourne en http local
@@ -73,7 +74,7 @@ const cspDirectives = {
     // ces deux lignes et garde styleSrc. Test : entetes-production.test.js.
     styleSrcElem: ["'self'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style',
         "'sha256-UiVfx//DnITFOM/26dyDBPEHhqLDFbGbm14U2j4qUu4='",    // index.html
-        "'sha256-wAnND72AvMe9XTqxChdaICYAAhVsXvpUjsreSTtXBNs='"],   // offline.html
+        "'sha256-6AE0bGBf2eoNOY+MFsyPleHCMY8TbZwEBzEDWpHYc3o='"],   // offline.html
     styleSrcAttr: ["'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
     // fetch API + AniList/Google. Dans l'app de bureau, le canal de Tauri aussi :
@@ -124,6 +125,9 @@ const BAC_A_SABLE = "default-src 'none'; script-src 'self' 'unsafe-eval'; worker
 function securityHeaders(req, res, next) {
     res.setHeader('Permissions-Policy', PAGES_MICRO.test(req.path || '') ? PERMISSIONS.replace('microphone=()', 'microphone=(self)') : PERMISSIONS);
     return casque(req, res, (err) => {
+        // CNF-10 : le HTTPS de la maison a son propre certificat. Le rendre
+        // obligatoire pendant 180 jours fermerait l'adresse en http.
+        if (/** @type {any} */ (req.socket)?.encrypted) res.removeHeader('Strict-Transport-Security');
         if (/^\/assets\/bac-a-sable(\.html)?$/i.test(req.path)) {
             res.removeHeader('Content-Security-Policy-Report-Only');
             res.setHeader('Content-Security-Policy', BAC_A_SABLE);
@@ -276,6 +280,19 @@ const authLimiter = rateLimit({
     message: { error: 'Trop de tentatives. Réessaie dans quelques minutes.' },
 });
 
+// Une application qui lit (liseuse, Mihon) demande vingt couvertures d'un coup,
+// en abandonne la moitié et tombe sur des 404 : `authLimiter`, qui compte tout
+// ce qui n'a pas réussi, la bloquait un quart d'heure. Seul un jeton refusé
+// (401) compte ici, une fois la réponse partie. Une demande SANS identifiants
+// n'essaie rien : beaucoup d'applications commencent par là.
+const refus = new BoundedCache({ max: 5000, ttl: 15 * 60 * 1000 });
+function refusLimiter(req, res, next) {
+    const ip = String(req.ip || ''), cle = ip.includes(':') && !ip.includes('.') ? ip.split(':').slice(0, 4).join(':') : ip;
+    if ((refus.get(cle) || 0) >= parseInt(process.env.AUTH_RATE_MAX || '12', 10)) return res.status(429).set('Retry-After', '900').json({ error: 'Trop de tentatives. Réessaie dans quelques minutes.' });
+    res.on('finish', () => { if (res.statusCode === 401 && req.headers.authorization) refus.set(cle, (refus.get(cle) || 0) + 1); });
+    next();
+}
+
 // La connexion automatique du mode local n'a aucun secret à deviner : elle
 // n'existe que depuis cet ordinateur (`auth.localOnly`). Chaque page l'appelle,
 // et une page quittée avant la réponse n'envoie jamais de « succès » : avec
@@ -407,4 +424,4 @@ const apiLimiter = rateLimit({
     message: { error: 'Trop de requêtes. Patiente quelques secondes.' },
 });
 
-module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, protectionCsrf, apiLimiter, authLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };
+module.exports = { securityHeaders, corsOptions, origineAdmiseEnLocal, ecritureDeLApplication, protectionCsrf, apiLimiter, authLimiter, refusLimiter, authLocaleLimiter, writeLimiter, searchLimiter, imgLimiter, relayLimiter, compteLimiter, sansCache, plafond };

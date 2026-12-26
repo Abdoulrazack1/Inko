@@ -6,6 +6,14 @@
 (function () {
     'use strict';
     const MH = window.MH;
+    MH.poserStyle('mh-reprise-css', `
+        .mh-continue-menu {position: fixed; z-index: var(--plan-menu); width: min(310px, calc(100vw - 16px)); padding: 6px; background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius); box-shadow: var(--shadow-3)}
+        .mh-cm-item {display: flex; gap: 10px; align-items: center; padding: var(--sp-2) var(--sp-2); border-radius: var(--radius2); color: inherit; text-decoration: none}
+        .mh-cm-item:hover, .mh-cm-item:focus-visible {background: var(--bg3)}
+        .mh-cm-item img {width: 34px; height: 46px; flex: 0 0 auto; object-fit: cover; border-radius: var(--r-controle); background: var(--bg4)}
+        .mh-cm-txt {min-width: 0}
+        .mh-cm-title {display: block; font-size: var(--t-s); font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap}
+        .mh-cm-sub {display: block; font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-0)}`);
     const fermerMenuReprise = () => document.getElementById('mhContinueMenu')?.remove();
 
     window.MH.ouvrirMenuReprise = async function (btn) {

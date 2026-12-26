@@ -24,6 +24,7 @@ const path = require('path');
 
 const RACINE = path.join(__dirname, '..', '..');
 const CSS = path.join(RACINE, 'mobile', 'www', 'assets', 'css');
+const CSS_SITE = path.join(RACINE, 'web', 'assets', 'css');
 
 /** Retire les commentaires : ils citent souvent des valeurs qu'on chercherait. */
 const sansCommentaires = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -51,9 +52,9 @@ function blocEnglobant(s, position) {
     return at.length ? at.join(' » ').replace(/\s+/g, ' ') + ' » ' : '';
 }
 
-function analyser() {
-    const fichiers = fs.existsSync(CSS)
-        ? fs.readdirSync(CSS).filter((f) => f.endsWith('.css'))
+function analyser(dossier = CSS) {
+    const fichiers = fs.existsSync(dossier)
+        ? fs.readdirSync(dossier).filter((f) => f.endsWith('.css'))
         : [];
 
     const zindex = [];
@@ -63,7 +64,7 @@ function analyser() {
     const declarations = new Map();      // "selecteur|propriete" → [valeurs]
 
     for (const f of fichiers) {
-        const brut = fs.readFileSync(path.join(CSS, f), 'utf8');
+        const brut = fs.readFileSync(path.join(dossier, f), 'utf8');
         const s = sansCommentaires(brut);
         const lignes = brut.split('\n').length;
         const regles = (s.match(/\{/g) || []).length;
@@ -126,31 +127,24 @@ function analyser() {
             const contexte = blocEnglobant(s, bloc.index);
             const estImageCle = /^\s*(from|to|\d+%)\s*$/.test(sel);
             if (!estImageCle && !/^\s*@/.test(sel)) {
-                // Le REPLI ANDROID 8, qui est voulu et documenté partout où il
-                // apparaît : la même propriété écrite deux fois DANS LA MÊME
-                // règle, la seconde avec `env()` ou `calc(… env(…))`. Le WebView
-                // d'Android 8 ne sait pas lire `env()` et jette la déclaration
-                // ENTIÈRE plutôt que de retomber sur une valeur par défaut ;
-                // sans le doublon, `bottom` disparaîtrait et le bandeau irait se
-                // coller en haut de l'écran (régression MOB-02).
-                //
-                // Le signaler revenait à demander de casser exactement ce que
-                // ce doublon protège. On le reconnaît, on le laisse tranquille.
-                const replisAndroid8 = new Set();
-                for (const d of corps.matchAll(/([a-z-]+)\s*:\s*([^;]+);/g)) {
-                    if (/env\s*\(/.test(d[2])) replisAndroid8.add(d[1]);
-                }
-                for (const d of corps.matchAll(/([a-z-]+)\s*:\s*([^;]+);/g)) {
-                    if (replisAndroid8.has(d[1])) continue;
+                // Le REPLI est voulu : la même propriété écrite deux fois DANS LA
+                // MÊME règle, la seconde plus récente que la première (`100vh`
+                // puis `100dvh`, `16px` puis `env(…)`). Le WebView d'Android 8
+                // jette la ligne qu'il ne comprend pas et garde l'autre ; sans
+                // le doublon, la propriété disparaîtrait (régression MOB-02).
+                // Une règle ne compte donc que par sa DERNIÈRE valeur.
+                const dernieres = new Map();
+                for (const d of corps.matchAll(/([a-z-]+)\s*:\s*([^;]+)(?:;|$)/g)) dernieres.set(d[1], d[2].trim());
+                for (const [propriete, valeur] of dernieres) {
                     // La clé porte le FICHIER : `global.css` pose la base et
                     // `accueil.css` la surcharge, c'est la cascade, telle
                     // qu'on l'a voulue. Ce qui mérite un regard, c'est le même
                     // sélecteur redéclaré DEUX FOIS dans le même fichier et le
                     // même contexte — là, l'une des deux valeurs ne sert à
                     // rien, et personne ne sait laquelle.
-                    const cle = f + ' » ' + contexte + sel.trim().replace(/\s+/g, ' ') + '|' + d[1];
+                    const cle = f + ' » ' + contexte + sel.trim().replace(/\s+/g, ' ') + '|' + propriete;
                     if (!declarations.has(cle)) declarations.set(cle, new Set());
-                    declarations.get(cle).add(d[2].trim());
+                    declarations.get(cle).add(valeur);
                 }
             }
         }
@@ -248,13 +242,17 @@ function rapport(a) {
     return L.join('\n');
 }
 
-const a = analyser();
-const texte = rapport(a);
-const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-css.md');
-fs.mkdirSync(path.dirname(dest), { recursive: true });
-fs.writeFileSync(dest, '# Audit des feuilles de style\n\n' + texte);
-console.log(`z-index : ${a.zindex.length} déclarations, ${new Set(a.zindex.map((z) => z.valeur)).size} paliers`);
-console.log(`fixed sans z-index : ${a.fixesSansZ.length}`);
-console.log(`!important : ${a.importants.length}`);
-console.log(`conflits de déclaration : ${a.conflits.length}`);
-console.log('→ docs/audit/rapports/audit-css.md');
+if (require.main === module) {
+    const a = analyser();
+    const texte = rapport(a);
+    const dest = path.join(RACINE, 'docs', 'audit', 'rapports', 'audit-css.md');
+    fs.mkdirSync(path.dirname(dest), { recursive: true });
+    fs.writeFileSync(dest, '# Audit des feuilles de style\n\n' + texte);
+    console.log(`z-index : ${a.zindex.length} déclarations, ${new Set(a.zindex.map((z) => z.valeur)).size} paliers`);
+    console.log(`fixed sans z-index : ${a.fixesSansZ.length}`);
+    console.log(`!important : ${a.importants.length}`);
+    console.log(`conflits de déclaration : ${a.conflits.length}`);
+    console.log('→ docs/audit/rapports/audit-css.md');
+}
+
+module.exports = { analyser, CSS_SITE };

@@ -285,6 +285,14 @@ async function markChapter(req, res, next) {
     } catch (e) { next(e); }
 }
 
+/** Écrit des chapitres lus. `lignes` : [compte, série, chapitre, numéro] et, si `dates`, le jour. */
+async function marquerPlusieurs(uid, mangaId, lignes, dates = false) {
+    const [r] = await pool.query(
+        `INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number${dates ? ', read_at' : ''}) VALUES ?`, [lignes]);
+    await ajusterNonLus(uid, mangaId, -(r.affectedRows || 0));
+    if (r.affectedRows) { signaler(uid, mangaId, 'chapitre'); clubs.apresLecture(pool, uid, mangaId).catch(() => {}); }
+}
+
 // Marque plusieurs chapitres lus en un seul appel (ex. "marquer jusqu'ici")
 async function markChaptersBulk(req, res, next) {
     try {
@@ -299,12 +307,7 @@ async function markChaptersBulk(req, res, next) {
             .filter(c => c && c.chapterId)
             .map(c => [req.user.id, mangaId, c.chapterId, (c.chapter ?? null), ...(le ? [le + ' 12:00:00'] : [])]);
         if (!values.length) return res.json({ ok: true, count: 0 });
-        const [r] = await pool.query(
-            `INSERT IGNORE INTO read_chapters (user_id, manga_id, chapter_id, chapter_number${le ? ', read_at' : ''}) VALUES ?`,
-            [values]
-        );
-        await ajusterNonLus(req.user.id, mangaId, -(r.affectedRows || 0));
-        if (r.affectedRows) { signaler(req.user.id, mangaId, 'chapitre'); clubs.apresLecture(pool, req.user.id, mangaId).catch(() => {}); }
+        await marquerPlusieurs(req.user.id, mangaId, values, !!le);
         res.json({ ok: true, count: values.length });
     } catch (e) { next(e); }
 }
@@ -341,6 +344,7 @@ module.exports = {
     getReadChapters,
     markChapter,
     marquerLu,
+    marquerPlusieurs,
     markChaptersBulk,
     unmarkChaptersBulk,
     getProgressAppareils,

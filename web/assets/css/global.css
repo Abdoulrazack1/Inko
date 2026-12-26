@@ -331,6 +331,7 @@
   --bouton:      #ffffff;
   --voile:       rgba(28,27,25,.055);
   --voile2:      rgba(28,27,25,.11);
+  --bouton-trait: rgba(28,27,25,.32);
   --bouton-arete: inset 0 1px 0 rgba(255,255,255,.22);
   --e-souleve:   0 4px 14px rgba(28,27,25,.08), 0 2px 6px rgba(28,27,25,.05);
   --e-flottant:  0 16px 40px rgba(28,27,25,.12), 0 6px 16px rgba(28,27,25,.07);
@@ -372,6 +373,7 @@
   --affiche-texte2: rgba(255,255,255,.86);
   --affiche-texte3: rgba(255,255,255,.78);
   --affiche-trait: rgba(255,255,255,.2);
+  --affiche-bouton: rgba(255,255,255,.46);
   --affiche-voile: rgba(255,255,255,.15);
   --affiche-voile2: rgba(255,255,255,.25);
   --affiche-accent: #ffa26b;
@@ -392,6 +394,13 @@
   --dos-gris2: #59565d;
   --e-affiche: 0 24px 48px -16px rgba(0,0,0,.7);
   --t-4xl: clamp(2.125rem, 1.4rem + 2.4vw, 3.5rem);
+  --plan-menu: 9500;
+  --plan-accueil: 15000;
+  --plan-feuille: 20000;
+  --plan-fenetre: 30000;
+  --plan-message: 40000;
+  --plan-bulle: 50000;
+  --plan-verrou: 60000;
 }
 /* ── Les zones du système (UXD-15) ───────────────────────────
    Android 15 dessine l'application SOUS l'heure et la barre de gestes, un
@@ -410,7 +419,7 @@
    d'Android et d'iOS (en dessous, iOS zoome aussi dans un champ). */
 @media (max-width: 640px) {
   :root { --t-xs: .75rem; --t-s: .875rem; --t-m: 1rem; }   /* 12, 14, 16 px */
-  :root { --page-cote: var(--sp-4); }
+  :root { --page-cote: var(--sp-4); --page-haut: var(--sp-4); }
 }
 
 /* Le vrai verre, là où le navigateur sait le rendre.
@@ -447,6 +456,7 @@ html[data-theme="dark"], html[data-theme="amoled"] {
   --bouton:       var(--bg4);
   --voile:        rgba(233,231,224,.075);
   --voile2:       rgba(233,231,224,.14);
+  --bouton-trait: rgba(233,231,224,.34);
   --bouton-arete: inset 0 1px 0 rgba(255,255,255,.14);
   --e-couverture: 0 0 0 1px rgba(255,255,255,.05), 0 14px 22px -14px #000000;
   --e-detache:  0 2px 8px rgba(0,0,0,.4);
@@ -609,6 +619,8 @@ html[data-theme="contrast"] {
   --affiche-trait: #ffffff;
   --sceau: #000000;
   --sceau2: #000000;
+  --affiche-bouton: #ffffff;
+  --bouton-trait: rgba(0,0,0,.65);
 }
 /* Le focus doit rester visible meme sur un aplat sombre : anneau double,
    clair a l'interieur, sombre a l'exterieur. */
@@ -1035,6 +1047,7 @@ body.incognito-on::before {
    l'allure des liens voisins. */
 .footer-liens a, .footer-lien { padding: 0; border: 0; background: none; color: var(--text2); font: inherit; cursor: pointer; }
 .footer-liens :hover { color: var(--accent-text); }
+@media (hover: none) and (pointer: coarse) { .footer-liens [data-aide-raccourcis] { display: none; } }   /* pas de clavier */
 .footer-lang { display: flex; align-items: center; gap: var(--sp-2); max-width: 100%; }
 .footer-langue:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }   /* sans bord, l'anneau seul se voit mal */
 .footer-langue { min-width: 0; padding: var(--sp-1) var(--sp-2); border: 0; border-radius: var(--r-controle); background: var(--bg3); color: var(--text); font: inherit; cursor: pointer; }
@@ -1313,17 +1326,22 @@ html[data-densite="spacieux"] {
    pilules restent aux filtres, qui s'allument et s'éteignent.
      · plein   : ce qu'on est venu faire ;
      · neutre  : une face claire posée sur la page, pour le reste ;
-     · discret : un voile, qui prend la teinte de ce qui est dessous ;
+     · discret : un voile et son trait, qui prennent la teinte de ce qui est
+       dessous. Sans trait, il se confondait avec la page ;
      · danger  : le même voile, en rouge. */
 .btn-primary { background: var(--accent); color: var(--sur-couleur); box-shadow: var(--bouton-arete), 0 1px 2px rgba(0,0,0,.22); }
 .btn-primary:hover { background: color-mix(in srgb, var(--accent) 88%, black); box-shadow: var(--bouton-arete), 0 6px 16px -6px var(--accent); }
 .btn-primary:active { box-shadow: var(--bouton-arete); }
-.btn-secondary { background: var(--bouton); color: var(--text); border: 1px solid var(--border2); box-shadow: var(--e-pose); }
+/* La même clarté, donc le même contraste, mais une couleur plus franche. */
+@supports (color: oklch(from red l c h)) {
+  .btn-primary { background: oklch(from var(--accent) l calc(c * 1.22) h); }
+  .btn-primary:hover { background: oklch(from var(--accent) calc(l - .05) calc(c * 1.22) h); }
+}
+.btn-secondary { background: var(--bouton); color: var(--text); border: 1px solid var(--bouton-trait); box-shadow: var(--e-pose); }
 .btn-secondary:hover { background: var(--bg2); box-shadow: var(--e-souleve); }
-html:is([data-theme="dark"], [data-theme="amoled"]) .btn-secondary { border-color: var(--border); }
 html:is([data-theme="dark"], [data-theme="amoled"]) .btn-secondary:hover { background: var(--bg4); border-color: var(--text3); }
-.btn-ghost { background: var(--voile); color: var(--text); }
-.btn-ghost:hover { background: var(--voile2); }
+.btn-ghost { background: var(--voile); color: var(--text); box-shadow: inset 0 0 0 1px var(--bouton-trait); }
+.btn-ghost:hover { background: var(--voile2); box-shadow: inset 0 0 0 1px currentColor; }
 html[data-theme="contrast"] :is(.btn-ghost, .btn-danger) { box-shadow: inset 0 0 0 1px currentColor; }
 .btn-sm { height: 34px; padding: 0 14px; }
 
@@ -1373,6 +1391,7 @@ html[data-theme="contrast"] :is(.btn-ghost, .btn-danger) { box-shadow: inset 0 0
    survols un par un. */
 .btn[aria-disabled="true"]:hover { transform: none; box-shadow: none; }
 .btn-primary[aria-disabled="true"]:hover { background: var(--accent); }
+.btn-ghost[aria-disabled="true"]:hover { box-shadow: inset 0 0 0 1px var(--bouton-trait); }
 .btn-secondary[aria-disabled="true"]:hover { background: var(--bouton); }
 .btn-ghost[aria-disabled="true"]:hover { background: var(--voile); }
 .btn-danger[aria-disabled="true"]:hover { background: color-mix(in srgb, var(--red) 14%, transparent); }
@@ -1643,6 +1662,12 @@ img.img-echec { background: var(--bg3); animation: none; }
   .manga-card-info .card-list-btn, .manga-card-meta .mc-year { display: none; }
   .manga-card-meta { grid-column: 1 / -1; }
 }
+/* Au téléphone, trois couvertures de front partout, comme au catalogue : la
+   recherche, les fichiers et les listes n'en montraient qu'une par rangée. */
+@media (hover: none) and (max-width: 640px) {
+  :root { --grille-carte: 100px; --grille-gouttiere: var(--sp-2); }
+  html[data-densite="spacieux"] { --grille-carte: 140px; --grille-gouttiere: var(--sp-3); }
+}
 html[data-densite="compact"] .manga-card-info > .card-list-btn,
 html[data-densite="dense"] .manga-card-info > .card-list-btn,
 html[data-densite="compact"] .manga-card-meta,
@@ -1675,7 +1700,7 @@ html[data-densite="dense"] .manga-card-meta { display: none; }
 
 /* Toast — verre dépoli, liseré d'accent, apparition ressort */
 #mh-toasts {
-  position: fixed; left: 50%; transform: translateX(-50%); z-index: 9999;
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: var(--plan-message);
   bottom: calc(16px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--zone-bas));
   display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
   width: max-content; max-width: calc(100vw - 24px); pointer-events: none;
@@ -1761,14 +1786,13 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   }
   .mnav-item {
     flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: var(--sp-1);
-    padding: var(--sp-2) 0 var(--sp-2); text-decoration: none;
-    /* 11 px ici, même au téléphone : six mots côte à côte sur 320 px. */
-    color: var(--text3); font-size: .6875rem; line-height: 1.4; font-weight: 600;
+    padding: var(--sp-2) 2px var(--sp-2); text-decoration: none;
+    border: 0; background: none; cursor: pointer;
+    /* 11 px ici, même au téléphone : six mots côte à côte sur 320 px. En grand
+       texte ils n'y tiennent pas : ils suivent alors la largeur de l'écran. */
+    color: var(--text3); font: 600 calc(max(11px, min(.6875rem, 3.1vw)) * var(--onglets-part, 1))/1.4 var(--font-head);
     transition: color var(--transition);
   }
-  /* En grand texte, six mots ne tiennent pas : ils suivent alors la largeur de l'écran. */
-  .mnav-item { font-size: max(11px, min(.6875rem, 3.1vw)); }
-  button.mnav-item { border: 0; background: none; font-family: inherit; cursor: pointer; }
   /* Meme defaut, et meme correctif que `.tag.active` plus haut : l'accent est
      une couleur de REMPLISSAGE (elle porte du texte blanc), pas une couleur de
      texte sur fond de page. En libelle de 10 px il donne 3,79:1 en clair et
@@ -1780,7 +1804,8 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   .mnav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mnav-icon { position: relative; display: flex; }
   .mnav-icon svg { width: 21px; height: 21px; }
-  .mnav-icon .nav-badge { top: -5px; right: -10px; }
+  /* Calée sur le coin : ancrée à droite, « 22 » recouvrait la moitié de l'icône. */
+  .mnav-icon .nav-badge { top: -6px; right: auto; left: 13px; }
   /* Laisse la place à la barre (contenu + dock musique).
      MOB-10 : 62 px, quand la barre en mesure 64 plus l'encoche, laissait les
      derniers contrôles d'une page (cartes, « Gérer », « Importer ») sous
@@ -1797,7 +1822,6 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 /* LARGEUR-DEBORDE : sous 360 px les écarts de l'en-tête se resserrent. */
 @media (max-width: 360px) {
   .site-header, .header-actions { gap: var(--sp-1); }
-  .mnav-item { font-family: var(--font-head); }   /* « Catalogue » et « Bibliothèque » se touchaient */
 }
 
 /* MOB-ZOOM-SAISIE : sous 16 px, Safari iOS zoome toute la page à chaque
@@ -1930,33 +1954,6 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 }
 .skip-link:focus { top: calc(12px + var(--zone-haut)); }
 
-/* ── Menu « reprendre » multi-séries (audit AMEL-30) ──
-   Le bouton d'en-tête n'ouvrait que la dernière lecture ; on lit souvent
-   plusieurs séries en parallèle. */
-.mh-continue-menu {
-  position: fixed; z-index: 9500;
-  width: min(310px, calc(100vw - 16px));
-  padding: 6px;
-  background: var(--bg2); border: 1px solid var(--border2);
-  border-radius: var(--radius); box-shadow: var(--shadow-3);
-}
-.mh-cm-item {
-  display: flex; gap: 10px; align-items: center;
-  padding: var(--sp-2) var(--sp-2); border-radius: var(--radius2);
-  color: inherit; text-decoration: none;
-}
-.mh-cm-item:hover, .mh-cm-item:focus-visible { background: var(--bg3); }
-.mh-cm-item img {
-  width: 34px; height: 46px; flex: 0 0 auto;
-  object-fit: cover; border-radius:  var(--r-controle); background: var(--bg4);
-}
-.mh-cm-txt { min-width: 0; }
-.mh-cm-title {
-  display: block; font-size: var(--t-s); font-weight: 600; line-height: 1.3;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.mh-cm-sub { display: block; font-size: var(--t-xs); color: var(--text3); margin-top: var(--sp-0); }
-
 /* ── Ajout à une liste depuis une carte (audit AMEL-39) ──
    Placé sous le cœur, même gabarit : deux actions de carte de même nature
    doivent se ressembler et s'aligner. */
@@ -1985,21 +1982,15 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
      page, z-index 9000) : une barre a 24px du bord se retrouvait dessous et
      son bouton devenait incliquable. On passe au-dessus, et plus haut. */
   position: fixed; left: 50%; bottom: calc(96px + var(--zone-bas)); transform: translateX(-50%);
-  z-index: 9600; display: flex; align-items: center; gap: var(--sp-3);
+  z-index: var(--plan-message); display: flex; align-items: center; gap: var(--sp-3);
   max-width: min(560px, calc(100vw - 24px));
   padding: var(--sp-3) 14px;
   background: var(--bg2); border: 1px solid var(--border2);
   border-radius: var(--radius); box-shadow: var(--shadow-3);
   font-size: var(--t-s); color: var(--text);
 }
-/* DS-02 : le message d'attente. En haut : le bas est déjà pris par la
-   navigation, le dock musical et le bandeau de première visite. */
-.attente-longue {
-  position: fixed; left: 50%; top: calc(72px + var(--zone-haut)); transform: translateX(-50%); z-index: 9600;
-  display: flex; align-items: center; gap: var(--sp-3); width: max-content; max-width: calc(100vw - 24px);
-  padding: var(--sp-3) var(--sp-4); background: var(--bg2); color: var(--text); font-size: var(--t-s);
-  border: 1px solid var(--border2); border-radius: var(--radius); box-shadow: var(--shadow-3);
-}
+/* Une feuille ouverte a ses boutons en bas : le message passe en haut. */
+#mh-toasts.en-haut, .undo-bar.en-haut { top: calc(12px + var(--zone-haut) + var(--titlebar-h, 0px)); bottom: auto; }
 .undo-bar-action {
   flex: 0 0 auto;
   background: var(--accent); color: var(--sur-couleur);
@@ -2205,6 +2196,7 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
 .mh-hors-ligne div { color: var(--text2); }
 html[data-theme="contrast"] .mh-hors-ligne, html[data-encre] .mh-hors-ligne { border: 1px solid var(--text); box-shadow: none; }
 /* Un message passager se pose au-dessus. */
+body:has(> .mh-bandeau) #mh-toasts { bottom: calc(84px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--zone-bas)); }   /* un message ne se pose pas sur l'autre */
 body:has(> .mh-hors-ligne) #mh-toasts { bottom: calc(112px + var(--mh-barre-onglets, 0px) + var(--mh-dock-h, 0px) + var(--zone-bas)); }
 
 .mh-attente { display: flex; align-items: center; justify-content: center; gap: var(--sp-2);
@@ -2413,7 +2405,6 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
     outline: 2px solid Highlight; outline-offset: -2px;
   }
   .lib2-tab.active, .decouvrir-onglet.on, .serie-tab.on, .serie-tab.active { border-bottom-color: Highlight !important; }
-  .lib-cat .cnt, .lib2-chip .cnt, .lib2-kind .cnt, .lib2-tab .tab-count { color: inherit; background: transparent; }
   /* UXD-10 : ce que le mode contraste élevé efface sans prévenir. Le focus
      dessiné par une ombre (box-shadow) disparaît : il passe en contour,
      que le navigateur repeint dans la couleur système.
@@ -2512,7 +2503,7 @@ html.inko-app main { animation: inko-app-entree .18s ease-out; }
    reste masquée tant que le code n'est pas donné. */
 html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 .mh-verrou {
-  position: fixed; inset: 0; z-index: 2147482000;   /* au-dessus des feuilles (feuille.js) */
+  position: fixed; inset: 0; z-index: var(--plan-verrou);
   display: flex; align-items: center; justify-content: center;
   background: var(--bg); padding: var(--sp-6);
 }
@@ -2542,12 +2533,10 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   51 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   50 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
-    .rep-ouvrir { height: 0; padding-top: 150%; }
-    .rep-ouvrir > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .shelf-cover { height: 0; padding-top: 150%; }
     .shelf-cover > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .ac-couv { height: 90px; }
@@ -2628,7 +2617,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .vt-couv { height: 0; padding-top: 150%; }
     .vt-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
   @media (max-width: 640px) {
-      .rep-ouvrir { padding-top: 0; }
+      .pf-profil { padding-top: 0; }
       .pf-grille--paire .pf-ajouter { padding-top: 0; }
   }
   @media (max-width: 700px) {

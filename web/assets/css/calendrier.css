@@ -74,7 +74,7 @@
 @media (pointer: coarse) { .cal-vues button { min-height: 44px; } }
 @media (max-width: 1100px) { [data-vue="mois"] .cal-corps { grid-template-columns: minmax(0, 1fr) 260px; } .cal-case { height: 108px; } }
 @media (max-width: 820px) {
-  .cal-page { padding-top: var(--sp-3); }
+  .cal-page { padding-top: var(--page-haut); }
   .cal-barre { margin-bottom: var(--sp-4); }
   .cal-outils { width: 100%; justify-content: space-between; }
   #calPeriode { font-size: var(--t-l); }

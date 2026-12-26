@@ -101,11 +101,11 @@
             // JSON, et une chaîne sinon. Traiter les deux évite un plantage
             // sur une réponse d'erreur en HTML (page de maintenance, portail
             // Wi-Fi captif).
-            if (r.status >= 400) throw erreurLisible(r.status);
+            if (r.status >= 400) throw erreurLisible(r.status, r.headers?.['Retry-After'] || r.headers?.['retry-after']);
             data = typeof r.data === 'string' ? lireJson(r.data) : r.data;
         } else {
             const r = await fetch(url, { headers: { Accept: 'application/json' } });
-            if (!r.ok) throw erreurLisible(r.status);
+            if (!r.ok) throw erreurLisible(r.status, r.headers?.get?.('Retry-After'));
             data = lireJson(await r.text());
         }
         auCache(url, data, ttl);
@@ -127,13 +127,13 @@
 
     // Un code HTTP brut ne dit rien à qui lit un manga. Ces messages-là sont
     // ce que l'utilisateur verra si la source refuse.
-    function erreurLisible(statut) {
+    function erreurLisible(statut, apres = null) {
         const e = new Error(
             statut === 429 ? 'MangaDex limite les requêtes — patiente quelques secondes.'
                 : statut === 503 ? 'MangaDex est momentanément indisponible.'
                     : statut === 404 ? 'Introuvable sur MangaDex.'
                         : `MangaDex a répondu ${statut}.`);
-        e.network = true; e.statut = statut;
+        e.network = true; e.statut = statut; e.retryAfter = +(apres || 0) || 0;
         return e;
     }
 
@@ -250,7 +250,13 @@
             // `results`, comme le hub et les neuf extensions de référence :
             // c'est la seule clé que lisent serie.js, chapitre.js et lecture.js.
             // `{ chapters }` ouvrait une série MangaDex sans aucun chapitre.
-            return { total: out.length, results: out };
+            // MBW-11 : aucun ici, mais peut-être chez l'éditeur ; le hub le dit aussi.
+            let externes = 0;
+            if (!out.length) {
+                const d = await appel(`/manga/${encodeURIComponent(mangaId)}/feed`, { limit: 1, 'translatedLanguage[]': langues, 'contentRating[]': RATINGS, includeExternalUrl: 1 }, 60000);
+                externes = Number(d.total) || 0;
+            }
+            return { total: out.length, results: out, externes };
         },
 
         async pages(chapterId) {
@@ -429,7 +435,10 @@
         const dire = (status, texte) => Object.assign(new Error(texte), { status, sourceNom: s.name, cause: e });
         if (navigator.onLine === false) return Object.assign(new Error('Tes chapitres téléchargés restent lisibles.'), { horsLigne: true, sourceNom: s.name });
         if (st === 404) return dire(404, `Introuvable sur ${s.name}.`);
-        if (st === 429) return dire(429, `${s.name} limite les demandes. Réessaie dans un instant.`);
+        if (st === 429) {
+            const apres = +(e?.retryAfter || e?.response?.headers?.['retry-after'] || 0) || 0;
+            return Object.assign(dire(429, 'Le site reçoit trop de demandes pour le moment.'), { retryAfter: apres });
+        }
         if (st === 401 || st === 403) return dire(502, 'Le site refuse l’accès depuis ce téléphone pour le moment.');
         if (/JSON|Unexpected token/.test(brut)) return dire(502, 'Le site a renvoyé une réponse illisible.');
         return dire(502, brut && !MACHINE.test(brut) ? brut : 'Le site est injoignable pour l’instant.');

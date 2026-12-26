@@ -4,7 +4,7 @@ Tout ce qui n'est pas le code est ici, rangé selon la question qu'on se pose.
 
 | Je veux… | Je vais voir | Dedans |
 |---|---|---|
-| **utiliser, installer, dépanner** | [`guides/`](guides/) | [aide et FAQ](guides/aide.md), [variables d'environnement](guides/variables-environnement.md), [notifications push](guides/notifications-push.md), [magasins Android](guides/magasins-android.md), [signature Android](guides/android-signature.md), [lexique des termes de l'interface](guides/lexique.md), [traduire Inko](guides/traduire.md) |
+| **utiliser, installer, dépanner** | [`guides/`](guides/) | [aide et FAQ](guides/aide.md), [variables d'environnement](guides/variables-environnement.md), [notifications push](guides/notifications-push.md), [magasins Android](guides/magasins-android.md), [signature Android](guides/android-signature.md), [lexique des termes de l'interface](guides/lexique.md), [traduire Inko](guides/traduire.md), [site de présentation](guides/site.md) |
 | **faire tourner Inko en production** | [`guides/exploitation.md`](guides/exploitation.md) | mises à jour, alertes, retour arrière, migrations, incidents |
 | **comprendre comment c'est construit** | [`conception/`](conception/) | [architecture](conception/architecture.md), [dette technique](conception/dette-technique.md), [autonomie mobile](conception/autonomie-mobile.txt) |
 | **savoir où en est la qualité** | [`audit/`](audit/) | l'[audit en cours](audit/AUDIT-2026-11-24.md), ses [rapports générés](audit/rapports/), les [audits précédents](audit/archives/) |

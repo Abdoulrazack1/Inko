@@ -85,6 +85,12 @@ async function visibles(user, lignes) {
     return c ? lignes.filter((f) => CP.sourcePermise(c, extensions.get(f.source))) : lignes;
 }
 
+/** Toutes les séries non archivées que ce profil peut ouvrir (INT-10). */
+async function toutes(user) {
+    const [lignes] = await pool.query(`${SELECTION} WHERE f.user_id = ? AND f.archived_at IS NULL`, [user.id]);
+    return visibles(user, lignes);
+}
+
 async function racine(user) {
     const [[n]] = await pool.query(
         `SELECT (SELECT COUNT(*) FROM favorites WHERE user_id = u.id AND archived_at IS NULL) AS series,
@@ -246,7 +252,7 @@ async function lireSerie(user, sid, id) {
     const perso = (f && fichePerso.lire(f.perso)) || {};
     const [[position]] = f ? [[f]] : await pool.query('SELECT chapter_id, chapter_number, page, total_pages, updated_at AS lue_le FROM progress WHERE user_id = ? AND manga_id = ?', [user.id, id]);
     return {
-        src, favori: f || null, position: position && position.chapter_id ? position : null,
+        src, fiche: m, favori: f || null, position: position && position.chapter_id ? position : null,
         serie: { id, titre: perso.title || (f && f.title) || (m && m.title) || id, auteur: perso.author || (m && (Array.isArray(m.author) ? m.author.join(', ') : m.author)) || null,
             resume: perso.description || (m && m.description) || null, image: !!((f && f.image) || (m && m.cover)) },
     };
@@ -369,4 +375,4 @@ async function couvertureDe(user, sid, id) {
 
 const RAYONS = { reprendre, nouveautes, bibliotheque, listes, fichiers, recherche };
 
-module.exports = { ErreurOpds, RAYONS, racine, liste, serie, chapitre, lireChapitre, verifierSerie, pagesDe, origine, couvertureDe, nomChapitre, estTexte, MIME };
+module.exports = { ErreurOpds, RAYONS, toutes, titreDe, racine, liste, serie, chapitre, lireSerie, lireChapitres, lireChapitre, verifierSerie, pagesDe, origine, couvertureDe, nomChapitre, estTexte, MIME };

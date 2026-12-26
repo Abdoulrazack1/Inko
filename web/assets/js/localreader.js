@@ -87,14 +87,21 @@
     // Les positions, partagées avec l'écoute des livres audio (positions-fichiers.js).
     const { lire: progLire, garder, ecrire: progEcrire, recevoir: progPull } = window.MH.positions;
     const progLoad = () => progLire(id);
-    const progSave = (data) => garder(id, data);
+    const progSave = (data) => { garder(id, data); koreaderSeul?.noter(id); };
 
     // INT-02 : une liseuse KOReader synchronisée avec Inko a peut-être lu plus
     // loin. Sa position, si elle est plus récente, devient celle d'ouverture.
+    let koreaderSeul = null;   // MOB-35 : sur téléphone, le fichier est ici et le serveur ailleurs
     async function progKoreader() {
-        if (window.INKO_AUTONOME || !window.API?.isLoggedIn?.() || !window.API.local?.koreader) return;
+        const seul = !!window.INKO_AUTONOME;
+        if (seul ? !localStorage.getItem('inko_koreader') : !window.API?.isLoggedIn?.() || !window.API.local?.koreader) return;
         try {
-            const r = await window.API.local.koreader(id);
+            if (seul) {
+                await window.MH.charger('assets/js/koreader-regles.js');
+                await window.MH.charger('assets/js/koreader-seul.js');
+                koreaderSeul = window.InkoKoreaderSeul;
+            }
+            const r = await (koreaderSeul ? koreaderSeul.position(id, type, progLoad) : window.API.local.koreader(id));
             const p = r && r.position;
             const local = progLoad();
             if (!p || (local && (local.at || 0) >= (p.at || 0))) return;
@@ -431,7 +438,7 @@
         const doc = new DOMParser().parseFromString(opf, 'application/xml');
         const manifest = {};
         doc.querySelectorAll('manifest > item').forEach(it => {
-            manifest[it.getAttribute('id')] = { href: it.getAttribute('href'), type: it.getAttribute('media-type'), role: it.getAttribute('properties') || '' };
+            manifest[it.getAttribute('id')] = { href: it.getAttribute('href'), type: it.getAttribute('media-type'), role: it.getAttribute('properties') || '', son: it.getAttribute('media-overlay') || '' };
         });
         const spine = [...doc.querySelectorAll('spine > itemref')]
             .map(ir => manifest[ir.getAttribute('idref')]).filter(m => m && m.href);
@@ -490,9 +497,38 @@
         });
         const btnVoix = document.getElementById('lrTTS');
         btnVoix.hidden = !voix.dispo;
-        btnVoix.addEventListener('click', voix.toggle);
+        // FMT-11 : un livre qui porte sa narration se fait entendre par elle, pas par une voix de synthèse.
+        const narration = await narrationDe();
+        btnVoix.addEventListener('click', narration ? narration.basculer : voix.toggle);
+        async function narrationDe() {
+            const raconte = (i) => { const t = manifest[spine[i]?.son]; return t && t.href ? normalize(opfDir + t.href) : ''; };
+            if (!spine.some((_, i) => raconte(i))) return null;
+            try { await window.MH.charger('assets/js/lecture-suivie.js'); } catch (e) { return null; }
+            btnVoix.hidden = false;
+            btnVoix.title = 'Écouter le livre'; btnVoix.setAttribute('aria-label', 'Écouter le livre');
+            const types = new Map(Object.values(manifest).map((m) => [normalize(opfDir + m.href), m.type || '']));
+            const conteur = [...doc.getElementsByTagNameNS('*', 'meta')].find((m) => m.getAttribute('property') === 'media:narrator')?.textContent.trim() || '';
+            const relatif = (base, chemin) => normalize(base.slice(0, base.lastIndexOf('/') + 1) + decodeURIComponent(chemin));
+            return window.MHLectureSuivie.creer({
+                livre: id, titre: () => titre, narrateur: conteur.slice(0, 120),
+                zone: () => document.getElementById('lrText'), bouton: btnVoix,
+                chapitre: () => current, nomDe, passerA: (i) => showChapter(i),
+                suivant: (i) => spine.findIndex((_, k) => k > i && raconte(k)),
+                async phrasesDe(i) {
+                    const chemin = raconte(i);
+                    if (!chemin) return [];
+                    const table = new DOMParser().parseFromString(await readText(zip, chemin), 'application/xml');
+                    return window.MHLectureSuivie.phrases(table, (c) => relatif(chemin, c)).filter((p) => p.texte === normalize(opfDir + decodeURIComponent(spine[i].href)));
+                },
+                async son(chemin) {
+                    const f = zip.files[chemin];
+                    if (!f) throw new Error('Fichier manquant : ' + chemin);
+                    return new Blob([await f.async('arraybuffer')], { type: /^audio\//.test(types.get(chemin)) ? types.get(chemin) : 'audio/mpeg' });
+                },
+            });
+        }
         /** Le chapitre demandé par un geste : pendant la lecture à voix haute, elle suit. */
-        const aller = (i) => (voix.active() && spine[i] ? voix.changer(spine[i].href) : showChapter(i));
+        const aller = (i) => (narration?.active() && spine[i] ? narration.changer(i) : voix.active() && spine[i] ? voix.changer(spine[i].href) : showChapter(i));
 
         // ROM-01 : surligner et annoter un livre importé, comme un roman en ligne.
         // Le chapitre est repéré par son fichier dans l'EPUB, son rang peut bouger.
