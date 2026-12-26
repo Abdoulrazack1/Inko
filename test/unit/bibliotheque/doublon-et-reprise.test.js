@@ -33,7 +33,7 @@ test('FEA-22 : même source, même œuvre, titre trop court ou différent → ri
 
 test('FEA-22 : les deux points d’ajout le disent, sans empêcher l’ajout', () => {
     assert.match(G, /if \(willFav && !MH\.signalerDoublonAjout\(meta\.title, meta\.source, id\)\) MH\.toast\('Ajouté aux favoris'\);/);
-    assert.match(lire('web', 'assets', 'js', 'serie.js'), /if \(!MH\.signalerDoublonAjout\(manga\.title, API\.sources\.current, manga\.id\)\) MH\.toast\('Ajoutée à ta bibliothèque'\);/);
+    assert.match(require('../../helpers/source-lecteur').sourcePage('serie.js'), /if \(!MH\.signalerDoublonAjout\(manga\.title, API\.sources\.current, manga\.id\)\) MH\.toast\('Ajoutée à ta bibliothèque'\);/);
 });
 
 test('FEA-16 : la reprise choisit la progression la plus récente qui a un chapitre', () => {
