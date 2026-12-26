@@ -6,6 +6,7 @@ const couverture = require('../../lib/couverture');
 const corbeille = require('../../lib/corbeille');
 const etiquettes = require('../../lib/etiquettes');
 const fichePerso = require('../../lib/fiche-perso');
+const frequences = require('../../lib/frequences-categories');
 const { enTransaction, idOeuvreValide, pushEvent, pushEvents, repondreCollection } = require('./commun');
 
 // ──────────────────────────────────────────────────────────────
@@ -276,6 +277,7 @@ async function renameCategory(req, res, next) {
         if (!from || !to) return res.status(400).json({ error: 'Ancien et nouveau nom requis' });
         const [r] = await pool.query('UPDATE favorites SET category = ? WHERE user_id = ? AND category = ?',
             [to, req.user.id, from]);
+        await frequences.renommer(req.user.id, from, to);   // MAJ-04
         res.json({ ok: true, count: r.affectedRows });
     } catch (e) { next(e); }
 }
@@ -286,6 +288,7 @@ async function deleteCategory(req, res, next) {
         if (!name) return res.status(400).json({ error: 'Nom requis' });
         const [r] = await pool.query('UPDATE favorites SET category = NULL WHERE user_id = ? AND category = ?',
             [req.user.id, name]);
+        await frequences.renommer(req.user.id, name, null);   // MAJ-04
         res.json({ ok: true, count: r.affectedRows });
     } catch (e) { next(e); }
 }
