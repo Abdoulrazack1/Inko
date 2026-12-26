@@ -171,7 +171,7 @@ test('les vraies surcouches passent par MH.surcouche', () => {
         'lecteur-panneau.js': 1, // les réglages (UX-10)
         'barre-lecteur.js': 1,  // le menu « ⋯ » des lecteurs
         'lecteur-annexes.js': 1, // la note de signet
-        'serie.js': 1,          // les menus de la fiche (UX-10)
+        'serie-tete.js': 1,     // les menus de la fiche (UX-10)
         'profil.js': 1,         // le menu de filtre de l'historique
         'notes-ui.js': 1,       // le panneau des notes
         'lecture-recherche.js': 1,      // la barre de recherche du lecteur de romans

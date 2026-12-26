@@ -25,7 +25,7 @@ test('les choix restent dans les bornes acceptées par le serveur', () => {
 
 test('la fiche charge le module et propose l’entrée aux séries suivies', () => {
     assert.match(lire('serie.html'), /assets\/js\/serie-rappel\.js/);
-    const src = lire('assets/js/serie.js');
+    const src = require('../../helpers/source-lecteur').sourcePage('serie.js');
     assert.match(src, /favorited && window\.MHRappelSerie \? `<button class="serie-pop-item" id="btnRappel"/);
     assert.match(src, /rappelSerie = myFav\?\.rappel \|\| null;/);
 });
