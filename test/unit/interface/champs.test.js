@@ -96,7 +96,7 @@ test('les trois refus passent par le champ, plus par un toast ni par le silence'
     assert.match(col, /MH\.champErreur\?\.\(champNom, 'Donne un nom à ta liste'\)/);
     assert.ok(!/toast\?\.\('Donne un nom à ta liste'\)/.test(col), 'plus de toast pour ce refus');
 
-    const bib = lire('web', 'assets', 'js', 'bibliotheque.js');
+    const bib = require('../../helpers/source-lecteur').sourcePage('bibliotheque.js');
     assert.ok(!/toast\?\.\('Cette catégorie existe déjà'\)/.test(bib), 'plus de toast ici non plus');
     assert.equal((bib.match(/MH\.champErreur\?\./g) || []).length, 3,
         'trois refus : nom vide à deux endroits, et le doublon');

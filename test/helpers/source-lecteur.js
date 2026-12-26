@@ -21,7 +21,7 @@ function sourceLecteur() {
 /** Une page découpée (ING-04) : son script, puis les modules qu'il appelle par `window.X.y(L)`. */
 function sourcePage(fichier) {
     const lire = (f) => fs.readFileSync(path.join(JS, f), 'utf8').replace(/\r\n/g, '\n');
-    const page = lire(fichier), appels = [...page.matchAll(/= window\.(\w+\.\w+)\(L\)/g)].map((m) => `window.${m[1]} = function (L`);
+    const page = lire(fichier), appels = [...page.matchAll(/= window\.(\w+\.\w+)\(L\)/g), ...(fichier === 'bibliotheque.js' ? [[0, 'MHBiblio.gestionCategories']] : [])].map((m) => `window.${m[1]} = function (L`);
     const modules = appels.length ? fs.readdirSync(JS).filter((f) => f.endsWith('.js') && f !== fichier).map(lire).filter((s) => appels.some((a) => s.includes(a))) : [];
     return [page, ...modules].join('\n').replace(/\bL\.(?=[a-zA-Z])/g, '');
 }

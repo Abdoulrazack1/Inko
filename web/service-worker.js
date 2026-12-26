@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-470079';
+const CACHE_VERSION = 'inko-2.9.0-19c1a0';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -131,12 +131,19 @@ const STATIC_ASSETS = [
     '/assets/js/barre-lecteur.js',
     '/assets/js/base-revenue.js',
     '/assets/js/bibliotheque-actions.js',
+    '/assets/js/bibliotheque-cartes.js',
+    '/assets/js/bibliotheque-categories-gestion.js',
     '/assets/js/bibliotheque-categories.js',
     '/assets/js/bibliotheque-detail.js',
+    '/assets/js/bibliotheque-filtres.js',
     '/assets/js/bibliotheque-groupes.js',
     '/assets/js/bibliotheque-import.js',
     '/assets/js/bibliotheque-lot.js',
+    '/assets/js/bibliotheque-maj.js',
     '/assets/js/bibliotheque-mobile.js',
+    '/assets/js/bibliotheque-onglets.js',
+    '/assets/js/bibliotheque-rangement.js',
+    '/assets/js/bibliotheque-selection.js',
     '/assets/js/bibliotheque-sorties.js',
     '/assets/js/bibliotheque-tableau.js',
     '/assets/js/bibliotheque-vues.js',
