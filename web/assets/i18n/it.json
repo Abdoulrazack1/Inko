@@ -25,6 +25,7 @@
     "footer.legal": "Note legali"
   },
   "strings": {
+    "Chez l’éditeur": "Dall’editore",
     "Chapitres ·": "Capitoli ·",
     "Rien de sorti ce mois-ci": "Nessuna uscita questo mese",
     "Lance une vérification : les nouveaux chapitres de tes séries se rangent ici, du plus récent au plus ancien.": "Avvia un controllo: i nuovi capitoli delle tue serie compaiono qui, dal più recente al più vecchio.",
@@ -6050,6 +6051,14 @@
     "avant un retour en arrière": "prima di un ritorno indietro"
   },
   "patterns": [
+    [
+      "^(\\d+) chapitres? à lire sur le site de l’éditeur : Inko ne peut pas les ouvrir\\.$",
+      "$1 {capitolo|capitoli} da leggere sul sito dell’editore: Inko non può aprirli."
+    ],
+    [
+      "^Rien à lire dans Inko : (\\d+) chapitre(?:\\(s\\)|s)? sur le site de l’éditeur\\.$",
+      "Niente da leggere in Inko: $1 {capitolo|capitoli} sul sito dell’editore."
+    ],
     [
       "^Ta phrase sera envoyée à un serveur choisi par l’administrateur : (.+)$",
       "La tua frase sarà inviata a un server scelto dall’amministratore: $1"

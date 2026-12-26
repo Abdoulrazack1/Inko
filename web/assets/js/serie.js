@@ -235,13 +235,13 @@
     let chapitresRecus = false;
 
     /**
-     * La phrase qui explique un compte etonnamment bas. Elle ne s'affiche
-     * que s'il y a vraiment des chapitres ailleurs : une note qui
-     * apparait toujours ne se lit plus.
+     * La phrase qui explique un compte étonnamment bas, seulement s'il y a
+     * vraiment des chapitres ailleurs.
      */
     function noteAilleurs() {
         if (!chapitresAilleurs) return '';
         const s = chapitresAilleurs > 1 ? 's' : '';
+        if (!chapters.length) return `<div class="chap-ailleurs">${chapitresAilleurs} chapitre${s} à lire sur le site de l’éditeur : Inko ne peut pas les ouvrir.</div>`;
         return `<div class="chap-ailleurs">${chapitresAilleurs} chapitre${s} de plus `
             + `${chapitresAilleurs > 1 ? 'sont référencés' : 'est référencé'} par cette source, `
             + `mais publié${s} sur le lecteur officiel de l’éditeur — elle ne peut pas les servir ici.</div>`;

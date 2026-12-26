@@ -715,8 +715,8 @@
         const statut = statusLabel && m.status !== 'ongoing';
         if (sub) faits.push(`<span class="mc-qui${statut ? ' mc-qui--second' : ''}">${MH.esc(sub)}</span>`);
         if (statut) faits.push(`<span class="mc-status mc-${m.status}">${statusLabel}</span>`);
-        // L'année vient du site scrapé : échappée comme le reste.
-        if (m.year) faits.push(`<span class="mc-year">${MH.esc(m.year)}</span>`);
+        if (API.sources.ailleurs(src, m.id)) faits.push('<span class="mc-ailleurs">Chez l’éditeur</span>');   // MBW-11
+        else if (m.year) faits.push(`<span class="mc-year">${MH.esc(m.year)}</span>`);
         if (isNovel && sub !== 'Roman') faits.push('<span class="mc-demo">Roman</span>');
         if (m._sourceName && allSources) faits.push(`<span class="mc-demo">${MH.esc(m._sourceName)}</span>`);
         // La légende REND AUSSI ses deux actions : `enrichSparseCards` remplace le

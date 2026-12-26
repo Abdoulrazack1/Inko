@@ -783,17 +783,25 @@
     // Les genres d'une fiche chargée, gardés pour le profil de recommandation
     // (reco-tags.js). Une fiche seulement — pas les listes de résultats : on
     // veut les genres de ce qu'on a OUVERT, et pas cent écritures par page.
+    function garderSerie(cle, source, id, valeur) {
+        try {
+            const c = new Map(Object.entries(JSON.parse(localStorage.getItem(cle) || '{}') || {}));
+            const k = `${source || ''}|${id}`;
+            c.delete(k);
+            c.set(k, valeur);
+            localStorage.setItem(cle, JSON.stringify(Object.fromEntries([...c].slice(-400))));
+        } catch (e) { /* stockage plein ou bloqué : on s'en passe */ }
+    }
+    // MBW-11 : une série dont tous les chapitres sont chez l'éditeur (`externes`).
+    // On le retient quatorze jours, pour le dire avant d'ouvrir la fiche.
+    const VU_AILLEURS = 'inko_chez_editeur', JOUR = 864e5;
+    function noterAilleurs(d, source, id) {
+        if (d && Array.isArray(d.results) && d.externes !== undefined) garderSerie(VU_AILLEURS, source, id, [d.results.length ? 0 : Number(d.externes) || 0, Math.floor(Date.now() / JOUR)]);
+        return d;
+    }
     function noterTagsSerie(m, source) {
         if (!m?.id) return m;
-        const garder = (cle, valeur) => {
-            try {
-                const c = new Map(Object.entries(JSON.parse(localStorage.getItem(cle) || '{}') || {}));
-                const k = `${source || ''}|${m.id}`;
-                c.delete(k);
-                c.set(k, valeur);
-                localStorage.setItem(cle, JSON.stringify(Object.fromEntries([...c].slice(-400))));
-            } catch (e) { /* stockage plein ou bloqué : le profil sera plus maigre */ }
-        };
+        const garder = (cle, valeur) => garderSerie(cle, source, m.id, valeur);
         if (Array.isArray(m.tags) && m.tags.length) garder('inko_tags_series', m.tags.slice(0, 12).map(String));
         // STA-03 : l'auteur, pour le temps de lecture par auteur.
         if (typeof m.author === 'string' && m.author.trim()) garder('inko_auteurs_series', m.author.trim().slice(0, 120));
@@ -1136,6 +1144,13 @@
                 return [...list].sort((a, b) =>
                     (rang.has(a.id) ? rang.get(a.id) : 1e9) - (rang.has(b.id) ? rang.get(b.id) : 1e9));
             },
+            /** Chapitres à lire chez l'éditeur quand Inko n'en a aucun ; 0 s'il en a ; null si on ne sait pas. */
+            ailleurs(source, id) {
+                try {
+                    const [n, jour] = JSON.parse(localStorage.getItem(VU_AILLEURS) || '{}')[`${source}|${id}`] || [];
+                    return jour > Date.now() / JOUR - 14 ? n : null;
+                } catch (e) { return null; }
+            },
             health:       ()      => avecListes(get('/extensions/health')),
             // SRC-11 : le contrôle quotidien, et le relancer (administrateur).
             controle:       ()    => get('/extensions/controle'),
@@ -1190,13 +1205,14 @@
                 ? get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}`).then(mapManga).then(m => noterTagsSerie(m, source))
                 : Promise.reject(new Error(`source inconnue pour « ${id} » — requête non envoyée (BUG-01)`))),
             chapters: (id, params={}) => {
-                const d = get(API.mangas._prefix() + `/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params));
+                const src = API.sources.current;
+                const d = get(API.mangas._prefix() + `/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params)).then((r) => noterAilleurs(r, src, id));
                 return API.mangas._relais ? API.mangas._relais.chapitres(d, API.sources.current, id, params) : d;
             },
             // Même défaut que `getFrom`, mêmes conséquences : demander les
             // chapitres d'une série à un catalogue qui ne la contient pas.
             chaptersFor: (source, id, params={}) => (source
-                ? get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params))
+                ? get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}/chapters` + API.mangas._qs(params)).then((r) => noterAilleurs(r, source, id))
                 : Promise.reject(new Error(`source inconnue pour « ${id} » — requête non envoyée (BUG-01)`))),
             // BIB-09 : « @weebcentral~01J… » se demande à WeebCentral, quelle que soit la source de la série.
             _chapitre: (chapterId)  => {

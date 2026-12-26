@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Chez l’éditeur": "At the publisher",
     "Chapitres ·": "Chapters ·",
     "Rien de sorti ce mois-ci": "Nothing released this month",
     "Lance une vérification : les nouveaux chapitres de tes séries se rangent ici, du plus récent au plus ancien.": "Run a check: new chapters from your series are listed here, newest first.",
@@ -6045,6 +6046,8 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^(\\d+) chapitres? à lire sur le site de l’éditeur : Inko ne peut pas les ouvrir\\.$", "$1 chapter(s) to read on the publisher’s site: Inko can’t open them."],
+      ["^Rien à lire dans Inko : (\\d+) chapitre(?:\\(s\\)|s)? sur le site de l’éditeur\\.$", "Nothing to read in Inko: $1 chapter(s) on the publisher’s site."],
       ["^Ta phrase sera envoyée à un serveur choisi par l’administrateur : (.+)$", "Your sentence will be sent to a server chosen by the administrator: $1"],
       ["^([\\d\\s]+) œuvres relevées, (.+)…$", "$1 works collected, $2…"],
       ["^([\\d\\s]+) œuvres connues, relevées le (.+)$", "$1 works known, collected on $2"],

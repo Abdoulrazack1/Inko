@@ -25,6 +25,7 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "Chez l’éditeur": "Beim Verlag",
     "Chapitres ·": "Kapitel ·",
     "Rien de sorti ce mois-ci": "Diesen Monat nichts erschienen",
     "Lance une vérification : les nouveaux chapitres de tes séries se rangent ici, du plus récent au plus ancien.": "Starte eine Prüfung: Neue Kapitel deiner Serien erscheinen hier, die neuesten zuerst.",
@@ -6050,6 +6051,14 @@
     "avant un retour en arrière": "vor einer Rückkehr zu früher"
   },
   "patterns": [
+    [
+      "^(\\d+) chapitres? à lire sur le site de l’éditeur : Inko ne peut pas les ouvrir\\.$",
+      "$1 Kapitel auf der Website des Verlags: Inko kann sie nicht öffnen."
+    ],
+    [
+      "^Rien à lire dans Inko : (\\d+) chapitre(?:\\(s\\)|s)? sur le site de l’éditeur\\.$",
+      "In Inko gibt es nichts zu lesen: $1 Kapitel auf der Website des Verlags."
+    ],
     [
       "^Ta phrase sera envoyée à un serveur choisi par l’administrateur : (.+)$",
       "Dein Satz wird an einen vom Administrator gewählten Server gesendet: $1"
