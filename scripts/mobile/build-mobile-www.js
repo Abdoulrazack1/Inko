@@ -35,7 +35,7 @@ const SORTIE = process.env.INKO_WWW_SORTIE || path.join(RACINE, 'mobile', 'www')
 const DOSSIERS = ['assets/css', 'assets/js', 'assets/font', 'assets/img', 'assets/i18n', 'assets/vendor', 'assets/nouveautes'];
 // Les textes que des pages chargent d'elles-memes : l'aide, les parcours et
 // l'historique des versions. Oublies, ces trois ecrans s'ouvraient vides.
-const DONNEES = ['assets/aide.json', 'assets/parcours.json', 'assets/versions.json'];
+const DONNEES = ['assets/aide.json', 'assets/aide.en.json', 'assets/parcours.json', 'assets/versions.json'];
 const FICHIERS_RACINE = ['manifest.webmanifest', 'service-worker.js', 'favicon.ico', 'robots.txt'];
 
 // Les extensions embarquees. Les MEMES fichiers que le hub execute : c'est le

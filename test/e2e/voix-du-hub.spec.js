@@ -72,7 +72,7 @@ test('relier un moteur de voix, choisir sa voix, l’écouter jusqu’au chapitr
         await expect.poll(() => kokoro.dits.length).toBeGreaterThanOrEqual(4);
         // Les premières phrases partent ensemble : leur ordre d'arrivée ne dit rien.
         expect(kokoro.dits.slice(0, 4)).toContain('Chapitre 1');
-        await expect(barre.getByRole('group', { name: 'Hauteur' })).toHaveCount(0);
+        await expect(barre.getByRole('group', { name: 'Hauteur de la voix' })).toHaveCount(0);
         await expect(barre.getByLabel('Voix', { exact: true })).toBeFocused();
         const a11y = await bloquantes(page);
         expect(a11y.nombre, a11y.rapport).toBe(0);

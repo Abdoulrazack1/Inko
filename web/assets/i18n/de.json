@@ -4310,7 +4310,7 @@
     "Défilement auto · A pour arrêter, [ ] vitesse": "Automatisches Scrollen · A zum Anhalten, [ ] Tempo",
     "Défilement automatique": "Automatisch scrollen",
     "Défilement synchronisé": "Synchrones Scrollen",
-    "Définir": "Festlegen",
+    "Définir": "Nachschlagen",
     "Définis mais absents de cette page": "Definiert, aber nicht auf dieser Seite",
     "Définis mais jamais appelés": "Definiert, aber nie aufgerufen",
     "Délai dépassé — le serveur met trop de temps à répondre.": "Zeit überschritten: Der Server antwortet zu langsam.",
@@ -6064,7 +6064,8 @@
     "Retélécharger": "Neu herunterladen",
     "Chapitre retéléchargé": "Kapitel neu heruntergeladen",
     "Revenir à ce jour": "Zu diesem Tag zurückkehren",
-    "avant un retour en arrière": "vor einer Rückkehr zu früher"
+    "avant un retour en arrière": "vor einer Rückkehr zu früher",
+    "Hauteur de la voix": "Tonhöhe"
   },
   "patterns": [
     [

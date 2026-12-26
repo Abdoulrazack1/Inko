@@ -2,7 +2,9 @@
 // aide.js — le centre d'aide (HUB-02)
 // ------------------------------------------------------------
 // Le texte vient de docs/guides/aide.md, via scripts/build/gen-aide.js : rien
-// n'est récrit ici, et la page marche hors ligne (aide.json est précaché).
+// n'est récrit ici, et la page marche hors ligne (aide.json est précaché). Il
+// existe aussi en anglais (aide.en.json), avec les mêmes ancres : les autres
+// langues de l'interface le lisent, faute du leur.
 // Une vue à la fois : les thèmes, un thème, les réponses à une recherche, ou
 // un sujet seul. L'adresse dit laquelle, Retour ramène à la précédente.
 // La recherche ignore les accents et la casse, et garde un sujet seulement
@@ -79,7 +81,22 @@
     /** Sur l'accueil de l'aide, un thème montre ses premiers sujets. */
     const APERCU = 4;
     const encre = (signe) => MH.brut(`data-signe="${signe[0]}" style="--genre-h:${signe[1]}"`);
-    const lien = (s, courant) => MH.html`<li><a href="#${s.id}" lang="fr"${courant ? MH.brut(' aria-current="page"') : ''}>${s.titre}</a></li>`;
+    // La langue du texte d'aide : l'interface la dit, sauf dans une langue sans aide à elle.
+    let langue = 'fr';
+    /** Sur chaque texte d'aide : sa langue, et la traduction de l'interface n'y touche pas. */
+    const parle = () => MH.brut(`lang="${langue}" data-no-i18n`);
+    async function charger() {
+        const lire = async (nom) => { const r = await fetch('assets/' + nom); if (!r.ok) throw new Error(String(r.status)); return r.json(); };
+        if (MH.lang && MH.lang !== 'fr') {
+            try {
+                const sujets = await lire('aide.en.json');
+                langue = 'en';
+                return sujets;
+            } catch (e) { /* jamais ouverte avec du réseau : le français, gardé d'avance */ }
+        }
+        return lire('aide.json');
+    }
+    const lien = (s, courant) => MH.html`<li><a href="#${s.id}" ${parle()}${courant ? MH.brut(' aria-current="page"') : ''}>${s.titre}</a></li>`;
 
     async function afficher() {
         const vue = document.getElementById('aiVue');
@@ -89,9 +106,7 @@
         const titrePage = document.title;
         let sujets;
         try {
-            const r = await fetch('assets/aide.json');
-            if (!r.ok) throw new Error(String(r.status));
-            sujets = await r.json();
+            sujets = await charger();
         } catch (e) {
             vue.removeAttribute('aria-busy');
             vue.replaceChildren(MH.etatVide({ icone: 'fileText', titre: 'L’aide n’est pas disponible', texte: 'Le fichier d’aide n’a pas pu être lu. Le diagnostic ci-dessous reste disponible.',
@@ -104,7 +119,7 @@
         const nombre = (t) => `${t.sujets.length} sujet${t.sujets.length > 1 ? 's' : ''}`;
 
         function vueThemes() {
-            const debut = MH.html`<ul class="ai-debut">${DEBUT.filter((d) => parId.has(d.id)).map((d) => MH.html`<li><a class="signe-genre" ${encre(d.signe)} href="#${d.id}"><b lang="fr">${parId.get(d.id).titre}</b><small>${d.phrase}</small></a></li>`)}</ul>`;
+            const debut = MH.html`<ul class="ai-debut">${DEBUT.filter((d) => parId.has(d.id)).map((d) => MH.html`<li><a class="signe-genre" ${encre(d.signe)} href="#${d.id}"><b ${parle()}>${parId.get(d.id).titre}</b><small>${d.phrase}</small></a></li>`)}</ul>`;
             // Un thème : son signe et son nom, qui l'ouvrent, puis ses premiers sujets.
             const liste = themes.map((t) => MH.html`<section class="ai-theme">
                 <a class="ai-theme-tete" href="#${t.ancre}"><i class="signe-genre" ${encre(t.signe)}></i><div><h2>${t.nom}</h2><small>${nombre(t)}</small></div>${MH.brut(MH.icon('chevron', 18))}</a>
@@ -113,16 +128,16 @@
             vue.innerHTML = MH.html`${debut}<div class="ai-themes">${liste}</div>`.toString();
         }
         /** La tête colorée d'un thème, ou d'un sujet de ce thème. */
-        const affiche = (t, dessus, titre, dessous) => MH.html`<header class="ai-affiche signe-genre" ${encre(t.signe)}>${dessus}<h2 id="aiTitre" tabindex="-1"${titre.fr ? MH.brut(' lang="fr"') : ''}>${titre.texte}</h2>${dessous}</header>`;
+        const affiche = (t, dessus, titre, dessous) => MH.html`<header class="ai-affiche signe-genre" ${encre(t.signe)}>${dessus}<h2 id="aiTitre" tabindex="-1"${titre.aide ? MH.html` ${parle()}` : ''}>${titre.texte}</h2>${dessous}</header>`;
         function vueTheme(t) {
             vue.innerHTML = MH.html`${affiche(t, '', { texte: t.nom }, MH.html`<p>${nombre(t)}</p>`)}
-                <ol class="ai-reponses" lang="fr">${t.sujets.map((s) => MH.html`<li><a href="#${s.id}"><b>${s.titre}</b><p>${MH.brut(extrait(s, ''))}</p></a></li>`)}</ol>`.toString();
+                <ol class="ai-reponses" ${parle()}>${t.sujets.map((s) => MH.html`<li><a href="#${s.id}"><b>${s.titre}</b><p>${MH.brut(extrait(s, ''))}</p></a></li>`)}</ol>`.toString();
         }
         function vueReponses(q) {
             const ids = filtrer(sujets, q);
             compte.textContent = ids.length ? `${ids.length} sujet${ids.length > 1 ? 's' : ''} pour « ${q} »` : '';
             if (ids.length) {
-                vue.innerHTML = MH.html`<ol class="ai-reponses" lang="fr">${ids.map((id) => MH.html`<li><a href="#${id}"><b>${parId.get(id).titre}</b><p>${MH.brut(extrait(parId.get(id), q))}</p></a></li>`)}</ol>`.toString();
+                vue.innerHTML = MH.html`<ol class="ai-reponses" ${parle()}>${ids.map((id) => MH.html`<li><a href="#${id}"><b>${parId.get(id).titre}</b><p>${MH.brut(extrait(parId.get(id), q))}</p></a></li>`)}</ol>`.toString();
                 return;
             }
             vue.replaceChildren(MH.etatVide({ icone: 'search', titre: `Rien sur « ${q} » dans l’aide`, densite: 'compact', niveau: 2,
@@ -133,9 +148,9 @@
             const t = themes.find((x) => x.nom === s.theme);
             const suivant = t.sujets[t.sujets.indexOf(s) + 1];
             vue.innerHTML = MH.html`<article class="ai-sujet" data-sujet="${s.id}" aria-labelledby="aiTitre" style="${'--genre-h:' + t.signe[1]}">
-                ${affiche(t, MH.html`<a class="ai-du-theme" href="#${t.ancre}">${t.nom}</a>`, { texte: s.titre, fr: true }, '')}
-                <div class="ai-lecture"><div class="ai-texte" lang="fr">${MH.brut(corps(s.blocs))}</div>
-                    ${suivant ? MH.html`<a class="ai-suivant" href="#${suivant.id}"><span><small>Sujet suivant</small><b lang="fr">${suivant.titre}</b></span>${MH.brut(MH.icon('chevron', 20))}</a>` : ''}
+                ${affiche(t, MH.html`<a class="ai-du-theme" href="#${t.ancre}">${t.nom}</a>`, { texte: s.titre, aide: true }, '')}
+                <div class="ai-lecture"><div class="ai-texte" ${parle()}>${MH.brut(corps(s.blocs))}</div>
+                    ${suivant ? MH.html`<a class="ai-suivant" href="#${suivant.id}"><span><small>Sujet suivant</small><b ${parle()}>${suivant.titre}</b></span>${MH.brut(MH.icon('chevron', 20))}</a>` : ''}
                     <nav class="ai-voisins" aria-label="Autres sujets"><h2>Dans ce thème</h2><ul class="ai-liens">${t.sujets.map((x) => lien(x, x === s))}</ul></nav></div></article>`.toString();
         }
         /** Ce que dit l'adresse : un sujet ou un thème (#…), une recherche (?q=…), ou tous les thèmes. */

@@ -4310,7 +4310,7 @@
     "Défilement auto · A pour arrêter, [ ] vitesse": "Scorrimento automatico · A per fermare, [ ] velocità",
     "Défilement automatique": "Scorrimento automatico",
     "Défilement synchronisé": "Scorrimento sincronizzato",
-    "Définir": "Imposta",
+    "Définir": "Definisci",
     "Définis mais absents de cette page": "Definiti ma assenti da questa pagina",
     "Définis mais jamais appelés": "Definiti ma mai richiamati",
     "Délai dépassé — le serveur met trop de temps à répondre.": "Tempo scaduto: il server impiega troppo a rispondere.",
@@ -6064,7 +6064,8 @@
     "Retélécharger": "Riscarica",
     "Chapitre retéléchargé": "Capitolo riscaricato",
     "Revenir à ce jour": "Torna a questo giorno",
-    "avant un retour en arrière": "prima di un ritorno indietro"
+    "avant un retour en arrière": "prima di un ritorno indietro",
+    "Hauteur de la voix": "Tono della voce"
   },
   "patterns": [
     [
