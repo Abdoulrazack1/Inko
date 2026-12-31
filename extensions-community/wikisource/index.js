@@ -96,7 +96,7 @@ function carte(p) {
 
 // Les mêmes compléments pour toute liste : relue ? écartée ? vignette ? résumé ?
 const DETAILS = {
-    prop: 'categories|pageterms|pageimages', clcategories: [RELU, ...ECARTEES].join('|'), cllimit: '500',
+    prop: 'categories|pageterms|pageimages|templates', tlnamespace: INDEX.espace, tllimit: '500', clcategories: [RELU, ...ECARTEES].join('|'), cllimit: '500',
     wbptterms: 'description', piprop: 'thumbnail', pithumbsize: '400', pilimit: '50',
 };
 const estEcartee = (p) => (p.categories || []).some((c) => ECARTEES.includes(c.title));
@@ -106,30 +106,29 @@ const relues = (pages) => (pages || [])
 
 /**
  * Peu d'œuvres ont une image, mais presque toutes viennent d'un livre numérisé :
- * sa page « Livre: » dit laquelle de ses pages sert de couverture. Trois demandes
- * pour toute une liste ; sans réponse, Inko dessine la couverture lui-même.
+ * sa page « Livre: » dit laquelle de ses pages sert de couverture. Une seule
+ * demande pour toute une liste ; sans réponse, Inko dessine la couverture lui-même.
  */
 async function couvrir(pages) {
-    const sans = pages.filter((p) => !vraieImage(p) && !couvertures.has(p.pageid)).slice(0, 50);
-    if (!sans.length) return pages;
+    const livres = new Map();   // fichier → numéros des œuvres
+    for (const p of pages) {
+        if (vraieImage(p) || couvertures.has(p.pageid)) continue;
+        const t = (p.templates || []).map((x) => x.title).find((x) => /\.(?:djvu|pdf)$/i.test(x));
+        if (t) { const f = t.slice(t.indexOf(':') + 1); livres.set(f, [...(livres.get(f) || []), p.pageid]); }
+    }
+    // Le site accepte cinquante titres à la fois : la page qui décrit le livre, et son fichier.
+    const fichiers = [...livres.keys()].slice(0, 25);
+    if (!fichiers.length) return pages;
     try {
-        const lire = async (/** @type {Record<string, string>} */ params) => { const d = await api({ action: 'query', ...params }, 86400_000); return (d.query && d.query.pages) || []; };
-        const livres = new Map();   // fichier → numéros des œuvres
-        for (const p of await lire({ pageids: sans.map((x) => x.pageid).join('|'), prop: 'templates', tlnamespace: INDEX.espace, tllimit: '500' })) {
-            const t = (p.templates || []).map((x) => x.title).find((x) => /\.(?:djvu|pdf)$/i.test(x));
-            if (t) { const f = t.slice(t.indexOf(':') + 1); livres.set(f, [...(livres.get(f) || []), p.pageid]); }
+        const d = await api({ action: 'query', titles: fichiers.flatMap((f) => [INDEX.prefixe + f, 'File:' + f]).join('|'), prop: 'revisions|imageinfo', rvprop: 'content', rvslots: 'main', iiprop: 'url', iiurlwidth: '400' }, 86400_000);
+        const choix = new Map(), images = new Map();
+        for (const p of (d.query && d.query.pages) || []) {
+            const f = p.title.slice(p.title.indexOf(':') + 1);
+            const n = /\|\s*Image\s*=\s*(\d+)/.exec((p.revisions && p.title.startsWith(INDEX.prefixe) && p.revisions[0].slots.main.content) || '');
+            if (n) choix.set(f, +n[1] || 1);
+            if (p.imageinfo && p.imageinfo[0].thumburl) images.set(f, p.imageinfo[0].thumburl);
         }
-        if (livres.size) {
-            const de = (prefixe) => [...livres.keys()].map((f) => prefixe + f).join('|');
-            const choix = new Map((await lire({ titles: de(INDEX.prefixe), prop: 'revisions', rvprop: 'content', rvslots: 'main' })).map((p) => [
-                p.title.slice(p.title.indexOf(':') + 1), +(/\|\s*Image\s*=\s*(\d+)/.exec((p.revisions && p.revisions[0].slots.main.content) || '') || [])[1] || 1]));
-            for (const p of await lire({ titles: de('File:'), prop: 'imageinfo', iiprop: 'url', iiurlwidth: '400' })) {
-                const f = p.title.slice(p.title.indexOf(':') + 1), url = p.imageinfo && p.imageinfo[0].thumburl;
-                if (url) for (const id of livres.get(f) || []) couvertures.set(id, url.split('?')[0].replace('/page1-', `/page${choix.get(f) || 1}-`));
-            }
-        }
-        // Cherchée et pas trouvée : inutile de la redemander à chaque liste.
-        for (const p of sans) if (!couvertures.has(p.pageid)) couvertures.set(p.pageid, '');
+        for (const [f, url] of images) for (const id of livres.get(f) || []) couvertures.set(id, url.split('?')[0].replace('/page1-', `/page${choix.get(f) || 1}-`));
         while (couvertures.size > 3000) couvertures.delete(couvertures.keys().next().value);
     } catch (e) { /* une couverture est un plus : la liste passe sans elle */ }
     return pages;

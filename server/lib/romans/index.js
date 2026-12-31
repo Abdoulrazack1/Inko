@@ -23,16 +23,12 @@ const path = require('path');
 const crypto = require('crypto');
 const axios = require('axios');
 const isolement = require('../isolement');
+const regles = require('../du-site')('assets/js/romans-regles.js');   // les mêmes sur le téléphone sans PC (M46)
 
-const BASE = process.env.INKO_ROMANS_DEPOT || 'https://raw.githubusercontent.com/LNReader/lnreader-plugins/plugins/v3.0.0/';
-const INDEX = '.dist/plugins.min.json';
+const BASE = process.env.INKO_ROMANS_DEPOT || regles.BASE;
 const ADAPTATEUR = path.join(__dirname, 'adaptateur.js');
 const MAX_INDEX = 4 * 1024 * 1024, MAX_CODE = 2 * 1024 * 1024, FRAIS = 60 * 60_000, REPOS = 5 * 60_000;
 const METHODES = ['popular', 'latest', 'search', 'getManga', 'getChapters', 'getText'];
-const LANGUES = {
-    english: 'en', français: 'fr', español: 'es', русский: 'ru', العربية: 'ar', türkçe: 'tr', 'bahasa indonesia': 'id', '中文, 汉语, 漢語': 'zh', português: 'pt',
-    'tiếng việt': 'vi', ไทย: 'th', 日本語: 'ja', '조선말, 한국어': 'ko', українська: 'uk', বাংলা: 'bn', polski: 'pl', multi: 'multi',
-};
 
 const erreur = (message, status = 400) => Object.assign(new Error(message), { status });
 const sha256 = (t) => crypto.createHash('sha256').update(t).digest('hex');
@@ -41,12 +37,11 @@ const sha256 = (t) => crypto.createHash('sha256').update(t).digest('hex');
 const dossier = () => require('../dossiers').dossierDonnees('romans', 'INKO_ROMANS_DIR');
 const fichierDe = (id) => path.join(dossier(), id, 'extension.js');
 const reglage = () => path.join(require('../dossiers').dossierDonnees('reglages', 'INKO_REGLAGES_DIR'), 'romans.json');
-const ID = /^lnr-[a-z0-9_-]{1,59}$/;
 /** @returns {{ catalogue: boolean, installees: Record<string, any> }} */
 function lire() {
     try {
         const d = JSON.parse(fs.readFileSync(reglage(), 'utf8'));
-        const bonnes = Object.entries(d.installees || {}).filter(([id, x]) => ID.test(id) && x && x.sha256);
+        const bonnes = Object.entries(d.installees || {}).filter(([id, x]) => regles.ID.test(id) && x && x.sha256);
         return { catalogue: d.catalogue === true, installees: Object.fromEntries(bonnes) };
     } catch (e) { return { catalogue: false, installees: {} }; }
 }
@@ -64,46 +59,15 @@ async function telecharger(url, max) {
         return String(r.data);
     } catch (e) { throw erreur('Le catalogue de LNReader ne répond pas. Réessaie dans un instant.', 502); }
 }
-/** Un identifiant d'Inko : assez court pour la base, sans rien qui sorte du dossier. */
-const idDe = (brut) => 'lnr-' + String(brut).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 59);
-/** Les espaces invisibles (sens de lecture) partent avant de reconnaître la langue. */
-const langueDe = (l) => LANGUES[String(l || '').replace(/[\u200e\u200f]/g, '').trim().toLowerCase()] || 'multi';
-/** Une adresse du dépôt, ou null : l'index ne peut envoyer chercher du code ailleurs. */
-function dansDepot(adresse) {
-    try {
-        const u = new URL(String(adresse)).href, b = new URL(BASE).href;
-        return u.toLowerCase().startsWith(b.toLowerCase()) ? b + u.slice(b.length) : null;
-    } catch (e) { return null; }
-}
-function lireIndex(texte) {
-    let d;
-    try { d = JSON.parse(texte); } catch (e) { d = null; }
-    if (!Array.isArray(d)) throw erreur('Le catalogue de LNReader a répondu autre chose que prévu.', 502);
-    const vues = new Map();
-    for (const x of d.slice(0, 2000)) {
-        if (!x || typeof x.id !== 'string' || typeof x.name !== 'string') continue;
-        let site;
-        try { site = new URL(x.site); } catch (e) { continue; }   // « komga » attend l'adresse d'un serveur : Inko a « Mes serveurs »
-        const url = dansDepot(x.url), id = idDe(x.id);
-        if (!url || !/^https?:$/.test(site.protocol) || vues.has(id)) continue;
-        vues.set(id, { id, nom: x.name.trim().slice(0, 60) || id, site: site.href, langue: langueDe(x.lang), version: String(x.version || '1.0.0').slice(0, 20), url, icone: dansDepot(x.iconUrl) || '' });
-    }
-    return vues;
-}
 let garde = null;   // { le, vues }
 async function catalogue(frais = false) {
     if (!frais && garde && Date.now() - garde.le < FRAIS) return garde.vues;
-    const vues = lireIndex(await telecharger(BASE + INDEX, MAX_INDEX));
+    const vues = regles.lireIndex(await telecharger(BASE + regles.INDEX, MAX_INDEX), BASE);
     garde = { le: Date.now(), vues };
     return vues;
 }
 
-/** Les sites qu'une extension pourra joindre : le sien, et ceux que son code nomme. */
-function sitesDe(site, code) {
-    const h = new URL(site).hostname.replace(/^www\./, '');
-    const nommes = [...String(code).matchAll(/https?:\/\/([a-z0-9-]+(?:\.[a-z0-9-]+)+)/gi)].map((m) => m[1]);
-    return isolement.hotesValides([h, '*.' + h, ...nommes]);
-}
+const sitesDe = (site, code) => isolement.hotesValides(regles.sitesDe(site, code));
 
 // ── Les sources ─────────────────────────────────────────────
 function enSource(id, x) {
@@ -163,14 +127,7 @@ async function publier(frais) {
         try { vues = await catalogue(frais); }
         catch (e) { if (!Object.keys(d.installees).length) throw e; panne = e.message; }   // ses extensions se retirent quand même
     }
-    const extensions = [...vues.values()].map(({ url, ...x }) => {
-        const ici = d.installees[x.id];
-        return { ...x, installee: !!ici, maj: !!ici && ici.version !== x.version, ...(ici ? { sites: ici.hotes } : {}) };
-    });
-    for (const [id, x] of Object.entries(d.installees)) {
-        if (!vues.has(id)) extensions.push({ id, nom: x.nom, site: x.site, langue: x.langue, version: x.version, icone: '', installee: true, maj: false, sites: x.hotes });
-    }
-    return { catalogue: d.catalogue, panne, extensions: extensions.sort((a, b) => a.nom.localeCompare(b.nom, 'fr')) };
+    return { catalogue: d.catalogue, panne, extensions: regles.liste(vues, d.installees) };
 }
 
 // ── Routes (administrateur) ─────────────────────────────────
@@ -200,4 +157,4 @@ const agir = servir((req) => {
     return tour;
 });
 
-module.exports = { sources, resume, lister, reglerCatalogue, agir, _internes: { lireIndex, sitesDe, langueDe, idDe, dansDepot, oublierCatalogue: () => { garde = null; } } };
+module.exports = { sources, resume, lister, reglerCatalogue, agir, _internes: { sitesDe, oublierCatalogue: () => { garde = null; } } };

@@ -19,7 +19,7 @@ function source(t, id, repondre) {
 
 const PRET = { title: 'Category:Ready for export' };
 const LIVRES = {
-    1: { pageid: 1, title: 'A Novel', categories: [PRET, { title: 'Category:1897 works' }] },
+    1: { pageid: 1, title: 'A Novel', categories: [PRET, { title: 'Category:1897 works' }], templates: [{ title: 'Index:A Novel.djvu' }] },
     2: { pageid: 2, title: 'Hidden', categories: [PRET, { title: 'Category:Erotic literature' }] },
     3: { pageid: 3, title: 'Hidden too', categories: [PRET, { title: 'Category:19th century erotic verse' }] },
     5: { pageid: 5, title: 'A Novel/Chapter 1', categories: [] },
@@ -32,9 +32,11 @@ const wiki = (t) => source(t, 'wikisource-en', (url) => {
             ? { title: 'A Novel', text: '<div class="mw-parser-output"><div class="ws-noexport"><span id="ws-author">An Author</span><span id="ws-year">1897</span></div><a href="/wiki/A_Novel/Chapter_1" title="A Novel/Chapter 1">Departure</a></div>' }
             : { title: 'A Novel/Chapter 1', text: '<div class="mw-parser-output"><p>She <a href="/x">left</a>.</p><div class="licenseContainer licenseBanner"><p>This work is in the public domain.</p><div class="licensetpl"><p><span>Public domain</span><span>false</span></p></div></div></div>' } };
     } else if (q.get('list') === 'allpages') d = { query: { allpages: [{ pageid: 5, title: 'A Novel/Chapter 1' }] } };
-    else if (q.get('prop') === 'templates') d = { query: { pages: [{ pageid: 1, title: 'A Novel', templates: [{ title: 'Index:A Novel.djvu' }] }] } };
-    else if (q.get('prop') === 'revisions') d = { query: { pages: [{ title: 'Index:A Novel.djvu', revisions: [{ slots: { main: { content: '{{x|Title=A Novel\n|Image=9\n|Pages=<pagelist 1=1 />}}' } } }] }] } };
-    else if (q.get('prop') === 'imageinfo') d = { query: { pages: [{ title: 'File:A Novel.djvu', imageinfo: [{ thumburl: 'https://thumb.wikimedia.org/x/page1-500px-A_Novel.djvu.jpg?utm_source=x' }] }] } };
+    else if (q.get('titles')) {
+        assert.equal(q.get('titles'), 'Index:A Novel.djvu|File:A Novel.djvu');
+        d = { query: { pages: [{ title: 'Index:A Novel.djvu', revisions: [{ slots: { main: { content: '{{x|Title=A Novel\n|Image=9\n|Pages=<pagelist 1=1 />}}' } } }] },
+            { title: 'File:A Novel.djvu', imageinfo: [{ thumburl: 'https://thumb.wikimedia.org/x/page1-500px-A_Novel.djvu.jpg?utm_source=x' }] }] } };
+    }
     else if (q.get('pageids')) d = { query: { pages: q.get('pageids').split('|').map((i) => LIVRES[i]) } };
     return { data: JSON.stringify(d) };
 });
