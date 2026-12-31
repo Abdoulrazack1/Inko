@@ -42,7 +42,7 @@ function decrire(v) {
 /** Les formats qu'Inko sait importer ; import-adresse.js revérifie le contenu. */
 const FORMATS = ['epub', 'pdf', 'cbz', 'mobi', 'azw3', 'fb2', 'm4b', 'mp3'];
 const DROITS = ['domaine-public', 'libre', 'catalogue'];
-const estFichier = (f) => !!f && typeof f === 'object' && /^[\w.-]{1,64}$/.test(f.id) && FORMATS.includes(f.format)
+const estFichier = (f) => !!f && typeof f.id === 'string' && /^[\w.-]{1,64}$/.test(f.id) && FORMATS.includes(f.format)
     && DROITS.includes(f.droits) && (f.url === undefined || /^https?:\/\//.test(f.url));
 
 const FORMES = {
@@ -71,7 +71,7 @@ const FORMES = {
         ? null : 'un objet { content: "…" }',
 
     // getFiles — un fichier sans `droits` n'est jamais proposé au téléchargement.
-    fichiers: (v) => (v && typeof v === 'object' && Array.isArray(v.files) && v.files.every(estFichier))
+    fichiers: (v) => (v && Array.isArray(v.files) && v.files.every(estFichier))
         ? null : 'un objet { files: [{ id, format, url, droits }] } aux formats et droits connus',
 };
 

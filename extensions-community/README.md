@@ -101,7 +101,7 @@ alors « Télécharger le livre », et le fichier peut rejoindre « Mes fichiers
 
 ```js
 async getFiles(id) {
-    return { results: [{
+    return { files: [{
         id: 'epub', format: 'epub', label: 'EPUB avec images',
         url: 'https://exemple.org/livre.epub', droits: 'domaine-public',
     }] };
