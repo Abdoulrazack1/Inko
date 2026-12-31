@@ -198,6 +198,13 @@ html[data-encre] .serie-hero--affiche { border: 1px solid var(--text); }
   color: var(--text2);
 }
 .serie-tabs-right a { color: var(--accent-text); }
+/* Téléphone : « Jusqu'au chap. 97 ici · 232 parus » n'a pas la place à côté des
+   onglets, et s'y écrasait sur trois lignes. Il passe dessous. */
+@media (max-width: 700px) {
+  .serie-tabs-bar .container { flex-wrap: wrap; height: auto; }
+  .serie-tabs-right { flex-basis: 100%; padding: var(--sp-2) 0; }
+  .serie-tabs-right:empty { display: none; }
+}
 
 /* ══════════════════════════════════════════════════════════
    BODY LAYOUT

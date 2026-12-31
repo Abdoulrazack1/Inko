@@ -67,7 +67,7 @@ window.MHSerie.tete = function (L) {
         const enFile = !!window.UserData?.dansLaFile?.(L.manga.id, API.sources.current);
         const resumeChap = L.progress?.chapterId;
         // Libellé du bouton Reprendre : numéro de chapitre si connu, sinon générique
-        const resumeLabel = (L.progress?.chapter != null && L.progress.chapter !== '')
+        const resumeLabel = Number.isFinite(parseFloat(L.progress?.chapter))
             ? `Reprendre Ch.${L.progress.chapter}` : 'Reprendre la lecture';
 
         const fiche = L.vue();
