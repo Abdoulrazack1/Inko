@@ -25,6 +25,14 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Tourner la page": "Virar a página",
+    "Gardé pour ce fichier.": "Guardado para este arquivo.",
+    "Le plein écran n’est pas permis ici.": "A tela cheia não é permitida aqui.",
+    "C’est la dernière page.": "Esta é a última página.",
+    "Vers la gauche": "Para a esquerda",
+    "Vers la droite": "Para a direita",
+    "Deux pages": "Duas páginas",
+    "Une page": "Uma página",
     "Mises à jour et nouveautés": "Atualizações e novidades",
     "Tout mettre à jour": "Atualizar tudo",
     "Régler mon profil": "Ajustar meu perfil",

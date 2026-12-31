@@ -33,6 +33,7 @@ const FACULTATIFS = {
     'MH.isSourceEnabled': { pages: ['localreader.html'], raison: 'un fichier importé n’a pas de source' },
     'MH.auRepos': { pages: ['localreader.html'], raison: 'DL-10 : un fichier importé vit sur l’appareil ; api.js teste la présence avant de garder une copie' },
     'MH.menuClavier': { pages: ['localreader.html'], raison: 'UXD-27 : le lecteur de fichiers partage les barres, mais n’a pas de menu « ⋯ »' },
+    'MH.reserverTouches': { pages: ['localreader.html'], raison: 'M38 : sans global.js, aucune touche de page à écarter ; touches-lecteur.js teste la présence' },
     'MH.piegerFocus': { pages: ['404.html', 'anilist.html', 'localreader.html'], raison: 'CPT-09 : l’écran du verrou garde le clavier là où global.js est chargé, et s’en passe ailleurs' },
     'MH.modeStrict': { pages: ['localreader.html'], raison: 'MBM-16 : le lecteur de fichiers n’importe rien depuis une adresse ; api.js sait seulement le faire' },
     'UserData.getGoal': { raison: 'MH.objectifHebdo n’est appelé que par profil et stats, qui chargent userdata.js' },

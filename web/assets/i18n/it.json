@@ -25,6 +25,14 @@
     "footer.legal": "Note legali"
   },
   "strings": {
+    "Tourner la page": "Voltare pagina",
+    "Gardé pour ce fichier.": "Salvato per questo file.",
+    "Le plein écran n’est pas permis ici.": "Lo schermo intero non è consentito qui.",
+    "C’est la dernière page.": "È l’ultima pagina.",
+    "Vers la gauche": "Verso sinistra",
+    "Vers la droite": "Verso destra",
+    "Deux pages": "Due pagine",
+    "Une page": "Una pagina",
     "Mises à jour et nouveautés": "Aggiornamenti e novità",
     "Tout mettre à jour": "Aggiorna tutto",
     "Régler mon profil": "Imposta il mio profilo",

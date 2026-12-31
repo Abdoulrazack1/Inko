@@ -159,6 +159,19 @@ settings. Each choice applies right away, behind them:
 **Same as Inko** follows the app's theme, light by day and dark by night if you
 set it that way. The other papers only change the reading.
 
+## Read a CBZ or a PDF page by page
+<!-- de : lire-un-cbz-ou-un-pdf-page-par-page c3da196a -->
+
+Open the file, then **Aa** (**S** key):
+
+- **Display**: scrolling, one page, or two pages side by side. The first page,
+  the cover, stays alone.
+- **Reading direction**: to the right for a comic, to the left for a manga.
+
+Inko remembers your choice for each file. To turn the page: the arrow keys,
+**Space**, a click on either side of the page, or a swipe on a phone. **F** goes
+full screen.
+
 ## Find a reader setting
 <!-- de : trouver-un-reglage-du-lecteur 884ffc0a -->
 

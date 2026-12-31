@@ -112,20 +112,24 @@
 
     // Suit la page (image/canvas) en haut du viewport dans un conteneur empilé et
     // enregistre son index (débounce). Utilisé pour CBZ et PDF.
-    function trackPages(cont, selector) {
-        let timer;
+    function trackPages(cont) {
         const io = new IntersectionObserver((entries) => {
-            for (const e of entries) {
-                if (!e.isIntersecting) continue;
-                const idx = +e.target.dataset.idx || 0;
-                const total = cont.querySelectorAll(selector).length;
-                avancement(total > 1 ? Math.round((idx / (total - 1)) * 100) : 100, `${idx + 1} / ${total}`);
-                clearTimeout(timer);
-                // `total` : KOReader compare des pourcentages (INT-02).
-                timer = setTimeout(() => progSave({ mode: 'page', page: idx, total }), 400);
-            }
+            // Page par page, c'est planches-fichier.js qui dit où on en est.
+            for (const e of entries) if (e.isIntersecting && !vue?.tournee()) noterPage(cont, +e.target.dataset.idx || 0);
         }, { rootMargin: '0px 0px -80% 0px' });   // « courante » = proche du haut
-        cont.querySelectorAll(selector).forEach(el => io.observe(el));
+        [...cont.children].forEach(el => io.observe(el));
+        // Tout en bas, la dernière page n'atteint pas toujours le haut : elle est lue quand même.
+        window.addEventListener('scroll', () => {
+            if (!vue?.tournee() && window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) noterPage(cont, cont.children.length - 1);
+        }, { passive: true });
+    }
+    let attenteDePage;
+    function noterPage(cont, page) {
+        const total = cont.children.length;
+        avancement(total > 1 ? Math.round((page / (total - 1)) * 100) : 100, `${page + 1} / ${total}`);
+        clearTimeout(attenteDePage);
+        // `total` : KOReader compare des pourcentages (INT-02).
+        attenteDePage = setTimeout(() => progSave({ mode: 'page', page, total }), 400);
     }
 
     // Ramène la vue sur l'enfant `index`. Comme les images se chargent en asynchrone
@@ -154,7 +158,7 @@
     }
 
     // ── Les barres communes (UXD-27) ─────────────────────────
-    let pied = null;
+    let pied = null, vue = null;
     /** Où on en est : barre fine, texte sur PC, curseur au téléphone. */
     function avancement(pct, texte) {
         document.getElementById('novelProgressFill').style.width = pct + '%';
@@ -162,15 +166,20 @@
         pied?.avancer(pct, texte);
     }
     /** Lecteur de planches (CBZ, PDF) : le curseur va d'une page à l'autre. */
-    function barresDePages(cont, total) {
+    async function barresDePages(cont, total, voir) {
         compter();
-        pied = window.MHBarre.pied({
-            quoi: 'Aller à une page',
-            deplacer: (pct) => cont.children[Math.round((pct / 100) * (total - 1))]?.scrollIntoView({ block: 'start' }),
-        });
+        const aller = (n) => (vue ? vue.aller(n) : cont.children[n]?.scrollIntoView({ block: 'start' }));
+        pied = window.MHBarre.pied({ quoi: 'Aller à une page', deplacer: (pct) => aller(Math.round((pct / 100) * (total - 1))) });
         document.getElementById('lecteurPied').classList.add('sans-chapitres');
         avancement(0, `1 / ${total}`);
-        window.MHBarre.effacer({ zone: body });
+        window.MHBarre.effacer({ zone: body, tourner: (cote) => { if (!vue?.tournee()) return false; vue.versCote(cote); return true; } });
+        // M38 : page par page, sens de lecture, touches. Sans ce script, on défile.
+        try { await Promise.all([window.MH.charger('assets/js/planches-fichier.js'), window.MH.charger('assets/js/touches-lecteur.js')]); } catch (e) { return; }
+        const place = progLoad();
+        vue = window.MHPlanches.creer({ cont, id: String(id), depart: place?.mode === 'page' ? place.page : 0, surPage: (n) => { voir(n); noterPage(cont, n); } });
+        const btn = document.getElementById('lrReglages');
+        btn.hidden = false;
+        btn.addEventListener('click', vue.basculer);
     }
     /** STA-03 : un fichier à soi compte comme le reste, sous « Mes fichiers ». */
     function compter() { window.MH.compterLaLecture?.({ mangaId: String(id), source: 'fichier' }); }
@@ -273,31 +282,46 @@
         body.innerHTML = `<div class="lr-images" id="lrPdf"></div>`;
         const cont = document.getElementById('lrPdf');
         const width = Math.min(900, (cont.clientWidth || 900));
-        const saved = progLoad();
-        const targetPage = (saved && saved.mode === 'page') ? saved.page : 0;
-        for (let n = 1; n <= doc.numPages; n++) {
+        // Toutes les pages ont leur place dès l'ouverture, à la taille de la
+        // première ; seules les pages proches sont dessinées. Un PDF de 300
+        // pages gardait 300 images en mémoire, et n'avait ses barres qu'à la fin.
+        const forme = (await doc.getPage(1)).getViewport({ scale: 1 });
+        const cadres = Array.from({ length: doc.numPages }, (_, i) => {
+            const cadre = document.createElement('div');
+            cadre.className = 'lr-feuille';
+            cadre.dataset.idx = String(i);
+            cadre.style.aspectRatio = `${forme.width}/${forme.height}`;
+            cont.appendChild(cadre);
+            return cadre;
+        });
+        const etat = new Map();   // page → dessin en cours ou fini
+        async function dessiner(i) {
+            if (!cadres[i] || etat.has(i)) return;
+            const jeton = {};
+            etat.set(i, jeton);
             try {
-                const page = await doc.getPage(n);
-                const vp0 = page.getViewport({ scale: 1 });
-                const scale = width / vp0.width;
-                const vp = page.getViewport({ scale });
+                const page = await doc.getPage(i + 1);
+                const vp = page.getViewport({ scale: width / page.getViewport({ scale: 1 }).width });
                 const canvas = document.createElement('canvas');
                 canvas.width = Math.floor(vp.width);
                 canvas.height = Math.floor(vp.height);
-                canvas.style.width = '100%';
-                canvas.style.maxWidth = '900px';
-                canvas.style.display = 'block';
-                canvas.style.margin = '0 auto 4px';
-                canvas.dataset.idx = n - 1;
-                cont.appendChild(canvas);
                 await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-                // Les canvas ont une taille définie dès l'ajout : dès que la page cible
-                // est rendue, on peut y ramener la vue de façon stable.
-                if (targetPage && n - 1 === targetPage) canvas.scrollIntoView({ block: 'start' });
-            } catch (e) { /* page ratée : on continue */ }
+                if (etat.get(i) !== jeton) return;   // passée loin entre-temps
+                cadres[i].style.aspectRatio = `${vp.width}/${vp.height}`;
+                cadres[i].replaceChildren(canvas);
+            } catch (e) { etat.delete(i); }
         }
-        barresDePages(cont, cont.children.length);
-        trackPages(cont, 'canvas');
+        const voir = (centre) => {
+            for (let d = 0; d <= 2; d++) { dessiner(centre + d); dessiner(centre - d); }
+            for (const i of [...etat.keys()]) if (Math.abs(i - centre) > 8) { etat.delete(i); cadres[i].replaceChildren(); }
+        };
+        const guet = new IntersectionObserver((l) => l.forEach((e) => { if (e.isIntersecting) voir(+e.target.dataset.idx); }), { rootMargin: '100% 0px' });
+        cadres.forEach((c) => guet.observe(c));
+        const place = progLoad(), depart = place && place.mode === 'page' ? place.page : 0;
+        voir(depart);
+        if (depart) cadres[depart]?.scrollIntoView({ block: 'start' });
+        await barresDePages(cont, cadres.length, voir);
+        trackPages(cont);
     }
 
     // DESK-03 : cette page rendait 44 caractères — « Aucun fichier indiqué. »
@@ -343,7 +367,6 @@
         const imgs = names.map((_, i) => {
             const im = new Image();
             im.dataset.idx = i; im.alt = 'Page ' + (i + 1);
-            im.style.width = '100%';
             im.style.aspectRatio = '1/1.45';   // affiné à la vraie valeur une fois décompressée
             cont.appendChild(im);
             return im;
@@ -411,11 +434,11 @@
             imgs.forEach((_, i) => enqueue(i));
         }
 
-        barresDePages(cont, imgs.length);
-        trackPages(cont, 'img');
-
         const saved = progLoad();
-        if (saved && saved.mode === 'page' && saved.page) {
+        await barresDePages(cont, imgs.length, refresh);
+        trackPages(cont);
+        if (vue?.tournee()) { /* la page est déjà montrée */ }
+        else if (saved && saved.mode === 'page' && saved.page) {
             restoreToChild(cont, saved.page);
             refresh(Math.max(0, saved.page - 1));
         } else {

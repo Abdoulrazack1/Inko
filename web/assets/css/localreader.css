@@ -21,6 +21,17 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 /* CBZ : images empilées (webtoon) */
 .lr-images > * { scroll-margin-top: calc(var(--reader-tb, 0px) + var(--lecteur-barre) + 2px); }
 .lr-images img { display: block; width: 100%; max-width: 860px; margin: 0 auto; }
+.lr-images .lr-feuille { max-width: 900px; margin: 0 auto var(--sp-1); background: var(--bg2); }
+.lr-images canvas { display: block; width: 100%; height: 100%; }
+/* M38 : page par page. La page tient entière entre les barres, qui s'effacent au toucher. */
+.planches-tournees .lr-images { display: flex; align-items: center; justify-content: center; height: calc(100vh - var(--reader-tb, 0px) - var(--lecteur-barre) - var(--jauge-fine)); height: calc(100dvh - var(--reader-tb, 0px) - var(--lecteur-barre) - var(--jauge-fine)); overflow: hidden; }
+.planches-tournees .lr-images[data-sens="rtl"] { flex-direction: row-reverse; }
+.planches-tournees .lr-images > :not(.en-vue) { display: none; }
+.planches-tournees .lr-images > .en-vue { flex: 0 1 auto; width: auto; min-width: 0; max-width: 100%; height: auto; max-height: 100%; margin: 0; object-fit: contain; }
+.planches-tournees .lr-images[data-mode="double"] > .en-vue { max-width: 50%; }
+.planches-tournees .lr-images > .lr-feuille.en-vue { height: 100%; background: none; }
+.planches-tournees .lr-images > .lr-feuille canvas { object-fit: contain; }
+@media (hover: hover) { .planches-tournees .lr-images { cursor: pointer; } }
 /* EPUB : la colonne, la police et le thème viennent des réglages de lecture
    (lecture.css, `.novel-content`). Ici, ce qu'un livre a en plus. */
 .lr-text :is(h1, h2, h3) { line-height: 1.3; margin: 1.2em 0 .7em; }

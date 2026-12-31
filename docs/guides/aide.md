@@ -163,6 +163,19 @@ ouvre les réglages. Chaque choix s'applique tout de suite, derrière :
 **Comme Inko** suit le thème de l'application, clair le jour et sombre la
 nuit si tu l'as réglé ainsi. Les autres papiers ne changent que la lecture.
 
+## Lire un CBZ ou un PDF page par page
+<!-- thème : Lire -->
+
+Ouvre le fichier, puis **Aa** (touche **S**) :
+
+- **Affichage** : défilement, une page, ou deux pages côte à côte. La première
+  page, la couverture, reste seule.
+- **Sens de lecture** : vers la droite pour une BD, vers la gauche pour un manga.
+
+Inko garde ton choix pour chaque fichier. Pour tourner la page : les flèches,
+**Espace**, un clic sur un côté de la page, ou un balayage au téléphone. **F**
+passe en plein écran.
+
 ## Trouver un réglage du lecteur
 <!-- thème : Lire -->
 
