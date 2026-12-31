@@ -2883,46 +2883,13 @@
        global.js. MH.t / MH.applyI18n / MH.loadI18n / MH.setLang y sont définis. */
 
     /* ── Inject header & footer ──────────────────────────── */
-    // ── Barre de titre custom (app desktop premium, fenêtre sans bordure OS) ──
-    // Ne s'affiche QUE dans l'app Tauri (window.__TAURI__ présent). Dans le
-    // navigateur, rien n'est injecté. Filet de sécurité : si l'IPC Tauri
-    // n'était pas disponible, Alt+F4 ferme toujours et les bords restent
-    // redimensionnables — la fenêtre ne peut pas devenir « bloquée ».
-    function tauriWindow() {
-        const T = window.__TAURI__;
-        if (!T || !T.window) return null;
-        try { return (T.window.getCurrentWindow || T.window.getCurrent)?.call(T.window) || null; }
-        catch (e) { return null; }
-    }
+    // Application Windows : la page dessine sa barre de titre (barre-fenetre.js).
+    // La classe est posée tout de suite, elle réserve la place. Si le script
+    // manquait, Alt+F4 ferme toujours.
     function injectTitlebar() {
-        if (!window.__TAURI__ || document.getElementById('inko-titlebar')) return;
+        if (!window.__TAURI__) return;
         document.documentElement.classList.add('tauri-app');
-        const bar = document.createElement('div');
-        bar.id = 'inko-titlebar';
-        bar.setAttribute('data-tauri-drag-region', '');
-        bar.innerHTML = `
-            <div class="tb-brand" data-tauri-drag-region>
-                <img src="/assets/img/icon.svg" alt="" class="tb-logo" draggable="false">
-                <span class="tb-title">Inko</span>
-            </div>
-            <div class="tb-controls">
-                <button class="tb-btn" id="tbMin" title="Réduire" aria-label="Réduire">
-                    <svg viewBox="0 0 12 12" width="11" height="11"><line x1="2" y1="6" x2="10" y2="6" stroke="currentColor" stroke-width="1.2"/></svg>
-                </button>
-                <button class="tb-btn" id="tbMax" title="Agrandir" aria-label="Agrandir">
-                    <svg viewBox="0 0 12 12" width="11" height="11"><rect x="2.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
-                </button>
-                <button class="tb-btn tb-close" id="tbClose" title="Fermer" aria-label="Fermer">
-                    <svg viewBox="0 0 12 12" width="11" height="11"><line x1="3" y1="3" x2="9" y2="9" stroke="currentColor" stroke-width="1.3"/><line x1="9" y1="3" x2="3" y2="9" stroke="currentColor" stroke-width="1.3"/></svg>
-                </button>
-            </div>`;
-        document.body.prepend(bar);
-        const w = () => tauriWindow();
-        bar.querySelector('#tbMin').onclick = () => { try { w()?.minimize(); } catch (e) { window.MH?.err?.('titlebar', e); } };
-        bar.querySelector('#tbMax').onclick = () => { try { w()?.toggleMaximize(); } catch (e) { window.MH?.err?.('titlebar', e); } };
-        bar.querySelector('#tbClose').onclick = () => { try { w()?.close(); } catch (e) { window.MH?.err?.('titlebar', e); } };
-        // Double-clic sur la barre = agrandir/restaurer (comportement natif attendu)
-        bar.addEventListener('dblclick', (e) => { if (e.target.closest('.tb-controls')) return; try { w()?.toggleMaximize(); } catch (err) { window.MH?.err?.('titlebar', err); } });
+        window.MH.charger('assets/js/barre-fenetre.js').catch((e) => window.MH.err('titlebar', e));
     }
 
     // ── Retour et fil d'Ariane (DS-11) ──────────────────────
