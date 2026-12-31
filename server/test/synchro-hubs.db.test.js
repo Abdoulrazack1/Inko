@@ -71,7 +71,9 @@ essai('la première fois réunit les deux bibliothèques, sans rien effacer', as
     for (const s of [surA, surB]) assert.deepEqual(Object.keys(await favoris(s)).sort(), ['a1', 'b1', 'deux']);
     const pa = (await surA('GET', '/me/synchro/photo')).json.tables, pb = (await surB('GET', '/me/synchro/photo')).json.tables;
     for (const t of Object.keys(pa)) {
-        const tri = (l) => l.map((x) => JSON.stringify(x)).sort();
+        // La date d'ajout voyage sans être comparée : « deux » est ajoutée des
+        // deux côtés, et chaque hub garde la sienne, parfois une seconde plus tard.
+        const tri = (l) => l.map((x) => JSON.stringify({ ...x, 'added_at@': !!x['added_at@'] })).sort();
         assert.deepEqual(tri(pa[t]), tri(pb[t]), t);
     }
     assert.equal(pb.read_chapters.length, 2);
