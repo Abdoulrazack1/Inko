@@ -38,6 +38,14 @@
     "Catalogue retiré. Ses extensions installées restent.": "Catalogo rimosso. Le sue estensioni installate restano.",
     "Retirer le catalogue": "Rimuovi il catalogo",
     "Des romans et light novels en 17 langues, dont le français. Rien d’autre à installer sur ton PC.": "Romanzi e light novel in 17 lingue, francese compreso. Nient’altro da installare sul PC.",
+    "Cette extension a voulu joindre un site qu’elle n’avait pas annoncé.": "Questa estensione ha provato a raggiungere un sito che non aveva dichiarato.",
+    "Cette page est trop lourde.": "Questa pagina è troppo pesante.",
+    "Ce site renvoie sans fin d’une adresse à l’autre.": "Questo sito rimanda senza fine da un indirizzo all’altro.",
+    "« 2 » met trop de temps à répondre.": "«2» impiega troppo tempo a rispondere.",
+    "Cette extension s’est arrêtée. Réessaie.": "Questa estensione si è fermata. Riprova.",
+    "« 2 » n’est plus celle que tu as installée. Retire-la, puis installe-la de nouveau.": "«2» non è più quella che hai installato. Rimuovila e installala di nuovo.",
+    "Extension LNReader, sur ce téléphone.": "Estensione LNReader, su questo telefono.",
+    "Des romans et light novels en 17 langues, dont le français. Sur ce téléphone, sans PC.": "Romanzi e light novel in 17 lingue, francese compreso. Su questo telefono, senza PC.",
     "Parcourir les extensions de romans": "Sfoglia le estensioni di romanzi",
     "Ebooks libres et gratuits": "Ebooks libres et gratuits",
     "Environ 3 000 livres en français, relus par des bénévoles.": "Circa 3.000 libri in francese, riletti da volontari.",
@@ -6181,9 +6189,48 @@
     "Retélécharger": "Riscarica",
     "Chapitre retéléchargé": "Capitolo riscaricato",
     "Revenir à ce jour": "Torna a questo giorno",
-    "avant un retour en arrière": "prima di un ritorno indietro"
+    "avant un retour en arrière": "prima di un ritorno indietro",
+    "Livres audio de LibriVox": "Audiolibri di LibriVox",
+    "Quand tu ouvres la page Livres audio, cherches ou écoutes un livre.": "Quando apri la pagina Audiolibri, cerchi o ascolti un libro.",
+    "Les mots cherchés, la langue choisie et le livre écouté.": "Le parole cercate, la lingua scelta e il libro ascoltato.",
+    "Livres audio gratuits": "Audiolibri gratuiti",
+    "Les classiques lus par les bénévoles de LibriVox, à écouter dans Inko.": "I classici letti dai volontari di LibriVox, da ascoltare in Inko.",
+    "Parcourir les livres audio": "Sfoglia gli audiolibri",
+    "Le son n’arrive plus. Vérifie ta connexion à Internet.": "L’audio non arriva più. Controlla la connessione a Internet.",
+    "Enregistré par LibriVox, dans le domaine public": "Registrato da LibriVox, di pubblico dominio",
+    "LibriVox ne propose pas ce livre, ou ne le propose plus.": "LibriVox non propone questo libro, o non lo propone più.",
+    "Le catalogue de LibriVox a répondu autre chose que prévu.": "Il catalogo di LibriVox ha risposto in modo inatteso.",
+    "Ce livre audio n’est pas chez LibriVox.": "Questo audiolibro non è su LibriVox.",
+    "Ce livre audio n’a pas de fichier qu’Inko sache lire.": "Questo audiolibro non ha file che Inko sappia leggere.",
+    "Mode strict : sans PC, ce téléphone ne contacte pas LibriVox lui-même.": "Modalità rigorosa: senza PC, questo telefono non contatta LibriVox da solo.",
+    "LibriVox est injoignable.": "LibriVox non è raggiungibile.",
+    "LibriVox ne répond pas.": "LibriVox non risponde.",
+    "Internet Archive renvoie vers un autre site.": "Internet Archive rimanda a un altro sito.",
+    "Réponse trop volumineuse.": "La risposta è troppo grande.",
+    "Aucun livre audio trouvé": "Nessun audiolibro trovato",
+    "Essaie un autre mot, ou cherche dans toutes les langues.": "Prova un’altra parola o cerca in tutte le lingue.",
+    "Essaie un autre mot : un titre ou un auteur.": "Prova un’altra parola: un titolo o un autore.",
+    "Inko — Livres audio": "Inko — Audiolibri",
+    "Livres audio": "Audiolibri",
+    "Chercher un livre audio": "Cerca un audiolibro",
+    "Langue du livre": "Lingua del libro",
+    "Des classiques du domaine public, lus par les bénévoles de LibriVox. Gratuits, sans compte.": "Classici di pubblico dominio, letti dai volontari di LibriVox. Gratis, senza account.",
+    "Mes fichiers audio": "I miei file audio",
+    "Afficher plus": "Mostra altro"
   },
   "patterns": [
+    [
+      "^([\\d\\s.,]+) livre audio$",
+      "$1 audiolibro"
+    ],
+    [
+      "^([\\d\\s.,]+) livres audio$",
+      "$1 audiolibri"
+    ],
+    [
+      "^LibriVox a refusé \\((\\d+)\\)\\.$",
+      "LibriVox ha rifiutato ($1)."
+    ],
     [
       "^Contacter (.+)$",
       "Contatta $1"
