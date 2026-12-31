@@ -19,18 +19,16 @@
     ];
 
     /** Les choix, fichier par fichier : un manga se lit vers la gauche, une BD vers la droite. */
-    function toutes() { try { return JSON.parse(window.Storage?.getPref(CLE) || '{}') || {}; } catch (e) { return {}; } }
+    function toutes() { try { return new Map(JSON.parse(window.Storage?.getPref(CLE) || '[]')); } catch (e) { return new Map(); } }
     function choixDe(id) {
-        const v = toutes()[id] || {};
+        const v = toutes().get(String(id)) || {};
         return { mode: MODES.some(([m]) => m === v.mode) ? v.mode : 'scroll', sens: v.sens === 'rtl' ? 'rtl' : 'ltr' };
     }
     function garder(id, vue) {
         const t = toutes();
-        delete t[id];   // remis en dernier : ce sont les plus anciens qui partent
-        t[id] = vue;
-        const cles = Object.keys(t);
-        cles.slice(0, Math.max(0, cles.length - MAX)).forEach((c) => delete t[c]);
-        window.Storage?.setPref(CLE, JSON.stringify(t));
+        t.delete(String(id));   // remis en dernier : ce sont les plus anciens qui partent
+        t.set(String(id), vue);
+        window.Storage?.setPref(CLE, JSON.stringify([...t].slice(-MAX)));
     }
 
     /** Les pages montrées ensemble. La première, une couverture, reste seule. */
