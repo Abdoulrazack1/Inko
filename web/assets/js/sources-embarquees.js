@@ -401,7 +401,7 @@
     let fini, charge = false;
     const pret = new Promise((ok) => { fini = () => { charge = true; ok(); }; });
     const paquet = (document.querySelector('script[data-extensions]')?.getAttribute('data-extensions') || '').split(',').filter(Boolean);
-    const connait = (id) => parId.has(id) || (!charge && (paquet.includes(id) || !!window.INKO_MIHON?.attendue(id)));
+    const connait = (id) => parId.has(id) || (!charge && (paquet.includes(id) || !!window.INKO_MIHON?.attendue(id) || !!window.INKO_ROMANS?.attendue(id)));
     async function trouver(id) {
         if (!parId.has(id) && !charge) await pret;
         return parId.get(id) || null;
@@ -549,6 +549,7 @@
         chargerExtensions()
             .then((r) => console.log('[inko-sources] extensions chargees : ' + r.chargees
                 + (r.refusees.length ? ' · ecartees : ' + r.refusees.join(', ') : '')))
+            .then(() => window.INKO_ROMANS?.brancher())   // M46 : lues sur place, avant celles qui passent par le module natif
             .then(() => window.INKO_MIHON?.brancher())
             .catch((e) => window.MH?.err?.('sources-embarquees.js', e))
             .then(fini);

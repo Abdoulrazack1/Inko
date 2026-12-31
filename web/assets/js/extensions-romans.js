@@ -90,7 +90,7 @@
                 window.MHSources?.rendre();
                 MH.toast(action === 'retirer' ? `« ${x.nom} » retirée` : action === 'majour' ? `« ${x.nom} » mise à jour` : `« ${x.nom} » est dans ton catalogue`);
                 recevoir(await API.sources.romansExtensions(false));
-            } catch (er) { MH.toastErreur(er); filtrer(); }
+            } catch (er) { MH.toast(texteErreur(er), 5200); filtrer(); }   // la raison exacte : « … ne se charge pas : … »
         });
         recherche.addEventListener('input', () => { montrees = PAR_LOT; filtrer(); });
         choix.addEventListener('change', () => { montrees = PAR_LOT; filtrer(); });

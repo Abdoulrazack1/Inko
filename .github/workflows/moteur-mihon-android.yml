@@ -22,6 +22,10 @@ on:
       - 'web/assets/js/extensions-mihon.js'
       - 'scripts/mobile/essai-moteur-mihon.sh'
       - 'scripts/mobile/essai-mihon-app.js'
+      - 'scripts/mobile/essai-romans-app.js'
+      - 'scripts/mobile/romans-moteur/**'
+      - 'server/lib/romans/*.js'
+      - 'web/assets/js/romans-*.js'
       - 'scripts/mobile/vieillir-worker.js'
       - '.github/workflows/moteur-mihon-android.yml'
   workflow_dispatch:

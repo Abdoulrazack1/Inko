@@ -135,12 +135,13 @@ const LIBS = {
     '@libs/isAbsoluteUrl': { isUrlAbsolute: (u) => /^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(String(u || '')) },
     '@libs/aes': { gcm },
 };
-const PUBLICS = new Set(['cheerio', 'htmlparser2', 'dayjs']);
+// Écrits un par un : l'empaqueteur du téléphone (M46) ne suit pas un nom calculé.
+const PUBLICS = { cheerio: () => require('cheerio'), htmlparser2: () => require('htmlparser2'), dayjs: () => require('dayjs') };
 
 /** Le `require` donné à l'extension : ces dix modules, et rien d'autre. */
 function demander(nom) {
     if (Object.prototype.hasOwnProperty.call(LIBS, nom)) return LIBS[nom];
-    if (PUBLICS.has(nom)) return require(nom);
+    if (Object.prototype.hasOwnProperty.call(PUBLICS, nom)) return PUBLICS[nom]();
     throw new Error(`Cette extension demande un module qu’Inko ne fournit pas (« ${nom} »).`);
 }
 
