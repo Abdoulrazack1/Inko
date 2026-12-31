@@ -94,7 +94,8 @@ html[data-encre] .source-card.active { border-width: 3px; }
 .source-retiree > .source-pied { grid-area: 1 / 3 / span 2; align-self: center; margin: 0; }
 /* Une mise à jour : la version, les notes, l'empreinte, puis le bouton. */
 #extUpdates { display: grid; gap: var(--sp-2); }
-#extUpdates:not(:empty) { margin-top: var(--sp-3); }
+.ext-offres { margin-top: var(--sp-7); }
+.ext-offres[hidden] { display: none; }
 .source-maj { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; }
 .source-maj > .source-icon { grid-row: 1; align-self: start; }
 .source-maj > .source-meta { grid-area: 1 / 2; }

@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Mises à jour et nouveautés": "Updates and new additions",
+    "Tout mettre à jour": "Update all",
     "Régler mon profil": "Set up my profile",
     "Ta liste est publique, mais ton profil est privé : le lien ne s’ouvre pas encore.": "Your list is public, but your profile is private: the link doesn’t open yet.",
     "Ton profil est privé : le lien ne s’ouvrira pour personne tant qu’il le reste.": "Your profile is private: the link won’t open for anyone while it stays that way.",

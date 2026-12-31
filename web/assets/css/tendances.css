@@ -3,6 +3,9 @@
 @media (max-width: 768px) { .td-page { padding-block: var(--sp-4); } }
 .td-page h1 { margin: 0; }
 .td-page section { margin-bottom: var(--sp-7); }
+/* Tant qu'on ne sait pas si le haut tiendra sa place, la suite ne se montre pas :
+   elle remontait d'un écran entier quand AniList ne répondait pas (C45). */
+#tdPage.attend .td-suite { visibility: hidden; }
 #tdPanne { margin-bottom: var(--sp-4); }
 .td-page h2 { margin: 0 0 var(--sp-4); font-size: var(--t-xl); }
 .td-tete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-4); }

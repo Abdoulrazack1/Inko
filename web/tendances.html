@@ -36,7 +36,7 @@
       <div class="td-genres" id="tdGenres" role="group" aria-label="Type de lecture" hidden></div>
     </div>
     <div id="tdVide"></div>
-    <div id="tdPage" hidden>
+    <div id="tdPage" class="attend" hidden>
       <div id="tdPanne" hidden></div>
       <section aria-labelledby="tdMonteTitre">
         <h2 id="tdMonteTitre">Ça monte en ce moment</h2>
@@ -46,7 +46,7 @@
         <h2 id="tdNeufTitre">Séries qui commencent</h2>
         <div id="tdNeuf"></div>
       </section>
-      <section aria-labelledby="tdSaisonTitre">
+      <section class="td-suite" aria-labelledby="tdSaisonTitre">
         <div class="td-tete">
           <h2 id="tdSaisonTitre">Adaptés en anime</h2>
           <div class="td-saison" role="group" aria-label="Saison">
@@ -57,14 +57,14 @@
         </div>
         <div id="tdAnime"></div>
       </section>
-      <section aria-labelledby="tdSourceTitre" id="tdSources" hidden>
+      <section class="td-suite" aria-labelledby="tdSourceTitre" id="tdSources" hidden>
         <h2 id="tdSourceTitre">Nouveau sur tes sources</h2>
         <div class="td-genres" id="tdSourceChoix" role="group" aria-label="Source"></div>
         <div id="tdSource"></div>
       </section>
-      <a class="signe-genre td-parcours" href="parcours.html" data-signe="道" style="--genre-h:35">
+      <a class="signe-genre td-parcours td-suite" href="parcours.html" data-signe="道" style="--genre-h:35">
         <strong>Parcours de lecture</strong><span>Les classiques d’un genre, dans l’ordre.</span></a>
-      <p class="td-note">Saisons et classements : <a class="link-orange" href="https://anilist.co/search/manga/trending" target="_blank" rel="noopener noreferrer">AniList</a>. Une série ouvre une recherche dans tes sources.</p>
+      <p class="td-note td-suite">Saisons et classements : <a class="link-orange" href="https://anilist.co/search/manga/trending" target="_blank" rel="noopener noreferrer">AniList</a>. Une série ouvre une recherche dans tes sources.</p>
     </div>
   </div>
   </main>

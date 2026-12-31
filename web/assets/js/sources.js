@@ -31,19 +31,22 @@
         async function check() {
             btn.disabled = true;
             status.innerHTML = '<span class="spinner-inline petit"></span> Recherche de mises à jour…';
-            box.innerHTML = ''; allBtn.hidden = true;
+            const offres = document.getElementById('extOffres');
             try {
                 const data = await API.sources.checkUpdates();
                 const ups = (data.installed || []).filter(x => x.hasUpdate);
                 const news = data.available || [];
                 // SRC-02 : un dépôt muet ou dont la clé a changé se signale.
                 window.MHDepots?.erreurs(data.depotsEnErreur || []);
-                if (!ups.length && !news.length) {
+                allBtn.hidden = !ups.length;
+                offres.hidden = !ups.length && !news.length;
+                if (offres.hidden) {
+                    box.innerHTML = '';
                     status.textContent = 'Toutes les extensions sont à jour';
                     return;
                 }
-                status.textContent = `${ups.length} mise(s) à jour · ${news.length} nouvelle(s) source(s)`;
-                allBtn.hidden = false;
+                status.textContent = '';
+                document.getElementById('extOffresCompte').textContent = String(ups.length + news.length);
                 box.innerHTML = [...ups, ...news.map(n => ({ ...n, current: '—', name: n.name || n.id, isNew: true }))].map(u => `
                     <div class="source-card source-maj">
                         ${lettre(u.name || u.id)}
@@ -94,7 +97,7 @@
                 await render();      // recharge la liste (nouvelles versions)
                 await check();       // rafraîchit l'état des MAJ
             } catch (e) { MH.toastErreur(e, { quoi: 'Extensions non mises à jour.' }); }
-            finally { if (allBtn) { allBtn.disabled = false; allBtn.textContent = 'Mettre à jour les extensions'; } }
+            finally { if (allBtn) { allBtn.disabled = false; allBtn.textContent = 'Tout mettre à jour'; } }
         }
 
         btn.addEventListener('click', check);
