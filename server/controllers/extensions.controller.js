@@ -456,18 +456,33 @@ function supprimerCatalogue(_req, res, next) {
 // SRC-04 : les réglages propres à une source. Lus par tous (la page dit ce
 // qui est en vigueur), changés par un administrateur : ils valent pour
 // toute l'instance.
-function lireReglages(req, res) {
-    const src = extensions.get(req.params.id);
+// Une source de Mihon en propose d'autres, gardés par son moteur (SRC-13). Ils
+// peuvent contenir un identifiant : seul un administrateur les reçoit.
+async function lireReglages(req, res, next) {
+    const src = /** @type {any} */ (extensions.get(req.params.id));
     if (!src) return res.status(404).json({ error: 'Source inconnue' });
     const R = require('../lib/reglages-sources');
-    res.json({ id: src.id, reglages: R.schema(src), valeurs: R.valeurs(src) });
+    const siens = { reglages: R.schema(src), valeurs: R.valeurs(src) };
+    try {
+        if (!src.reglagesPropres || req.user.role !== 'admin') return res.json({ id: src.id, ...siens });
+        // Le moteur éteint ne cache pas les réglages d'Inko.
+        const r = await src.reglagesPropres.lire().catch((e) => ({ reglages: [], valeurs: {}, souci: require('../lib/message-public').messagePublic(e, 'réglages').message }));
+        res.json({ id: src.id, reglages: [...r.reglages, ...siens.reglages], valeurs: { ...r.valeurs, ...siens.valeurs }, ...(r.souci ? { souci: r.souci } : {}) });
+    } catch (e) { next(e); }
 }
-function ecrireReglages(req, res, next) {
-    const src = extensions.get(req.params.id);
+async function ecrireReglages(req, res, next) {
+    const src = /** @type {any} */ (extensions.get(req.params.id));
     if (!src) return res.status(404).json({ error: 'Source inconnue' });
     const R = require('../lib/reglages-sources');
-    try { res.json({ id: src.id, reglages: R.schema(src), valeurs: R.enregistrer(src, req.body) }); }
-    catch (e) { if (e.status === 400) res.status(400).json({ error: e.message }); else next(e); }
+    try {
+        const corps = req.body && typeof req.body === 'object' ? req.body : {};
+        const propres = Object.fromEntries(Object.entries(corps).filter(([cle]) => cle.startsWith('x:')));
+        if (src.reglagesPropres && Object.keys(propres).length) {
+            await src.reglagesPropres.ecrire(propres);
+            await require('../lib/listes-cache').oublier(src.id);
+        }
+        res.json({ id: src.id, reglages: R.schema(src), valeurs: R.enregistrer(src, corps) });
+    } catch (e) { if (e.status) res.status(e.status).json({ error: e.message }); else next(e); }
 }
 
 // ── SRC-02 : les dépôts tiers ────────────────────────────

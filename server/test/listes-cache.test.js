@@ -111,3 +111,26 @@ test('le contrôleur sert les populaires depuis le cache et le dit', async () =>
         assert.strictEqual(appels, 1, 'la source n’est appelée qu’une fois');
     } finally { loader.get = vrai; }
 });
+
+test('une liste valable un jour reste servie, périmée, au-delà de 24 h (C8)', async (t) => {
+    L._vider();
+    const JOUR = 24 * 3600 * 1000, vrai = Date.now;
+    t.after(() => { Date.now = vrai; });
+    await L.servir('livres', async () => ({ results: [{ id: 'l' }] }), { frais: JOUR });
+    await L.servir('scans', async () => ({ results: [{ id: 's' }] }));
+    Date.now = () => vrai() + 3 * JOUR;
+    const lente = () => new Promise(() => {});
+    assert.equal((await L.servir('livres', lente, { frais: JOUR })).etat, 'STALE');
+    L._vider();
+    assert.equal((await L.servir('livres', lente, { frais: JOUR })).etat, 'STALE', 'la copie sur disque aussi');
+    assert.equal((await L.servir('scans', async () => ({ results: [{ id: 'neuf' }] }))).etat, 'MISS');
+});
+
+test('les réglages d’une source changent : ses listes s’oublient, pas celles des autres', async () => {
+    L._vider();
+    const a = L.cleDe('srv1-42', 'populaires', {}), b = L.cleDe('srv1-421', 'populaires', {});
+    for (const k of [a, b]) await L.servir(k, async () => ({ results: [{ id: 'x' }] }));
+    await L.oublier('srv1-42');
+    assert.equal((await L.servir(a, async () => ({ results: [{ id: 'y' }] }))).etat, 'MISS');
+    assert.equal((await L.servir(b, async () => ({ results: [] }))).etat, 'HIT');
+});

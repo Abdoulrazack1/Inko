@@ -34,21 +34,42 @@ function curlGet(url, maxBuffer = 32 * 1024 * 1024, asBuffer = false, delaiMs = 
 }
 
 const cache = new Map();
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-async function getJson(url, ttl = 300_000, delaiMs = 0) {
+
+// ── Gutendex laisse parfois une demande sans réponse (C51) ──
+// Mesuré le 31 décembre : une demande pend, et la même, refaite aussitôt,
+// répond en 0,1 s. On relance donc sans abandonner la première, et la plus
+// rapide gagne. Le tout tient sous les 15 s de la recherche générale du hub.
+const DELAI_MS = 14_000, RELANCE_MS = 4000, ESSAIS = 3;
+function insister(url, delaiMs) {
+    const debut = Date.now();
+    return new Promise((ok, ko) => {
+        let lances = 0, rates = 0, gagne = false, minuteur = null;
+        const lancer = () => {
+            const reste = delaiMs - (Date.now() - debut);
+            if (gagne || lances >= ESSAIS || (lances && reste < 1000)) return;
+            lances++;
+            if (lances < ESSAIS) minuteur = setTimeout(lancer, Math.min(RELANCE_MS, delaiMs / ESSAIS));
+            curlGet(url, undefined, false, reste).then((brut) => {
+                const val = JSON.parse(brut);
+                gagne = true; clearTimeout(minuteur); ok(val);
+            }).catch((e) => {
+                if (gagne || ++rates < lances) return;
+                // Refus net : on souffle une seconde avant de redemander.
+                clearTimeout(minuteur);
+                if (lances >= ESSAIS || delaiMs - (Date.now() - debut) < 2200) return ko(e);
+                minuteur = setTimeout(lancer, 1200);
+            });
+        };
+        lancer();
+    });
+}
+
+// Un délai court demandé par l'appelant (le tri, qui est facultatif) ne
+// mérite qu'un essai : on veut échouer VITE pour se rabattre.
+async function getJson(url, ttl = 300_000, delaiMs = 0, tout = DELAI_MS) {
     const hit = cache.get(url);
     if (hit && hit.exp > Date.now()) return hit.val;
-    // Gutendex répond parfois lentement (throttling) : une 2e tentative suffit.
-    let raw;
-    // Un delai court demande par l'appelant (le tri, qui est facultatif)
-    // ne merite pas deux tentatives : on veut echouer VITE pour retomber
-    // sur la requete qui, elle, repond.
-    const essais = delaiMs ? 1 : 2;
-    for (let attempt = 1; attempt <= essais; attempt++) {
-        try { raw = await curlGet(url, undefined, false, delaiMs); break; }
-        catch (e) { if (attempt === essais) throw e; await sleep(1200); }
-    }
-    const val = JSON.parse(raw);
+    const val = delaiMs ? JSON.parse(await curlGet(url, undefined, false, delaiMs)) : await insister(url, tout);
     cache.set(url, { val, exp: Date.now() + ttl });
     return val;
 }
@@ -57,7 +78,8 @@ function mapBook(b) {
     const cover = b.formats && (b.formats['image/jpeg'] || '');
     return {
         id: String(b.id),
-        title: b.title || 'Sans titre',
+        // « Die Todtenhand : $b Fortsetzung… » : un code de bibliothécaire, resté dans le titre.
+        title: (b.title || '').replace(/\s*\$[a-z]\s+/g, ' ').trim() || 'Sans titre',
         titleAlt: '',
         author: (b.authors || []).map(a => a.name).join(', '),
         description: (b.summaries && b.summaries[0]) || (b.subjects || []).slice(0, 4).join(' · ') || '',
@@ -68,6 +90,31 @@ function mapBook(b) {
         contentRating: 'safe',
         langs: b.languages || [],
     };
+}
+
+// ── La fiche, quand Gutendex se tait (C51) ──────────────────
+// gutenberg.org décrit chaque livre dans un petit fichier OPDS. Sa recherche,
+// elle, est fermée aux programmes (robots.txt) : on ne s'en sert pas.
+const FICHE_MS = 6000;
+const lisible = (t) => t.split('<').map((bout, i) => (i ? bout.slice(bout.indexOf('>') + 1) : bout)).join('')
+    .replace(/&#(x?)([\da-f]+);/gi, (_, x, n) => String.fromCodePoint(parseInt(n, x ? 16 : 10)))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
+async function ficheDuSite(id) {
+    const n = encodeURIComponent(id);
+    const xml = await curlGet(`https://www.gutenberg.org/ebooks/${n}.opds`, undefined, false, 15_000);
+    const livre = xml.slice(xml.lastIndexOf('<entry>'));
+    const tous = (re) => [...livre.matchAll(re)].map((m) => lisible(m[1])).filter(Boolean);
+    const [title] = tous(/<title>([\s\S]*?)<\/title>/g);
+    if (!livre.startsWith('<entry>') || !title) throw new Error('réponse vide');
+    return mapBook({
+        id, title,
+        authors: tous(/<author>\s*<name>([\s\S]*?)<\/name>/g).map((name) => ({ name })),
+        summaries: tous(/<p>\s*Summary:([\s\S]*?)<\/p>/g),
+        subjects: tous(/<category scheme="[^"]*\/LCSH" term="([^"]*)"/g),
+        languages: tous(/<dcterms:language>([\s\S]*?)<\/dcterms:language>/g),
+        formats: { 'image/jpeg': `https://www.gutenberg.org/cache/epub/${n}/pg${n}.cover.medium.jpg` },
+    });
 }
 
 // Boucle sur les pages Gutendex (32/page) jusqu'à réunir `limit` résultats
@@ -105,11 +152,15 @@ function mapBook(b) {
 // requete sans tri. Une liste non triee vaut infiniment mieux qu'une
 // source absente — et le journal dit qu'on a du s'en passer, pour que
 // personne ne croie le tri actif.
-const DELAI_TRI_MS = 8000;
+//
+// « Populaire » est l'ordre habituel de Gutendex : le demander n'apporte rien,
+// et avec une langue la demande pend (40 s sans réponse le 26 décembre, contre
+// 0,1 s sans lui). Il ne sert donc plus qu'aux nouveautés.
+const DELAI_TRI_MS = 4000;
 let triAbandonne = false;
 
-async function getJsonOuSansTri(base, extra, ttl) {
-    if (!extra || triAbandonne) return getJson(base + (triAbandonne ? '' : extra), ttl);
+async function getJsonOuSansTri(base, extra, ttl, tout) {
+    if (!extra || triAbandonne) return getJson(base + (triAbandonne ? '' : extra), ttl, 0, tout);
     try {
         return await getJson(base + extra, ttl, DELAI_TRI_MS);
     } catch (e) {
@@ -120,7 +171,7 @@ async function getJsonOuSansTri(base, extra, ttl) {
     }
 }
 
-async function browse({ limit = PER, offset = 0 } = {}, extra = '', filtre = '') {
+async function browse({ limit = PER, offset = 0 } = {}, extra = '', filtre = '', tout = DELAI_MS) {
     const off = Math.max(0, +offset || 0);
     const lim = Math.max(1, +limit || PER);
     let page  = Math.floor(off / PER) + 1;
@@ -128,7 +179,7 @@ async function browse({ limit = PER, offset = 0 } = {}, extra = '', filtre = '')
     const acc = [];
     let total = 0, more = true;
     for (let n = 0; n < 4 && acc.length < lim && more; n++, page++) {
-        const data = await getJsonOuSansTri(`${API}/books/?page=${page}${filtre}`, extra);
+        const data = await getJsonOuSansTri(`${API}/books/?page=${page}${filtre}`, extra, undefined, tout);
         const results = (data.results || []).map(mapBook);
         total = data.count || total;
         acc.push(...results.slice(skip));
@@ -311,25 +362,136 @@ function decouper(texte) {
 }
 // ── Fin du découpage ────────────────────────────────────────
 
+// ── La recherche, quand Gutendex se tait (C51) ──────────────
+// Le 31 décembre, ses listes répondaient en 0,1 s mais toute recherche nouvelle
+// pendait plus de 45 s. gutenberg.org ferme sa recherche aux programmes
+// (robots.txt) et publie à la place son catalogue complet, 5,6 Mo. On ne le
+// prend qu'à ce moment-là, on le garde un jour, et on le lit au fil de l'eau :
+// ouvert, il pèse 21 Mo, trop pour rester dans la mémoire d'un téléphone.
+const CATALOGUE = 'https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz';
+const RECHERCHE_MS = 5000, REPIT_MS = 10 * 60_000, JOUR_MS = 86400_000;
+let muetJusqua = 0, catalogue = null;
+// La plupart des lignes n'ont aucun accent : les normaliser toutes doublait la durée.
+const sansSignes = (t) => (/[^\0-\x7f]/.test(t) ? t.normalize('NFD').replace(/\p{M}/gu, '') : t).toLowerCase();
+const enMots = (t) => sansSignes(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+// Chaque page du téléphone recharge l'extension : sans cette note, chacune
+// attendrait de nouveau Gutendex cinq secondes. Sur le PC, la mémoire suffit.
+const NOTE = 'inko-gutendex-muet';
+function estMuet() {
+    try { muetJusqua = Math.max(muetJusqua, Number(globalThis.sessionStorage.getItem(NOTE)) || 0); } catch (e) { /* pas de navigateur */ }
+    return Date.now() < muetJusqua && muetJusqua <= Date.now() + REPIT_MS;
+}
+function noterMuet(jusqua) {
+    muetJusqua = jusqua;
+    try { globalThis.sessionStorage.setItem(NOTE, String(jusqua)); } catch (e) { /* pas de navigateur */ }
+}
+
+function prendreCatalogue() {
+    if (catalogue && catalogue.exp > Date.now()) return catalogue.octets;
+    const octets = curlGet(CATALOGUE, 60 * 1024 * 1024, true, 60_000);
+    const garde = catalogue = { octets, exp: Date.now() + JOUR_MS };
+    octets.catch(() => { if (catalogue === garde) catalogue = null; });
+    return octets;
+}
+
+/**
+ * Appelle `surLigne` pour chaque ligne du CSV ; un champ entre guillemets peut en
+ * tenir plusieurs. Sur le téléphone, cela tourne dans la page : on rend la main
+ * toutes les dix millisecondes, sinon l'écran se fige plusieurs secondes.
+ */
+async function lireLignes(octets, surLigne) {
+    let flux = new Blob([octets]).stream();
+    if (octets[0] === 0x1f && octets[1] === 0x8b) flux = flux.pipeThrough(new DecompressionStream('gzip'));
+    const lecteur = flux.getReader(), decode = new TextDecoder();
+    let reste = '', pause = Date.now();
+    for (;;) {
+        const { done, value } = await lecteur.read();
+        reste += done ? decode.decode() + '\n' : decode.decode(value, { stream: true });
+        let debut = 0, guillemet = reste.indexOf('"'), cite = false;
+        for (let fin = reste.indexOf('\n'); fin !== -1; fin = reste.indexOf('\n', fin + 1)) {
+            for (; guillemet !== -1 && guillemet < fin; guillemet = reste.indexOf('"', guillemet + 1)) cite = !cite;
+            if (cite) continue;
+            if (fin > debut) surLigne(reste.slice(debut, fin));
+            debut = fin + 1;
+            if (Date.now() - pause > 10) { await new Promise((r) => setTimeout(r)); pause = Date.now(); }
+        }
+        reste = reste.slice(debut);
+        if (done) return;
+    }
+}
+const enChamps = (ligne) => [...ligne.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] === undefined ? m[2] : m[1].replace(/""/g, '"')).trim());
+
+async function chercherAuCatalogue(q, langue, { limit = PER, offset = 0 }) {
+    const mots = enMots(q), phrase = mots.join(' '), trouves = [];
+    if (!mots.length) return { total: 0, results: [] };
+    /** @type {string[]} */
+    let col = [];
+    let lus = 0;
+    await lireLignes(await prendreCatalogue(), (ligne) => {
+        if (!col.length) { col = enChamps(ligne.replace(/^\uFEFF/, '')); return; }
+        lus++;
+        const plate = sansSignes(ligne);
+        if (!mots.every((m) => plate.includes(m))) return;
+        const champs = enChamps(ligne), v = (nom) => (champs[col.indexOf(nom)] || '').replace(/\s+/g, ' ');
+        const langues = v('Language').split(';').map((x) => x.trim()).filter(Boolean);
+        if (v('Type') !== 'Text' || (langue && !langues.includes(langue))) return;
+        const ou = sansSignes(v('Title') + ' ' + v('Authors'));
+        if (!mots.every((m) => ou.includes(m))) return;
+        const titre = enMots(v('Title')).join(' '), id = v('Text#');
+        trouves.push({ rang: titre === phrase ? 0 : titre.startsWith(phrase) ? 1 : 2, id: +id, livre: {
+            id, title: v('Title'), languages: langues,
+            // « Hugo, Victor, 1802-1885; Autre, Nom [Translator] » : ni dates, ni rôles.
+            authors: v('Authors').split(';').map((a) => ({ name: a.replace(/\[[^\]]*\]/g, '').trim().replace(/,\s*[\d?]*( BCE)?\s*-\s*[\d?]*( BCE)?$/, '') })).filter((a) => a.name).slice(0, 4),
+            subjects: v('Subjects').split(';').map((x) => x.trim()).filter(Boolean),
+            formats: { 'image/jpeg': `https://www.gutenberg.org/cache/epub/${id}/pg${id}.cover.medium.jpg` },
+        } });
+    });
+    if (!lus || !col.includes('Text#')) throw new Error('réponse vide');
+    // Le titre exact, ce qui commence pareil, puis le reste ; le plus petit
+    // numéro d'abord, souvent l'édition la plus connue.
+    trouves.sort((a, b) => a.rang - b.rang || a.id - b.id);
+    const de = Math.max(0, +offset || 0);
+    return { total: trouves.length, results: trouves.slice(de, de + Math.max(1, +limit || PER)).map((t) => mapBook(t.livre)) };
+}
+
+async function chercher(q, langue, opts) {
+    let refus = null;
+    if (!estMuet()) {
+        // Un filtre, pas un tri : il ne s'abandonne jamais. Passé comme un tri, le
+        // mot cherché disparaissait dès qu'un tri avait échoué une fois.
+        try { return await browse(opts, '', `&search=${encodeURIComponent(q)}`, RECHERCHE_MS); }
+        catch (e) { refus = e; noterMuet(Date.now() + REPIT_MS); }
+    }
+    try { return await chercherAuCatalogue(q, langue, opts); }
+    catch (e) { noterMuet(0); throw refus || e; }
+}
+
+/** Le titre écrit en tête du fichier : « Title: … », parfois sur deux lignes. */
+function titreDuFichier(texte) {
+    const m = /^Title:[ \t]*(.+(?:\r?\n[ \t]+\S.*)*)/m.exec(texte.slice(0, 5000));
+    return m ? m[1].replace(/\s+/g, ' ').trim() : null;
+}
+
 async function chercherTexte(id) {
-    const b = await getJson(`${API}/books/${encodeURIComponent(id)}/`);
-    const f = b.formats || {};
-    // Le chemin /ebooks/<id>.txt.utf-8 fourni par Gutendex est souvent bloqué ;
-    // le miroir /cache/epub/<id>/pg<id>.txt(.utf8) répond de façon fiable.
-    const candidates = [
-        `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`,
-        `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt.utf8`,
-        f['text/plain; charset=utf-8'], f['text/plain; charset=us-ascii'], f['text/plain'],
-    ].filter(Boolean);
-    let raw = null;
-    for (const url of candidates) {
+    const lire = async (url) => {
         try {
             const r = await curlGet(url, 48 * 1024 * 1024, true);   // Buffer brut
-            if (r && r.length > 500) { raw = r; break; }
-        } catch (e) { /* essaie le suivant */ }
+            return r && r.length > 500 ? decodeBook(r) : null;
+        } catch (e) { return null; }
+    };
+    // Le texte vient du site lui-même : il s'ouvre donc sans Gutendex (C51).
+    for (const fin of ['.txt', '.txt.utf8']) {
+        const brut = await lire(`https://www.gutenberg.org/cache/epub/${id}/pg${id}${fin}`);
+        if (brut) return brut;
     }
-    if (!raw) throw new Error('Texte du livre indisponible');
-    return { titre: b.title || null, brut: raw };
+    // Quelques livres rangent leur texte ailleurs : Gutendex sait où.
+    const f = (await getJson(`${API}/books/${encodeURIComponent(id)}/`)).formats || {};
+    for (const url of [f['text/plain; charset=utf-8'], f['text/plain; charset=us-ascii'], f['text/plain']]) {
+        const brut = url && await lire(url);
+        if (brut) return brut;
+    }
+    throw new Error('Texte du livre indisponible');
 }
 
 // Le sommaire et chaque chapitre viennent du même fichier : on garde les
@@ -337,9 +499,9 @@ async function chercherTexte(id) {
 const ouverts = new Map(), LIVRES_GARDES = 3;
 function livre(id) {
     if (ouverts.has(id)) return ouverts.get(id);
-    const p = chercherTexte(id).then(({ titre, brut }) => {
-        const texte = corpsDuLivre(decodeBook(brut));
-        return { titre, texte, chapitres: decouper(texte) };
+    const p = chercherTexte(id).then((brut) => {
+        const texte = corpsDuLivre(brut);
+        return { titre: titreDuFichier(brut), texte, chapitres: decouper(texte) };
     });
     ouverts.set(id, p);
     if (ouverts.size > LIVRES_GARDES) ouverts.delete(ouverts.keys().next().value);
@@ -363,22 +525,29 @@ module.exports = {
     // re-interroger l'API pour rien. 24 h, le plafond autorise.
     cacheTtl:     86400,
 
-    async popular(opts = {}) { return browse(opts, '&sort=popular'); },
+    async popular(opts = {}) { return browse(opts); },
     async latest(opts = {})  { return browse(opts, '&sort=descending'); },   // ids récents = ajouts récents
 
     async search({ q, limit = PER, offset = 0 } = {}) {
         if (!q) return this.popular({ limit, offset });
-        // Un filtre, pas un tri : il ne s'abandonne jamais. Passé comme un tri, le
-        // mot cherché disparaissait dès qu'un tri avait échoué une fois.
-        return browse({ limit, offset }, '', `&search=${encodeURIComponent(q)}`);
+        return chercher(q, null, { limit, offset });
     },
 
     // Le slash final, ici aussi : `/books/78027` PEND (22 s), `/books/78027/`
     // repond en 0,08 s. Mesure du 9 novembre. Meme cause que pour les
     // listes — la redirection de Gutendex est devenue un piege.
     async getManga(id) {
-        const b = await getJson(`${API}/books/${encodeURIComponent(id)}/`);
-        return mapBook(b);
+        const url = `${API}/books/${encodeURIComponent(id)}/`;
+        const hit = cache.get(url);
+        if (hit && hit.exp > Date.now()) return mapBook(hit.val);
+        try {
+            const val = await insister(url, FICHE_MS);
+            cache.set(url, { val, exp: Date.now() + 300_000 });
+            return mapBook(val);
+        } catch (e) {
+            // Ni l'un ni l'autre : la première erreur est la plus parlante.
+            return ficheDuSite(String(id)).catch(() => { throw e; });
+        }
     },
 
     async getChapters(id) {

@@ -46,11 +46,11 @@ function dossier() {
 const fichierDe = (cle) => path.join(dossier(), crypto.createHash('sha1').update(cle).digest('hex') + '.json');
 const disqueActif = () => process.env.NODE_ENV !== 'test' || !!process.env.LIST_CACHE_DIR;
 
-async function lireDisque(cle) {
+async function lireDisque(cle, garde) {
     if (!disqueActif()) return null;
     try {
         const e = JSON.parse(await fsp.readFile(fichierDe(cle), 'utf8'));
-        if (e && e.cle === cle && Date.now() - e.t < GARDE_MS) return { t: e.t, v: e.v };
+        if (e && e.cle === cle && Date.now() - e.t < garde) return { t: e.t, v: e.v };
     } catch (e) { /* absente ou illisible : comme si rien */ }
     return null;
 }
@@ -76,14 +76,14 @@ async function ecrireDisque(cle, entree) {
 const utile = (v) => !(v && Array.isArray(v.results) && v.results.length === 0);
 
 /** Va chercher la liste à la source, une seule fois par clé à la fois. */
-function rafraichir(cle, produire) {
+function rafraichir(cle, produire, garde) {
     if (enVol.has(cle)) return enVol.get(cle);
     const p = (async () => {
         try {
             const v = await produire();
             if (utile(v)) {
                 const entree = { t: Date.now(), v };
-                memoire.set(cle, entree);
+                memoire.set(cle, entree, garde);
                 await ecrireDisque(cle, entree);
             }
             return v;
@@ -99,20 +99,35 @@ function rafraichir(cle, produire) {
  * @returns {Promise<{valeur: any, etat: 'HIT'|'STALE'|'MISS', ageMs: number}>}
  */
 async function servir(cle, produire, { frais = FRAIS_MS } = {}) {
+    // Une liste valable un jour (les livres) reste bonne à montrer un mois : sans
+    // cela, elle disparaissait à l'instant où elle devenait périmée (C8).
+    const garde = Math.max(GARDE_MS, frais >= GARDE_MS ? 30 * frais : 0);
     let entree = memoire.get(cle);
     if (!entree) {
-        entree = await lireDisque(cle);
-        if (entree) memoire.set(cle, entree);
+        entree = await lireDisque(cle, garde);
+        if (entree) memoire.set(cle, entree, garde);
     }
     if (entree) {
         const ageMs = Date.now() - entree.t;
         if (ageMs < frais) return { valeur: entree.v, etat: 'HIT', ageMs };
         // Périmée : servie tout de suite ; la source est redemandée derrière,
         // et son échec éventuel ne concerne personne (health.track l'a noté).
-        rafraichir(cle, produire).catch(() => {});
+        rafraichir(cle, produire, garde).catch(() => {});
         return { valeur: entree.v, etat: 'STALE', ageMs };
     }
-    return { valeur: await rafraichir(cle, produire), etat: 'MISS', ageMs: 0 };
+    return { valeur: await rafraichir(cle, produire, garde), etat: 'MISS', ageMs: 0 };
+}
+
+/** Les réglages d'une source ont changé : ses listes gardées ne valent plus rien. */
+async function oublier(sourceId) {
+    const siennes = (cle) => String(cle).startsWith(sourceId + '|');
+    for (const cle of [...memoire.map.keys()]) if (siennes(cle)) memoire.map.delete(cle);
+    if (!disqueActif()) return;
+    const noms = await fsp.readdir(dossier()).catch(() => []);
+    await Promise.all(noms.filter((n) => n.endsWith('.json')).map(async (n) => {
+        const f = path.join(dossier(), n);
+        try { if (siennes(JSON.parse(await fsp.readFile(f, 'utf8')).cle)) await fsp.unlink(f); } catch (e) { /* illisible ou déjà partie */ }
+    }));
 }
 
 /** Clé stable : la source, le genre de liste, et la requête triée sans ses paramètres volatils. */
@@ -123,4 +138,4 @@ function cleDe(sourceId, genre, query) {
     return `${sourceId}|${genre}|${JSON.stringify(q)}`;
 }
 
-module.exports = { servir, cleDe, FRAIS_MS, GARDE_MS, _vider: () => { memoire.clear(); enVol.clear(); } };
+module.exports = { servir, cleDe, oublier, FRAIS_MS, GARDE_MS, _vider: () => { memoire.clear(); enVol.clear(); } };

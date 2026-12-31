@@ -44,7 +44,8 @@ async function essayer(c) {
  */
 function decoupeur(c, sourceId) {
     const listes = new Map();   // type + recherche → { items, page, suite, exp, file }
-    return function tranche(type, q, /** @type {any} */ { limit, offset } = {}) {
+    return Object.assign(tranche, { vider: () => listes.clear() });
+    function tranche(type, q, /** @type {any} */ { limit, offset } = {}) {
         const cle = type + ' ' + q;
         let l = listes.get(cle);
         if (!l || l.exp < Date.now()) {
@@ -68,7 +69,7 @@ function decoupeur(c, sourceId) {
         });
         l.file = tour.catch(() => {});
         return tour;
-    };
+    }
 }
 
 function sources(c) {
@@ -123,7 +124,7 @@ function sources(c) {
         return {
             id: `${s.id}-${x.id}`, name: x.nom, lang: x.lang, nsfw: x.nsfw, ...(x.mixte ? { contenu: 'mixte' } : {}),
             description: s.interne ? 'Par les extensions Mihon.' : `Par ton serveur ${s.nom}.`,
-            sorts: x.recents ? ['popularity', 'latest'] : ['popularity'], ...lecture,
+            sorts: x.recents ? ['popularity', 'latest'] : ['popularity'], ...lecture, reglagesPropres: require('./suwayomi-reglages').reglages(c, x.id, tranche.vider),
             popular: (o) => rendre('POPULAR', '', o),
             latest: (o) => rendre(x.recents ? 'LATEST' : 'POPULAR', '', o),
             search: (/** @type {any} */ { q, filters = {}, ...o } = {}) => (String(q || '').trim()

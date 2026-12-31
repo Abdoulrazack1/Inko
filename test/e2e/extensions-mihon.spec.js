@@ -8,7 +8,7 @@ test.use({ serviceWorkers: 'block' });
 test.describe.configure({ mode: 'serial' });
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAFklEQVR4nGP4z8DwHx9mGBoK/uPHAL6SP8FB8yNgAAAAAElFTkSuQmCC', 'base64');
-let srv, url, depots, paquets;
+let srv, url, depots, paquets, reglages;
 const paquet = (pkgName, name, lang, contentWarning = 'SAFE') => ({ pkgName, name, lang, contentWarning, versionName: '1.4.2', iconUrl: `/api/v1/extension/icon/${pkgName}`, isInstalled: false, hasUpdate: false, isObsolete: false, storeIndexUrl: 'https://depot.exemple/index.pb' });
 test.beforeAll(async () => {
     srv = http.createServer((q, r) => {
@@ -21,6 +21,8 @@ test.beforeAll(async () => {
             else if (/removeExtensionStore/.test(query)) { depots = depots.filter((s) => s.indexUrl !== x.i.indexUrl); data = { removeExtensionStore: {} }; }
             else if (/fetchExtensions/.test(query)) data = { fetchExtensions: { extensions: depots.length ? paquets : [], extensionStores: depots } };
             else if (/updateExtensions/.test(query)) { const l = paquets.filter((p) => x.i.ids.includes(p.pkgName)); l.forEach((p) => { p.isInstalled = !!x.i.patch.install; }); data = { updateExtensions: { extensions: l } }; }
+            else if (/updateSourcePreference/.test(query)) { const c = x.i.change, p = reglages[c.position]; if (c.listState) p.texte = c.listState; if (c.multiSelectState) p.liste = c.multiSelectState; data = { updateSourcePreference: { preferences: reglages } }; }
+            else if (/preferences \{/.test(query)) data = { source: { preferences: reglages } };
             else if (/extensions \{/.test(query)) data = { extensions: { nodes: depots.length ? paquets : [] }, extensionStores: { nodes: depots } };
             r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify({ data, errors }));
         });
@@ -30,6 +32,12 @@ test.beforeAll(async () => {
 });
 test.beforeEach(() => {
     depots = [];
+    const commun = { visible: true, enabled: true, summary: '' };
+    reglages = [
+        { __typename: 'ListPreference', key: 'qualite', title: 'Qualité', ...commun, texte: 'hd', texteDefaut: 'hd', entries: ['Haute', 'Basse'], entryValues: ['hd', 'sd'] },
+        { __typename: 'MultiSelectListPreference', key: 'langues', title: 'Langues', ...commun, liste: ['fr'], listeDefaut: [], entries: ['Français', 'English'], entryValues: ['fr', 'en'] },
+        { __typename: 'EditTextPreference', key: 'adresse', title: 'Adresse du site', ...commun, summary: 'Laisse vide pour l’adresse habituelle', texte: '', texteDefaut: '' },
+    ];
     paquets = [paquet('ext.fr.un', 'Bédéthèque d’essai', 'fr'), paquet('ext.de.deux', 'Ein Verlag', 'de'), paquet('ext.all.trois', 'Partout', 'all', 'MIXED'),
         ...Array.from({ length: 80 }, (_, i) => paquet(`ext.en.n${i}`, `Site ${i}`, 'en'))];
 });
@@ -97,6 +105,20 @@ for (const [ecran, viewport] of Object.entries({ ordinateur: { width: 1280, heig
         await feuille.getByRole('button', { name: 'Terminer' }).click();
         await expect(feuille).toBeHidden();
         await expect(page.locator('#sourcesGrid .source-card', { hasText: 'Bédéthèque d’essai' })).toHaveCount(1);
+
+        // C30 : ses propres réglages sont dans la feuille « Réglages » de la source.
+        await page.getByRole('button', { name: 'Bédéthèque d’essai', exact: true }).click();
+        const fiche = page.getByRole('dialog', { name: 'Bédéthèque d’essai', exact: true });
+        await fiche.getByRole('button', { name: 'Réglages' }).click();
+        const propres = page.getByRole('dialog', { name: 'Réglages de Bédéthèque d’essai' });
+        await expect(propres.getByRole('group', { name: 'Langues' }).getByLabel('Français')).toBeChecked();
+        await propres.getByLabel('Qualité').selectOption({ label: 'Basse' });
+        await propres.getByRole('group', { name: 'Langues' }).getByLabel('English').check();
+        await capture(page, `mihon-${ecran}-4`);
+        await propres.getByRole('button', { name: 'Enregistrer' }).click();
+        await expect(propres).toBeHidden();
+        expect([reglages[0].texte, reglages[1].liste, reglages[2].texte]).toEqual(['sd', ['fr', 'en'], '']);
+        await fiche.getByRole('button', { name: 'Fermer' }).click();
 
         // Un Suwayomi connecté à la main se gère de la même façon.
         await page.locator('#serveurs').getByRole('button', { name: 'Extensions de Moteur' }).click();

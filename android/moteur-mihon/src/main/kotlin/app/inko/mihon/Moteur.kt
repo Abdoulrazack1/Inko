@@ -24,6 +24,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.protobuf.ProtoBuf
 import okhttp3.Response
+import org.json.JSONObject
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.addSingleton
 import java.io.File
@@ -73,6 +74,7 @@ class Moteur private constructor(
 
     private val reseau = NetworkHelper(app)
     private val chargeur = Chargeur(app)
+    private val reglages = Reglages(app)
     private val enCours = ConcurrentHashMap<String, Mutex>()
     private val lecteur = Depots { reseau.client }
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
@@ -224,6 +226,18 @@ class Moteur private constructor(
     private fun source(id: String): CatalogueSource {
         val i = installees().firstOrNull { e -> e.sources.any { it.id == id } } ?: error("Cette source n’est plus installée.")
         return sourcesDe(i).firstOrNull { it.id.toString() == id } ?: error("Cette source n’est plus dans son extension.")
+    }
+
+    suspend fun reglages(source: String): JSONObject = demander { reglages.lire(source(source)) }
+
+    suspend fun regler(
+        source: String,
+        valeurs: JSONObject,
+    ) = demander {
+        reglages.ecrire(source(source), valeurs)
+        // Beaucoup d'extensions lisent leurs réglages une seule fois : la suivante demande les recharge.
+        installees().filter { i -> i.sources.any { it.id == source } }.forEach { chargees.remove(it.id) }
+        synchronized(pages) { pages.clear() }
     }
 
     /** `type` : POPULAR, LATEST ou SEARCH. */

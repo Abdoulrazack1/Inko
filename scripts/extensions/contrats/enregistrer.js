@@ -34,6 +34,9 @@ async function enregistrer(id) {
 
     const version = require(H.DOSSIER_EXT + '/' + id + '/index.js').version || null;
     const requetes = Object.fromEntries(Object.entries(enr.requetes).filter(([k]) => rej.consommees.has(k)));
+    // Une extension peut taire un refus (une couverture en moins) : figé, il deviendrait la norme.
+    const refus = Object.entries(requetes).filter(([, r]) => r.statut === 429 || r.statut >= 500);
+    if (refus.length) throw new Error(`le site a refusé ${refus.length} demande(s) (HTTP ${refus[0][1].statut}) : attends quelques minutes, puis recommence`);
     H.ecrireFixture(id, { id, version, enregistreLe: new Date().toISOString().slice(0, 10), resume, fichiersTemp, requetes });
     const taille = require('fs').statSync(H.cheminFixture(id)).size;
     console.log(`✔ ${id.padEnd(13)} ${Object.keys(requetes).length} réponse(s) figée(s), ${Math.round(taille / 1024)} Ko — ${JSON.stringify(resume)}`);
