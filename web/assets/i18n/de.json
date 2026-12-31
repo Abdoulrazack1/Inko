@@ -129,6 +129,11 @@
     "L’adresse d’un dépôt commence par https://.": "Die Adresse eines Repositorys beginnt mit https://.",
     "Le site de ce dépôt ne répond pas pour l’instant. Réessaie dans quelques minutes.": "Die Website dieses Repositorys antwortet im Moment nicht. Versuch es in ein paar Minuten erneut.",
     "Aucun dépôt d’extensions Mihon à cette adresse. Vérifie-la dans Mihon : Réglages, Parcourir, Dépôts d’extensions.": "Unter dieser Adresse gibt es kein Repository mit Mihon-Erweiterungen. Prüfe sie in Mihon: Einstellungen, Durchsuchen, Erweiterungs-Repositorys.",
+    "Annuler la dernière action": "Letzte Aktion rückgängig machen",
+    "Agrandir l’interface": "Oberfläche vergrößern",
+    "Réduire l’interface": "Oberfläche verkleinern",
+    "Taille normale": "Normale Größe",
+    "Plein écran. F11 pour en sortir.": "Vollbild. Mit F11 beenden.",
     "Le classement et la saison viennent de ce site. Ce n’est pas ta connexion.": "Die Rangliste und die Saison kommen von dieser Seite. An deiner Verbindung liegt es nicht.",
     "Les tendances viennent d’internet. Tes chapitres téléchargés se lisent sans.": "Die Trends kommen aus dem Internet. Deine heruntergeladenen Kapitel liest du auch ohne.",
     "AniList ne répond pas": "AniList antwortet nicht",
@@ -610,6 +615,7 @@
     "Sur un mot du texte, un toucher ou un clic ouvre son sens.": "Ein Tippen oder Klick auf ein Wort im Text öffnet seine Bedeutung.",
     "Dernière mise à jour :": "Letzte Aktualisierung:",
     "Chapitre hors de la liste": "Kapitel nicht in der Liste",
+    "Chapitre introuvable dans ce livre": "Kapitel in diesem Buch nicht gefunden",
     "Commandes vocales": "Sprachbefehle",
     "Dis « page suivante », « chapitre suivant » ou « reprendre ». Ta voix reste sur cet appareil.": "Sag „nächste Seite“, „nächstes Kapitel“ oder „fortsetzen“. Deine Stimme bleibt auf diesem Gerät.",
     "Commandes vocales prêtes dans le lecteur et sur l’accueil": "Sprachbefehle bereit im Leser und auf der Startseite",
@@ -6176,6 +6182,7 @@
     "avant un retour en arrière": "vor einer Rückkehr zu früher"
   },
   "patterns": [
+    ["^Taille de l’interface : (\\d+) %$", "Größe der Oberfläche: $1 %"],
     [
       "^Contacter (.+)$",
       "$1 kontaktieren"

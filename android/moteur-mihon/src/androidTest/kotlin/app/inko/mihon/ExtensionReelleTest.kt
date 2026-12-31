@@ -97,6 +97,7 @@ class ExtensionReelleTest {
         assertEquals(neuf, moteur.reglages(source).getJSONObject("valeurs").getBoolean(cle))
         assertTrue(runCatching { moteur.regler(source, JSONObject().put(cle, "oui")) }.exceptionOrNull()!!.message!!.contains("refusée"))
         moteur.regler(source, JSONObject().put(cle, !neuf))
+        dire("réglage changé puis remis : $cle")
     }
 
     /** Un échantillon du dépôt, réparti sur toute la liste : combien se chargent vraiment ? */
