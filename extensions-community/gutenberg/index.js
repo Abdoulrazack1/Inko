@@ -48,7 +48,7 @@ function insister(url, delaiMs) {
             const reste = delaiMs - (Date.now() - debut);
             if (gagne || lances >= ESSAIS || (lances && reste < 1000)) return;
             lances++;
-            if (lances < ESSAIS) minuteur = setTimeout(lancer, RELANCE_MS);
+            if (lances < ESSAIS) minuteur = setTimeout(lancer, Math.min(RELANCE_MS, delaiMs / ESSAIS));
             curlGet(url, undefined, false, reste).then((brut) => {
                 const val = JSON.parse(brut);
                 gagne = true; clearTimeout(minuteur); ok(val);
@@ -66,10 +66,10 @@ function insister(url, delaiMs) {
 
 // Un délai court demandé par l'appelant (le tri, qui est facultatif) ne
 // mérite qu'un essai : on veut échouer VITE pour se rabattre.
-async function getJson(url, ttl = 300_000, delaiMs = 0) {
+async function getJson(url, ttl = 300_000, delaiMs = 0, tout = DELAI_MS) {
     const hit = cache.get(url);
     if (hit && hit.exp > Date.now()) return hit.val;
-    const val = delaiMs ? JSON.parse(await curlGet(url, undefined, false, delaiMs)) : await insister(url, DELAI_MS);
+    const val = delaiMs ? JSON.parse(await curlGet(url, undefined, false, delaiMs)) : await insister(url, tout);
     cache.set(url, { val, exp: Date.now() + ttl });
     return val;
 }
@@ -158,8 +158,8 @@ async function ficheDuSite(id) {
 const DELAI_TRI_MS = 4000;
 let triAbandonne = false;
 
-async function getJsonOuSansTri(base, extra, ttl) {
-    if (!extra || triAbandonne) return getJson(base + (triAbandonne ? '' : extra), ttl);
+async function getJsonOuSansTri(base, extra, ttl, tout) {
+    if (!extra || triAbandonne) return getJson(base + (triAbandonne ? '' : extra), ttl, 0, tout);
     try {
         return await getJson(base + extra, ttl, DELAI_TRI_MS);
     } catch (e) {
@@ -170,7 +170,7 @@ async function getJsonOuSansTri(base, extra, ttl) {
     }
 }
 
-async function browse({ limit = PER, offset = 0 } = {}, extra = '', filtre = '') {
+async function browse({ limit = PER, offset = 0 } = {}, extra = '', filtre = '', tout = DELAI_MS) {
     const off = Math.max(0, +offset || 0);
     const lim = Math.max(1, +limit || PER);
     let page  = Math.floor(off / PER) + 1;
@@ -178,7 +178,7 @@ async function browse({ limit = PER, offset = 0 } = {}, extra = '', filtre = '')
     const acc = [];
     let total = 0, more = true;
     for (let n = 0; n < 4 && acc.length < lim && more; n++, page++) {
-        const data = await getJsonOuSansTri(`${API}/books/?page=${page}${filtre}`, extra);
+        const data = await getJsonOuSansTri(`${API}/books/?page=${page}${filtre}`, extra, undefined, tout);
         const results = (data.results || []).map(mapBook);
         total = data.count || total;
         acc.push(...results.slice(skip));
@@ -361,6 +361,92 @@ function decouper(texte) {
 }
 // ── Fin du découpage ────────────────────────────────────────
 
+// ── La recherche, quand Gutendex se tait (C51) ──────────────
+// Le 31 décembre, ses listes répondaient en 0,1 s mais toute recherche nouvelle
+// pendait plus de 45 s. gutenberg.org ferme sa recherche aux programmes
+// (robots.txt) et publie à la place son catalogue complet, 5,6 Mo. On ne le
+// prend qu'à ce moment-là, on le garde un jour, et on le lit au fil de l'eau :
+// ouvert, il pèse 21 Mo, trop pour rester dans la mémoire d'un téléphone.
+const CATALOGUE = 'https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz';
+const RECHERCHE_MS = 5000, REPIT_MS = 10 * 60_000, JOUR_MS = 86400_000;
+let muetJusqua = 0, catalogue = null;
+const sansSignes = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const enMots = (t) => sansSignes(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+function prendreCatalogue() {
+    if (catalogue && catalogue.exp > Date.now()) return catalogue.octets;
+    const octets = curlGet(CATALOGUE, 60 * 1024 * 1024, true, 60_000);
+    const garde = catalogue = { octets, exp: Date.now() + JOUR_MS };
+    octets.catch(() => { if (catalogue === garde) catalogue = null; });
+    return octets;
+}
+
+/** Appelle `surLigne` pour chaque ligne du CSV ; un champ entre guillemets peut en tenir plusieurs. */
+async function lireLignes(octets, surLigne) {
+    let flux = new Blob([octets]).stream();
+    if (octets[0] === 0x1f && octets[1] === 0x8b) flux = flux.pipeThrough(new DecompressionStream('gzip'));
+    const lecteur = flux.getReader(), decode = new TextDecoder();
+    let reste = '';
+    for (;;) {
+        const { done, value } = await lecteur.read();
+        reste += done ? decode.decode() + '\n' : decode.decode(value, { stream: true });
+        let debut = 0, cite = false;
+        for (let i = 0; i < reste.length; i++) {
+            const c = reste.charCodeAt(i);
+            if (c === 34) cite = !cite;
+            else if (c === 10 && !cite) { if (i > debut) surLigne(reste.slice(debut, i)); debut = i + 1; }
+        }
+        reste = reste.slice(debut);
+        if (done) return;
+    }
+}
+const enChamps = (ligne) => [...ligne.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] === undefined ? m[2] : m[1].replace(/""/g, '"')).trim());
+
+async function chercherAuCatalogue(q, langue, { limit = PER, offset = 0 }) {
+    const mots = enMots(q), phrase = mots.join(' '), trouves = [];
+    if (!mots.length) return { total: 0, results: [] };
+    /** @type {string[]} */
+    let col = [];
+    let lus = 0;
+    await lireLignes(await prendreCatalogue(), (ligne) => {
+        if (!col.length) { col = enChamps(ligne.replace(/^\uFEFF/, '')); return; }
+        lus++;
+        const plate = sansSignes(ligne);
+        if (!mots.every((m) => plate.includes(m))) return;
+        const champs = enChamps(ligne), v = (nom) => (champs[col.indexOf(nom)] || '').replace(/\s+/g, ' ');
+        const langues = v('Language').split(';').map((x) => x.trim()).filter(Boolean);
+        if (v('Type') !== 'Text' || (langue && !langues.includes(langue))) return;
+        const ou = sansSignes(v('Title') + ' ' + v('Authors'));
+        if (!mots.every((m) => ou.includes(m))) return;
+        const titre = enMots(v('Title')).join(' '), id = v('Text#');
+        trouves.push({ rang: titre === phrase ? 0 : titre.startsWith(phrase) ? 1 : 2, id: +id, livre: {
+            id, title: v('Title'), languages: langues,
+            // « Hugo, Victor, 1802-1885; Autre, Nom [Translator] » : ni dates, ni rôles.
+            authors: v('Authors').split(';').map((a) => ({ name: a.replace(/\[[^\]]*\]/g, '').trim().replace(/,\s*[\d?]*( BCE)?\s*-\s*[\d?]*( BCE)?$/, '') })).filter((a) => a.name).slice(0, 4),
+            subjects: v('Subjects').split(';').map((x) => x.trim()).filter(Boolean),
+            formats: { 'image/jpeg': `https://www.gutenberg.org/cache/epub/${id}/pg${id}.cover.medium.jpg` },
+        } });
+    });
+    if (!lus || !col.includes('Text#')) throw new Error('réponse vide');
+    // Le titre exact, ce qui commence pareil, puis le reste ; le plus petit
+    // numéro d'abord, souvent l'édition la plus connue.
+    trouves.sort((a, b) => a.rang - b.rang || a.id - b.id);
+    const de = Math.max(0, +offset || 0);
+    return { total: trouves.length, results: trouves.slice(de, de + Math.max(1, +limit || PER)).map((t) => mapBook(t.livre)) };
+}
+
+async function chercher(q, langue, opts) {
+    let refus = null;
+    if (Date.now() >= muetJusqua) {
+        // Un filtre, pas un tri : il ne s'abandonne jamais. Passé comme un tri, le
+        // mot cherché disparaissait dès qu'un tri avait échoué une fois.
+        try { return await browse(opts, '', `&search=${encodeURIComponent(q)}`, RECHERCHE_MS); }
+        catch (e) { refus = e; muetJusqua = Date.now() + REPIT_MS; }
+    }
+    try { return await chercherAuCatalogue(q, langue, opts); }
+    catch (e) { muetJusqua = 0; throw refus || e; }
+}
+
 /** Le titre écrit en tête du fichier : « Title: … », parfois sur deux lignes. */
 function titreDuFichier(texte) {
     const m = /^Title:[ \t]*(.+(?:\r?\n[ \t]+\S.*)*)/m.exec(texte.slice(0, 5000));
@@ -424,9 +510,7 @@ module.exports = {
 
     async search({ q, limit = PER, offset = 0 } = {}) {
         if (!q) return this.popular({ limit, offset });
-        // Un filtre, pas un tri : il ne s'abandonne jamais. Passé comme un tri, le
-        // mot cherché disparaissait dès qu'un tri avait échoué une fois.
-        return browse({ limit, offset }, '', `&search=${encodeURIComponent(q)}`);
+        return chercher(q, null, { limit, offset });
     },
 
     // Le slash final, ici aussi : `/books/78027` PEND (22 s), `/books/78027/`

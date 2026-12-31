@@ -65,7 +65,7 @@ test('aucune URL Gutendex ne part sans son slash final', () => {
 test('le tri se replie, il ne fait pas tomber la source', () => {
     for (const f of LES_DEUX) {
         const src = lire(f);
-        assert.match(src, /async function getJsonOuSansTri\(base, extra, ttl\)/, f);
+        assert.match(src, /async function getJsonOuSansTri\(base, extra, ttl, tout\)/, f);
         assert.ok(+(/const DELAI_TRI_MS = (\d+);/.exec(src) || [])[1] <= 8000,
             f + ' : le tri a un delai COURT — on veut echouer vite pour se rabattre');
         assert.match(src, /triAbandonne = true;/, f + ' : une fois suffit, on n’insiste pas');
@@ -175,9 +175,9 @@ test('une demande qui pend est relancée, sans attendre son échec', async (t) =
             assert.equal(r.results[0].title, 'Alice');
             assert.ok(ms <= 4500, `${f} : ${ms} ms`);
         });
-        // Muet jusqu'au bout : l'erreur vient avant les 15 s de la recherche générale.
+        // Muet jusqu'au bout : une liste échoue avant les 15 s de la recherche générale.
         await avecSite(f, () => null, async (x, vues) => {
-            const [e, ms] = await chrono(t, x.search({ q: 'alice' }));
+            const [e, ms] = await chrono(t, x.popular({}));
             assert.ok(e instanceof Error);
             assert.ok(ms < 15_000, `${f} : ${ms} ms`);
             assert.equal(vues.length, 3);
@@ -218,4 +218,36 @@ A <i>curious</i> girl.
             assert.match(e.message, /404/);
         });
     }
+});
+
+test('recherche muette : le catalogue publié par gutenberg.org répond', async () => {
+    const zlib = require('node:zlib');
+    const csv = `Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves
+135,Text,1994-05-01,Les Misérables,en,"Hugo, Victor, 1802-1885; Hapgood, Isabel Florence, 1851-1928 [Translator]",Epic literature; Paris (France) -- Fiction,PQ,
+17489,Text,2006-01-10,"Les misérables Tome I
+Fantine, dite ""la blonde""",fr,"Hugo, Victor, 1802-1885",Epic literature,PQ,
+99,Sound,2000-01-01,Les misérables (audio),fr,"Hugo, Victor, 1802-1885",,,
+7,Text,2000-01-01,Autre chose,fr,"Personne, Un",Les misérables,,
+`;
+    for (const [octets, quoi] of [[zlib.gzipSync(csv), 'compressé'], [Buffer.from(csv), 'déjà ouvert']]) {
+        for (const f of LES_DEUX) {
+            await avecSite(f, (u) => (u.includes('gutendex') ? new Error('HTTP 503') : octets), async (x, vues) => {
+                const r = await x.search({ q: 'MISERABLES hugo' }), fr = r.results.at(-1);
+                assert.deepEqual(r.results.map((l) => l.id), f === 'gutenberg' ? ['135', '17489'] : ['17489'], `${f}, ${quoi}`);
+                assert.deepEqual([fr.title, fr.author, fr.langs, r.total], ['Les misérables Tome I Fantine, dite "la blonde"', 'Hugo, Victor', ['fr'], r.results.length]);
+                if (f === 'gutenberg') assert.equal(r.results[0].author, 'Hugo, Victor, Hapgood, Isabel Florence');
+                // Dix minutes sans redemander à Gutendex, et un seul téléchargement.
+                const avant = vues.length;
+                assert.equal((await x.search({ q: 'miserables', limit: 1, offset: 5 })).results.length, 0);
+                assert.equal(vues.length, avant);
+            });
+        }
+    }
+    // Ni l'un ni l'autre : une erreur, pas une liste vide.
+    await avecSite('gutenberg', () => new Error('HTTP 503'), (x) => assert.rejects(x.search({ q: 'hugo' }), /503/));
+});
+
+test('les deux sources cherchent avec le même code', () => {
+    const bloc = (f) => /\/\/ ── La recherche, quand[\s\S]*?async function chercher\(/.exec(lire(f))[0];
+    assert.equal(bloc('gutenberg'), bloc('gutenberg-fr'));
 });

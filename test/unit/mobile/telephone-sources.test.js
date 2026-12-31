@@ -113,4 +113,9 @@ test('la simulation de curl rend le code HTTP comme curl, et n’échoue qu’av
     await curl(['-s', '-m', '4', 'https://exemple.test/ok']);
     await curl(['-s', 'https://exemple.test/ok']);
     assert.deepStrictEqual(recus, [[4000, 4000], [20000, 20000]]);
+    // Un `.gz` demandé en octets arrive intact : le natif le rend en base64.
+    const octets = Uint8Array.from([0x1f, 0x8b, 0, 255, 10]);
+    w.Capacitor.Plugins.CapacitorHttp.request = async (o) => ({ data: o.responseType === 'arraybuffer' ? Buffer.from(octets).toString('base64') : 'texte', status: 200, headers: {} });
+    const gz = await new Promise((ok) => cp.execFile('curl', ['-s', '-f', 'https://exemple.test/c.csv.gz'], { encoding: 'buffer' }, (err, o) => ok(err || [...o])));
+    assert.deepStrictEqual(gz, [...octets]);
 });

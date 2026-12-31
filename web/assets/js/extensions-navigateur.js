@@ -98,6 +98,7 @@
          * l'extension le demande, sinon le JSON décodé quand c'en est.
          */
         function corps(donnees, config) {
+            if (config.binaire) return donnees;
             const texte = typeof donnees === 'string' ? donnees : JSON.stringify(donnees ?? '');
             if (config.responseType === 'text') return texte;
             if (typeof donnees !== 'string') return donnees;
@@ -129,8 +130,10 @@
                     // HTML. Laisser le greffon deviner rendrait parfois un
                     // objet, et `cheerio.load(objet)` ne lèverait pas — il
                     // rendrait un document vide, donc « aucun résultat ».
-                    responseType: 'text',
+                    // Des octets : le natif les rend en base64.
+                    responseType: config.binaire ? 'arraybuffer' : 'text',
                 });
+                if (config.binaire) return rendre(Uint8Array.from(atob(String(r.data).replace(/\s/g, '')), (c) => c.charCodeAt(0)), r.status, Object.entries(r.headers || {}), config);
                 return rendre(r.data, r.status, Object.entries(r.headers || {}), config);
             }
 
@@ -139,7 +142,7 @@
                 headers: entetes,
                 body: config.data,
             });
-            return rendre(await r.text(), r.status, r.headers || [], config);
+            return rendre(config.binaire ? new Uint8Array(await r.arrayBuffer()) : await r.text(), r.status, r.headers || [], config);
         }
 
         function instance(defauts = {}) {
@@ -155,6 +158,19 @@
             return appel;
         }
         return instance();
+    }
+
+    /**
+     * Un fichier `.gz` (le catalogue de Gutenberg, C51), en octets, gardé une
+     * semaine : chaque page recharge les extensions, et le reprendrait.
+     */
+    async function archive(axios, url, config) {
+        const reserve = await window.caches?.open('inko-archives').catch(() => null);
+        const deja = await reserve?.match(url).catch(() => null);
+        if (deja && Date.now() - Number(deja.headers.get('x-pris-le')) < 7 * 86400_000) return new Uint8Array(await deja.arrayBuffer());
+        const { data } = await axios.get(url, { ...config, binaire: true });
+        await reserve?.put(url, new Response(data, { headers: { 'x-pris-le': String(Date.now()) } })).catch(() => {});
+        return data;
     }
 
     /**
@@ -192,6 +208,7 @@
                 const iM = args.indexOf('-m');
                 const timeout = iM >= 0 ? Number(args[iM + 1]) * 1000 || undefined : undefined;
                 const ecrire = (statut) => format.replace(/%\{http_code\}/g, String(statut)).replace(/%\{[a-z_]+\}/g, '');
+                if (options?.encoding === 'buffer' && /\.gz$/.test(url)) return archive(axios, url, { headers: entetes, timeout }).then((o) => rappel(null, o), rappel);
                 axios.get(url, { headers: entetes, responseType: 'text', timeout })
                     .then((r) => rappel(null, String(r.data ?? '') + ecrire(r.status || 200)))
                     .catch((e) => {
