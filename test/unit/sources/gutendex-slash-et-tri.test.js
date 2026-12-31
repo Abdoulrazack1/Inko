@@ -47,6 +47,9 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..', '..');
 const lire = (f) => fs.readFileSync(path.join(RACINE, 'extensions-community', f, 'index.js'), 'utf8')
     .replace(/\r\n/g, '\n');
+// La note « Gutendex est muet » d'un essai ne doit pas servir au suivant.
+const NOTE = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'inko-gutendex-')), 'inko-gutendex-muet.json');
+process.env.TMPDIR = process.env.TEMP = process.env.TMP = path.dirname(NOTE);
 const LES_DEUX = ['gutenberg', 'gutenberg-fr'];
 
 test('aucune URL Gutendex ne part sans son slash final', () => {
@@ -144,7 +147,7 @@ test('un tri en panne ne fait pas oublier le titre cherché', async () => {
 
 // ── C51 : Gutendex muet ─────────────────────────────────────
 /** L'extension avec un site joué : `repondre(url, n)` rend un texte, une erreur, ou rien (demande pendante). */
-async function avecSite(f, repondre, suite) {
+async function avecSite(f, repondre, suite, garder = false) {
     const cp = require('child_process'), vrai = cp.execFile, vues = [];
     cp.execFile = (cmd, args, o, cb) => {
         const url = args.at(-1), r = repondre(url, vues.filter((u) => u === url).length);
@@ -156,6 +159,7 @@ async function avecSite(f, repondre, suite) {
     };
     const chemin = path.join(RACINE, 'extensions-community', f, 'index.js');
     delete require.cache[chemin];
+    if (!garder) fs.rmSync(NOTE, { force: true });
     try { return await suite(require(chemin), vues); } finally { cp.execFile = vrai; delete require.cache[chemin]; }
 }
 /** Fait passer le temps jusqu'à la fin de la promesse ; rend [résultat ou erreur, millisecondes]. */
@@ -241,6 +245,11 @@ Fantine, dite ""la blonde""",fr,"Hugo, Victor, 1802-1885",Epic literature,PQ,
                 assert.equal((await x.search({ q: 'miserables', limit: 1, offset: 5 })).results.length, 0);
                 assert.equal(vues.length, avant);
             });
+            // Une autre page du téléphone recharge l'extension : elle ne réattend pas Gutendex.
+            await avecSite(f, () => octets, async (x, vues) => {
+                await x.search({ q: 'miserables' });
+                assert.deepEqual(vues, ['https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz']);
+            }, true);
         }
     }
     // Ni l'un ni l'autre : une erreur, pas une liste vide.
@@ -250,4 +259,17 @@ Fantine, dite ""la blonde""",fr,"Hugo, Victor, 1802-1885",Epic literature,PQ,
 test('les deux sources cherchent avec le même code', () => {
     const bloc = (f) => /\/\/ ── La recherche, quand[\s\S]*?async function chercher\(/.exec(lire(f))[0];
     assert.equal(bloc('gutenberg'), bloc('gutenberg-fr'));
+});
+
+test('la lecture du catalogue rend la main : l’écran ne se fige pas', async () => {
+    let csv = 'Text#,Type,Issued,Title,Language,Authors,Subjects,LoCC,Bookshelves\n';
+    for (let i = 1; i < 40_000; i++) csv += `${i},Text,2000-01-01,"Le livre numéro ${i}, ou l’été",fr,"Hugo, Victor, 1802-1885",Epic literature,PQ,\n`;
+    await avecSite('gutenberg', (u) => (u.includes('gutendex') ? new Error('HTTP 503') : Buffer.from(csv)), async (x) => {
+        let tours = 0;
+        const rythme = setInterval(() => { tours++; }, 1);
+        const r = await x.search({ q: 'hugo', limit: 5 });
+        clearInterval(rythme);
+        assert.equal(r.total, 39_999);
+        assert.ok(tours >= 5, `${tours} tours de boucle pendant la lecture`);
+    });
 });

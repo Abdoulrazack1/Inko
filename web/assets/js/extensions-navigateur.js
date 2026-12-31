@@ -55,6 +55,19 @@
         oublier(hote) { try { sessionStorage.removeItem('inko-refus:' + hote); } catch (e) { /* idem */ } },
     };
 
+    /** Du base64 en octets, par morceaux : 5,6 Mo d'un coup figeaient l'écran plusieurs secondes. */
+    async function enOctets(base64) {
+        const net = String(base64).replace(/\s/g, ''), PAS = 256 * 1024;       // un multiple de 4
+        const octets = new Uint8Array(Math.floor(net.length * 3 / 4));
+        let n = 0;
+        for (let i = 0; i < net.length; i += PAS) {
+            const bout = atob(net.slice(i, i + PAS));
+            for (let k = 0; k < bout.length; k++) octets[n++] = bout.charCodeAt(k);
+            await new Promise((r) => setTimeout(r));
+        }
+        return octets.subarray(0, n);
+    }
+
     /** Un client HTTP à l'interface d'axios, servi par le natif. */
     function fabriquerAxios() {
         async function requete(config) {
@@ -133,7 +146,7 @@
                     // Des octets : le natif les rend en base64.
                     responseType: config.binaire ? 'arraybuffer' : 'text',
                 });
-                if (config.binaire) return rendre(Uint8Array.from(atob(String(r.data).replace(/\s/g, '')), (c) => c.charCodeAt(0)), r.status, Object.entries(r.headers || {}), config);
+                if (config.binaire) return rendre(await enOctets(r.data), r.status, Object.entries(r.headers || {}), config);
                 return rendre(r.data, r.status, Object.entries(r.headers || {}), config);
             }
 

@@ -14,6 +14,9 @@
 // IDs : livre = id numérique Gutenberg ; chapitre = "<id>:<rang>" (ou ":full", tout le livre).
 // ============================================================
 const { execFile } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 const API  = 'https://gutendex.com';
 const UA   = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -372,8 +375,21 @@ function decouper(texte) {
 const CATALOGUE = 'https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv.gz';
 const RECHERCHE_MS = 5000, REPIT_MS = 10 * 60_000, JOUR_MS = 86400_000;
 let muetJusqua = 0, catalogue = null;
-const sansSignes = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+// La plupart des lignes n'ont aucun accent : les normaliser toutes doublait la durée.
+const sansSignes = (t) => (/[^\0-\x7f]/.test(t) ? t.normalize('NFD').replace(/\p{M}/gu, '') : t).toLowerCase();
 const enMots = (t) => sansSignes(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+
+// Chaque page du téléphone recharge l'extension : sans cette note, chacune
+// attendrait de nouveau Gutendex cinq secondes avant de chercher.
+const NOTE = path.join(os.tmpdir(), 'inko-gutendex-muet.json');
+function estMuet() {
+    try { muetJusqua = Math.max(muetJusqua, Number(JSON.parse(fs.readFileSync(NOTE, 'utf8')).jusqua) || 0); } catch (e) { /* pas de note */ }
+    return Date.now() < muetJusqua && muetJusqua <= Date.now() + REPIT_MS;
+}
+function noterMuet(jusqua) {
+    muetJusqua = jusqua;
+    try { fs.writeFileSync(NOTE, JSON.stringify({ jusqua })); } catch (e) { /* la mémoire suffit */ }
+}
 
 function prendreCatalogue() {
     if (catalogue && catalogue.exp > Date.now()) return catalogue.octets;
@@ -383,20 +399,26 @@ function prendreCatalogue() {
     return octets;
 }
 
-/** Appelle `surLigne` pour chaque ligne du CSV ; un champ entre guillemets peut en tenir plusieurs. */
+/**
+ * Appelle `surLigne` pour chaque ligne du CSV ; un champ entre guillemets peut en
+ * tenir plusieurs. Sur le téléphone, cela tourne dans la page : on rend la main
+ * toutes les dix millisecondes, sinon l'écran se fige plusieurs secondes.
+ */
 async function lireLignes(octets, surLigne) {
     let flux = new Blob([octets]).stream();
     if (octets[0] === 0x1f && octets[1] === 0x8b) flux = flux.pipeThrough(new DecompressionStream('gzip'));
     const lecteur = flux.getReader(), decode = new TextDecoder();
-    let reste = '';
+    let reste = '', pause = Date.now();
     for (;;) {
         const { done, value } = await lecteur.read();
         reste += done ? decode.decode() + '\n' : decode.decode(value, { stream: true });
-        let debut = 0, cite = false;
-        for (let i = 0; i < reste.length; i++) {
-            const c = reste.charCodeAt(i);
-            if (c === 34) cite = !cite;
-            else if (c === 10 && !cite) { if (i > debut) surLigne(reste.slice(debut, i)); debut = i + 1; }
+        let debut = 0, guillemet = reste.indexOf('"'), cite = false;
+        for (let fin = reste.indexOf('\n'); fin !== -1; fin = reste.indexOf('\n', fin + 1)) {
+            for (; guillemet !== -1 && guillemet < fin; guillemet = reste.indexOf('"', guillemet + 1)) cite = !cite;
+            if (cite) continue;
+            if (fin > debut) surLigne(reste.slice(debut, fin));
+            debut = fin + 1;
+            if (Date.now() - pause > 10) { await new Promise((r) => setTimeout(r)); pause = Date.now(); }
         }
         reste = reste.slice(debut);
         if (done) return;
@@ -439,14 +461,14 @@ async function chercherAuCatalogue(q, langue, { limit = PER, offset = 0 }) {
 
 async function chercher(q, langue, opts) {
     let refus = null;
-    if (Date.now() >= muetJusqua) {
+    if (!estMuet()) {
         // Un filtre, pas un tri : il ne s'abandonne jamais. Passé comme un tri, le
         // mot cherché disparaissait dès qu'un tri avait échoué une fois.
         try { return await browse(opts, '', `&search=${encodeURIComponent(q)}`, RECHERCHE_MS); }
-        catch (e) { refus = e; muetJusqua = Date.now() + REPIT_MS; }
+        catch (e) { refus = e; noterMuet(Date.now() + REPIT_MS); }
     }
     try { return await chercherAuCatalogue(q, langue, opts); }
-    catch (e) { muetJusqua = 0; throw refus || e; }
+    catch (e) { noterMuet(0); throw refus || e; }
 }
 
 /** Le titre écrit en tête du fichier : « Title: … », parfois sur deux lignes. */
