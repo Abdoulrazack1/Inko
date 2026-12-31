@@ -203,9 +203,8 @@
     async function lireFichier(fichier) {
         let brut = new Uint8Array(await fichier.arrayBuffer());
         if (brut[0] === 0x1f && brut[1] === 0x8b) {
-            if (typeof window.DecompressionStream === 'undefined') throw new Error('Ce navigateur ne sait pas ouvrir un .gz : décompresse le fichier d’abord');
-            const flux = new Blob([brut]).stream().pipeThrough(new window.DecompressionStream('gzip'));
-            brut = new Uint8Array(await new Response(flux).arrayBuffer());
+            if (!window.MHGz) await window.MH.charger('assets/js/gz.js');
+            brut = await window.MHGz.ouvrir(brut);
         }
         // Un caractère de contrôle dans les premiers octets : c'est un binaire.
         // Une sauvegarde Mihon en a dès sa première série ; un texte, jamais.

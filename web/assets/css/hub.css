@@ -13,6 +13,8 @@
 .hub-affiche { position: relative; isolation: isolate; flex: 1 0 300px; display: flex; align-items: flex-end; overflow: hidden; padding: var(--sp-5) var(--page-cote); border-radius: 0 0 var(--r-feuille) var(--r-feuille); }
 /* La vague en haut, le titre dessous, sur l'encre. */
 .hub-affiche.scene-vague { --scene-voile: linear-gradient(rgba(var(--ombre), 0) 44%, rgba(var(--ombre), .88) 78%); }
+/* Pleine largeur : la règle du téléphone (blocs.css) réduisait l'estampe à 320 px, posée au milieu du noir. */
+.hub-affiche.scene-vague { background-size: auto, cover; background-position: 0 0, 34% 50%; }
 .hub-affiche h1 { max-width: 5em; margin: 0; font-family: var(--font-head); font-size: clamp(44px, 13vw, 64px); font-weight: 700; letter-spacing: -.02em; line-height: 1; }
 #inko-accueil-autonome .hub-corps > p:first-child { margin-bottom: var(--sp-2); color: var(--text); font-size: var(--t-l); }
 #inko-accueil-autonome .hub-aide { margin-top: var(--sp-1); }

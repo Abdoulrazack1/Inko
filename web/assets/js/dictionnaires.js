@@ -122,8 +122,8 @@
     }
 
     async function degonfler(octets) {
-        const flux = new Blob([octets]).stream().pipeThrough(new window.DecompressionStream('gzip'));
-        return new Uint8Array(await new Response(flux).arrayBuffer());
+        if (!window.MHGz) await window.MH.charger('assets/js/gz.js');
+        return window.MHGz.ouvrir(octets);
     }
     const estGzip = (o) => o[0] === 0x1f && o[1] === 0x8b;
     const estZip = (o) => o[0] === 0x50 && o[1] === 0x4b;
