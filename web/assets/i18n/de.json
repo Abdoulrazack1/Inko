@@ -35,6 +35,14 @@
     "Catalogue retiré. Ses extensions installées restent.": "Katalog entfernt. Seine installierten Erweiterungen bleiben.",
     "Retirer le catalogue": "Katalog entfernen",
     "Des romans et light novels en 17 langues, dont le français. Rien d’autre à installer sur ton PC.": "Romane und Light Novels in 17 Sprachen, darunter Französisch. Sonst ist auf deinem PC nichts zu installieren.",
+    "Cette extension a voulu joindre un site qu’elle n’avait pas annoncé.": "Diese Erweiterung wollte eine Seite erreichen, die sie nicht angegeben hatte.",
+    "Cette page est trop lourde.": "Diese Seite ist zu groß.",
+    "Ce site renvoie sans fin d’une adresse à l’autre.": "Diese Seite leitet endlos von einer Adresse zur nächsten weiter.",
+    "« 2 » met trop de temps à répondre.": "„2“ braucht zu lange für eine Antwort.",
+    "Cette extension s’est arrêtée. Réessaie.": "Diese Erweiterung wurde beendet. Versuch es noch einmal.",
+    "« 2 » n’est plus celle que tu as installée. Retire-la, puis installe-la de nouveau.": "„2“ ist nicht mehr die, die du installiert hast. Entferne sie und installiere sie erneut.",
+    "Extension LNReader, sur ce téléphone.": "LNReader-Erweiterung, auf diesem Handy.",
+    "Des romans et light novels en 17 langues, dont le français. Sur ce téléphone, sans PC.": "Romane und Light Novels in 17 Sprachen, darunter Französisch. Auf diesem Handy, ohne PC.",
     "Parcourir les extensions de romans": "Romanerweiterungen durchsuchen",
     "Ebooks libres et gratuits": "Ebooks libres et gratuits",
     "Environ 3 000 livres en français, relus par des bénévoles.": "Etwa 3.000 Bücher auf Französisch, von Freiwilligen Korrektur gelesen.",
@@ -610,6 +618,7 @@
     "Sur un mot du texte, un toucher ou un clic ouvre son sens.": "Ein Tippen oder Klick auf ein Wort im Text öffnet seine Bedeutung.",
     "Dernière mise à jour :": "Letzte Aktualisierung:",
     "Chapitre hors de la liste": "Kapitel nicht in der Liste",
+    "Chapitre introuvable dans ce livre": "Kapitel in diesem Buch nicht gefunden",
     "Commandes vocales": "Sprachbefehle",
     "Dis « page suivante », « chapitre suivant » ou « reprendre ». Ta voix reste sur cet appareil.": "Sag „nächste Seite“, „nächstes Kapitel“ oder „fortsetzen“. Deine Stimme bleibt auf diesem Gerät.",
     "Commandes vocales prêtes dans le lecteur et sur l’accueil": "Sprachbefehle bereit im Leser und auf der Startseite",
@@ -6172,9 +6181,48 @@
     "Retélécharger": "Neu herunterladen",
     "Chapitre retéléchargé": "Kapitel neu heruntergeladen",
     "Revenir à ce jour": "Zu diesem Tag zurückkehren",
-    "avant un retour en arrière": "vor einer Rückkehr zu früher"
+    "avant un retour en arrière": "vor einer Rückkehr zu früher",
+    "Livres audio de LibriVox": "LibriVox-Hörbücher",
+    "Quand tu ouvres la page Livres audio, cherches ou écoutes un livre.": "Wenn du die Seite Hörbücher öffnest, ein Buch suchst oder anhörst.",
+    "Les mots cherchés, la langue choisie et le livre écouté.": "Die Suchwörter, die gewählte Sprache und das angehörte Buch.",
+    "Livres audio gratuits": "Kostenlose Hörbücher",
+    "Les classiques lus par les bénévoles de LibriVox, à écouter dans Inko.": "Klassiker, gelesen von Freiwilligen von LibriVox, zum Anhören in Inko.",
+    "Parcourir les livres audio": "Hörbücher durchsuchen",
+    "Le son n’arrive plus. Vérifie ta connexion à Internet.": "Es kommt kein Ton mehr an. Prüfe deine Internetverbindung.",
+    "Enregistré par LibriVox, dans le domaine public": "Aufgenommen von LibriVox, gemeinfrei",
+    "LibriVox ne propose pas ce livre, ou ne le propose plus.": "LibriVox bietet dieses Buch nicht oder nicht mehr an.",
+    "Le catalogue de LibriVox a répondu autre chose que prévu.": "Der Katalog von LibriVox hat etwas Unerwartetes geantwortet.",
+    "Ce livre audio n’est pas chez LibriVox.": "Dieses Hörbuch gibt es nicht bei LibriVox.",
+    "Ce livre audio n’a pas de fichier qu’Inko sache lire.": "Dieses Hörbuch hat keine Datei, die Inko abspielen kann.",
+    "Mode strict : sans PC, ce téléphone ne contacte pas LibriVox lui-même.": "Strenger Modus: Ohne PC kontaktiert dieses Telefon LibriVox nicht selbst.",
+    "LibriVox est injoignable.": "LibriVox ist nicht erreichbar.",
+    "LibriVox ne répond pas.": "LibriVox antwortet nicht.",
+    "Internet Archive renvoie vers un autre site.": "Internet Archive leitet auf eine andere Website weiter.",
+    "Réponse trop volumineuse.": "Die Antwort ist zu groß.",
+    "Aucun livre audio trouvé": "Kein Hörbuch gefunden",
+    "Essaie un autre mot, ou cherche dans toutes les langues.": "Versuche ein anderes Wort oder suche in allen Sprachen.",
+    "Essaie un autre mot : un titre ou un auteur.": "Versuche ein anderes Wort: einen Titel oder einen Autor.",
+    "Inko — Livres audio": "Inko — Hörbücher",
+    "Livres audio": "Hörbücher",
+    "Chercher un livre audio": "Hörbuch suchen",
+    "Langue du livre": "Sprache des Buchs",
+    "Des classiques du domaine public, lus par les bénévoles de LibriVox. Gratuits, sans compte.": "Gemeinfreie Klassiker, gelesen von Freiwilligen von LibriVox. Kostenlos, ohne Konto.",
+    "Mes fichiers audio": "Meine Audiodateien",
+    "Afficher plus": "Mehr anzeigen"
   },
   "patterns": [
+    [
+      "^([\\d\\s.,]+) livre audio$",
+      "$1 Hörbuch"
+    ],
+    [
+      "^([\\d\\s.,]+) livres audio$",
+      "$1 Hörbücher"
+    ],
+    [
+      "^LibriVox a refusé \\((\\d+)\\)\\.$",
+      "LibriVox hat abgelehnt ($1)."
+    ],
     [
       "^Contacter (.+)$",
       "$1 kontaktieren"
