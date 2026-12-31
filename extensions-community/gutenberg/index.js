@@ -95,7 +95,7 @@ function mapBook(b) {
 // gutenberg.org décrit chaque livre dans un petit fichier OPDS. Sa recherche,
 // elle, est fermée aux programmes (robots.txt) : on ne s'en sert pas.
 const FICHE_MS = 6000;
-const lisible = (t) => t.replace(/<[^>]+>/g, '')
+const lisible = (t) => t.split('<').map((bout, i) => (i ? bout.slice(bout.indexOf('>') + 1) : bout)).join('')
     .replace(/&#(x?)([\da-f]+);/gi, (_, x, n) => String.fromCodePoint(parseInt(n, x ? 16 : 10)))
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ').trim();
