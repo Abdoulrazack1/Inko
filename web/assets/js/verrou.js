@@ -28,8 +28,11 @@
     const DELAIS = [0, 1, 5, 15];          // minutes ; 0 = à chaque retour
     const SEUIL_MIN = 10000;               // une navigation entre deux pages n'est pas un départ
 
+    const CHOIX_MS = 2000;                 // choisir un fichier sort de l'app, mais ce n'est pas la quitter
+    let quittee = false;                   // app Android : vraiment quittée, pas une page qui en remplace une autre
+
     const lire = () => { try { return JSON.parse(localStorage.getItem(CLE) || 'null'); } catch (e) { return null; } };
-    const ecrire = (c) => { try { if (c) localStorage.setItem(CLE, JSON.stringify(c)); else localStorage.removeItem(CLE); } catch (e) { /* stockage plein ou refusé */ } };
+    const ecrire = (c) => { try { if (c) localStorage.setItem(CLE, JSON.stringify(c)); else localStorage.removeItem(CLE); } catch (e) { /* stockage plein ou refusé */ } masquerApercu(); };
     const subtle = () => (window.isSecureContext && window.crypto && window.crypto.subtle) || null;
     const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8)));
     const deB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -64,6 +67,7 @@
 
     function marquerOuvert() {
         try { sessionStorage.setItem(OUVERT, '1'); localStorage.removeItem(VU); } catch (e) { /* noop */ }
+        quittee = false;
         document.documentElement.removeAttribute('data-verrou');
     }
 
@@ -74,7 +78,7 @@
         let ok = null, vu = 0;
         try { ok = sessionStorage.getItem(OUVERT); vu = +localStorage.getItem(VU) || 0; } catch (e) { return false; }
         if (!ok) return true;
-        return !!vu && Date.now() - vu > Math.max((c.delai || 0) * 60000, SEUIL_MIN);
+        return !!vu && Date.now() - vu >= Math.max((c.delai || 0) * 60000, quittee ? 0 : SEUIL_MIN);
     }
 
     // ── L'empreinte : WebAuthn, vérifié ICI ───────────────────
@@ -243,7 +247,29 @@
         });
     }
 
+    /**
+     * Dans l'application, le système dit quand on la quitte : pas besoin des dix
+     * secondes, qui laissaient Inko ouvert à qui y revenait aussitôt.
+     */
+    function surveillerApplication() {
+        const natif = window.Capacitor?.Plugins;
+        if (!natif?.InkoEmpreinte) return;
+        masquerApercu();
+        let choix = 0;
+        document.addEventListener('click', (e) => { if (e.target.closest?.('input[type="file"]')) choix = Date.now(); }, true);
+        natif.App?.addListener?.('appStateChange', ({ isActive }) => {
+            const c = lire();
+            if (isActive || !c || Date.now() - choix < CHOIX_MS) return;
+            quittee = true;
+            try { if (!localStorage.getItem(VU)) localStorage.setItem(VU, String(Date.now())); } catch (e) { /* noop */ }
+            if (!c.delai) document.documentElement.setAttribute('data-verrou', '');   // rien à voir au retour, même un instant
+        });
+    }
+    /** Avec un code, la vue des applications récentes ne montre pas la page. */
+    const masquerApercu = () => { greffon()?.masquerApercu?.({ masque: !!lire() })?.catch?.(() => {}); };
+
     function surveiller() {
+        surveillerApplication();
         document.addEventListener('visibilitychange', () => {
             if (!lire()) return;
             if (document.visibilityState === 'hidden') {
@@ -252,6 +278,8 @@
                 try { sessionStorage.removeItem(OUVERT); } catch (e) { /* noop */ }
                 afficher();
             } else {
+                quittee = false;
+                document.documentElement.removeAttribute('data-verrou');
                 try { localStorage.removeItem(VU); } catch (e) { /* noop */ }
             }
         });

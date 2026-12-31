@@ -98,6 +98,20 @@ public class EmpreintePlugin extends Plugin {
     }
 
     /**
+     * Avec un code, la vue des applications récentes montre une carte vide au lieu
+     * de la page. Depuis Android 13 ; avant, il faudrait interdire aussi les captures.
+     */
+    @PluginMethod
+    public void masquerApercu(PluginCall call) {
+        final Activity a = getActivity();
+        final boolean masque = Boolean.TRUE.equals(call.getBoolean("masque", false));
+        if (a != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            a.runOnUiThread(() -> a.setRecentsScreenshotEnabled(!masque));
+        }
+        call.resolve();
+    }
+
+    /**
      * Code d'Inko oublié : le verrouillage du téléphone prouve que c'est bien
      * son propriétaire. L'écran du code est celui du système.
      */
