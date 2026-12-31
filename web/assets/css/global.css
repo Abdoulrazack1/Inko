@@ -1829,8 +1829,10 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
    ligne (icône à côté du libellé) et l'en-tête s'affine. */
 @media (max-width: 1024px) and (max-height: 480px) and (orientation: landscape) {
   :root { --header-h: 44px; --mh-barre-onglets: 40px; }
-  .mnav-item { flex-direction: row; justify-content: center; gap: 6px; padding: var(--sp-1) 0; }
+  .mnav-item { flex-direction: row; justify-content: center; gap: 6px; min-height: 40px; padding: var(--sp-1) 0; }
   .mnav-icon svg { width: 18px; height: 18px; }
+  /* Le libellé est à droite de l'icône : la pastille passe à gauche, sinon elle le recouvre. */
+  .mnav-icon .nav-badge { left: -9px; }
 }
 
 /* ── Tablet (≤ 1024px) ──────────────────────────────────── */
