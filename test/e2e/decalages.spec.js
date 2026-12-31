@@ -85,27 +85,33 @@ for (const [nom, largeur, hauteur, pages] of [['bureau', 1920, 1080, BUREAU], ['
 }
 
 const OEUVRES = Array.from({ length: 12 }, (_, i) => ({ id: 900 + i, titre: `Œuvre ${i + 1}`, titres: [`Œuvre ${i + 1}`], couverture: `https://s4.anilist.co/x/${i}.jpg`, genres: ['Action', 'Drame'], type: 'manga', debut: '2026-10-01', anime: null }));
-// La fiche et les tendances ont besoin d'œuvres : celles des essais, toujours les mêmes.
-for (const [chemin, quoi] of [['/serie.html?id=ref-0&source=weebcentral', 'la fiche'], ['/tendances.html', 'les tendances']]) test(`au téléphone, ${quoi} ne saute pas en arrivant`, async ({ page }) => {
-    await figer(page, 'light');
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.route(/\/tendances(\?|$)/, async (r) => { await new Promise((k) => setTimeout(k, 400)); await r.fulfill({ json: { montent: OEUVRES, nouvelles: [] } }); });
-    await page.route(/\/tendances\/saison/, async (r) => { await new Promise((k) => setTimeout(k, 600)); await r.fulfill({ json: { oeuvres: OEUVRES } }); });
-    const { cls, pires } = await mesurer(page, chemin);
-    expect(cls, `CLS ${cls.toFixed(3)} :\n  ${pires.join('\n  ')}`).toBeLessThan(BUDGET);
-});
+// Une demande qui passe par le service worker échappe à `page.route` : selon
+// qu'il s'était installé à temps ou non, la page recevait les réponses des
+// essais ou celles du vrai AniList.
+test.describe('réponses des essais', () => {
+    test.use({ serviceWorkers: 'block' });
+    // La fiche et les tendances ont besoin d'œuvres : celles des essais, toujours les mêmes.
+    for (const [chemin, quoi] of [['/serie.html?id=ref-0&source=weebcentral', 'la fiche'], ['/tendances.html', 'les tendances']]) test(`au téléphone, ${quoi} ne saute pas en arrivant`, async ({ page }) => {
+        await figer(page, 'light');
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.route(/\/tendances(\?|$)/, async (r) => { await new Promise((k) => setTimeout(k, 400)); await r.fulfill({ json: { montent: OEUVRES, nouvelles: [] } }); });
+        await page.route(/\/tendances\/saison/, async (r) => { await new Promise((k) => setTimeout(k, 600)); await r.fulfill({ json: { oeuvres: OEUVRES } }); });
+        const { cls, pires } = await mesurer(page, chemin);
+        expect(cls, `CLS ${cls.toFixed(3)} :\n  ${pires.join('\n  ')}`).toBeLessThan(BUDGET);
+    });
 
-// C45 : AniList muet, la page remontait d'un écran entier (0,93 mesuré).
-for (const [nom, l, h] of [['téléphone', 390, 844], ['bureau', 1366, 800]]) test(`les tendances ne sautent pas quand AniList ne répond pas : ${nom}`, async ({ page }) => {
-    await figer(page, 'light');
-    await page.setViewportSize({ width: l, height: h });
-    const muet = (ms) => async (r) => { await new Promise((k) => setTimeout(k, ms)); await r.fulfill({ status: 502, json: { error: 'AniList ne répond pas.' } }); };
-    await page.route(/\/tendances(\?|$)/, muet(700));
-    await page.route(/\/tendances\/saison/, muet(400));
-    const { cls, pires } = await mesurer(page, '/tendances.html');
-    await expect(page.locator('#tdPanne [role="alert"]')).toBeVisible();
-    await expect(page.locator('.td-parcours')).toBeVisible();
-    expect(cls, `CLS ${cls.toFixed(3)} :\n  ${pires.join('\n  ')}`).toBeLessThan(BUDGET);
+    // C45 : AniList muet, la page remontait d'un écran entier (0,93 mesuré).
+    for (const [nom, l, h] of [['téléphone', 390, 844], ['bureau', 1366, 800]]) test(`les tendances ne sautent pas quand AniList ne répond pas : ${nom}`, async ({ page }) => {
+        await figer(page, 'light');
+        await page.setViewportSize({ width: l, height: h });
+        const muet = (ms) => async (r) => { await new Promise((k) => setTimeout(k, ms)); await r.fulfill({ status: 502, json: { error: 'AniList ne répond pas.' } }); };
+        await page.route(/\/tendances(\?|$)/, muet(700));
+        await page.route(/\/tendances\/saison/, muet(400));
+        const { cls, pires } = await mesurer(page, '/tendances.html');
+        await expect(page.locator('#tdPanne [role="alert"]')).toBeVisible();
+        await expect(page.locator('.td-parcours')).toBeVisible();
+        expect(cls, `CLS ${cls.toFixed(3)} :\n  ${pires.join('\n  ')}`).toBeLessThan(BUDGET);
+    });
 });
 
 // La police de repli n'a pas la même chasse d'un système à l'autre : sous
