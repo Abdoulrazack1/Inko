@@ -9,6 +9,7 @@ public class Activity extends Context {
     public boolean dispatchKeyEvent(android.view.KeyEvent event) { return false; }
     public Intent getIntent() { return null; }
     public android.view.Window getWindow() { return null; }
+    public void setRecentsScreenshotEnabled(boolean enabled) {}
     public final void runOnUiThread(Runnable action) {}
     public final android.window.SplashScreen getSplashScreen() { return null; }
 }
