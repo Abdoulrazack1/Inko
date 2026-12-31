@@ -20,6 +20,14 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Tourner la page": "Turn the page",
+    "Gardé pour ce fichier.": "Kept for this file.",
+    "Le plein écran n’est pas permis ici.": "Full screen isn’t allowed here.",
+    "C’est la dernière page.": "This is the last page.",
+    "Vers la gauche": "To the left",
+    "Vers la droite": "To the right",
+    "Deux pages": "Two pages",
+    "Une page": "One page",
     "Mises à jour et nouveautés": "Updates and new additions",
     "Tout mettre à jour": "Update all",
     "Régler mon profil": "Set up my profile",
