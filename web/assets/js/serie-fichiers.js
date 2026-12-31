@@ -8,11 +8,11 @@
     const MH = window.MH, API = window.API;
     const CLE = 'inko_livre_a_importer';
     const NOMS = { epub: 'EPUB', pdf: 'PDF', cbz: 'CBZ', mobi: 'Kindle (MOBI)', azw3: 'Kindle (AZW3)', fb2: 'FB2', m4b: 'Livre audio (M4B)', mp3: 'Livre audio (MP3)' };
-    const DROITS = {
-        'domaine-public': (s) => `Dans le domaine public d’après ${s}. La durée des droits change d’un pays à l’autre.`,
-        libre: (s) => `Diffusion autorisée, d’après ${s}.`,
-        catalogue: (s) => `Proposé par ton catalogue ${s}.`,
-    };
+    const DROITS = new Map([
+        ['domaine-public', (s) => `Dans le domaine public d’après ${s}. La durée des droits change d’un pays à l’autre.`],
+        ['libre', (s) => `Diffusion autorisée, d’après ${s}.`],
+        ['catalogue', (s) => `Proposé par ton catalogue ${s}.`],
+    ]);
     const nomDe = (manga, f) => [manga.author, manga.title].map((t) => String(t || '').replace(/[\x00-\x1f<>:"/\\|?*]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 100)).filter(Boolean).join(' - ') + '.' + f.format;
 
     function enregistrer(fichier) {
@@ -28,6 +28,7 @@
         if (!s || !(s.capabilities || []).includes('files')) return;
         const files = ((await API.mangas.files(source, manga.id)) || {}).files || [];
         if (!files.length || !bloc.isConnected) return;
+        const droits = DROITS.get(files[0].droits);
         bloc.innerHTML = MH.html`<div class="chapters-block-header"><h2 class="chapters-block-title">Télécharger le livre</h2></div>
             <ul class="fichiers-livre">${files.map((f, i) => {
                 const nom = NOMS[f.format] || f.format;
@@ -35,7 +36,7 @@
                     <button type="button" class="btn btn-primary btn-sm" data-ajouter="${i}" aria-label="${`Ajouter à mes fichiers, ${nom}`}">Ajouter à mes fichiers</button>
                     <button type="button" class="btn btn-ghost btn-sm" data-garder="${i}" aria-label="${`Enregistrer, ${nom}`}">Enregistrer</button></li>`;
             })}</ul>
-            <p class="edition-note">${DROITS[files[0].droits]?.(s.name) || ''}</p>`.toString();
+            <p class="edition-note">${typeof droits === 'function' ? droits(s.name) : ''}</p>`.toString();
         bloc.hidden = false;
         bloc.addEventListener('click', async (e) => {
             const b = /** @type {HTMLButtonElement} */ (/** @type {HTMLElement} */ (e.target).closest('button'));
