@@ -228,11 +228,13 @@ function estReplie(lignes) {
     return part((l, avant) => avant.length + 1 + l.split(' ')[0].length >= large) >= 0.9
         || (part((l, avant) => avant.length >= LONGUE) >= 0.9 && part((l) => /^[^\p{L}\d]*\p{Ll}/u.test(l)) >= 0.6);
 }
+// L'italique s'écrit _comme ceci_ dans leurs fichiers ; un tiret bas dans un mot reste.
+const italique = (html) => html.replace(/(?<![\p{L}\p{N}_])_(?=[^\s_])([^_]{0,400}[^\s_])_(?![\p{L}\p{N}_])/gu, '<em>$1</em>');
 function textToHtml(texte) {
     const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     return texte.split(/\n\s*\n/).map((p) => {
         const lignes = p.trim().split('\n').map((l) => l.trim());
-        return `<p>${esc(lignes.join(estReplie(lignes) ? ' ' : '\n')).replace(/\n/g, '<br>')}</p>`;
+        return `<p>${italique(esc(lignes.join(estReplie(lignes) ? ' ' : '\n'))).replace(/\n/g, '<br>')}</p>`;
     }).join('\n');
 }
 

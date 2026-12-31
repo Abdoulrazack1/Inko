@@ -160,3 +160,13 @@ for (const p of ['404.html', 'offline.html']) test(`app Windows : ${p} garde ré
     await page.getByRole('button', { name: 'Fermer', exact: true }).click();
     expect(await page.evaluate(() => window.__ferme)).toBe(true);
 });
+
+test('app Windows : une page du web s’ouvre dans le navigateur, une page d’Inko ici', async ({ page }) => {
+    await page.addInitScript(() => { window.__ouverts = []; window.__TAURI__ = { core: { invoke: async (nom, o) => { if (nom === 'plugin:shell|open') window.__ouverts.push(o.path); } }, window: { getCurrentWindow: () => ({}) } }; });
+    await ouvrir(page, 1440);
+    await expect(page.locator('#inko-titlebar')).toBeVisible();
+    await page.evaluate(() => { window.open('https://fr.wiktionary.org/wiki/chat', '_blank', 'noopener,noreferrer'); });
+    expect(await page.evaluate(() => window.__ouverts)).toEqual(['https://fr.wiktionary.org/wiki/chat']);
+    await page.evaluate(() => { window.open('aide.html', '_blank'); });
+    await page.waitForURL(/\/aide\.html$/);
+});

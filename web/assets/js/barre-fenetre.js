@@ -77,6 +77,23 @@
         window.addEventListener('blur', main(false));
     }
 
+    // WebView2 jette `window.open` sans rien dire : « Définir », « Traduire » ou un
+    // téléchargement ne faisaient rien. Dehors, c'est le navigateur de Windows ;
+    // une page d'Inko s'ouvre ici, il n'y a pas d'onglets.
+    function liensDehors() {
+        const invoke = window.__TAURI__?.core?.invoke, dOrigine = window.open;
+        if (!invoke) return;
+        window.open = function (adresse, ...reste) {
+            let u;
+            try { u = new URL(String(adresse || ''), location.href); } catch (e) { return null; }
+            if (!/^https?:$/.test(u.protocol)) return dOrigine.call(window, adresse, ...reste);
+            if (u.origin === location.origin) { location.href = u.href; return null; }
+            invoke('plugin:shell|open', { path: u.href }).catch(() => window.MH?.toast?.('Ton navigateur ne s’est pas ouvert.'));
+            return null;
+        };
+    }
+    liensDehors();
+
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser);
     else poser();
 })();
