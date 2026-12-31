@@ -170,8 +170,8 @@
         // Les fichiers importés, gardés sur l'appareil dans IndexedDB.
         const supp = fl && method === 'DELETE' && /^\/library\/local\/([^/]+)$/.exec(chemin);
         if (supp) return fl.supprimer(decodeURIComponent(supp[1]));
-        // SRC-13 : les extensions Mihon que le téléphone fait tourner lui-même.
-        if (window.INKO_MIHON && chemin.startsWith('/instance/serveurs/telephone/')) return window.INKO_MIHON.repondre(method, path, body);
+        const siennes = chemin.startsWith('/instance/serveurs/telephone/') ? window.INKO_MIHON : /^\/instance\/romans(\/|$)/.test(chemin) && window.INKO_ROMANS;   // SRC-13, M46 : les extensions que le téléphone fait tourner lui-même
+        if (siennes) return siennes.repondre(method, path, body);
         if (!moteur || method !== 'GET') return ABSENT;
         if (fl && chemin === '/library/local') return { items: await fl.lister(), quota: null };   // la forme du hub
         const r = await moteur.repondre(path, HUB && !window.INKO_HORS_LIGNE ? () => request('GET', path, null, { auPc: true }) : null);

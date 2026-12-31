@@ -40,6 +40,10 @@ function versChemin(id) {
 
 // ── Petites lectures ────────────────────────────────────────
 const propre = (s) => String(s === null || s === undefined ? '' : s).replace(/\s+/g, ' ').trim();
+// Ce texte vient d'un site : rien de ce qui s'exécute n'arrive au lecteur.
+const ACTIVES = 'script, style, link, meta, base, iframe, frame, object, embed, applet, form, svg, math, template, noscript, video, audio';
+const sur = (nom, v) => !/^(on|style$|srcset$|srcdoc$)/i.test(nom)
+    && !(/^(href|src|action|formaction|xlink:href|poster|background)$/i.test(nom) && /^(javascript|data|vbscript):/i.test([...String(v)].filter((c) => c.charCodeAt(0) > 32).join('')));
 const STATUTS = { Ongoing: 'ongoing', Completed: 'completed', 'Publishing Finished': 'completed', Cancelled: 'cancelled', 'On Hiatus': 'hiatus', Inactive: 'hiatus' };
 const POUR_ADULTES = /\b(adult|smut|hentai|erotica?|r-?18|18\+|adulte|érotique)\b/i;
 function numero(ch, rang) {
@@ -158,8 +162,11 @@ function adapter(plugin, infos) {
         async getText(id) {
             const content = String(await plugin.parseChapter(versChemin(id)) || '');
             const $ = cheerio.load(content);
-            if (!$('img, svg').length && !$.root().text().trim()) throw erreur('Ce chapitre est vide sur le site.', 502);
-            return { title: null, content };
+            $(ACTIVES).remove();
+            if (!$('img').length && !$.root().text().trim()) throw erreur('Ce chapitre est vide sur le site.', 502);
+            $('*').each((_, el) => { for (const n of Object.keys(el.attribs || {})) if (!sur(n, el.attribs[n])) delete el.attribs[n]; });
+            $('img[src]').each((_, el) => { el.attribs.src = absolue(el.attribs.src) || el.attribs.src; });
+            return { title: null, content: $('body').html() || '' };
         },
     };
 }
