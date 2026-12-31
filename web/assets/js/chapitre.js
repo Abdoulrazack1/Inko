@@ -467,7 +467,11 @@
             // d'un chapitre repris : on l'appelle plutot que d'en ecrire une
             // seconde version qui derivera.
             if (readMode === 'scroll') applyInitialScroll(pageAvant);
-            else resetPagedScroll(1);
+            else {
+                // Le bas du long ruban devient le pied de page : la planche était au-dessus de l'écran.
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                resetPagedScroll(1);
+            }
         });
     }
 
@@ -1005,7 +1009,7 @@
         <div class="reader-page-wrapper reader-spread" style="--zoom:${zoom / 100}">
             ${spread}
         </div>
-        <div class="page-counter-badge">Pages <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · de droite à gauche' : ''}</div>`;
+        <div class="page-counter-badge">${next ? 'Pages' : 'Page'} <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · de droite à gauche' : ''}</div>`;
         armImages(el);
         animerTransition(el, num);
         window.MH?.eclairEncre?.();   // LEC-19
