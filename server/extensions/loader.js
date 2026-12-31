@@ -9,6 +9,7 @@ const fs   = require('fs');
 const os   = require('os');
 const path = require('path');
 const { validateSource } = require('../lib/source-interface');
+const SourcesLivrees = require('../lib/sources-livrees');
 
 const EXT_DIR = __dirname;
 /** @typedef {import('../../extensions-community/extension').Source} Source */
@@ -83,7 +84,7 @@ function integrityProblem(id, file) {
     let got;
     try { got = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex'); }
     catch (e) { return `illisible (${e.code || e.message})`; }
-    if (got === want) return null;
+    if (got === want || SourcesLivrees.reconnue(id, got)) return null;
     return `empreinte SHA-256 différente de la référence (attendu ${want.slice(0, 12)}…, obtenu ${got.slice(0, 12)}…)`;
 }
 
@@ -95,9 +96,9 @@ function integrityProblem(id, file) {
 // rien ne l'explique. Ca ne se voyait pas en developpement parce que le
 // dossier existait deja sur les machines qui avaient servi a le creer.
 //
-// On installe donc les sources de reference quand elles manquent. On ne
-// REMPLACE jamais une extension deja presente : un contributeur qui en
-// modifie une localement doit garder sa version.
+// On installe donc les sources de reference quand elles manquent. Celles
+// deja presentes relevent de lib/sources-livrees.js ; EXT_ALLOW_MODIFIED=1
+// laisse a un contributeur sa version modifiee.
 const COMMUNITY_DIR = path.join(__dirname, '..', '..', 'extensions-community');
 function installerSourcesManquantes() {
     let refs;
@@ -126,6 +127,8 @@ function loadAll() {
     if (registry.size) return registry; // déjà chargé
 
     installerSourcesManquantes();
+    // Après une mise à jour d'Inko, l'ancienne copie d'une source était refusée.
+    if (!ALLOW_MODIFIED) SourcesLivrees.rafraichir(COMMUNITY_DIR, EXT_DIR);
 
     const uninstalled = readUninstalled();
     let entries;
