@@ -876,7 +876,7 @@
     }
     /** Les caches du service worker qui gardent couvertures et réponses vues, jamais les téléchargements. */
     function cachesTraces(noms) {
-        return noms.filter(n => n !== 'inko-offline' && /-(covers|runtime)$/.test(n));
+        return noms.filter(n => n !== 'inko-offline' && (n === 'inko-fiches' || /-(covers|runtime)$/.test(n)));
     }
     async function effacerTracesAppareil() {
         let n = 0;

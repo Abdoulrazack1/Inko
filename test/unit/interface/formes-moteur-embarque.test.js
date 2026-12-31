@@ -94,3 +94,19 @@ test('une extension qui rend déjà `{ total, results }` passe telle quelle', as
         getManga: async () => ({ id: 'm' }), getPages: async () => ({ pages: [] }), getChapters: async () => forme });
     assert.deepStrictEqual(await ext.chapters('m'), forme);
 });
+
+test('sans réseau, une fiche déjà ouverte se rouvre avec ses chapitres ; une inconnue le dit', async () => {
+    const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' }), w = dom.window;
+    const reserve = new Map();
+    const boite = { delete: async (k) => reserve.delete(k), put: async (k, v) => { reserve.set(k, v); }, match: async (k) => reserve.get(k)?.clone(), keys: async () => [...reserve.keys()] };
+    w.caches = { open: async () => boite }; w.Response = Response;
+    let coupe = false;
+    Object.defineProperty(w.navigator, 'onLine', { get: () => !coupe });
+    w.fetch = async () => { if (coupe) throw new TypeError('Failed to fetch'); const r = { total: 1, data: [chapitreMD('c1', 1)] }; return { ok: true, json: async () => r, text: async () => JSON.stringify(r) }; };
+    w.eval(SRC);
+    const M = w.INKO_SOURCES_EMBARQUEES, route = '/sources/mangadex/mangas/m1/chapters?lang=fr';
+    await M.repondre(route); await new Promise((r) => setTimeout(r, 20));
+    coupe = true; M._cache?.clear?.();
+    assert.equal((await M.repondre(route)).results[0].id, 'c1');
+    await assert.rejects(M.repondre('/sources/mangadex/mangas/m2/chapters?lang=fr'), (e) => e.horsLigne === true);
+});
