@@ -17,6 +17,10 @@
 //                                dans la même règle ne suffirait pas : avec un
 //                                `var()` dedans, l'ancien moteur ACCEPTE la
 //                                ligne puis la vide au moment de l'appliquer.
+//   :is(), :not() à liste        écrits en clair (Chrome 88), à la même
+//                                spécificité
+//   :where()                     repris en tête de feuille, sur la balise
+//                                seule : il ne doit passer devant personne.
 //   :focus-visible, :has()       sortis des listes : un sélecteur inconnu fait
 //                                jeter la règle entière, donc ses voisins.
 //
@@ -179,8 +183,90 @@ function jetonsDe(css) {
     return j;
 }
 
+// ── Sélecteurs ──────────────────────────────────────────────
+/** Le contenu de la parenthèse ouverte juste avant `i`, et ce qui la suit. */
+function parenthese(s, i) {
+    let prof = 1, j = i;
+    for (; j < s.length && prof; j++) { if (s[j] === '(') prof++; else if (s[j] === ')') prof--; }
+    return { dedans: s.slice(i, j - 1), apres: s.slice(j) };
+}
+/** [identifiants, classes, balises] d'un sélecteur. */
+function specificite(sel) {
+    const n = [0, 0, 0];
+    const ajouter = (m) => m.forEach((x, k) => { n[k] += x; });
+    let s = sel, m;
+    while ((m = /:(is|not|has|where)\(/.exec(s))) {
+        const { dedans, apres } = parenthese(s, m.index + m[0].length);
+        if (m[1] !== 'where') ajouter(plusForte(decouper(dedans, ',')));
+        s = s.slice(0, m.index) + apres;
+    }
+    s = s.replace(/\[[^\]]*\]/g, () => { n[1]++; return ''; })
+        .replace(/::[\w-]+/g, () => { n[2]++; return ''; })
+        .replace(/:[\w-]+(\([^)]*\))?/g, () => { n[1]++; return ''; })
+        .replace(/#[\w-]+/g, () => { n[0]++; return ''; })
+        .replace(/\.[\w-]+/g, () => { n[1]++; return ''; });
+    n[2] += (s.match(/[a-z][\w-]*/gi) || []).length;
+    return n;
+}
+const plusForte = (l) => l.map(specificite).sort((a, b) => b[0] - a[0] || b[1] - a[1] || b[2] - a[2])[0] || [0, 0, 0];
+/** De quoi peser autant que `cible` : des refus toujours vrais, que tous les moteurs lisent. */
+function lester(sel, cible) {
+    const a = specificite(sel), d = cible.map((x, k) => x - a[k]);
+    const k = d.findIndex((x) => x);
+    if (k < 0 || d[k] < 0) return '';
+    // Une fois passé devant sur un rang, les rangs suivants ne comptent plus : on rend l'exact quand on peut.
+    return [':not(#_)', ':not(._)', ':not(x-x)'].map((t, i) => t.repeat(Math.max(0, d[i]))).join('');
+}
+/** `.a :is(.b, p)` donne `.a .b` et `.a p`, au même poids. Une branche à plusieurs niveaux ne s'ouvre que derrière `html`. */
+function ecrireEnClair(sel) {
+    const i = sel.indexOf(':is(');
+    if (i < 0) return [sel];
+    // Au fond d'un autre `:not(…)`, on n'y touche pas.
+    if ((sel.slice(0, i).match(/\(/g) || []).length !== (sel.slice(0, i).match(/\)/g) || []).length) return [sel];
+    const { dedans, apres } = parenthese(sel, i + 4), branches = decouper(dedans, ',');
+    const cible = plusForte(branches), avant = sel.slice(0, i);
+    // Derrière `html `, une branche à plusieurs niveaux garde son sens : la racine est au-dessus de tout.
+    if (!/^html\S*\s+$/.test(avant) && branches.some((b) => /[\s>+~]/.test(b.replace(/\([^)]*\)|\[[^\]]*\]/g, '')))) return [sel];
+    const coupe = avant.search(/[^\s>+~]*$/), tete = avant.slice(0, coupe), voisin = avant.slice(coupe);
+    if (voisin && branches.some((b) => /^[a-z*]/i.test(b)) && /^[a-z*]/i.test(voisin)) return [sel];
+    return branches.flatMap((b) => {
+        const lest = lester(b, cible);
+        // La balise vient toujours en premier : `.x:is(p)` donne `p.x`. Un pseudo-élément, en dernier.
+        return ecrireEnClair(tete + (/^[a-z*]/i.test(b) ? b + voisin : voisin + b) + lest + apres);
+    });
+}
+/** `:not(a, b)` refuse a et refuse b. */
+const refusSepares = (sel) => sel.replace(/:not\(([^()]*,[^()]*)\)/g, (_, l) => decouper(l, ',').map((x) => `:not(${x})`).join(''));
+function deplierSelecteurs(noeuds) {
+    return noeuds.flatMap((n) => {
+        if (n.enfants) return [{ ...n, enfants: deplierSelecteurs(n.enfants) }];
+        if (!n.decls || !/:is\(|:not\([^()]*,/.test(n.tete)) return [n];
+        const l = decouper(n.tete, ',').flatMap(ecrireEnClair), regle = { ...n, tete: l.join(', ') };
+        const refus = l.filter((s) => /:not\([^()]*,/.test(s)).map(refusSepares).filter((s) => !INCONNU.test(s));
+        // Deux refus pèsent plus qu'un seul à liste : l'ancien moteur seul les reçoit.
+        return refus.length ? [regle, { tete: SANS_GAP, enfants: [{ ...n, tete: refus.join(', ') }] }] : [regle];
+    });
+}
+
+/** `:where(a[href])` ne pèse rien. Pour l'ancien moteur, la balise seule, posée avant toutes les autres règles. */
+function replierOu(noeuds) {
+    const out = [];
+    for (const n of noeuds) {
+        if (n.enfants) { if (/^@media/.test(n.tete)) { const d = replierOu(n.enfants); if (d.length) out.push({ tete: n.tete, enfants: d }); } continue; }
+        if (!n.decls || !n.tete.includes(':where(')) continue;
+        const tetes = decouper(n.tete, ',').flatMap((s) => {
+            const m = /^:where\(/.exec(s);
+            if (!m) return [];
+            const { dedans, apres } = parenthese(s, m[0].length);
+            return decouper(dedans, ',').map((b) => (/^[a-z]/i.test(b) ? /^[a-z][\w-]*/i.exec(b)[0] : b) + apres);
+        });
+        if (tetes.length) out.push({ tete: [...new Set(tetes)].join(', '), decls: n.decls });
+    }
+    return out;
+}
+
 // ── Les replis ──────────────────────────────────────────────
-const INCONNU = /:focus-visible|:has\(/;
+const INCONNU = /:focus-visible|:has\(|:is\(|:where\(|:not\([^()]*,/;
 
 /** Les déclarations d'une règle : celles que tous lisent, et celles à mettre sous @supports. */
 function trier(decls, jetons) {
@@ -313,8 +399,8 @@ function deplierInset(noeuds) {
 
 /** @param {{ jetons?: Map<string,string>, etats?: Map<string, object>, sources?: string[] }} ctx partagé entre les feuilles du paquet */
 function replier(css, ctx = {}) {
-    const noeuds = deplierInset(lire(css)), jetons = ctx.jetons || jetonsDe(css);
-    const gap = [...replierAttributs(ctx.sources || []), ...replierGap(noeuds, ctx.etats || new Map())];
+    const noeuds = deplierSelecteurs(deplierInset(lire(css))), jetons = ctx.jetons || jetonsDe(css);
+    const gap = [...replierOu(noeuds), ...replierAttributs(ctx.sources || []), ...replierGap(noeuds, ctx.etats || new Map())];
     const entete = []; const reste = replierValeurs(noeuds, jetons);
     while (reste.length && reste[0].brut && /^@(charset|import)/.test(reste[0].brut)) entete.push(reste.shift());
     if (gap.length) entete.push({ tete: SANS_GAP, enfants: gap });
@@ -332,4 +418,4 @@ function replierDansJs(js, ctx) {
     });
 }
 
-module.exports = { replier, replierDansJs, jetonsDe, lire, ecrire, enPixels, melanger };
+module.exports = { replier, replierDansJs, jetonsDe, lire, ecrire, enPixels, melanger, ecrireEnClair, specificite, decouper };

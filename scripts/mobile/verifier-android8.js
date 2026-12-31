@@ -72,11 +72,13 @@ const FATAL_JS = [
 // configuration du hub, présent dans le DOM et jamais visible.
 const FATAL_CSS = [
     [/(^|[;{\s])inset\s*:/g, 'raccourci `inset`', 'Chrome 87'],
+    // Un sélecteur inconnu fait jeter TOUTE la règle. Sous `:has()`, elle l'est
+    // déjà, et le repli est écrit à part.
+    [/(^|[{}])(?![^{}]*:has\()[^{}@;]*:is\([^{}]*(?=\{)/g, 'sélecteur `:is()`', 'Chrome 88'],
 ];
 // Postérieurs à Chrome 61, non abaissés, et simplement ignorés.
 const SIGNALES_CSS = [
     [/color-mix\s*\(/g, 'color-mix()', 'Chrome 111'],
-    [/:is\s*\(/g, ':is()', 'Chrome 88'],
     [/\bclamp\s*\(/g, 'clamp()', 'Chrome 79'],
     [/backdrop-filter\s*:/g, 'backdrop-filter', 'Chrome 76'],
 ];
