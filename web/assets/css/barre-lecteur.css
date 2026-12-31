@@ -21,7 +21,7 @@
 /* L'en-tête masqué ne réserve plus sa hauteur (global.css la pose sur tout
    `.page-body`, et ce fichier n'est chargé que par les lecteurs). */
 body.page-body { padding-top: var(--reader-tb); padding-bottom: 0; }
-/* `--titlebar-h` est défini partout (34 px) ; seule l'app de bureau a vraiment
+/* `--titlebar-h` est défini partout (32 px) ; seule l'app de bureau a vraiment
    une barre de titre à contourner. */
 .tauri-app .page-body { --reader-tb: var(--titlebar-h); --reader-nu: var(--titlebar-h); }
 /* global.css y ajoute la hauteur de l'en-tête, masqué ici : 58 px de vide en haut. */

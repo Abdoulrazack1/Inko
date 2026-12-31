@@ -55,8 +55,6 @@
 .dm-manque td:last-child { color: var(--red-text); }
 #dmSources h3 { margin: var(--sp-5) 0 0; font-size: var(--t-l); }
 .dm-sources { padding-left: var(--sp-5); font-family: var(--font-mono); font-size: var(--t-s); }
-.dm-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.dm [hidden] { display: none !important; }
 .dm .as-carte { flex: 1; }
 
 @media (max-width: 860px) {
@@ -75,3 +73,5 @@
   .dm-table { font-size: var(--t-s); }
 }
 html[data-theme="contrast"] .dm-geste, html[data-encre] .dm-geste, html[data-theme="contrast"] .dm-option, html[data-encre] .dm-option { border: 1px solid var(--text); background: var(--bg); }
+/* C44 : téléphone couché, les deux portes entières. */
+@media (max-width: 1024px) and (max-height: 480px) { .dm-porte { --signe-taille: 150px; min-height: 220px; padding: var(--sp-4) var(--sp-5); } }

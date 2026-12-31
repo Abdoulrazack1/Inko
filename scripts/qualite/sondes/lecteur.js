@@ -61,7 +61,9 @@ module.exports = {
                     if (!debut.visibles) d('haute', 'LECTEUR-MODE-VIDE', `Mode « ${mode} » : aucune planche à l'écran`, JSON.stringify(debut));
                     for (const k of mode === 'scroll' ? ['ArrowDown', 'PageDown', 'Space', 'End', 'Home'] : ['ArrowLeft', 'ArrowRight', 'Space', 'ArrowDown', 'PageDown', 'End', 'Home']) {
                         const avant = await etat(p); const apres = await touche(k);
-                        const ok = bouge(avant, apres) || (k === 'Home' && (mode === 'scroll' ? avant.defile < 5 : avant.page === 1)) || (k === 'ArrowRight' && mode !== 'scroll' && avant.page === 1);
+                        const ok = bouge(avant, apres) || (k === 'Home' && (mode === 'scroll' ? avant.defile < 5 : avant.page === 1)) || (k === 'ArrowRight' && mode !== 'scroll' && avant.page === 1)
+                            // Sur la dernière page il n'y a plus rien devant.
+                            || (['PageDown', 'End', 'Space', 'ArrowDown', 'ArrowLeft'].includes(k) && !!avant.total && avant.page >= avant.total);
                         note(`${mode} · ${k}`, ok, `p.${avant.page}→${apres.page} défil ${avant.defile}→${apres.defile}`);
                         if (!ok) d('moyenne', 'LECTEUR-TOUCHE-INERTE', `Mode « ${mode} » : la touche ${k} ne fait rien`, `page ${avant.page}/${avant.total}, défilement ${avant.defile}`);
                         if (apres.url !== avant.url) { await p.goto(url); await dormir(p, 3000); }

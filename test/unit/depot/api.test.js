@@ -187,3 +187,28 @@ test('DS-02 : un délai dépassé n’est pas rejoué en silence, une coupure l�
     assert.strictEqual(await essais(Object.assign(new Error('stop'), { name: 'AbortError' })), 1);
     assert.strictEqual(await essais(new TypeError('coupé')), 2);
 });
+
+test('C47 : une lecture quelconque demandée deux fois en même temps part une seule fois', async () => {
+    const { API, gets } = chargerAPI({ '/api/me/lists': [{ id: 1, name: 'A' }] });
+    const [a, b] = await Promise.all([API.me.lists().then((l) => { l[0].name = 'abîmé'; return l; }), API.me.lists()]);
+    assert.strictEqual(gets().filter((g) => g.chemin === '/api/me/lists').length, 1);
+    assert.strictEqual(b[0].name, 'A', 'chacun a sa copie');
+    assert.notStrictEqual(a, b);
+    // Une fois la réponse arrivée, la suivante repart au serveur.
+    await API.me.lists();
+    assert.strictEqual(gets().filter((g) => g.chemin === '/api/me/lists').length, 2);
+});
+
+test('C47 : une lecture partie pendant une écriture ne sert pas à la suivante', async () => {
+    let listes = [];
+    const { win, API, gets } = chargerAPI({ '/api/me/lists': () => listes });
+    const vrai = win.fetch; const attente = [];
+    win.fetch = (u, o = {}) => (o.method === 'GET' ? vrai(u, o).then((r) => new Promise((ok) => { attente.push(() => ok(r)); })) : vrai(u, o));
+    const ecriture = API.me.createList ? API.me.createList({ name: 'B' }) : win.API.me.removeFavorite('x');
+    const avant = API.me.lists();
+    await ecriture; listes = [{ id: 2 }];
+    const apres = API.me.lists();
+    await new Promise((r) => setTimeout(r, 5)); attente.forEach((f) => f());
+    await avant; await apres;
+    assert.strictEqual(gets().filter((g) => g.chemin === '/api/me/lists').length, 2);
+});

@@ -1005,7 +1005,7 @@ body.incognito-on::before {
 .page-body { padding: var(--haut-h) var(--zone-droite) 0 var(--zone-gauche); }
 
 /* ── Barre de titre custom (app desktop premium, fenêtre sans bordure OS) ── */
-:root { --titlebar-h: 34px; }
+:root { --titlebar-h: 32px; }
 #inko-titlebar {
   position: fixed; top: 0; left: 0; right: 0; height: var(--titlebar-h);
   z-index: 10000;                       /* au-dessus du header et de tout le reste */
@@ -1017,13 +1017,6 @@ body.incognito-on::before {
 #inko-titlebar .tb-logo { width: 16px; height: 16px; border-radius: var(--r-trait); pointer-events: none; }
 #inko-titlebar .tb-title { font-family: var(--font-head, inherit); font-size: var(--t-s); font-weight: 600; color: var(--text2); letter-spacing: .2px; }
 #inko-titlebar .tb-controls { display: flex; height: 100%; }
-#inko-titlebar .tb-btn {
-  width: 46px; height: 100%; display: flex; align-items: center; justify-content: center;
-  background: transparent; border: 0; color: var(--text2); cursor: pointer;
-  transition: background var(--transition), color var(--transition);
-}
-#inko-titlebar .tb-btn:hover { background: color-mix(in srgb, var(--text) 12%, transparent); color: var(--text); }
-#inko-titlebar .tb-close:hover { --fermer: #e81123; background: var(--fermer); color: var(--sur-couleur); }
 
 /* Quand la barre est présente : on descend le header fixe et le contenu de sa hauteur. */
 .tauri-app .site-header { top: var(--titlebar-h); }
@@ -1815,8 +1808,8 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   /* DS-10 : le dock et sa pastille suivent la hauteur RÉELLE de la barre
      (mesurée par global.js), au lieu de 58 et 76 px écrits pour une barre
      de 64 px. Doublées pour Android 8, qui jette env(). */
-  #inko-music { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas)) !important; }
-  .im-pill { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas) + 18px) !important; }
+  body #inko-music { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas)); }
+  body #inko-music .im-pill { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas) + 18px); }
 }
 
 /* LARGEUR-DEBORDE : sous 360 px les écarts de l'en-tête se resserrent. */
@@ -2349,7 +2342,7 @@ body:has(> .mh-hors-ligne) #mh-toasts { bottom: calc(112px + var(--mh-barre-ongl
 .mh-ariane a { color: var(--accent-text); text-decoration: none; }
 .mh-ariane a:hover { text-decoration: underline; }
 .mh-ariane [aria-current="page"] { color: var(--text); max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
-@media (max-width: 768px) { .mh-ariane { display: none; } }
+@media (max-width: 768px), (max-width: 1024px) and (max-height: 480px) { .mh-ariane { display: none; } }
 @media print { .mh-ariane { display: none; } }
 
 /* ══ Habillage « application » sur téléphone ═════════════════════════

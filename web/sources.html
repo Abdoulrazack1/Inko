@@ -37,8 +37,8 @@
       <h1 class="titre-page">Sources</h1>
       <div class="sources-actions" data-actions>
         <span id="extStatus" class="sources-etat" role="status"></span>
-        <button class="btn btn-primary btn-sm" id="btnUpdateAll" hidden>Mettre à jour les extensions</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnPlusSources" hidden>Plus de sources</button>
+        <button class="btn btn-primary btn-sm" id="btnUpdateAll" hidden>Tout mettre à jour</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnPlusSources" hidden>Plus de sources</button>
         <button class="btn btn-secondary btn-sm" id="btnTesterTout" data-second data-ico="reseau" hidden>Tester toutes les sources</button>
         <button class="btn btn-secondary btn-sm" id="btnCheckExt" data-second data-ico="refresh">Chercher des mises à jour</button>
         <button type="button" class="btn btn-secondary btn-sm actions-plus" data-actions-plus="Sources" aria-haspopup="menu" aria-label="Plus d’actions"><svg class="mh-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
@@ -51,7 +51,6 @@
       <div class="source-actuelle-texte" aria-hidden="true"><div class="skeleton mh-sq-t2"></div><div class="skeleton mh-sq-titre"></div></div>
     </section>
 
-    <div id="extUpdates"></div>
     <div id="bilanSources" class="bilan-sources" role="status" hidden></div>
 
     <!-- SRC-03 : chercher et trier les extensions -->
@@ -77,6 +76,13 @@
     <div class="sources-grid" id="sourcesGrid">
       <p class="mh-attente mh-attente-muette" role="status">Chargement des sources…</p><div class="mh-sq" aria-hidden="true"><div class="skeleton mh-sq-t2 mh-sq-titre"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div><div class="skeleton mh-sq-bloc" style="--h:118px"></div></div>
     </div>
+
+    <!-- Ce que le dépôt propose. Sous la liste : au-dessus, elle arrivait après
+         coup et poussait toute la page (C45). Le bouton de tête suffit à prévenir. -->
+    <section class="sources-group ext-offres" id="extOffres" aria-labelledby="extOffresTitre" hidden>
+      <div class="sources-group-head"><h2 class="sources-group-title" id="extOffresTitre">Mises à jour et nouveautés</h2><span class="sources-group-count" id="extOffresCompte"></span></div>
+      <div id="extUpdates"></div>
+    </section>
 
     <!-- SRC-13 : juste après la liste ; « Plus de sources », en tête, y mène. -->
     <section class="mihon" id="mihon" tabindex="-1" aria-labelledby="mihonTitre" hidden>

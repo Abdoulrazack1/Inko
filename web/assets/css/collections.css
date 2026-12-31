@@ -70,6 +70,8 @@ html[data-theme="contrast"] .list-card, html[data-encre] .list-card { border: 1p
 .liste-reglage .list-modal-foot { position: sticky; bottom: 0; padding: var(--sp-3) 0; margin-bottom: 0; background: var(--bg2); }
 .ls-choix { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-5); padding: var(--sp-4) 0; border-top: 1px solid var(--border); cursor: pointer; }
 .liste-reglage :is(textarea, .list-rule-champs) + .ls-choix { margin-top: var(--sp-4); }
+.ls-avis { margin: 0 0 var(--sp-4); color: var(--accent-text); font-size: var(--t-s); line-height: 1.45; }
+.ls-avis:empty { display: none; }
 .ls-choix > span { flex: 1; min-width: 0; }
 .ls-choix b { display: block; font-weight: 600; font-size: var(--t-m); }
 .ls-choix small { display: block; margin-top: var(--sp-0); color: var(--text2); font-size: var(--t-s); line-height: 1.45; }

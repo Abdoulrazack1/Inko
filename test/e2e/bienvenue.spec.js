@@ -129,3 +129,14 @@ test('le thème se choisit sur son aperçu, au clic comme au clavier', async ({ 
     await page.locator('.bv-themes label', { hasText: 'Clair' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
+
+test('C44 : téléphone couché, les réponses ne passent sous aucune barre', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.goto('/bienvenue.html');
+    const langues = page.locator('.bv-langues label');
+    await expect(langues.first()).toBeVisible();
+    const bas = (await page.locator('.mobile-nav').boundingBox()).y;
+    for (const l of await langues.all()) { const b = await l.boundingBox(); expect(b.y + b.height).toBeLessThanOrEqual(bas); }
+    const suite = await page.locator('.as-nav').boundingBox(), choix = await langues.first().boundingBox();
+    expect(suite.x + suite.width).toBeLessThanOrEqual(choix.x);
+});

@@ -25,6 +25,19 @@
     "footer.legal": "Note legali"
   },
   "strings": {
+    "Tourner la page": "Voltare pagina",
+    "Gardé pour ce fichier.": "Salvato per questo file.",
+    "Le plein écran n’est pas permis ici.": "Lo schermo intero non è consentito qui.",
+    "C’est la dernière page.": "È l’ultima pagina.",
+    "Vers la gauche": "Verso sinistra",
+    "Vers la droite": "Verso destra",
+    "Deux pages": "Due pagine",
+    "Une page": "Una pagina",
+    "Mises à jour et nouveautés": "Aggiornamenti e novità",
+    "Tout mettre à jour": "Aggiorna tutto",
+    "Régler mon profil": "Imposta il mio profilo",
+    "Ta liste est publique, mais ton profil est privé : le lien ne s’ouvre pas encore.": "La tua lista è pubblica, ma il tuo profilo è privato: il link non si apre ancora.",
+    "Ton profil est privé : le lien ne s’ouvrira pour personne tant qu’il le reste.": "Il tuo profilo è privato: il link non si aprirà per nessuno finché resta così.",
     "Extensions de romans et livres gratuits": "Estensioni di romanzi e libri gratuiti",
     ": si tu ajoutes le catalogue de LNReader, le hub contacte": ": se aggiungi il catalogo di LNReader, l’hub contatta",
     "et le site de chaque extension installée. Une bibliothèque ajoutée fait contacter la sienne :": "e il sito di ogni estensione installata. Una biblioteca aggiunta fa contattare il proprio:",
@@ -6182,7 +6195,6 @@
     "avant un retour en arrière": "prima di un ritorno indietro"
   },
   "patterns": [
-    ["^Taille de l’interface : (\\d+) %$", "Dimensione dell’interfaccia: $1 %"],
     [
       "^Contacter (.+)$",
       "Contatta $1"
@@ -6214,6 +6226,10 @@
     [
       "^« (.+) » ne se charge pas : (.+)$",
       "«$1» non si carica: $2"
+    ],
+    [
+      "^Taille de l’interface : (\\d+) %$",
+      "Dimensione dell’interfaccia: $1 %"
     ],
     [
       "^Dernière synchronisation (.+)$",

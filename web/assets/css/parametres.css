@@ -519,7 +519,7 @@ html[data-theme="contrast"] .set-som-groupe svg, html[data-encre] .set-som-group
 .wg-l > span > i { height: 6px; background: var(--text3); }
 .wg-l > span > i + i { width: 60%; opacity: .5; }
 .wg-dessin .wg-c { flex: none; width: 24px; height: 36px; background: linear-gradient(160deg, var(--accent), var(--bg4) 130%); }
-.wg-dessin :is(.wg-l + .wg-l .wg-c, .wg-c + .wg-c) { background: linear-gradient(160deg, var(--text3), var(--bg4) 80%); }
+.wg-dessin .wg-l + .wg-l .wg-c, .wg-dessin .wg-c + .wg-c { background: linear-gradient(160deg, var(--text3), var(--bg4) 80%); }
 .wg-dessin[data-forme="reprise"] .wg-c { width: 36px; height: 54px; }
 .wg-f { display: flex; gap: var(--sp-2); justify-content: center; }
 .wg-f .wg-c { flex: 0 1 36px; width: auto; height: 54px; }

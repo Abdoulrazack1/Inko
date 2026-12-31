@@ -39,8 +39,6 @@
 .cx-connecte p { flex: 1 1 calc(100% - 100px); margin: 0; color: var(--text2); font-size: var(--t-m); }
 .cx-connecte .btn { flex: 1 1 160px; min-height: 48px; justify-content: center; }
 .cx-avatar { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--orange); color: var(--sur-couleur); font-size: var(--t-xl); font-weight: 700; }
-/* `display: flex` l'emporte sur l'attribut hidden : on le rétablit. */
-.cx [hidden] { display: none !important; }
 
 /* ROB-03 : serveur injoignable alors que le compte est mémorisé. */
 .cx-note { color: var(--amber-text); font-size: var(--t-s); margin: 0; }

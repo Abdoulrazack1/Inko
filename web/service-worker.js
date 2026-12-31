@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-40eb0a';
+const CACHE_VERSION = 'inko-2.9.0-f2a463';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -126,6 +126,7 @@ const STATIC_ASSETS = [
     '/assets/js/anilist-seul.js',
     '/assets/js/anilist.js',
     '/assets/js/apercu-rapide.js',
+    '/assets/js/api-admin.js',
     '/assets/js/api-extensions.js',
     '/assets/js/api.js',
     '/assets/js/appairage.js',
@@ -211,6 +212,7 @@ const STATIC_ASSETS = [
     '/assets/js/exports.js',
     '/assets/js/extensions-mihon.js',
     '/assets/js/extensions-romans.js',
+    '/assets/js/favori-clic.js',
     '/assets/js/feuille.js',
     '/assets/js/fiche-fichier.js',
     '/assets/js/fiches-services.js',
@@ -271,6 +273,7 @@ const STATIC_ASSETS = [
     '/assets/js/lecture-tables.js',
     '/assets/js/lecture.js',
     '/assets/js/lien-serie.js',
+    '/assets/js/liseuse-propose.js',
     '/assets/js/liseuse.js',
     '/assets/js/liste-membres.js',
     '/assets/js/liste-outils.js',
@@ -328,6 +331,7 @@ const STATIC_ASSETS = [
     '/assets/js/perso-texte.js',
     '/assets/js/personnages.js',
     '/assets/js/photo-recadrage.js',
+    '/assets/js/planches-fichier.js',
     '/assets/js/polices-perso.js',
     '/assets/js/positions-fichiers.js',
     '/assets/js/prechauffe.js',
@@ -429,6 +433,7 @@ const STATIC_ASSETS = [
     '/assets/js/userdata.js',
     '/assets/js/valise.js',
     '/assets/js/veille-seule.js',
+    '/assets/js/verification-chapitres.js',
     '/assets/js/verrou-reglage.js',
     '/assets/js/verrou.js',
     '/assets/js/versions.js',

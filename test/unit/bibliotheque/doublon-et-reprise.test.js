@@ -32,7 +32,9 @@ test('FEA-22 : même source, même œuvre, titre trop court ou différent → ri
 });
 
 test('FEA-22 : les deux points d’ajout le disent, sans empêcher l’ajout', () => {
-    assert.match(G, /if \(willFav && !MH\.signalerDoublonAjout\(meta\.title, meta\.source, id\)\) MH\.toast\('Ajouté aux favoris'\);/);
+    // Le « Retiré des favoris » de l'autre branche recouvrait aussitôt l'avertissement.
+    const clic = require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'favori-clic.js'), 'utf8');
+    assert.match(clic, /if \(willFav\) \{ if \(!MH\.signalerDoublonAjout\(meta\.title, meta\.source, id\)\) MH\.toast\('Ajouté aux favoris'\); \}/);
     assert.match(require('../../helpers/source-lecteur').sourcePage('serie.js'), /if \(!MH\.signalerDoublonAjout\(manga\.title, API\.sources\.current, manga\.id\)\) MH\.toast\('Ajoutée à ta bibliothèque'\);/);
 });
 

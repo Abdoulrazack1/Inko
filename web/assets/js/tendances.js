@@ -244,8 +244,10 @@
         // Les couvertures n'attendent pas la bibliothèque plus d'un instant.
         const favs = await Promise.race([API.me.favorites().catch(() => []), new Promise((ok) => { setTimeout(() => ok([]), 1500); })]);
         suivies = new Map(favs.map((f) => [cle(f.title), f]));
-        peindreSaison();
-        peindreListes();
+        const saisonPeinte = peindreSaison();
+        // Un site lent ne retient pas la suite plus d'un instant après le classement.
+        peindreListes().then(() => Promise.race([saisonPeinte, new Promise((ok) => { setTimeout(ok, 1500); })]))
+            .finally(() => $('tdPage').classList.remove('attend'));
         try {
             // Seules les sources qui savent trier par date d'ajout ont quelque chose à dire ici.
             const sources = (await API.sources.list()).filter((s) => MH.isSourceEnabled(s.id) && (s.sorts || []).includes('added')).slice(0, 8);
