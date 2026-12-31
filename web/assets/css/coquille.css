@@ -76,6 +76,8 @@
   :root.tauri-app { --titlebar-h: 0px; }
   #inko-titlebar { left: auto; height: var(--haut-h); background: none; border: 0; }
   #inko-titlebar .tb-brand { display: none; }
+  /* Boutons hauts de Windows 11 : collés au coin, jamais plus de 48 px. */
+  #inko-titlebar .tb-controls { align-self: flex-start; height: min(100%, 48px); }
   .tauri-app .site-header { padding-right: 150px; }
 
   /* La barre latérale dit déjà où l'on est : pas de fil au-dessus du titre,

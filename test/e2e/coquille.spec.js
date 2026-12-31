@@ -131,3 +131,21 @@ test('au téléphone, les listes et les champs font au moins 16 px', async ({ br
     }
     await telephone.close();
 });
+
+test('M14 : la barre de titre suit la fenêtre, agrandie ou en retrait', async ({ page }) => {
+    await page.addInitScript(() => {
+        window.__grand = false;
+        window.__TAURI__ = { window: { getCurrentWindow: () => ({ isMaximized: async () => window.__grand, async toggleMaximize() { window.__grand = !window.__grand; window.dispatchEvent(new Event('resize')); } }) } };
+    });
+    await ouvrir(page, 1440);
+    const coin = await page.locator('#inko-titlebar .tb-controls').boundingBox();
+    expect(coin.y).toBe(0); expect(coin.x + coin.width).toBe(1440); expect(coin.height).toBeLessThanOrEqual(48);
+    await page.getByRole('button', { name: 'Agrandir', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Restaurer', exact: true })).toBeVisible();
+    // Remise à sa taille par Windows, sans passer par le bouton.
+    await page.evaluate(() => { window.__grand = false; window.dispatchEvent(new Event('resize')); });
+    await expect(page.getByRole('button', { name: 'Agrandir', exact: true })).toBeVisible();
+    await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+    await expect(page.locator('html')).toHaveClass(/fenetre-en-retrait/);
+    if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE + 'titre.png', clip: { x: 740, y: 0, width: 700, height: 120 } });
+});
