@@ -2,9 +2,11 @@
 //
 // Deux cartes : les extensions de romans de LNReader, que le hub fait tourner
 // lui-même, et des bibliothèques en ligne gratuites (OPDS) à ajouter d'un clic.
+// Dans l'app, les extensions tournent sur le téléphone, PC ou non (romans-telephone.js).
 (function () {
     'use strict';
     const $ = (id) => document.getElementById(id);
+    const T = window.INKO_ROMANS;   // dans l'app : les extensions du téléphone
     const texteErreur = (e) => (e && e.data && e.data.error) || MH.messageErreur(e, { onRetry: null }).titre;
 
     function bouton(libelle, clic) {
@@ -17,7 +19,8 @@
         try {
             const { installees: n } = await API.sources.romans();
             $('romansDetail').textContent = n ? `${n} extension${n > 1 ? 's' : ''} dans ton catalogue.`
-                : 'Des romans et light novels en 17 langues, dont le français. Rien d’autre à installer sur ton PC.';
+                : T ? 'Des romans et light novels en 17 langues, dont le français. Sur ce téléphone, sans PC.'
+                    : 'Des romans et light novels en 17 langues, dont le français. Rien d’autre à installer sur ton PC.';
             bouton('Parcourir les extensions de romans', ouvrir);
         } catch (e) { $('romansDetail').textContent = texteErreur(e); bouton('Réessayer', peindre); }
     }
@@ -61,12 +64,12 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
         await (window.API?.ready || Promise.resolve());
-        if (!$('romans') || API.user?.role !== 'admin' || window.INKO_AUTONOME) return;
+        if (!$('romans')) return;
+        if (T) { $('romans').hidden = false; peindre(); return; }
+        if (API.user?.role !== 'admin' || window.INKO_AUTONOME) return;
         $('bibliotheques').hidden = false;
         $('bibliothequesListe').addEventListener('click', ajouterBibliotheque);
         peindreBibliotheques();
-        // Un appareil relié n'installe pas de programme sur le PC (SEC-27).
-        if (window.INKO_MIHON) return;
         $('romans').hidden = false;
         peindre();
     });
