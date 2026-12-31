@@ -36,7 +36,17 @@ async function jusqua(vrai, quoi, ms) {
 /** Démarre l'application au besoin. `page` nulle : on garde celle où elle est. */
 async function ouvrir(page, pret) {
     if (page) essayer('shell', 'am', 'start', '-n', PAQUET + '/.MainActivity');
-    const p = await jusqua(pid, 'l’application démarre', 60000);
+    let demande = Date.now();
+    const p = await jusqua(() => {
+        const n = pid();
+        // Juste après une mise à jour, Android peut perdre l'ouverture : on la redemande, sauf si l'app est tombée.
+        if (!n && page && Date.now() - demande > 15000 && !essayer('logcat', '-d', '-b', 'crash').includes(PAQUET)) {
+            console.log('ouverture perdue après la mise à jour, redemandée');
+            essayer('shell', 'am', 'start', '-n', PAQUET + '/.MainActivity');
+            demande = Date.now();
+        }
+        return n;
+    }, 'l’application démarre', 60000);
     adb('forward', 'tcp:' + PORT, 'localabstract:webview_devtools_remote_' + p);
     const c = await jusqua(() => connecter(PORT), 'la page répond', 60000);
     await c.appeler('Page.enable');
