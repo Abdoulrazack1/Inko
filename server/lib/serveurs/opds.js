@@ -3,7 +3,9 @@
 //
 // Un flux OPDS n'est pas une base : il liste des livres, avec le lien de leur
 // fichier. Le livre est donc rapporté une fois, gardé dans un cache, et lu
-// chapitre par chapitre. Seuls les EPUB sont proposés.
+// chapitre par chapitre. Un livre sans EPUB n'a pas de chapitres : ses fichiers
+// (PDF, CBZ, Kindle…) se téléchargent ou s'ajoutent à « Mes fichiers ».
+// Les catalogues OPDS 2.0, en JSON, se lisent aussi (opds2.js).
 //
 // Un lien de flux peut contenir une clé (Kavita la met dans l'adresse) : les
 // identifiants et les images d'Inko n'en portent que l'empreinte, et la
@@ -15,7 +17,17 @@ const crypto = require('crypto');
 const cheerio = require('cheerio');
 const epub = require('../epub-lecture');
 
-const EPUB = 'application/epub+zip', MAX_FLUX = 8 * 1024 * 1024, MAX_LIVRE = 120 * 1024 * 1024;
+// Ce qu'Inko sait importer. Un type absent d'ici est ignoré : c'est le cas des
+// livres verrouillés, qu'un catalogue annonce sous le type de leur verrou.
+const TYPES = {
+    'application/epub+zip': 'epub', 'application/pdf': 'pdf',
+    'application/vnd.comicbook+zip': 'cbz', 'application/x-cbz': 'cbz',
+    'application/x-mobipocket-ebook': 'mobi', 'application/vnd.amazon.ebook': 'azw3', 'application/vnd.amazon.mobi8-ebook': 'azw3', 'application/x-mobi8-ebook': 'azw3',
+    'application/fb2': 'fb2', 'application/x-fictionbook+xml': 'fb2', 'text/fb2+xml': 'fb2',
+    'audio/mp4': 'm4b', 'audio/x-m4b': 'm4b', 'audio/mpeg': 'mp3',
+};
+const typeNu = (t) => String(t || '').split(';')[0].trim().toLowerCase();
+const EPUB = 'application/epub+zip', MAX_FLUX = 8 * 1024 * 1024, MAX_LIVRE = 120 * 1024 * 1024, MAX_FICHIER = 300 * 1024 * 1024;
 const FRAIS = 10 * 60_000, PAGES_MAX = 60, MAX_INDEX = 5000, MAX_FICHIERS = 30, MAX_RAYONS = 28;
 const empreinte = (x) => crypto.createHash('sha256').update(x).digest('hex').slice(0, 24);
 const propre = (s) => String(s || '').replace(/\s+/g, ' ').trim();
@@ -48,7 +60,7 @@ function completer(adresse) {
     if (!u.searchParams.has('filter')) u.searchParams.set('filter', 'provenance all "bnf.fr"');
     return u;
 }
-async function prendre(c, adresse, /** @type {any} */ { max = MAX_FLUX, accept = 'application/atom+xml, application/xml;q=0.9, */*;q=0.5', delai } = {}) {
+async function prendre(c, adresse, /** @type {any} */ { max = MAX_FLUX, accept = 'application/atom+xml, application/opds+json;q=0.9, application/xml;q=0.8, */*;q=0.5', delai } = {}) {
     let u = completer(adresse);
     const chez = new URL(c.serveur.url).origin;
     for (let saut = 0; saut < 5; saut++) {
@@ -60,29 +72,41 @@ async function prendre(c, adresse, /** @type {any} */ { max = MAX_FLUX, accept =
     throw c.erreur('Trop de redirections.', 502);
 }
 
+/**
+ * Les fichiers d'un livre, un par adresse ; le premier EPUB en tête, car c'est lui
+ * qu'on lit. `liens` : { rel, type, titre, url, taille }.
+ */
+function fichiersDe(liens) {
+    // « /buy », « /borrow », « /sample » et « /subscribe » ne donnent pas le livre.
+    const bons = liens.filter((x) => /^(http:\/\/opds-spec\.org\/)?acquisition(\/open-access)?$|^download$/.test(x.rel) && Object.hasOwn(TYPES, typeNu(x.type)));
+    const r = [...new Map(bons.map((x) => [x.url, { cle: empreinte(x.url), format: TYPES[typeNu(x.type)], url: x.url, titre: propre(x.titre).slice(0, 80), taille: +x.taille || 0 }])).values()];
+    return r.sort((a, b) => +(b.format === 'epub') - +(a.format === 'epub')).slice(0, 12);
+}
+
 // ── Lire un flux ────────────────────────────────────────────
 function lireFlux(octets, adresse) {
-    const $ = cheerio.load(octets.toString('utf8').replace(/^\uFEFF/, ''), { xml: true });
+    const texte = octets.toString('utf8').replace(/^\uFEFF/, '');
+    if (/^\s*\{/.test(texte)) return require('./opds2').lireFlux2(texte, adresse, { fichiersDe, propre });
+    const $ = cheerio.load(texte, { xml: true });
     const nom = (n) => String(n.name || '').split(':').pop();
     const racine = $.root().children().toArray().find((n) => nom(n) === 'feed');
     if (!racine) return null;
     const enfants = (n, quoi) => $(n).children().toArray().filter((e) => nom(e) === quoi);
     const valeur = (n, quoi) => propre($(enfants(n, quoi)[0]).text());
     const lien = (href) => { try { const u = new URL(href, adresse); return /^https?:$/.test(u.protocol) ? u.href : null; } catch (e) { return null; } };
-    const liens = (n) => enfants(n, 'link').map((l) => ({ rel: l.attribs.rel || '', type: l.attribs.type || '', titre: l.attribs.title || '', brut: l.attribs.href || '', url: lien(l.attribs.href) })).filter((l) => l.url);
+    const liens = (n) => enfants(n, 'link').map((l) => ({ rel: l.attribs.rel || '', type: l.attribs.type || '', titre: l.attribs.title || '', taille: l.attribs.length, brut: l.attribs.href || '', url: lien(l.attribs.href) })).filter((l) => l.url);
     const duFlux = liens(racine);
     const livres = [], rayons = [];
     for (const e of enfants(racine, 'entry')) {
         const l = liens(e);
-        // « /buy », « /borrow » et « /sample » ne donnent pas le livre.
-        const fichier = l.find((x) => /^http:\/\/opds-spec\.org\/acquisition(\/open-access)?$/.test(x.rel) && x.type.split(';')[0].trim() === EPUB);
+        const fichiers = fichiersDe(l), [fichier] = fichiers;
         const flux = l.find((x) => /application\/atom\+xml/.test(x.type) && !/type=entry/.test(x.type) && !/^(alternate|self|related)$/.test(x.rel));
         const titre = valeur(e, 'title');
         if (fichier && titre) {
             const image = l.find((x) => x.rel === 'http://opds-spec.org/image') || l.find((x) => /opds-spec\.org\/(image\/)?thumbnail|stanza\/cover/.test(x.rel));
             const resume = enfants(e, 'summary')[0] || enfants(e, 'content')[0];
             livres.push({
-                lien: fichier.url, titre: titre.slice(0, 250), image: image ? image.url : null,
+                lien: fichier.url, fichiers, titre: titre.slice(0, 250), image: image ? image.url : null,
                 auteurs: enfants(e, 'author').map((a) => valeur(a, 'name')).filter(Boolean).slice(0, 4),
                 // Le résumé peut être du HTML, écrit tel quel ou échappé.
                 resume: propre(resume ? cheerio.load($(resume).text()).text() : '').slice(0, 4000),
@@ -108,7 +132,7 @@ async function flux(c, adresse) {
 
 async function essayer(c) {
     const f = await flux(c, c.serveur.url);
-    if (!f.livres.length && !f.rayons.length) throw c.erreur('Ce catalogue ne propose aucun livre EPUB.', 502);
+    if (!f.livres.length && !f.rayons.length) throw c.erreur('Ce catalogue ne propose aucun livre à lire ou à télécharger.', 502);
     return { garde: { rayons: f.rayons.slice(0, MAX_RAYONS).map((r) => ({ cle: empreinte(r.url), nom: r.nom, url: r.url })) } };
 }
 
@@ -142,11 +166,15 @@ function garderIndex(s) {
 // Avec les autres données d'Inko : le dossier temporaire du système est ouvert à tous ses comptes.
 const dossierLivres = () => require('../dossiers').dossierDonnees('livres', 'INKO_LIVRES_DIR');
 const enRoute = new Map(), ouverts = new Map();
+/** Un livre noté avant les autres formats n'a que son lien, celui d'un EPUB. */
+const fichiersNotes = (l) => l.fichiers || [{ cle: empreinte(l.lien), format: 'epub', url: l.lien, titre: '', taille: 0 }];
+const aUnEpub = (l) => fichiersNotes(l)[0].format === 'epub';
 async function livre(c, cle) {
     const cache = c.serveur.id + '-' + cle;
     if (ouverts.has(cache)) return ouverts.get(cache);
     const l = livresDe(c.serveur).get(cle);
     if (!l) throw c.erreur(`Livre introuvable sur ${c.serveur.nom}.`, 404);
+    if (!aUnEpub(l)) throw c.erreur('Ce livre n’existe pas en EPUB : télécharge son fichier.', 404);
     const f = path.join(dossierLivres(), cache + '.epub');
     if (!fs.existsSync(f)) {
         if (!enRoute.has(cache)) {
@@ -209,7 +237,9 @@ function sources(c) {
         let neufs = false;
         const r = livres.map((l) => {
             const cle = empreinte(l.lien);
-            if (!m.has(cle)) { m.set(cle, l); neufs = true; }
+            const connu = m.get(cle);
+            if (!connu) { m.set(cle, l); neufs = true; }
+            else if (JSON.stringify(connu.fichiers) !== JSON.stringify(l.fichiers)) { connu.fichiers = l.fichiers; neufs = true; }
             return { cle, l };
         });
         if (neufs) garderIndex(s);
@@ -270,7 +300,7 @@ function sources(c) {
         const f = await accueil();
         if (!f.recherche) return null;
         let modele = f.recherche.brut, base = f.adresse;
-        if (!modele.includes('{searchTerms}')) {
+        if (!/\{searchTerms\}|\{[?&][^{}]*\bquery\b/.test(modele)) {
             const r = await prendre(c, f.recherche.url);
             const $ = cheerio.load(r.octets.toString('utf8'), { xml: true });
             const urls = $('*').toArray().filter((n) => String(n.name).split(':').pop() === 'Url' && /atom\+xml/.test(n.attribs.type || '') && /\{searchTerms\}/.test(n.attribs.template || ''));
@@ -278,13 +308,15 @@ function sources(c) {
             if (!u) return null;
             modele = u.attribs.template; base = r.adresse;
         }
+        // OPDS 2.0 écrit « search{?query,title} » : la forme des modèles d'adresse (RFC 6570).
+        modele = modele.replace(/\{([?&])([^{}]*)\}/g, (_, signe, noms) => (noms.split(',').includes('query') ? `${signe}query=${encodeURIComponent(q)}` : ''));
         return new URL(modele.replace('{searchTerms}', encodeURIComponent(q)).replace(/\{startPage\??\}/, '1').replace(/\{[^{}]*\}/g, ''), base).href;
     }
     const plat = (x) => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
     const source = {
         id: s.id, name: s.nom, lang: 'multi', type: 'book', description: 'Un catalogue de livres.', sorts: ['popularity', 'latest'],
-        capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'text'],
+        capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'text', 'files'],
         settings: (s.rayons || []).length ? [{
             key: 'rayon', type: 'select', label: 'Rayon mis en avant', default: '', help: 'Ce que montre le catalogue sans recherche.',
             options: [{ value: '', label: 'Choisi par le catalogue' }, ...s.rayons.map((r) => ({ value: r.cle, label: r.nom }))],
@@ -306,15 +338,29 @@ function sources(c) {
             if (!l) throw c.erreur(`Livre introuvable sur ${s.nom}.`, 404);
             if (!l.ouvert) {
                 // Le catalogue n'a pas tout dit : le livre complète sa propre fiche.
-                const lu = !l.image || !l.resume ? await livre(c, cle).catch(() => null) : null;
+                const lu = aUnEpub(l) && (!l.image || !l.resume) ? await livre(c, cle).catch(() => null) : null;
                 if (lu) Object.assign(l, { resume: l.resume || lu.fiche.description, auteurs: l.auteurs.length ? l.auteurs : lu.fiche.auteurs, annee: l.annee || lu.fiche.annee, langues: l.langues.length ? l.langues : lu.fiche.langues.map((x) => x.slice(0, 2).toLowerCase()) });
                 l.ouvert = true;
                 garderIndex(s);
             }
             return carte(cle, l);
         },
+        /** Sans adresse : celle d'un catalogue peut porter une clé. */
+        async getFiles(id) {
+            const l = livresDe(s).get(c.lireSerie(id));
+            if (!l) throw c.erreur(`Livre introuvable sur ${s.nom}.`, 404);
+            return { files: fichiersNotes(l).map((f) => ({ id: f.cle, format: f.format, label: f.titre, size: f.taille || undefined, lang: l.langues[0] || '', droits: 'catalogue' })) };
+        },
+        async openFile(id, fichier) {
+            const l = livresDe(s).get(c.lireSerie(id)), f = l && fichiersNotes(l).find((x) => x.cle === fichier);
+            if (!f) throw Object.assign(c.erreur(`Fichier introuvable sur ${s.nom}.`, 404), { expose: true });
+            try { return (await prendre(c, f.url, { max: MAX_FICHIER, accept: '*/*', delai: 300_000 })).octets; }
+            catch (e) { throw e.status ? Object.assign(e, { expose: true }) : e; }
+        },
         async getChapters(id) {
-            const lu = await livre(c, c.lireSerie(id));
+            const cle = c.lireSerie(id), note = livresDe(s).get(cle);
+            if (note && !aUnEpub(note)) return { total: 0, results: [], enFichiers: true };
+            const lu = await livre(c, cle);
             const results = lu.chapitres().map((x, i) => ({ id: `${id}:${i + 1}`, chapter: i + 1, volume: null, title: x.titre, lang: (lu.fiche.langues[0] || '').slice(0, 2).toLowerCase(), pages: 0, publishedAt: null }));
             return { total: results.length, results };
         },

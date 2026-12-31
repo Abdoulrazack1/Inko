@@ -75,15 +75,15 @@ test('connexion : redirection du même serveur suivie, mauvais mot de passe et p
     assert.deepEqual(reglages.schema(src)[0].options.map((o) => o.libelle), ['Choisi par le catalogue', 'Par auteur', 'Récents']);
 });
 
-test('catalogue : descend jusqu’aux livres, tourne les pages, ne garde que les EPUB offerts', async () => {
+test('catalogue : descend jusqu’aux livres, tourne les pages, ne garde que les livres offerts', async () => {
     const r = await src.popular({ limit: 24 });
     assert.deepEqual(r.results.map((m) => m.title), ['Livre 30'], 'sans rayon choisi, les nouveautés valent mieux qu’une liste d’auteurs');
     src.configure({ rayon: reglages.schema(src)[0].options[1].valeur });
-    const a = await src.popular({ limit: 4 });
-    assert.deepEqual(a.results.map((m) => m.title), ['Livre 2', 'Livre 3', 'Livre 92'], 'l’érotique reste dans l’espace +18');
+    const a = await src.popular({ limit: 5 });
+    assert.deepEqual(a.results.map((m) => m.title), ['Livre 2', 'Livre 3', 'Livre 90', 'Livre 92'], 'ni vente, ni emprunt ; l’érotique reste dans l’espace +18');
     assert.ok(a.total > 4);
-    const b = await src.popular({ limit: 4, offset: 4 });
-    assert.deepEqual([b.results.map((m) => m.title), b.total], [['Livre 4', 'Livre 5', 'Livre 6', 'Livre 7'], 8]);
+    const b = await src.popular({ limit: 4, offset: 5 });
+    assert.deepEqual([b.results.map((m) => m.title), b.total], [['Livre 4', 'Livre 5', 'Livre 6', 'Livre 7'], 9]);
     const [m] = a.results;
     assert.deepEqual([m.author, m.year, m.tags, m.langs, m.description], ['Jules Verne', 1871, ['Roman'], ['fr'], 'Un résumé & plus']);
     assert.doesNotMatch(JSON.stringify(a), /SECRET-DU-FLUX|127\.0\.0\.1/, 'ni la clé du flux ni son adresse ne sortent');
@@ -146,6 +146,65 @@ test('un EPUB 2 sans sommaire utile se découpe par fichiers, une archive piég�
     fs.writeFileSync(f, profond);
     const l = epub.ouvrir(f);
     assert.doesNotMatch(l.chapitre(0, (x) => x).html, /<script/);
+});
+
+test('fichiers : tous les formats offerts, sans leur adresse ; un PDF seul n’a pas de chapitres', async () => {
+    const tous = (await src.popular({ limit: 24 })).results, de = (t) => tous.find((m) => m.title === t).id;
+    const pdf = de('Livre 90');
+    assert.deepEqual(await src.getChapters(pdf), { total: 0, results: [], enFichiers: true });
+    assert.equal((await src.getManga(pdf)).title, 'Livre 90');
+    const r = await src.getFiles(pdf);
+    assert.deepEqual(r.files.map((f) => [f.format, f.droits, 'url' in f]), [['pdf', 'catalogue', false]]);
+    assert.doesNotMatch(JSON.stringify(r), /SECRET-DU-FLUX/);
+    const e = await src.getFiles(de('Livre 2'));
+    assert.ok((await src.openFile(de('Livre 2'), e.files[0].id)).subarray(0, 2).equals(Buffer.from('PK')));
+    await assert.rejects(src.openFile(pdf, 'autre'), /introuvable/i);
+});
+
+test('OPDS 2.0 : le même catalogue écrit en JSON', () => {
+    const { lireFlux } = require('../lib/serveurs/opds')._internes;
+    const lire = (d) => lireFlux(Buffer.from(typeof d === 'string' ? d : JSON.stringify(d)), 'https://livres.example/opds/accueil.json');
+    const ACQ = 'http://opds-spec.org/acquisition', lien = (rel, type, href, plus) => ({ rel, type, href, ...plus });
+    const f = lire({
+        metadata: { title: 'Bibliothèque', numberOfItems: 12 },
+        links: [lien('search', 'application/opds+json', 'cherche{?query,title}', { templated: true }), lien(['next', 'x'], 'application/opds+json', '?page=2')],
+        navigation: [{ title: 'Nouveautés', href: 'neufs.json', type: 'application/opds+json', rel: 'http://opds-spec.org/sort/new' }],
+        publications: [
+            { metadata: { title: { fr: 'Germinal', en: 'Germinal (en)' }, author: [{ name: 'Émile Zola' }, 'Autre'], language: 'fr', published: '1885-03-01', subject: ['Roman', { name: 'Mine' }], description: 'Un <b>résumé</b>' },
+                links: [lien(ACQ, 'application/pdf', 'g.pdf'), lien(ACQ + '/open-access', 'application/epub+zip', 'g.epub', { title: 'Avec images' })],
+                images: [{ href: 'petit.jpg', width: 100 }, { href: 'grand.jpg', width: 800 }] },
+            { metadata: { title: 'À vendre' }, links: [lien(ACQ + '/buy', 'application/epub+zip', 'v.epub')] },
+            { metadata: { title: 'Verrouillé' }, links: [lien(ACQ, 'application/vnd.readium.lcp.license.v1.0+json', 'l.lcpl')] },
+            { metadata: { title: 'Piégé' }, links: [lien(ACQ, 'application/epub+zip', 'javascript:alert(1)')] }, null, 3, { links: 'x' },
+        ],
+        groups: [{ metadata: { title: 'Choix' }, links: [lien('self', 'application/opds+json', 'choix.json')], publications: [{ metadata: { title: 'BD' }, links: [lien('download', 'application/vnd.comicbook+zip', 'bd.cbz')] }] }],
+    });
+    assert.deepEqual(f.livres.map((l) => [l.titre, l.fichiers.map((x) => x.format)]), [['Germinal', ['epub', 'pdf']], ['BD', ['cbz']]], 'ni vente, ni verrou, ni adresse piégée');
+    const [g] = f.livres;
+    assert.deepEqual([g.lien, g.image, g.auteurs, g.annee, g.langues, g.sujets, g.resume], ['https://livres.example/opds/g.epub', 'https://livres.example/opds/grand.jpg', ['Émile Zola', 'Autre'], 1885, ['fr'], ['Roman', 'Mine'], 'Un résumé']);
+    assert.deepEqual([f.suivant, f.nouveautes, f.total, f.rayons.map((r) => r.nom)], ['https://livres.example/opds/accueil.json?page=2', 'https://livres.example/opds/neufs.json', 12, ['Nouveautés', 'Choix']]);
+    assert.equal(f.recherche.brut, 'cherche{?query,title}');
+    for (const faux of ['{', '{}', '{"publications":3}']) assert.equal(lire(faux), null);
+});
+
+test('OPDS 2.0 : connecter, chercher et ouvrir un vrai livre', async () => {
+    const demandes = [], s2 = http.createServer((q, r) => {
+        demandes.push(q.url);
+        if (q.url === '/x.epub') { r.writeHead(200); return r.end(livre()); }
+        const pub = (t) => ({ metadata: { title: t }, links: [{ rel: 'http://opds-spec.org/acquisition', type: 'application/epub+zip', href: '/x.epub' }] });
+        r.writeHead(200, { 'content-type': 'application/opds+json' });
+        return r.end(JSON.stringify({ metadata: { title: 'c' }, links: [{ rel: 'search', href: '/s{?query}', templated: true }], publications: [pub(q.url.startsWith('/s') ? 'Trouvé' : 'Accueil')] }));
+    });
+    await new Promise((f) => s2.listen(0, '127.0.0.1', f));
+    try {
+        const r = await appeler(S.enregistrer, { type: 'opds', nom: 'Json', url: `http://127.0.0.1:${s2.address().port}/c.json` });
+        const x = loader.get(r.serveur.id);
+        assert.deepEqual((await x.popular({ limit: 5 })).results.map((m) => m.title), ['Accueil']);
+        const [m] = (await x.search({ q: 'été & co', limit: 5 })).results;
+        assert.ok(demandes.includes('/s?query=%C3%A9t%C3%A9%20%26%20co'), demandes.join());
+        assert.equal((await x.getChapters(m.id)).total, 3);
+        await appeler(S.oublier, {}, { id: r.serveur.id });
+    } finally { await new Promise((f) => s2.close(f)); }
 });
 
 test('retirer le catalogue efface sa correspondance et ses livres', async () => {

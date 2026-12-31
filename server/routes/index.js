@@ -361,6 +361,9 @@ router.get('/sources/:sourceId/mangas/latest',       relayLimiter, parental.gard
 router.get('/sources/:sourceId/mangas/tags',         relayLimiter, parental.garde('lecture'), Manga.tags);
 router.get('/sources/:sourceId/mangas/:id',          relayLimiter, parental.garde('fiche'), Manga.getOne);
 router.get('/sources/:sourceId/mangas/:id/chapters', relayLimiter, parental.garde('lecture'), Manga.chapters);
+// Un clic, un fichier : il faut un compte, comme pour importer depuis une adresse.
+router.get('/sources/:sourceId/mangas/:id/files',         auth.authRequired, relayLimiter, parental.garde('lecture'), Manga.files);
+router.get('/sources/:sourceId/mangas/:id/files/:fileId', auth.authRequired, relayLimiter, parental.garde('lecture'), Manga.file);
 router.get('/sources/:sourceId/chapters/:id/pages',  relayLimiter, parental.garde('lecture'), Manga.pages);
 router.get('/sources/:sourceId/chapters/:id/text',   relayLimiter, parental.garde('lecture'), Manga.text);
 

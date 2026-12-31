@@ -11,6 +11,8 @@ const listesCache = require('../lib/listes-cache');
 const BoundedCache = require('../lib/bounded-cache');
 const { planifier, prioDe } = require('../lib/ordonnanceur');
 const catalogueLocal = require('../lib/catalogue-local');
+const C = require('../lib/du-site')('assets/js/recherche-champs.js');
+const Suivi = require('../lib/suivi/commun');
 
 // Tout appel à une source passe par l'ordonnanceur (voir lib/ordonnanceur.js) :
 // le lecteur n'attend plus derrière une rafale de recherches de fond.
@@ -191,11 +193,25 @@ function appliquerExclusions(resultat, exclus) {
 
 const listeDe = (v) => v == null ? [] : (Array.isArray(v) ? v : [v]);
 
+// Un ISBN ne change jamais de livre ; une réponse vide, elle, peut se remplir.
+const isbnCache = new BoundedCache({ max: 500, ttl: 24 * 3600 * 1000 });
+/** Le titre et les auteurs d'un ISBN. Open Library muet : une erreur, pas « aucun résultat ». */
+const livreIsbn = (numero) => cached(isbnCache, 'i:' + numero, () =>
+    C.livreDe(numero, (url) => Suivi.requete({ url, delai: 10_000 }, 'Open Library')).catch((e) => {
+        throw Object.assign(new Error('Open Library ne répond pas : impossible de savoir quel livre porte cet ISBN.'), { status: 502, expose: true, cause: e });
+    }));
+/** Une recherche dans une source, par le critère `by` s'il y en a un (voir recherche-champs.js). */
+const interroger = (src, by, prio, /** @type {any} */ { q, limit, offset, filters }) => C.chercher({
+    by, q, source: src, livre: livreIsbn,
+    lancer: (mots, critere) => viaFile(src, prio, () => src.search({ q: mots, limit, ...(offset === undefined ? {} : { offset }), ...(filters ? { filters } : {}), ...(critere ? { by: critere } : {}) }), 'liste'),
+});
+
 async function search(req, res, next) {
     try {
         const src = resolveSource(req);
         if (!supports(src, 'search')) return notSupported(res, src, 'search');
-        const { q, limit: limiteBrute, offset: offsetBrut, ...rest } = req.query;
+        const { q, limit: limiteBrute, offset: offsetBrut, by: voulu, ...rest } = req.query;
+        const by = C.critereDe(voulu, q);
         const exclus = listeDe(rest.excludedTags || rest['excludedTags[]']);
         delete rest.prio;
         // Bornees AVANT la cle : sans quoi chaque valeur distincte creerait
@@ -203,28 +219,29 @@ async function search(req, res, next) {
         const limit = borner(limiteBrute, 12, LIMITE_RECHERCHE);
         const offset = bornerOffset(offsetBrut);
         // Le catalogue gardé sur place (FEA-10) répond sans réseau.
-        const local = catalogueLocal.chercher(src.id, { q, limit, offset });
+        const local = by ? null : catalogueLocal.chercher(src.id, { q, limit, offset });
         if (local) return res.json(appliquerExclusions(local, exclus));
-        const k = `s:${src.id}:${JSON.stringify({ q, limit, offset, rest })}`;
+        const k = `s:${src.id}:${JSON.stringify({ q, limit, offset, rest, ...(by ? { by } : {}) })}`;
         const r = await cached(searchCache, k,
-            () => health.track(src.id, () => viaFile(src, prioDe(req), () => src.search({ q, limit, offset, filters: rest }), 'liste'), 'recherche'),
+            () => health.track(src.id, () => interroger(src, by, prioDe(req), { q, limit, offset, filters: rest }), 'recherche'),
             SEARCH_TTL);
         res.json(appliquerExclusions(r, exclus));
     } catch (e) { next(e); }
 }
 
 /** `q` cherché dans TOUTES les sources installées : un groupe par source, même en panne. */
-function chercherPartout({ q, limit = 12, prio = 'normale' }) {
+function chercherPartout({ q, limit = 12, prio = 'normale', by: voulu = '' }) {
     q = q.trim();
+    const by = C.critereDe(voulu, q);
     return Promise.all(extensions.getAll().filter(s => supports(s, 'search')).map(async s => {
         const base = { source: s.id, sourceName: s.name, lang: s.lang || '' };
-        const local = catalogueLocal.chercher(s.id, { q, limit });
+        const local = by ? null : catalogueLocal.chercher(s.id, { q, limit });
         if (local) return { ...base, items: local.results, total: local.total };
         let timer = null;   // nettoyé quoi qu'il arrive (audit B5 : timer qui traînait 15 s)
         try {
             const r = await Promise.race([
-                cached(searchCache, `s:${s.id}:${JSON.stringify({ q, limit: String(limit) })}`,
-                    () => viaFile(s, prio, () => s.search({ q, limit: +limit }), 'liste'), SEARCH_TTL),
+                cached(searchCache, `s:${s.id}:${JSON.stringify({ q, limit: String(limit), ...(by ? { by } : {}) })}`,
+                    () => interroger(s, by, prio, { q, limit: +limit }), SEARCH_TTL),
                 new Promise((_, rej) => { timer = setTimeout(() => rej(new Error('délai dépassé')), 15000); }),
             ]);
             health.recordOk(s.id);
@@ -246,7 +263,7 @@ async function searchAll(req, res, next) {
         // jusqu'à 50 pour la page de recherche dédiée.
         const limit = Math.min(Math.max(parseInt(req.query.limit || '12', 10) || 12, 1), 50);
         if (!q || !q.trim()) return res.json({ query: '', groups: [] });
-        res.json({ query: q.trim(), groups: await chercherPartout({ q, limit, prio: prioDe(req) }) });
+        res.json({ query: q.trim(), groups: await chercherPartout({ q, limit, prio: prioDe(req), by: String(req.query.by || '') }) });
     } catch (e) { next(e); }
 }
 
@@ -310,6 +327,36 @@ async function text(req, res, next) {
     } catch (e) { next(e); }
 }
 
+// ── Fichiers à télécharger (capacité 'files') ──
+// La page reçoit ce qu'il faut pour choisir, jamais l'adresse : celle d'un
+// catalogue connecté peut porter une clé.
+const fichiersDe = (src, id) => cached(metaCache, `f:${src.id}:${id}`,
+    () => health.track(src.id, () => viaFile(src, 'haute', () => src.getFiles(id), 'fichiers'), 'fichiers'), ttlDe(src, META_TTL));
+
+async function files(req, res, next) {
+    try {
+        const src = resolveSource(req);
+        if (!(src.capabilities || []).includes('files')) return res.json({ files: [] });
+        const { files: liste } = await fichiersDe(src, req.params.id);
+        res.json({ files: liste.map(({ id, format, label, size, lang, droits }) => ({ id, format, label: label || '', size: Number(size) || null, lang: lang || '', droits })) });
+    } catch (e) { next(e); }
+}
+
+async function file(req, res, next) {
+    try {
+        const src = resolveSource(req);
+        if (!(src.capabilities || []).includes('files')) return notSupported(res, src, 'files');
+        const f = (await fichiersDe(src, req.params.id)).files.find((x) => x.id === req.params.fileId);
+        if (!f) return res.status(404).json({ error: 'Ce fichier n’est plus proposé.' });
+        const fiche = await ficheDe(src, req.params.id).catch(() => null);
+        await require('../lib/fichiers-source').servir(res, src, req.params.id, f, fiche);
+    } catch (e) {
+        if (res.headersSent) return res.destroy();
+        if (e.expose) return res.status(e.status || 502).json({ error: e.message });
+        next(e);
+    }
+}
+
 async function tags(req, res, next) {
     try {
         const src = resolveSource(req);
@@ -318,4 +365,4 @@ async function tags(req, res, next) {
     } catch (e) { next(e); }
 }
 
-module.exports = { listSources, popular, latest, search, searchAll, chercherPartout, getOne, chapters, pages, text, tags, ficheDe, chapitresDe, pagesDe, texteDe };
+module.exports = { listSources, popular, latest, search, searchAll, chercherPartout, getOne, chapters, pages, text, files, file, tags, ficheDe, chapitresDe, pagesDe, texteDe };

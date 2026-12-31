@@ -101,10 +101,12 @@ const lisible = (t) => t.split('<').map((bout, i) => (i ? bout.slice(bout.indexO
     .replace(/&#(x?)([\da-f]+);/gi, (_, x, n) => String.fromCodePoint(parseInt(n, x ? 16 : 10)))
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ').trim();
+async function notice(id) {
+    const xml = await curlGet(`https://www.gutenberg.org/ebooks/${encodeURIComponent(id)}.opds`, undefined, false, 15_000);
+    return xml.slice(xml.lastIndexOf('<entry>'));
+}
 async function ficheDuSite(id) {
-    const n = encodeURIComponent(id);
-    const xml = await curlGet(`https://www.gutenberg.org/ebooks/${n}.opds`, undefined, false, 15_000);
-    const livre = xml.slice(xml.lastIndexOf('<entry>'));
+    const n = encodeURIComponent(id), livre = await notice(id);
     const tous = (re) => [...livre.matchAll(re)].map((m) => lisible(m[1])).filter(Boolean);
     const [title] = tous(/<title>([\s\S]*?)<\/title>/g);
     if (!livre.startsWith('<entry>') || !title) throw new Error('réponse vide');
@@ -116,6 +118,30 @@ async function ficheDuSite(id) {
         languages: tous(/<dcterms:language>([\s\S]*?)<\/dcterms:language>/g),
         formats: { 'image/jpeg': `https://www.gutenberg.org/cache/epub/${n}/pg${n}.cover.medium.jpg` },
     });
+}
+
+// ── Les fichiers à télécharger ──────────────────────────────
+// Un livre à la fois, quand le lecteur le demande : le site réserve ses pages
+// aux personnes. Sans mention de droits claire, rien n'est proposé.
+const FORMATS = { 'application/epub+zip': 'epub', 'application/x-mobipocket-ebook': 'mobi', 'application/pdf': 'pdf' };
+/** `liens` : [type, adresse]. Un seul fichier par format, le premier annoncé. */
+function fichiers(liens, droits) {
+    const files = new Map();
+    for (const [type, href] of droits ? liens : []) {
+        const url = /^https?:\/\/(?:www\.)?gutenberg\.org\//.test(href) ? href.replace(/^http:/, 'https:') : '';
+        let format = FORMATS[String(type).split(';')[0].trim()];
+        if (format === 'mobi' && /kf8/.test(url)) format = 'azw3';
+        if (url && format && !files.has(format)) files.set(format, { id: format, format, url, droits });
+    }
+    return { files: [...files.values()] };
+}
+async function fichiersDuSite(id) {
+    const livre = await notice(id);
+    const liens = [...livre.matchAll(/<link\s([^>]*)>/g)].map((m) => {
+        const a = (nom) => lisible((new RegExp(`\\b${nom}="([^"]*)"`).exec(m[1]) || [])[1] || '');
+        return a('rel') === 'http://opds-spec.org/acquisition' ? [a('type'), new URL(a('href'), 'https://www.gutenberg.org').href] : ['', ''];
+    });
+    return fichiers(liens, /public domain in the usa/i.test(livre) ? 'domaine-public' : null);
 }
 
 // Boucle sur les pages Gutendex (32/page) jusqu'à réunir `limit` résultats
@@ -423,7 +449,7 @@ async function lireLignes(octets, surLigne) {
 }
 const enChamps = (ligne) => [...ligne.matchAll(/(?:^|,)(?:"((?:[^"]|"")*)"|([^,]*))/g)].map((m) => (m[1] === undefined ? m[2] : m[1].replace(/""/g, '"')).trim());
 
-async function chercherAuCatalogue(q, langue, { limit = PER, offset = 0 }) {
+async function chercherAuCatalogue(q, langue, { limit = PER, offset = 0 }, by) {
     const mots = enMots(q), phrase = mots.join(' '), trouves = [];
     if (!mots.length) return { total: 0, results: [] };
     /** @type {string[]} */
@@ -437,7 +463,7 @@ async function chercherAuCatalogue(q, langue, { limit = PER, offset = 0 }) {
         const champs = enChamps(ligne), v = (nom) => (champs[col.indexOf(nom)] || '').replace(/\s+/g, ' ');
         const langues = v('Language').split(';').map((x) => x.trim()).filter(Boolean);
         if (v('Type') !== 'Text' || (langue && !langues.includes(langue))) return;
-        const ou = sansSignes(v('Title') + ' ' + v('Authors'));
+        const ou = sansSignes(by === 'subject' ? v('Subjects') + ' ' + v('Bookshelves') : v('Title') + ' ' + v('Authors'));
         if (!mots.every((m) => ou.includes(m))) return;
         const titre = enMots(v('Title')).join(' '), id = v('Text#');
         trouves.push({ rang: titre === phrase ? 0 : titre.startsWith(phrase) ? 1 : 2, id: +id, livre: {
@@ -456,15 +482,15 @@ async function chercherAuCatalogue(q, langue, { limit = PER, offset = 0 }) {
     return { total: trouves.length, results: trouves.slice(de, de + Math.max(1, +limit || PER)).map((t) => mapBook(t.livre)) };
 }
 
-async function chercher(q, langue, opts) {
+async function chercher(q, langue, opts, by) {
     let refus = null;
     if (!estMuet()) {
         // Un filtre, pas un tri : il ne s'abandonne jamais. Passé comme un tri, le
         // mot cherché disparaissait dès qu'un tri avait échoué une fois.
-        try { return await browse(opts, '', `&search=${encodeURIComponent(q)}`, RECHERCHE_MS); }
+        try { return await browse(opts, '', `&${by === 'subject' ? 'topic' : 'search'}=${encodeURIComponent(q)}`, RECHERCHE_MS); }
         catch (e) { refus = e; noterMuet(Date.now() + REPIT_MS); }
     }
-    try { return await chercherAuCatalogue(q, langue, opts); }
+    try { return await chercherAuCatalogue(q, langue, opts, by); }
     catch (e) { noterMuet(0); throw refus || e; }
 }
 
@@ -516,11 +542,14 @@ module.exports = {
     lang:         'fr',
     baseUrl:      API,
     nsfw:         false,
-    version:      '1.1.0',
+    version:      '1.2.0',
     unit:         'chapter',
     type:         'book',
     description:  'Livres du domaine public en français — ~4 000 classiques (Hugo, Zola, Balzac, Dumas, Verne, Flaubert, Maupassant…) via Project Gutenberg. Lecture en texte intégral, 100 % légal et gratuit.',
-    capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'text'],
+    capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'text', 'files'],
+    // Les catégories de Gutenberg sont en anglais ; Inko traduit les plus courantes.
+    searchBy:     ['subject'],
+    subjectLang:  'en',
     // Audit AMEL-64 : ces livres sont du domaine public — leur fiche et leur
     // sommaire ne changeront JAMAIS. Le defaut global (15 min / 5 min) fait
     // re-interroger l'API pour rien. 24 h, le plafond autorise.
@@ -529,9 +558,9 @@ module.exports = {
     async popular(opts = {}) { return browse(opts); },
     async latest(opts = {})  { return browse(opts, '&sort=descending'); },
 
-    async search({ q, limit = PER, offset = 0 } = {}) {
+    async search(/** @type {any} */ { q, by, limit = PER, offset = 0 } = {}) {
         if (!q) return this.popular({ limit, offset });
-        return chercher(q, LANG, { limit, offset });
+        return chercher(q, LANG, { limit, offset }, by);
     },
 
     // Le slash final, ici aussi : `/books/78027` PEND (22 s), `/books/78027/`
@@ -549,6 +578,18 @@ module.exports = {
             // Ni l'un ni l'autre : la première erreur est la plus parlante.
             return ficheDuSite(String(id)).catch(() => { throw e; });
         }
+    },
+
+    async getFiles(id) {
+        if (!/^\d{1,7}$/.test(String(id))) throw new Error('Livre introuvable sur Project Gutenberg');
+        const url = `${API}/books/${id}/`, hit = cache.get(url);
+        let b = hit && hit.exp > Date.now() ? hit.val : null;
+        if (!b) {
+            try { b = await insister(url, FICHE_MS); cache.set(url, { val: b, exp: Date.now() + 300_000 }); }
+            catch (e) { return fichiersDuSite(id); }
+        }
+        // `copyright` à true : l'auteur a autorisé Gutenberg à diffuser. Absent : on ne sait pas.
+        return fichiers(Object.entries(b.formats || {}), b.copyright === false ? 'domaine-public' : b.copyright === true ? 'libre' : null);
     },
 
     async getChapters(id) {

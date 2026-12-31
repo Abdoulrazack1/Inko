@@ -62,7 +62,7 @@
         get PREF_FILTRE() { return PREF_FILTRE; }, get PREF_TOMES() { return PREF_TOMES; }, get PREF_TRI() { return PREF_TRI; },
         get activeTab() { return activeTab; }, get appliquerEquipe() { return appliquerEquipe; }, get brancherMenus() { return brancherMenus; },
         get chapFilter() { return chapFilter; }, get chapSautId() { return chapSautId; }, get chapSortAsc() { return chapSortAsc; },
-        get chapitreParId() { return chapitreParId; }, get chapitresAilleurs() { return chapitresAilleurs; }, get chapitresBruts() { return chapitresBruts; },
+        get chapitreParId() { return chapitreParId; }, get enFichiers() { return enFichiers; }, get chapitresAilleurs() { return chapitresAilleurs; }, get chapitresBruts() { return chapitresBruts; },
         get favCheckedAt() { return favCheckedAt; }, get imagesTomes() { return imagesTomes; }, get libelleTri() { return libelleTri; },
         get ligneVerif() { return ligneVerif; }, get marquerLu() { return marquerLu; }, get mettreEnFile() { return mettreEnFile; },
         get noteAilleurs() { return noteAilleurs; }, get noteRelais() { return noteRelais; }, get recevoirImages() { return recevoirImages; },
@@ -258,6 +258,7 @@
     // officiel de l'editeur) : on ne peut pas les servir, et se taire
     // ferait passer la source pour vide.
     let chapitresAilleurs = 0;
+    let enFichiers = false;   // un livre sans chapitres, à prendre en fichier
     // DS-07 : « pas encore reçus » et « la source n'en a aucun » se
     // confondaient — une série sans chapitre tournait en « Chargement… »
     // pour toujours.
@@ -301,6 +302,7 @@
             // affichait « 1 chapitre » sans un mot, et on en conclut que
             // l'application est cassee.
             chapitresAilleurs = Number(data.externes) || 0;
+            enFichiers = !!data.enFichiers;
             relais = data.relais || null;
             if (activeTab === 'chapitres') {
                 renderTab('chapitres');
@@ -515,6 +517,7 @@
                 ${chapters.length ? chapters.slice(0, 5).map(c => renderChapterRow(c)).join('') : ''}
             </div>
         </div>
+        <div class="chapters-block" id="fichiersBlock" hidden></div>
         <div class="chapters-block" id="couverturesBlock" hidden></div>
         <div class="chapters-block" id="tomesBlock" hidden></div>
         <details class="chapters-block edition-bloc" id="editionBlock">
@@ -584,6 +587,8 @@
         MH.charger('assets/js/serie-couvertures.js').then(() => window.MHCouvertures.monter({
             bloc: document.getElementById('couverturesBlock'), manga, source: API.sources.current, choisir: choisirCouverture, parTome: recevoirImages,
         })).catch(e => window.MH?.err?.('serie.js', e));
+        MH.charger('assets/js/serie-fichiers.js').then(() => window.MHFichiersLivre.monter({ bloc: document.getElementById('fichiersBlock'), manga, source: API.sources.current }))
+            .catch(e => window.MH?.err?.('serie.js', e));
         monterSaga(); monterTomes();
         chargerAutresSources();
         rendreLiees();

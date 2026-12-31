@@ -1028,6 +1028,11 @@ html[data-encre] .ser-planches a { border: 1px solid var(--text); box-shadow: no
 .edition-liste dt { font-size: var(--t-xs); color: var(--text3); margin-bottom: var(--sp-1); }
 .edition-liste dd { margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-1); }
 .edition-liste .tag { white-space: normal; }
+.fichiers-livre { display: grid; gap: var(--sp-3); margin: 0; padding: 0; list-style: none; }
+.fichiers-livre li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+.fichiers-livre li > div { flex: 1 1 160px; min-width: 0; }
+@media (max-width: 600px) { .fichiers-livre li > div { flex-basis: 100%; } }
+.fichiers-livre span { margin-left: var(--sp-2); font-size: var(--t-s); color: var(--text2); }
 .edition-note { font-size: var(--t-xs); color: var(--text3); margin: var(--sp-3) 0 0; }
 
 /* Même en densité compacte, une rangée reste assez haute pour le doigt. */

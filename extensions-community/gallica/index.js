@@ -108,11 +108,12 @@ module.exports = {
     baseUrl: 'https://gallica.bnf.fr',
     imageHosts: ['openapi.bnf.fr'],
     nsfw: false,
-    version: '1.0.0',
+    version: '1.1.0',
     unit: 'chapter',
     type: 'manga',
     description: 'La bibliothèque numérique de la BnF : bandes dessinées anciennes, albums illustrés et livres du domaine public, page par page, comme à la bibliothèque. Gratuit et légal.',
     capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'pages'],
+    searchBy: ['title', 'author', 'subject'],
     filters: [],
     cacheTtl: 86400,
 
@@ -127,11 +128,11 @@ module.exports = {
 
     async popular(opts) { return chercher(this._rayon(), '', opts); },
     async latest(opts) { return chercher(this._rayon(), 'indexationdate/sort.descending', opts); },
-    async search({ q, limit, offset } = {}) {
+    async search(/** @type {any} */ { q, by, limit, offset } = {}) {
         // Les guillemets et les opérateurs du moteur n'ont pas à venir du champ.
         const mots = String(q || '').replace(/["\\()=<>/]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200);
         if (!mots) return this.popular({ limit, offset });
-        try { return await chercher(`metadata all "${mots}"`, '', { limit, offset }); }
+        try { return await chercher(`${{ title: 'dc.title', author: 'dc.creator', subject: 'dc.subject' }[by] || 'metadata'} all "${mots}"`, '', { limit, offset }); }
         catch (e) {
             // Certaines associations de mots reçoivent un 400, alors que chacun passe
             // seul (« Série datée ») : le service répond, il n'est pas en panne.

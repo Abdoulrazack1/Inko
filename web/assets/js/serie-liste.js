@@ -8,6 +8,10 @@ window.MHSerie.liste = function (L) {
     // la même série est souvent sur une autre source.
     function videChapitres() {
         const boite = document.createElement('div');
+        if (L.enFichiers) {
+            boite.append(MH.etatVide({ titre: 'Ce livre se télécharge', texte: 'Il ne se lit pas directement ici : ajoute-le à tes fichiers pour l’ouvrir dans Inko.', densite: 'compact', niveau: 3 }));
+            return boite;
+        }
         boite.append(MH.etatVide({
             titre: 'Aucun chapitre sur cette source',
             texte: L.chapitresAilleurs ? '' : 'Elle ne répond peut-être plus, ou ne publie pas cette série dans ta langue de lecture.',

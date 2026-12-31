@@ -918,8 +918,9 @@ téléchargements. Rien n'est changé sur ton serveur.
      en as mis un dans ses réglages.
    - **Komga** et **Kavita** : colle une clé d'API. Elle se crée depuis ton
      compte, dans Komga comme dans Kavita.
-   - **Livres (OPDS)** : Calibre-Web, COPS et les autres. L'adresse finit
-     souvent par `/opds`.
+   - **Livres (OPDS)** : Calibre-Web, COPS et les autres, en OPDS 1 ou 2.
+     L'adresse finit souvent par `/opds`. Un EPUB se lit tout de suite ; un PDF,
+     un CBZ ou un livre Kindle s'ajoute à **Mes fichiers**.
 4. Avec Suwayomi, coche ensuite les sources à montrer. Sa bibliothèque est
    toujours ajoutée.
 
@@ -1214,6 +1215,33 @@ donne son adresse. Inko l'essaie avant de la garder. Tous les comptes peuvent
 alors traduire un chapitre, même loin de la maison : c'est le hub qui parle au
 moteur. Compte un gigaoctet de mémoire pour trois langues ; sur un petit hub, un
 chapitre prend une à deux minutes.
+
+## Chercher un auteur, un ISBN ou une catégorie
+<!-- thème : Services et autres applications -->
+
+Sous le champ de la page **Recherche**, choisis ce que tu tapes :
+
+- **Titre** ou **Auteur** : Inko ne garde que les œuvres dont le titre, ou
+  l'auteur, contient ces mots.
+- **ISBN** : les 10 ou 13 chiffres au dos du livre. Inko demande à Open Library
+  quel livre porte ce numéro, puis le cherche dans tes sources. Un ISBN tapé sans
+  rien choisir se reconnaît tout seul.
+- **Catégorie** : policier, poésie, voyage… Seules quelques sources savent chercher
+  ainsi : Project Gutenberg, Livres en français, Gallica et Internet Archive.
+
+## Télécharger un livre en EPUB ou en PDF
+<!-- thème : Services et autres applications -->
+
+Quand une bibliothèque a le droit de donner un livre, sa fiche montre **Télécharger
+le livre**, avec les formats disponibles. C'est le cas de Project Gutenberg, de Livres
+en français, d'Internet Archive et des catalogues OPDS que tu as connectés.
+
+- **Ajouter à mes fichiers** : le livre rejoint la page **Mes fichiers** et s'ouvre
+  dans Inko, comme un fichier que tu aurais importé.
+- **Enregistrer** : il arrive dans les téléchargements de ton appareil.
+
+**Rien ne s'affiche ?** La source ne donne pas de fichier, ou ne dit pas que ce livre
+peut être distribué. Il se lit alors en ligne.
 
 ## Chercher par l'histoire
 <!-- thème : Services et autres applications -->

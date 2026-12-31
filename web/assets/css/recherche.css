@@ -206,6 +206,14 @@ html[data-encre] .se-choix-panneau { box-shadow: none; }
 .se-avance::before { content: ""; display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(var(--avance, 0)); transition: transform var(--transition2); }
 .se-etat { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
 .se-etat > :not(:empty) { margin-bottom: var(--sp-4); }
+/* Les critères et le compte tiennent sur une ligne au PC ; sur téléphone, les critères gardent la leur. */
+.se-etat > .se-modes { flex: none; }
+@media (min-width: 901px) { .se-etat > .se-modes:not([hidden]) ~ .se-sub { text-align: right; } }
+@media (max-width: 900px) {
+  .se-etat { flex-wrap: wrap; row-gap: 0; }
+  .se-etat > .se-modes { flex: 1 0 100%; }
+  .se-etat > .se-sub { flex: 1 1 0; }
+}
 
 /* ── DEC-12 : chercher avec une image ── */
 .se-par-image :is(.se-etat, .se-hist, .se-local, #seResults) { display: none; }

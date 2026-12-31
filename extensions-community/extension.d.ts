@@ -53,7 +53,7 @@ export interface Chapter {
     publishedAt?: string | null;
 }
 
-/** getChapters : un tableau, `{ results }` ou `{ chapters }` sont acceptés. */
+/** getChapters : un tableau, `{ results }` ou `{ chapters }` sont acceptés. `enFichiers: true`, sans chapitre : le livre ne se lit qu'en téléchargeant son fichier (getFiles). */
 export type ChaptersPage = Chapter[] | { total?: number; results: Chapter[] } | { total?: number; chapters: Chapter[] };
 
 export interface Page {
@@ -74,6 +74,36 @@ export interface TextPayload {
     title?: string | null;
     content: string;
 }
+
+export type FormatFichier = 'epub' | 'pdf' | 'cbz' | 'mobi' | 'azw3' | 'fb2' | 'm4b' | 'mp3';
+
+/** Un fichier que la bibliothèque donne à télécharger. */
+export interface Fichier {
+    /** Unique dans l'œuvre, 64 caractères au plus : lettres, chiffres, « . », « _ » et « - ». */
+    id: string;
+    format: FormatFichier;
+    /** Adresse https du fichier. Une extension isolée ne peut désigner que ses propres hôtes. */
+    url: string;
+    /** Ce qui distingue deux fichiers du même format : « avec images », « grand format ». */
+    label?: string;
+    /** Poids en octets, si la bibliothèque l'annonce. */
+    size?: number;
+    lang?: string;
+    /**
+     * Pourquoi ce fichier peut être distribué. Obligatoire : sans cette mention,
+     * le hub refuse la réponse. Ne la remplis que d'après ce que dit la bibliothèque.
+     * 'domaine-public' ; 'libre' : licence libre ou diffusion autorisée par l'auteur ;
+     * 'catalogue' : proposé par le catalogue que le lecteur a lui-même connecté.
+     */
+    droits: 'domaine-public' | 'libre' | 'catalogue';
+}
+
+export interface FichiersPage {
+    files: Fichier[];
+}
+
+/** Ce que la recherche peut viser : titre, auteur, ISBN ou catégorie. */
+export type Critere = 'title' | 'author' | 'isbn' | 'subject';
 
 export interface Tag {
     id: string;
@@ -100,11 +130,19 @@ export interface Source {
     /** 'manga' lit des planches (getPages) ; 'novel' et 'book' lisent du texte (getText). */
     type?: 'manga' | 'novel' | 'book';
     unit?: 'chapter' | 'volume';
-    capabilities?: Array<'popular' | 'latest' | 'search' | 'manga' | 'chapters' | 'pages' | 'text' | 'tags'>;
+    capabilities?: Array<'popular' | 'latest' | 'search' | 'manga' | 'chapters' | 'pages' | 'text' | 'tags' | 'files'>;
     /** Tris réellement honorés ; absent = la source ne se prononce pas. */
     sorts?: string[];
     /** Filtres réellement honorés ; même contrat. */
     filters?: string[];
+    /**
+     * Critères que la source sait chercher elle-même : `search` reçoit alors `by`.
+     * Pour les autres, Inko cherche normalement puis trie titre et auteur, et
+     * retrouve un ISBN par le titre du livre. Une catégorie non déclarée n'est pas cherchée.
+     */
+    searchBy?: Critere[];
+    /** 'en' si le catalogue classe ses livres en anglais : Inko traduit les catégories courantes. */
+    subjectLang?: string;
     /** Hôtes d'images servis par le proxy en plus du domaine de baseUrl (PERF-08). */
     imageHosts?: string[];
     /** Durée de cache des fiches, en secondes (bornée de 10 s à 24 h). */
@@ -122,11 +160,13 @@ export interface Source {
 
     popular(opts?: Pagination & Record<string, unknown>): Promise<MangasPage>;
     latest(opts?: Pagination & Record<string, unknown>): Promise<MangasPage>;
-    search(opts: Pagination & { q?: string; filters?: Record<string, unknown> }): Promise<MangasPage>;
+    search(opts: Pagination & { q?: string; by?: Critere; filters?: Record<string, unknown> }): Promise<MangasPage>;
     getManga(id: string): Promise<Manga>;
     getChapters(mangaId: string, opts?: Pagination & { lang?: string }): Promise<ChaptersPage>;
     getPages?(chapterId: string, mangaId?: string): Promise<PagesPayload>;
     getText?(chapterId: string, mangaId?: string): Promise<TextPayload>;
+    /** Les fichiers à télécharger d'une œuvre. Demande la capacité 'files'. */
+    getFiles?(id: string): Promise<FichiersPage>;
     getTags?(): Promise<Tag[]>;
     warmup?(): Promise<unknown>;
 }

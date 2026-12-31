@@ -86,14 +86,17 @@ async function chercher(filtre, tri, { limit, offset } = {}) {
 /** Les informations d'un livre, ou une erreur s'il n'est pas de ceux qu'on propose. */
 async function livre(id) {
     if (!ID.test(String(id))) throw new Error('Livre introuvable sur Internet Archive');
-    const { metadata: m } = await demander('/metadata/' + id, 86400_000);
+    const { metadata: m, files } = await demander('/metadata/' + id, 86400_000);
     if (!m) throw new Error('Livre introuvable sur Internet Archive');
     const annee = an(m.date);
     const permis = liste(m.collection).some((c) => COLLECTIONS.includes(c)) && annee && annee <= DERNIERE_ANNEE && String(m['access-restricted-item']) !== 'true';
     const fiche = permis && carte(m);
     if (!fiche) throw new Error('Cette œuvre n’est pas proposée par Inko');
-    return { fiche, pages: Math.min(5000, +m.imagecount || 0) };
+    return { fiche, pages: Math.min(5000, +m.imagecount || 0), files: Array.isArray(files) ? files : [] };
 }
+
+// Les formats que l'Archive tire de chaque livre, tels qu'elle les nomme.
+const FORMATS = { EPUB: 'epub', 'Text PDF': 'pdf', 'Image Container PDF': 'pdf', 'Comic Book ZIP': 'cbz' };
 
 module.exports = {
     id: 'internet-archive',
@@ -101,11 +104,12 @@ module.exports = {
     lang: 'multi',
     baseUrl: BASE,
     nsfw: false,
-    version: '1.0.0',
+    version: '1.1.0',
     unit: 'chapter',
     type: 'manga',
     description: 'Des livres d’avant 1931, numérisés par de grandes bibliothèques : romans, contes illustrés, récits de voyage, surtout en anglais et en français. À lire page par page. Gratuit et légal.',
-    capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'pages'],
+    capabilities: ['popular', 'latest', 'search', 'manga', 'chapters', 'pages', 'files'],
+    searchBy: ['title', 'author', 'subject'],
     filters: [],
     cacheTtl: 86400,
 
@@ -125,15 +129,27 @@ module.exports = {
 
     async popular(opts) { return chercher(this._langue(), 'downloads desc', opts); },
     async latest(opts) { return chercher(this._langue(), 'publicdate desc', opts); },
-    async search({ q, limit, offset } = {}) {
+    async search(/** @type {any} */ { q, by, limit, offset } = {}) {
         const mots = String(q || '').replace(/[^\p{L}\p{N}' -]/gu, ' ').replace(/(^|\s)-+/g, ' ').split(/\s+/).filter((m) => m && !/^(AND|OR|NOT|TO)$/.test(m)).slice(0, 12);
         if (!mots.length) return this.popular({ limit, offset });
         // Dans le titre ou chez l'auteur : le texte intégral noierait le livre cherché.
-        const criteres = mots.map((m) => `(title:"${m}" OR creator:"${m}")`);
+        const champ = { title: 'title', author: 'creator', subject: 'subject' }[by];
+        const criteres = mots.map((m) => (champ ? `${champ}:"${m}"` : `(title:"${m}" OR creator:"${m}")`));
         return chercher([...criteres, this._langue()].filter(Boolean).join(' AND '), 'downloads desc', { limit, offset });
     },
 
     async getManga(id) { return (await livre(id)).fiche; },
+
+    async getFiles(id) {
+        const { files } = await livre(id), vus = new Map();
+        for (const f of files) {
+            const format = FORMATS[f.format];
+            if (!format || vus.has(format) || String(f.private) === 'true' || !f.name) continue;
+            const url = `${BASE}/download/${id}/${String(f.name).split('/').map(encodeURIComponent).join('/')}`;
+            vus.set(format, { id: format, format, url, size: +f.size || undefined, droits: 'domaine-public' });
+        }
+        return { files: [...vus.values()] };
+    },
 
     async getChapters(id) {
         const { fiche, pages } = await livre(id);

@@ -89,7 +89,15 @@ async function servir(req, res, next) {
     try { source = await ouvrir(req.body && req.body.adresse); } catch (e) {
         return e.expose ? res.status(e.status).json({ error: e.message }) : next(e);
     }
-    const { flux, u } = source;
+    return envoyer(res, source);
+}
+
+/**
+ * Rend un fichier au fil de l'eau, une fois son contenu reconnu.
+ * `flux` porte ses `headers` ; `nomVoulu` remplace le nom que donnerait l'adresse.
+ */
+function envoyer(res, /** @type {{ flux: any, u?: URL, nomVoulu?: string }} */ { flux, u, nomVoulu }) {
+    const entetes = flux.headers || {};
     res.on('close', () => flux.destroy());
     let recu = 0, debut = Buffer.alloc(0), lance = false, fini = false;
     const echec = (e) => {
@@ -103,10 +111,10 @@ async function servir(req, res, next) {
         const g = genre(debut);
         if (!g) { echec(refus(PAS_UN_LIVRE, 415)); return false; }
         lance = true;
-        let nom = nomDe(u, flux.headers['content-disposition']);
-        if (!FINS[g].test(nom)) nom += g !== 'zip' ? '.' + g : /epub/i.test(flux.headers['content-type'] || '') ? '.epub' : '.cbz';
+        let nom = nomVoulu || nomDe(u, entetes['content-disposition']);
+        if (!FINS[g].test(nom)) nom += g !== 'zip' ? '.' + g : /epub/i.test(entetes['content-type'] || '') ? '.epub' : '.cbz';
         res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store', 'X-Nom-Fichier': encodeURIComponent(nom) });
-        if (flux.headers['content-length'] && !flux.headers['content-encoding']) res.set('Content-Length', flux.headers['content-length']);
+        if (entetes['content-length'] && !entetes['content-encoding']) res.set('Content-Length', entetes['content-length']);
         return true;
     };
     flux.on('error', echec);
@@ -131,4 +139,4 @@ async function servir(req, res, next) {
     return undefined;
 }
 
-module.exports = { servir, ouvrir, controlerAdresse, nomDe, genre };
+module.exports = { servir, ouvrir, envoyer, controlerAdresse, nomDe, genre };

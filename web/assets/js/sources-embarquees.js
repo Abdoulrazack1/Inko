@@ -318,6 +318,7 @@
                 (r) => (Array.isArray(r) ? { total: r.length, results: r } : r)),
             pages: (id) => ext.getPages(id),
             text: ext.getText && ((id) => ext.getText(id)),
+            files: ext.getFiles && ((id) => ext.getFiles(id)),
             // Le hub rend [] pour une source sans getTags : même chose ici.
             tags: () => (ext.getTags ? ext.getTags() : Promise.resolve([])),
         };
@@ -336,6 +337,7 @@
         version: s.version || '', type: s.type || 'manga', unit: s.unit === 'volume' ? 'volume' : 'chapter',
         description: s.description || '', capabilities: s.capabilities || [],
         sorts: Array.isArray(s.sorts) ? s.sorts : null, filters: Array.isArray(s.filters) ? s.filters : null,
+        searchBy: Array.isArray(s.searchBy) ? s.searchBy : [], subjectLang: s.subjectLang || null,
         imageHosts: Array.isArray(s.imageHosts) ? s.imageHosts : [], cacheTtl: Number(s.cacheTtl) || null,
     });
 
@@ -451,15 +453,35 @@
         return dire(502, brut && !MACHINE.test(brut) ? brut : 'Le site est injoignable pour l’instant.');
     }
 
+    /** Un ISBN, traduit en titre et auteur par Open Library : comme le hub, une seule fois par numéro. */
+    const livres = new Map();
+    function livreIsbn(numero) {
+        if (window.MH?.modeStrict?.()) return Promise.reject(Object.assign(new Error('Mode strict : sans PC, ce téléphone ne cherche pas un ISBN.'), { code: 'MODE_STRICT' }));
+        if (!livres.has(numero)) {
+            const p = window.MHChamps.livreDe(numero, async (url) => {
+                const Http = window.Capacitor?.Plugins?.CapacitorHttp;
+                const r = Http ? await Http.request({ url, method: 'GET', headers: { Accept: 'application/json' }, connectTimeout: 10000, readTimeout: 10000 }) : await fetch(url).then(async (x) => ({ status: x.status, data: await x.json() }));
+                if (r.status >= 400) throw new Error('refus');
+                return typeof r.data === 'string' ? JSON.parse(r.data) : r.data;
+            }).catch(() => { livres.delete(numero); throw Object.assign(new Error('Open Library ne répond pas : impossible de savoir quel livre porte cet ISBN.'), { status: 502 }); });
+            livres.set(numero, p);
+        }
+        return livres.get(numero);
+    }
+    /** Chercher dans une source, par titre, auteur, ISBN ou catégorie quand c'est demandé. */
+    const interroger = (s, by, o) => (!by && !/(\d[\s-]?){9}/.test(o.q) ? s.search(o) : window.MH.charger('assets/js/recherche-champs.js').then(() => window.MHChamps.chercher({
+        by, q: o.q, source: s, livre: livreIsbn, lancer: (q, critere) => s.search({ ...o, q, ...(critere ? { by: critere } : {}) }),
+    })));
+
     /** « Rechercher partout » : toutes les sources du telephone, aux memes formes que le hub. */
-    async function partout(q, limit) {
+    async function partout(q, limit, by) {
         if (!q.trim()) return { query: '', groups: [] };
         await pret;
         const groups = await Promise.all(liste.filter((s) => s.capabilities.includes('search')).map(async (s) => {
             const base = { source: s.id, sourceName: s.name, lang: s.lang || '' };
             let t;
             try {
-                const r = await Promise.race([s.search({ q: q.trim(), limit, offset: 0 }),
+                const r = await Promise.race([interroger(s, by, { q: q.trim(), limit, offset: 0 }),
                     new Promise((_, non) => { t = setTimeout(() => non(new Error('Cette source met trop de temps à répondre.')), DELAI_PARTOUT); })]);
                 return { ...base, items: (r.results || []).slice(0, limit), total: r.total };
             } catch (e) { return { ...base, items: [], error: panne(e, s).message }; } finally { clearTimeout(t); }
@@ -507,7 +529,7 @@
             return [...liste.map(fiche), ...(Array.isArray(r) ? r.filter((s) => !parId.has(s.id)) : [])];
         }
         if (chemin === '/search-all') {
-            const [ici, r] = await Promise.all([partout(p.get('q') || '', nombre('limit', 12)), duPc()]);
+            const [ici, r] = await Promise.all([partout(p.get('q') || '', nombre('limit', 12), p.get('by') || ''), duPc()]);
             return { ...ici, groups: [...ici.groups, ...((r && r.groups) || []).filter((g) => !parId.has(g.source))] };
         }
 
@@ -534,13 +556,15 @@
             const lire = c && (c[2] === 'text' ? s.text : s.pages);
             return lire ? lire(decodeURIComponent(c[1])) : undefined;
         }
-        const filters = Object.fromEntries([...p].filter(([k]) => !['q', 'title', 'limit', 'offset', 'prio'].includes(k)));
+        const filters = Object.fromEntries([...p].filter(([k]) => !['q', 'title', 'limit', 'offset', 'prio', 'by'].includes(k)));
         const exclus = liste1([...p.getAll('excludedTags'), ...p.getAll('excludedTags[]')]);
         const page = { limit: nombre('limit', 20), offset: nombre('offset', 0) };
         if (suite === 'popular') return s.popular({ ...filters, ...page });
         if (suite === 'latest') return s.latest({ ...filters, ...page });
-        if (suite === 'search') return s.search({ q: p.get('q') || p.get('title') || '', ...page, filters }).then((r) => sansExclus(r, exclus));
+        if (suite === 'search') return interroger(s, p.get('by') || '', { q: p.get('q') || p.get('title') || '', ...page, filters }).then((r) => sansExclus(r, exclus));
         if (suite === 'tags') return s.tags();
+        const f = /^([^/]+)\/files$/.exec(suite);
+        if (f) return s.files ? s.files(decodeURIComponent(f[1])) : { files: [] };
         const d = /^([^/]+)(\/chapters)?$/.exec(suite);
         if (!d) return undefined;
         return d[2] ? s.chapters(decodeURIComponent(d[1]), { lang: p.get('lang') || 'fr,en' }) : s.get(decodeURIComponent(d[1]));

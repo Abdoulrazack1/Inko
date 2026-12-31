@@ -26,11 +26,11 @@ const SRC = fs.readFileSync(
     .replace(/\r\n/g, '\n');
 
 test('la liste d’attente est tenue, et vidée au fil des réponses', () => {
-    assert.match(SRC, /let enAttente = actives\.map\(s => s\.name \|\| s\.id\)/,
+    assert.match(SRC, /let enAttente = capables\.map\(s => s\.name \|\| s\.id\)/,
         'la liste part des sources réellement interrogées');
     assert.match(SRC, /enAttente = enAttente\.filter\(n => n !== nom\)/,
         'une source qui répond doit en sortir — sinon le bandeau mentirait');
-    assert.match(SRC, /renderResults\(q, \{ enCours: repondues < actives\.length, attendues: enAttente \}\)/,
+    assert.match(SRC, /renderResults\(q, \{ by, enCours: repondues < capables\.length, attendues: enAttente \}\)/,
         'et la liste doit parvenir au rendu');
 });
 

@@ -25,6 +25,10 @@
 // PagesPayload { baseUrl?: string, hash?: string,
 //                pages: [{ page: number, url: string, urlSaver?: string }] }
 //
+// FichiersPage { files: [{ id: string, format: 'epub'|'pdf'|'cbz'|'mobi'|'azw3'|'fb2'|'m4b'|'mp3',
+//                url: string, label?: string, size?: number, lang?: string,
+//                droits: 'domaine-public'|'libre'|'catalogue' }] }
+//
 // ─── Manifest ────────────────────────────────────────────────
 // L'objet retourné DOIT contenir au minimum :
 //   {
@@ -50,6 +54,8 @@
 //     async getChapters(mangaId, { lang, limit, offset })  → ChaptersPage
 //     async getPages(chapterId)                            → PagesPayload   // sources 'manga'
 //     async getText?(chapterId)                            → TextPayload    // sources 'novel'
+//     async getFiles?(id)                                  → FichiersPage   // capacité 'files'
+//     searchBy?   ['title','author','isbn','subject']      // search() reçoit alors `by`
 //     async getTags?()                                     → [{id,name,group}]  // optionnel
 //
 //     settings?   [{ key, type: 'select'|'toggle', label, help?, default?, options? }]
@@ -89,6 +95,7 @@ function validateSource(src) {
     } else {
         if (typeof src.getPages !== 'function') errors.push('méthode getPages() manquante');
     }
+    if ((src.capabilities || []).includes('files') && typeof src.getFiles !== 'function') errors.push('méthode getFiles() manquante (capacité files)');
     return { ok: errors.length === 0, errors };
 }
 

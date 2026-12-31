@@ -94,6 +94,32 @@ Ces exemples ne sont pas de la prose : la suite de tests les fait passer par
 le validateur réel (`server/lib/formes-extensions.js`). Si le contrat change,
 ils échouent. La documentation ne peut donc pas dériver du code.
 
+### Donner les fichiers d'un livre
+
+Une source de livres peut proposer ses EPUB, PDF, CBZ ou Kindle : la fiche montre
+alors « Télécharger le livre », et le fichier peut rejoindre « Mes fichiers ».
+
+```js
+async getFiles(id) {
+    return { results: [{
+        id: 'epub', format: 'epub', label: 'EPUB avec images',
+        url: 'https://exemple.org/livre.epub', droits: 'domaine-public',
+    }] };
+}
+```
+
+`droits` est **obligatoire** : `domaine-public`, `libre` (licence libre) ou
+`catalogue` (serveur que la personne a connecté elle-même). Sans lui, le hub refuse
+le fichier. Ne déclare jamais un fichier dont la source n'annonce pas les droits. Une
+extension isolée ne peut donner que des adresses `https` de ses hôtes déclarés.
+
+### Chercher par auteur ou par catégorie
+
+`searchBy: ['title', 'author', 'subject']` dit quels critères l'API du site connaît :
+`searchManga` reçoit alors `by`. Sans cette ligne, le hub cherche normalement et trie
+les réponses par titre ou par auteur. L'ISBN n'a rien à déclarer : il est traduit en
+titre et auteur. `subjectLang: 'en'` demande les catégories en anglais.
+
 ## Dépendances optionnelles
 
 Certaines extensions (ex : sushiscan) ont besoin de modules npm

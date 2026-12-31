@@ -105,6 +105,8 @@ GET /sources/:sourceId/mangas/latest  Les dernières sorties de cette source  | 
 GET /sources/:sourceId/mangas/tags  Les genres de cette source  | This source’s genres
 GET /sources/:sourceId/mangas/:id  La fiche d’une œuvre de cette source  | Details of a work from this source
 GET /sources/:sourceId/mangas/:id/chapters  Les chapitres de cette œuvre  | The chapters of that work
+GET /sources/:sourceId/mangas/:id/files  Les fichiers à télécharger de cette œuvre  | The downloadable files of that work
+GET /sources/:sourceId/mangas/:id/files/:fileId  Rapporte l’un de ces fichiers  | Fetches one of those files
 GET /sources/:sourceId/chapters/:id/pages  Les planches d’un chapitre de cette source  | The pages of a chapter from this source
 GET /sources/:sourceId/chapters/:id/text  Le texte d’un chapitre de cette source  | The text of a chapter from this source
 GET /img  Relaie une image d’une source, redimensionnée au besoin  | Relays an image from a source, resized if needed

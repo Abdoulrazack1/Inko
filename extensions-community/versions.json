@@ -6,10 +6,10 @@
   "novelfull": "1.2.2",
   "chireads": "1.2.3",
   "novelbin": "1.3.1",
-  "gutenberg": "1.3.0",
-  "gutenberg-fr": "1.1.0",
+  "gutenberg": "1.4.0",
+  "gutenberg-fr": "1.2.0",
   "wikisource": "1.0.0",
   "wikisource-en": "1.0.0",
-  "gallica": "1.0.0",
-  "internet-archive": "1.0.0"
+  "gallica": "1.1.0",
+  "internet-archive": "1.1.0"
 }

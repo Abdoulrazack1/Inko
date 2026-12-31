@@ -857,7 +857,7 @@ through your server's public address. Whoever knows an address can read these tw
 feeds, nothing else; **Turn off the addresses** makes them useless at once.
 
 ## Connect my Suwayomi, Komga or Kavita server
-<!-- de : relier-mon-serveur-suwayomi-komga-ou-kavita d93e67d1 -->
+<!-- de : relier-mon-serveur-suwayomi-komga-ou-kavita 7f23e7e3 -->
 
 The works on your server join Inko's catalogue, with tracking and downloads.
 Nothing is changed on your server.
@@ -873,8 +873,9 @@ Nothing is changed on your server.
      its settings.
    - **Komga** and **Kavita**: paste an API key. It is created from your account,
      in Komga as in Kavita.
-   - **Books (OPDS)**: Calibre-Web, COPS and the others. The address often ends
-     with `/opds`.
+   - **Books (OPDS)**: Calibre-Web, COPS and the others, in OPDS 1 or 2. The
+     address often ends with `/opds`. An EPUB can be read right away; a PDF, a CBZ
+     or a Kindle book is added to **My files**.
 4. With Suwayomi, then tick the sources to show. Its library is always added.
 
 **Suwayomi has no sources?** They are installed in Suwayomi, not in Inko: add an
@@ -1162,6 +1163,33 @@ address. Inko tries it before keeping it. Every account can then translate a
 chapter, even far from home: the hub is the one talking to the engine. Allow a
 gigabyte of memory for three languages; on a small hub, a chapter takes one to two
 minutes.
+
+## Search for an author, an ISBN or a category
+<!-- de : chercher-un-auteur-un-isbn-ou-une-categorie dd7d6b45 -->
+
+Under the field of the **Search** page, choose what you are typing:
+
+- **Title** or **Author**: Inko keeps only the works whose title, or author,
+  contains these words.
+- **ISBN**: the 10 or 13 digits on the back of the book. Inko asks Open Library
+  which book has that number, then looks for it in your sources. An ISBN typed
+  without choosing anything is recognised by itself.
+- **Category**: mystery, poetry, travel… Only a few sources can search this way:
+  Project Gutenberg, Books in French, Gallica and Internet Archive.
+
+## Download a book as EPUB or PDF
+<!-- de : telecharger-un-livre-en-epub-ou-en-pdf f4b1007c -->
+
+When a library is allowed to give a book away, its page shows **Download the
+book**, with the available formats. This is the case for Project Gutenberg, Books
+in French, Internet Archive and the OPDS catalogues you have connected.
+
+- **Add to my files**: the book joins the **My files** page and opens in Inko, like
+  a file you had imported.
+- **Save**: it goes to your device's downloads.
+
+**Nothing shows?** The source gives no file, or doesn't say that this book may be
+distributed. It can then be read online.
 
 ## Search by story
 <!-- de : chercher-par-l-histoire 744b9683 -->

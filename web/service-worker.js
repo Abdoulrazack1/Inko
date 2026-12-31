@@ -8,7 +8,7 @@
 // l'« écran noir après mise à jour » qui a motivé le bouton « Vider le cache ».
 // Bump obligatoire à chaque changement d'asset ; la liste STATIC_ASSETS est
 // désormais générée (npm run gen-precache) et vérifiée en CI.
-const CACHE_VERSION = 'inko-2.9.0-2272a3';
+const CACHE_VERSION = 'inko-2.9.0-01103e';
 const STATIC_CACHE  = `${CACHE_VERSION}-static`;
 const COVERS_CACHE  = `${CACHE_VERSION}-covers`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
@@ -284,6 +284,7 @@ const STATIC_ASSETS = [
     '/assets/js/listes-livres.js',
     '/assets/js/listes-outils.js',
     '/assets/js/listes-seul.js',
+    '/assets/js/livre-distant.js',
     '/assets/js/livre-vers-epub.js',
     '/assets/js/livres-audio-regles.js',
     '/assets/js/livres-audio.js',
@@ -350,6 +351,8 @@ const STATIC_ASSETS = [
     '/assets/js/racine.js',
     '/assets/js/rangement-propose.js',
     '/assets/js/rattrapage.js',
+    '/assets/js/recherche-champs.js',
+    '/assets/js/recherche-critere.js',
     '/assets/js/recherche-filtres.js',
     '/assets/js/recherche-image.js',
     '/assets/js/recherche-rapide.js',
@@ -380,6 +383,7 @@ const STATIC_ASSETS = [
     '/assets/js/serie-couvertures.js',
     '/assets/js/serie-dates.js',
     '/assets/js/serie-edition.js',
+    '/assets/js/serie-fichiers.js',
     '/assets/js/serie-liste.js',
     '/assets/js/serie-perso.js',
     '/assets/js/serie-rappel.js',

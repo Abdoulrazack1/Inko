@@ -89,3 +89,11 @@ test('un 400 de la BnF vise la recherche, pas la source, sur PC comme sur télé
         await assert.rejects(source(t, { statut: 400, telephone }).ext.popular({}), /HTTP 400/, 'un catalogue refusé reste une panne');
     }
 });
+
+test('recherche par auteur, titre ou catégorie : dans le champ demandé', async (t) => {
+    const { ext, demandes } = source(t);
+    for (const [by, champ] of [['author', 'dc.creator'], ['title', 'dc.title'], ['subject', 'dc.subject'], [undefined, 'metadata']]) {
+        await ext.search({ q: 'hugo', by });
+        assert.ok(demandes.at(-1).searchParams.get('query').includes(`(${champ} all "hugo")`), champ);
+    }
+});

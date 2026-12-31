@@ -25,6 +25,37 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "Chercher par": "Suchen nach",
+    "Quel auteur cherches-tu ?": "Welchen Autor suchst du?",
+    "Policier, poésie, voyage…": "Krimi, Lyrik, Reisen…",
+    "Ce n’est pas un ISBN": "Das ist keine ISBN",
+    "Il compte 10 ou 13 chiffres, au dos du livre. Vérifie qu’il n’en manque pas un.": "Sie hat 10 oder 13 Ziffern und steht auf der Rückseite des Buchs. Prüfe, ob keine fehlt.",
+    "Aucune source n’a ce livre": "Keine Quelle hat dieses Buch",
+    "Essaie de chercher son auteur.": "Suche einmal nach dem Autor.",
+    "ISBN inconnu": "Unbekannte ISBN",
+    "Open Library ne connaît pas ce numéro. Cherche plutôt le titre du livre.": "Open Library kennt diese Nummer nicht. Suche stattdessen nach dem Titel des Buchs.",
+    "Aucune œuvre de cet auteur": "Kein Werk von diesem Autor",
+    "Essaie son nom de famille seul. Certaines sources ne disent pas qui a écrit leurs œuvres.": "Versuche es nur mit dem Nachnamen. Manche Quellen sagen nicht, wer ihre Werke geschrieben hat.",
+    "Aucune source ne cherche par catégorie": "Keine Quelle sucht nach Kategorie",
+    "Project Gutenberg, Gallica et Internet Archive savent le faire. Tu peux les ajouter depuis la page Sources.": "Project Gutenberg, Gallica und Internet Archive können das. Du kannst sie auf der Seite Quellen hinzufügen.",
+    "Rien dans cette catégorie": "Nichts in dieser Kategorie",
+    "Essaie un mot plus large, ou le même en anglais.": "Versuche ein allgemeineres Wort oder dasselbe auf Englisch.",
+    "Livre audio (M4B)": "Hörbuch (M4B)",
+    "Livre audio (MP3)": "Hörbuch (MP3)",
+    "Recherche par ISBN": "Suche nach ISBN",
+    "Quand tu cherches un ISBN.": "Wenn du nach einer ISBN suchst.",
+    "L’ISBN seul, pour savoir quel livre le porte.": "Nur die ISBN, um herauszufinden, zu welchem Buch sie gehört.",
+    "Télécharger le livre": "Buch herunterladen",
+    "Ajouter à mes fichiers": "Zu meinen Dateien hinzufügen",
+    "Ce livre se télécharge": "Dieses Buch gibt es als Download",
+    "Il ne se lit pas directement ici : ajoute-le à tes fichiers pour l’ouvrir dans Inko.": "Es lässt sich hier nicht direkt lesen: Füge es zu deinen Dateien hinzu, um es in Inko zu öffnen.",
+    "Mode strict : sans PC, ce téléphone ne cherche pas un ISBN.": "Strenger Modus: Ohne PC sucht dieses Handy keine ISBN.",
+    "Open Library ne répond pas : impossible de savoir quel livre porte cet ISBN.": "Open Library antwortet nicht: Welches Buch diese ISBN trägt, lässt sich nicht feststellen.",
+    "Ce fichier n’est plus proposé.": "Diese Datei wird nicht mehr angeboten.",
+    "Cette extension propose un fichier hors de ses sites déclarés.": "Diese Erweiterung bietet eine Datei außerhalb ihrer angegebenen Seiten an.",
+    "Ce fichier n’a pas d’adresse.": "Diese Datei hat keine Adresse.",
+    "Ce catalogue ne propose aucun livre à lire ou à télécharger.": "Dieser Katalog bietet kein Buch zum Lesen oder Herunterladen an.",
+    "Ce livre n’existe pas en EPUB : télécharge son fichier.": "Dieses Buch gibt es nicht als EPUB: Lade seine Datei herunter.",
     "Tourner la page": "Umblättern",
     "Gardé pour ce fichier.": "Für diese Datei gespeichert.",
     "Le plein écran n’est pas permis ici.": "Vollbild ist hier nicht erlaubt.",
@@ -6231,6 +6262,42 @@
     "Afficher plus": "Mehr anzeigen"
   },
   "patterns": [
+    [
+      "^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) », de (.+)$",
+      "$1 Werk(e) für „$2“ von $3"
+    ],
+    [
+      "^(\\d[\\d\\s.,]*) œuvre\\(s\\) de « (.+) »$",
+      "$1 Werk(e) von „$2“"
+    ],
+    [
+      "^(\\d[\\d\\s.,]*) œuvre\\(s\\) dans la catégorie « (.+) »$",
+      "$1 Werk(e) in der Kategorie „$2“"
+    ],
+    [
+      "^Dans le domaine public d’après (.+)\\. La durée des droits change d’un pays à l’autre\\.$",
+      "Gemeinfrei laut $1. Die Dauer der Schutzfrist ist von Land zu Land verschieden."
+    ],
+    [
+      "^Diffusion autorisée, d’après (.+)\\.$",
+      "Verbreitung erlaubt, laut $1."
+    ],
+    [
+      "^Proposé par ton catalogue (.+)\\.$",
+      "Angeboten von deinem Katalog $1."
+    ],
+    [
+      "^Ajouter à mes fichiers, (.+)$",
+      "Zu meinen Dateien hinzufügen, $1"
+    ],
+    [
+      "^Enregistrer, (.+)$",
+      "Speichern, $1"
+    ],
+    [
+      "^Fichier introuvable sur (.+)\\.$",
+      "Datei auf $1 nicht gefunden."
+    ],
     [
       "^([\\d\\s.,]+) livre audio$",
       "$1 Hörbuch"

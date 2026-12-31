@@ -1175,7 +1175,7 @@
             _prefix()          { const id = API.sources.current; return id ? `/sources/${encodeURIComponent(id)}` : ''; },
             search:   (params = {}) => get(API.mangas._prefix() + '/mangas/search'  + API.mangas._qs(params)).then(mapMangaPage),
             // limit : 12 par défaut (aperçu), plus généreux sur recherche.html (audit N38)
-            searchAll:(q, limit = 12, { fond = false } = {}) => get('/search-all?q=' + encodeURIComponent(q || '') + '&limit=' + limit + (fond ? '&prio=low' : '')).then(mapMangaPage),
+            searchAll:(q, limit = 12, { fond = false, by = '' } = {}) => get('/search-all?q=' + encodeURIComponent(q || '') + '&limit=' + limit + (fond ? '&prio=low' : '') + (by ? '&by=' + by : '')).then(mapMangaPage),
             popular:  (params = {}) => get(API.mangas._prefix() + '/mangas/popular' + API.mangas._qs(params)).then(mapMangaPage),
             latest:   (params = {}) => get(API.mangas._prefix() + '/mangas/latest'  + API.mangas._qs(params)).then(mapMangaPage),
             // Variantes ciblant une source précise (catalogue « Toutes les sources »)
@@ -1226,6 +1226,9 @@
                 ? get(`/sources/${encodeURIComponent(source)}/chapters/${encodeURIComponent(chapterId)}/pages`)
                 : Promise.reject(new Error(`source inconnue pour « ${chapterId} » — requête non envoyée (BUG-01)`))),
             text:     (chapterId)   => get(API.mangas._chapitre(chapterId) + '/text'),
+            // Les fichiers qu'une bibliothèque donne à télécharger, et l'un d'eux (livre-distant.js).
+            files:    (source, id)  => get(`/sources/${encodeURIComponent(source)}/mangas/${encodeURIComponent(id)}/files`),
+            fichier:  (source, id, f, nom, dire) => window.MH.charger('assets/js/livre-distant.js').then(() => window.InkoLivreDistant.prendre({ base: API_BASE, jeton: _token, source, id, f, nom, dire })),
         },
 
         // ── User data (auth required) ──
@@ -1670,13 +1673,7 @@
             async depuisAdresse(adresse, dire) {
                 // Sans PC, le téléphone va chercher le fichier lui-même (MBM-16).
                 if (window.INKO_AUTONOME && (!window.INKO_HUB || window.INKO_HORS_LIGNE)) return window.MH.charger('assets/js/import-adresse-seul.js').then(() => window.InkoImportAdresse.prendre(adresse, dire));
-                const r = await fetch(API_BASE + '/library/import/adresse', {
-                    method: 'POST', credentials: 'include',
-                    headers: { 'Content-Type': 'application/json', ...(_token ? { Authorization: 'Bearer ' + _token } : {}) },
-                    body: JSON.stringify({ adresse }),
-                });
-                if (!r.ok) throw Object.assign(new Error((await r.json().catch(() => ({}))).error || 'Téléchargement impossible.'), { status: r.status });
-                return new File([await r.blob()], decodeURIComponent(r.headers.get('X-Nom-Fichier') || 'livre.epub'));
+                return window.MH.charger('assets/js/livre-distant.js').then(() => window.InkoLivreDistant.parAdresse({ base: API_BASE, jeton: _token, adresse, dire }));
             },
             async upload(file, meta, onProgress) {
                 // Mode autonome : le fichier reste ICI. Le téléversement

@@ -62,7 +62,7 @@ test('un bouton par source tombée, nommé', () => {
 
 test('la relance n’interroge que cette source', () => {
     const h = handler();
-    assert.match(h, /API\.mangas\.searchFor\(id, \{ q, limit: 36 \}\)/,
+    assert.match(h, /API\.mangas\.searchFor\(id, \{ q, limit: 36, by: opts\.by \}\)/,
         'searchFor et non searchAll : c’est tout l’intérêt');
     assert.ok(!/searchAll/.test(h), 'relancer tout le monde serait l’inverse du besoin');
 });
@@ -81,7 +81,7 @@ test('la source qui répond remplace son groupe et quitte la bannière', () => {
     assert.match(h, /groupesRecus = groupesRecus\.filter\(g => g\.source !== id\);/,
         'sans cela, deux groupes pour la même source compteraient double');
     assert.match(h, /sourcesEnEchec = sourcesEnEchec\.filter\(x => x\.id !== id\);/);
-    assert.match(h, /lastMerged = mergeByTitle\(groupesRecus, q\);/,
+    assert.match(h, /lastMerged = mergeByTitle\(groupesRecus, opts\.by && opts\.by !== 'title' \? '' : q\);/,
         'le regroupement par titre doit être refait : l’œuvre peut déjà être là');
 });
 
