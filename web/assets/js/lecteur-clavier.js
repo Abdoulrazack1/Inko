@@ -9,6 +9,7 @@ window.MHLecteur.clavier = function (L) {
     // Boutons « + / − » du panneau, touches + et −, Ctrl + molette.
     // Tout le travail est dans `appliquerZoom` : ici il ne reste que le pas.
     window.changeZoom = function (delta) { L.appliquerZoom(L.zoom + delta); };
+    window.zoomNormal = function () { L.appliquerZoom(100); };
 
     window.toggleFullscreen = function () {
         const inReal = !!document.fullscreenElement;

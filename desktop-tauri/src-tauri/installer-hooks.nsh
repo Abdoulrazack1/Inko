@@ -123,7 +123,38 @@
 ; inko.exe ; main.rs le transmet a la fenetre, qui ne suit que les pages
 ; connues. Installation pour l'utilisateur courant (installMode currentUser) :
 ; la cle vit donc dans HKCU, comme le reste de l'installation.
+;
+; ---- MBW-12 : « Ouvrir avec » pour les formats courants ----
+; CBZ ou EPUB n'ont souvent pas d'application : Inko les prend
+; (fileAssociations, tauri.conf.json). Un PDF, un MP3 ou un DOCX en a deja une,
+; et le meme moyen la remplacerait. Ici Inko s'AJOUTE a la liste « Ouvrir avec »
+; (OpenWithProgids), sans toucher au choix de l'utilisateur.
+!macro ProposerInko EXT
+    WriteRegStr HKCU "Software\Classes\.${EXT}\OpenWithProgids" "Inko.Document" ""
+!macroend
+!macro NePlusProposerInko EXT
+    DeleteRegValue HKCU "Software\Classes\.${EXT}\OpenWithProgids" "Inko.Document"
+!macroend
+!macro PourChaqueFormatCourant ACTION
+    !insertmacro ${ACTION} "pdf"
+    !insertmacro ${ACTION} "zip"
+    !insertmacro ${ACTION} "azw"
+    !insertmacro ${ACTION} "prc"
+    !insertmacro ${ACTION} "fbz"
+    !insertmacro ${ACTION} "txt"
+    !insertmacro ${ACTION} "md"
+    !insertmacro ${ACTION} "markdown"
+    !insertmacro ${ACTION} "docx"
+    !insertmacro ${ACTION} "m4b"
+    !insertmacro ${ACTION} "m4a"
+    !insertmacro ${ACTION} "mp3"
+!macroend
+
 !macro NSIS_HOOK_POSTINSTALL
+    WriteRegStr HKCU "Software\Classes\Inko.Document" "" "Document lisible dans Inko"
+    WriteRegStr HKCU "Software\Classes\Inko.Document\DefaultIcon" "" "$INSTDIR\inko.exe,0"
+    WriteRegStr HKCU "Software\Classes\Inko.Document\shell\open\command" "" '"$INSTDIR\inko.exe" "%1"'
+    !insertmacro PourChaqueFormatCourant ProposerInko
     WriteRegStr HKCU "Software\Classes\inko" "" "URL:Inko"
     WriteRegStr HKCU "Software\Classes\inko" "URL Protocol" ""
     WriteRegStr HKCU "Software\Classes\inko\DefaultIcon" "" "$INSTDIR\inko.exe,0"
@@ -131,5 +162,7 @@
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
+    !insertmacro PourChaqueFormatCourant NePlusProposerInko
+    DeleteRegKey HKCU "Software\Classes\Inko.Document"
     DeleteRegKey HKCU "Software\Classes\inko"
 !macroend

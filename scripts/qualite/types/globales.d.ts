@@ -127,6 +127,7 @@ interface Window {
     goToPage?: any;
     navStep?: any;
     changeZoom?: any;
+    zoomNormal?: any;
     toggleFullscreen?: any;
     // Bibliothèques copiées dans assets/vendor.
     qrcode?: any;
