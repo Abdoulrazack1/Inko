@@ -14,6 +14,8 @@ const extensions = require('../extensions/loader');
 const health     = require('../lib/source-health');
 const signature  = require('../lib/signature-extensions');
 const Depots     = require('../lib/depots-extensions');   // SRC-02
+const SourcesLivrees = require('../lib/sources-livrees');
+const { cmpVer } = SourcesLivrees;
 
 // Audit S-2 : on ne tire plus depuis la branche mutable `main` (un commit
 // poussé par erreur ou un compte compromis se propageait instantanément à
@@ -43,19 +45,6 @@ const sha256 = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
 // Un id d'extension ne peut être qu'un slug simple : empêche le path-traversal
 // (ex. "../../server" écrirait du code hors du dossier extensions = RCE).
 const VALID_ID = /^[a-z0-9][a-z0-9_-]{0,63}$/i;
-
-// Compare deux versions "x.y.z[-tag]" : >0 si a plus récente que b
-function cmpVer(a, b) {
-    const pa = String(a || '0').split(/[.\-]/);
-    const pb = String(b || '0').split(/[.\-]/);
-    const n = Math.max(pa.length, pb.length);
-    for (let i = 0; i < n; i++) {
-        const na = parseInt(pa[i], 10) || 0;
-        const nb = parseInt(pb[i], 10) || 0;
-        if (na !== nb) return na - nb;
-    }
-    return 0;
-}
 
 // ── DSK-08 : d'où viennent les dernières versions ──────────
 // L'application installée EMBARQUE extensions-community/ (pour installer ses
@@ -241,6 +230,8 @@ async function applyUpdates(req, res, next) {
                 fs.writeFileSync(path.join(dir, 'index.js'), src);
                 updated.push(id);
                 verifiees.set(id, hashes[id] || null);   // l'empreinte contrôlée par getLatestSource
+                // Sans cette note, le rechargement refusait la source qu'on vient de mettre à jour.
+                if (hashes[id]) SourcesLivrees.noter(id, hashes[id], latest[id]);
             } catch (e) { failed.push({ id, error: require('../lib/message-public').messagePublic(e, 'ext-maj').message }); }   // SEC-05
         }
         extensions.reload();
