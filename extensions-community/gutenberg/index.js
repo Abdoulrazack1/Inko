@@ -78,7 +78,8 @@ function mapBook(b) {
     const cover = b.formats && (b.formats['image/jpeg'] || '');
     return {
         id: String(b.id),
-        title: b.title || 'Sans titre',
+        // « Die Todtenhand : $b Fortsetzung… » : un code de bibliothécaire, resté dans le titre.
+        title: (b.title || '').replace(/\s*\$[a-z]\s+/g, ' ').trim() || 'Sans titre',
         titleAlt: '',
         author: (b.authors || []).map(a => a.name).join(', '),
         description: (b.summaries && b.summaries[0]) || (b.subjects || []).slice(0, 4).join(' · ') || '',

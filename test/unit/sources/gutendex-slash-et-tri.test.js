@@ -170,9 +170,9 @@ async function chrono(t, promesse) {
 test('une demande qui pend est relancée, sans attendre son échec', async (t) => {
     t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
     for (const f of LES_DEUX) {
-        await avecSite(f, (_u, n) => (n ? JSON.stringify({ count: 1, results: [{ id: 5, title: 'Alice' }] }) : null), async (x) => {
+        await avecSite(f, (_u, n) => (n ? JSON.stringify({ count: 1, results: [{ id: 5, title: 'Alice : $b suite' }] }) : null), async (x) => {
             const [r, ms] = await chrono(t, x.search({ q: 'alice' }));
-            assert.equal(r.results[0].title, 'Alice');
+            assert.equal(r.results[0].title, 'Alice : suite');
             assert.ok(ms <= 4500, `${f} : ${ms} ms`);
         });
         // Muet jusqu'au bout : une liste échoue avant les 15 s de la recherche générale.
