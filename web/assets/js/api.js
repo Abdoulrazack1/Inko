@@ -267,11 +267,10 @@
         if (ecritureDHistorique(method, path) && invite()) {
             return { ok: true, invite: true, ignore: path };
         }
-        // Audit PERF-02 : toute écriture périme le cache de lectures partagées.
-        // Sans ça, « ajouter aux favoris » puis relire la liste dans la seconde
-        // qui suit renverrait l'ancienne. On vide tout plutôt que de raisonner
-        // par préfixe : une écriture est rare, une lecture périmée est un bug.
-        if (method !== 'GET') sharedCache.clear();
+        // Audit PERF-02 : toute écriture périme les lectures partagées. On vide
+        // tout : une écriture est rare, une lecture périmée est un bug.
+        // C47 : lire les profils, rouvrir sa session ou lancer une recherche ne change rien sur le coup.
+        if (method !== 'GET' && !/^\/(auth\/(profils|local)|me\/updates\/scan)$/.test(path)) { sharedCache.clear(); enVol.clear(); }
 
         // ── P2.3 : hors ligne, on échoue VITE ───────────────
         // `hub.js` pose `INKO_HORS_LIGNE` quand le hub n'a pas répondu au
@@ -449,6 +448,8 @@
             try { window.dispatchEvent(new CustomEvent('api:error', { detail: err })); } catch (e) { window.MH?.err?.('api.js', e); }
             throw err;
         }
+        // Une lecture partie pendant l'écriture a pu lire l'état d'avant.
+        if (method !== 'GET' && !/^\/(auth\/|me\/updates\/scan$)/.test(path)) { sharedCache.clear(); enVol.clear(); }
         return data;
     }
 
@@ -499,30 +500,29 @@
     // Mesuré sur l'accueil : 39 appels /api, dont /me/progress ×4,
     // /me/notifications/unread ×3, /me/favorites ×2, /health ×2. Personne ne
     // les demandait deux fois « exprès » : global.js (en-tête, cloche, avatar)
-    // et le script de page interrogent les mêmes ressources sans se connaître,
-    // et rien ne les met en commun. Le problème n'est donc pas sur l'accueil,
-    // il est ici — chaque page le reproduit à sa façon.
-    //
-    // Ces routes sont des lectures idempotentes et propres à l'utilisateur :
-    // deux demandes à quelques centaines de ms d'intervalle ont, par
-    // construction, la même réponse. On coalesce donc les appels concurrents
-    // sur une seule requête réseau, et on garde le résultat pendant une fenêtre
-    // très courte pour couvrir les appels séquentiels du chargement de page.
-    //
-    // Volontairement PAS mis en commun : /sources/*/mangas/* (dépend d'une
-    // source tierce et peut être long), les recherches (paramétrées), et tout
-    // ce qui n'est pas un GET.
+    // et le script de page interrogent les mêmes ressources sans se connaître.
+    // Ces lectures partent donc une seule fois, et leur réponse resert pendant
+    // trois secondes, le temps du chargement d'une page.
+    // C47 : toute autre lecture n'est mise en commun que PENDANT son trajet.
     const SHARED_GET = [
         /^\/me\/favorites$/,
-        /^\/me\/progress$/,
+        /^\/me\/progress(\/[^/]+\/history)?$/,
         /^\/me\/settings$/,
         /^\/me\/stats$/,
         /^\/me\/notifications\/unread$/,
         /^\/sources$/,
-        /^\/health$/,
+        /^\/(health|auth\/providers|me\/(ratings|parental))$/,
     ];
     const SHARED_TTL = 3000;
-    const sharedCache = new Map();   // chemin → { at, promise }
+    const sharedCache = new Map(), enVol = new Map();   // chemin → { at, promise } ; chemin → promise, le temps du trajet
+    function getUnique(p) {
+        const deja = enVol.get(p);
+        if (deja) return deja.then(copy);
+        const promise = getWithRetry(p), fin = () => { if (enVol.get(p) === promise) enVol.delete(p); };
+        enVol.set(p, promise);
+        promise.then(fin, fin);
+        return promise.then((d) => d);   // un tour de plus : les copies se font avant que la page y touche
+    }
 
     // Les appelants reçoivent une COPIE : plusieurs modules partagent désormais
     // la même réponse, et il suffirait qu'un seul trie ou filtre le tableau
@@ -578,7 +578,7 @@
         return r;
     }
 
-    const get  = (p)       => avecCopie(p, SHARED_GET.some(re => re.test(p.split('?')[0])) ? getShared(p) : getWithRetry(p));
+    const get  = (p)       => avecCopie(p, SHARED_GET.some(re => re.test(p.split('?')[0])) ? getShared(p) : getUnique(p));
     const post = (p, body) => request('POST', p, body);
     const put  = (p, body) => request('PUT', p, body);
     const del  = (p)       => request('DELETE', p);
@@ -1112,7 +1112,7 @@
             depotApercu:   (url)               => post('/extensions/depots/apercu', { url }),
             depotAjouter:  (url, empreinteCle) => post('/extensions/depots', { url, empreinteCle }),
             depotRetirer:  (url)               => post('/extensions/depots/retirer', { url }),
-            appel:            request,   // ce qu'une seule page demande vit dans son fichier (api-extensions.js)
+            appel:            request, lire: get,   // ce qu'une seule page demande vit dans son fichier (api-extensions.js)
             // Test de connectivité d'une source + santé globale
             test:         (id)    => get('/extensions/' + encodeURIComponent(id) + '/test'),
             // Essayer une source sur UNE serie, sans l'activer : la chaine
@@ -1339,8 +1339,7 @@
                 //
                 // L'intervalle etait fixe a une seconde. Mesure sur un
                 // chargement d'accueil : le scan dure 26 s, et ces 26
-                // interrogations representaient 26 des 63 requetes de la page
-                // — presque la moitie, pour une seule barre de progression.
+                // interrogations representaient 26 des 63 requetes de la page.
                 //
                 // Les premieres restent rapprochees : un scan court doit
                 // rendre la main tout de suite. Au-dela, l'attente croit
@@ -1356,6 +1355,7 @@
                     attente = Math.min(ATTENTE_MAX, Math.round(attente * CROISSANCE));
                     job = await request('GET', '/me/updates/scan');
                 }
+                if (attente > ATTENTE_MIN) sharedCache.clear();
                 if (job?.erreur) throw new Error(job.erreur);
                 (job && job.updates  || []).forEach(u => { if (u.cover) u.cover = proxyCover(u.cover); });
                 (job && job.failures || []).forEach(u => { if (u.cover) u.cover = proxyCover(u.cover); });
