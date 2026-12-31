@@ -101,3 +101,20 @@ for (const mode of ['page', 'double']) test(`du milieu d’un défilement vers �
     await expect(badge).toContainText(mode === 'page' ? /^Page (?!1 )\d+/ : /^Pages (?!1–)\d+–\d+/);
     await expect(page.locator('.reader-page-img').first()).toBeInViewport({ ratio: .5 });
 });
+
+test('touche Fin maintenue : le chapitre survolé n’est pas marqué lu, et la cascade s’arrête', async ({ page }) => {
+    const lus = [];
+    await page.route(/\/api\/.*\/chapters\/[^/]+\/pages/, (r) => r.fulfill({ json: { pages: Array.from({ length: NB }, (_, i) => ({ url: `https://planches.invalid/p${i}.svg` })) } }));
+    await page.route(/\/api\/.*\/mangas\/[^/]+\/chapters/, (r) => r.fulfill({ json: { results: [1, 2, 3, 4, 5].map((n) => ({ id: 'c' + n, chapter: String(n) })) } }));
+    await page.route(/\/api\/.*\/mangas\/m-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'm-e2e', title: 'Cascade', cover: '', coverThumb: '', tags: [] } }));
+    await page.route(/\/api\/img\?|planches\.invalid/, (r) => r.fulfill({ body: planche(1140), contentType: 'image/svg+xml' }));
+    page.on('request', (r) => { if (r.method() !== 'GET' && /\/me\/(read|events|chapters)/.test(r.url())) lus.push(r.url() + ' ' + (r.postData() || '')); });
+    await page.addInitScript(() => { for (const [k, v] of [['mh_eula_v2', '1'], ['inko_tour_done', '1'], ['mh_prefs', '{"readMode":"scroll"}']]) localStorage.setItem(k, v); });
+    await page.goto('/chapitre.html?manga=m-e2e&chapter=c1&source=weebcentral', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.reader-scroll-wrapper .reader-page-img').first()).toHaveClass(/loaded/);
+    for (let i = 0; i < 60; i++) { await page.keyboard.down('End'); await page.waitForTimeout(80); }
+    await page.keyboard.up('End');
+    expect(new URL(page.url()).searchParams.get('chapter')).toBe('c2');
+    await expect.poll(() => lus.some((l) => /"c1"|\/c1\b/.test(l))).toBe(true);
+    expect(lus.filter((l) => /"c[2-5]"|\/c[2-5]\b/.test(l))).toEqual([]);
+});

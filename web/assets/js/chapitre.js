@@ -104,7 +104,7 @@
         get ancrerZoomSur() { return ancrerZoomSur; }, set autoTimer(v) { autoTimer = v; },
     };
     const { bindWheel, bumpAutoSpeed, resetPagedScroll, scrollOrStep, stopAutoScroll, toggleAutoScroll, tourner, updateAutoBtn } = window.MHLecteur.defilement(L);
-    const { annulerEnchainement, armerEnchainement, autoNextActif, chapitreSuivant, oublierSuite, preparerSuite } = window.MHLecteur.suite(L);
+    const { annulerEnchainement, armerEnchainement, autoNextActif, chapitreSuivant, oublierSuite, preparerSuite, survole } = window.MHLecteur.suite(L);
     const { appliquerFiltres, enregistrerReglage, estLu, garderPourSerie, majHeure, reglagesSerie } = window.MHLecteur.confort(L);
     const { planHtml, presenterZones, zonesHtml } = window.MHLecteur.zones(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
@@ -1059,7 +1059,8 @@
 
         if (sleepEchu && p >= totalPages) afficherRappelMinuteur();
         // Sauvegarde progression (debounce)
-        if (estLu(p, totalPages, rs.seuilLu) && API.isLoggedIn()) marquerUneFois();
+        const enPassant = survole(p);
+        if (!enPassant && estLu(p, totalPages, rs.seuilLu) && API.isLoggedIn()) marquerUneFois();
         majHeure();
         debouncedSave();
 
@@ -1067,7 +1068,7 @@
         // Quitter la dernière page (retour en arrière) annule l'enchaînement —
         // sinon on serait emmené au chapitre suivant après avoir explicitement
         // fait demi-tour.
-        if (readMode === 'scroll' && rs.continu === '1' && p >= totalPages - 1) preparerSuite();
+        if (readMode === 'scroll' && rs.continu === '1' && p >= totalPages - 1 && !enPassant) preparerSuite();
         if (p >= totalPages) reagir(true);   // SOC-07
         if (p >= totalPages && autoNextActif() && !sleepEchu && !(readMode === 'scroll' && rs.continu === '1')) armerEnchainement(chapitreSuivant());
         else if (p < totalPages) annulerEnchainement();
