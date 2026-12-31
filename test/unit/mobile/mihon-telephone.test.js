@@ -61,6 +61,14 @@ test('les pages de Mihon sont découpées à la taille demandée, sans relire de
     assert.deepEqual(appels.filter((x) => x.action === 'page').map((x) => x.page), [1, 2, 3]);
 });
 
+test('la fiche garde ce que la liste savait quand l’extension ne le redit pas', async () => {
+    const { w, moteur } = telephone(), natif = w.Capacitor.Plugins.InkoMihon, avant = natif.demander;
+    natif.demander = async (d) => (d.action === 'fiche' ? { url: d.donnees.url, titre: 'Yotsuba', auteur: 'B', genres: [] } : avant(d));
+    const [vue] = (await moteur.repondre('/sources/tel--42/mangas/popular?limit=5')).results;
+    const f = simple(await moteur.repondre(`/sources/tel--42/mangas/${vue.id}`));
+    assert.deepEqual([f.cover, f.description, f.tags, f.author], [vue.cover, 'D', ['Comédie'], 'B']);
+});
+
 test('une série, ses chapitres et ses pages : les adresses font l’aller-retour', async () => {
     const { w, moteur, appels } = telephone();
     const r = await moteur.repondre('/sources/tel--42/mangas/search?q=yotsuba');

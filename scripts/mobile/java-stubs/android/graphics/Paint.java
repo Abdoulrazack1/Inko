@@ -17,6 +17,7 @@ public class Paint {
     public void setStyle(Style style) {}
     public void setStrokeWidth(float width) {}
     public void setStrokeCap(Cap cap) {}
+    public float measureText(String text) { return 0; }
     public float ascent() { return 0; }
     public float descent() { return 0; }
 }

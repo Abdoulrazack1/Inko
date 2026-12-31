@@ -67,7 +67,7 @@ window.MHSerie.tete = function (L) {
         const enFile = !!window.UserData?.dansLaFile?.(L.manga.id, API.sources.current);
         const resumeChap = L.progress?.chapterId;
         // Libellé du bouton Reprendre : numéro de chapitre si connu, sinon générique
-        const resumeLabel = (L.progress?.chapter != null && L.progress.chapter !== '')
+        const resumeLabel = Number.isFinite(parseFloat(L.progress?.chapter))
             ? `Reprendre Ch.${L.progress.chapter}` : 'Reprendre la lecture';
 
         const fiche = L.vue();
@@ -204,6 +204,8 @@ window.MHSerie.tete = function (L) {
         // Bouton "Lire depuis le début" — attendre le chargement des chapitres
         document.getElementById('btnReadStart')?.addEventListener('click', async () => {
             if (!L.chapters.length) {
+                // Appui avant l'arrivée des chapitres : retenu, serie.js le rejoue.
+                if (!L.chapitresRecus) el.dataset.lire = '1';
                 MH.toast(L.chapitresRecus ? 'Aucun chapitre lisible ici. « Changer de source… » peut aider.' : 'Chargement des chapitres en cours…');
                 return;
             }

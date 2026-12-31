@@ -32,7 +32,7 @@ function sansCommentaires(xml) {
 
 function domainesInterditsEnClair() {
     const xml = sansCommentaires(lire('android', 'app', 'src', 'main', 'res', 'xml', 'network_security_config.xml'));
-    const bloc = /<domain-config cleartextTrafficPermitted="false">([\s\S]*?)<\/domain-config>/.exec(xml);
+    const bloc = [null, [...xml.matchAll(/<domain-config cleartextTrafficPermitted="false">([\s\S]*?)<\/domain-config>/g)].map((m) => m[1]).join('')];
     return [...bloc[1].matchAll(/<domain[^>]*>([^<]+)<\/domain>/g)].map((m) => m[1].trim());
 }
 
@@ -64,4 +64,14 @@ test('MOB-01 : aucune sauvegarde ni transfert d’appareil n’emporte la sessio
 test('MOB-03 : plus de contenu mixte autorisé (la page est servie en http://)', () => {
     const conf = JSON.parse(lire('capacitor.config.json'));
     assert.ok(!(conf.android && conf.android.allowMixedContent), 'allowMixedContent retiré');
+});
+
+test('gutenberg.org : l’autorité ajoutée pour Android 8 est celle de Mozilla, et ne vaut que pour ce site (C51)', () => {
+    const { X509Certificate } = require('crypto');
+    const res = path.join(__dirname, '..', '..', '..', 'android', 'app', 'src', 'main', 'res');
+    const c = new X509Certificate(fs.readFileSync(path.join(res, 'raw', 'ssl_com_tls_rsa_2022.crt')));
+    assert.ok(require('tls').rootCertificates.some((p) => new X509Certificate(p).fingerprint256 === c.fingerprint256));
+    const blocs = fs.readFileSync(path.join(res, 'xml', 'network_security_config.xml'), 'utf8').match(/<(base|domain)-config[\s\S]*?<\/\1-config>/g).filter((b) => b.includes('@raw/'));
+    assert.equal(blocs.length, 1);
+    assert.deepEqual([...blocs[0].matchAll(/<domain [^>]*>([^<]+)</g)].map((m) => m[1]), ['gutenberg.org']);
 });

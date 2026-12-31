@@ -1,5 +1,5 @@
 package android.content.res;
-public final class Configuration {
+public final class Configuration { public float fontScale;
     public Configuration() {}
     public Configuration(Configuration o) {}
     public void setLocale(java.util.Locale l) {}

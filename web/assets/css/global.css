@@ -1829,8 +1829,10 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
    ligne (icône à côté du libellé) et l'en-tête s'affine. */
 @media (max-width: 1024px) and (max-height: 480px) and (orientation: landscape) {
   :root { --header-h: 44px; --mh-barre-onglets: 40px; }
-  .mnav-item { flex-direction: row; justify-content: center; gap: 6px; padding: var(--sp-1) 0; }
+  .mnav-item { flex-direction: row; justify-content: center; gap: 6px; min-height: 40px; padding: var(--sp-1) 0; }
   .mnav-icon svg { width: 18px; height: 18px; }
+  /* Le libellé est à droite de l'icône : la pastille passe à gauche, sinon elle le recouvre. */
+  .mnav-icon .nav-badge { left: -9px; }
 }
 
 /* ── Tablet (≤ 1024px) ──────────────────────────────────── */
@@ -2526,7 +2528,7 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
 
 /* ══ REPLI aspect-ratio — GÉNÉRÉ par scripts/build/gen-repli-aspect-ratio.js ══ */
 /* Ne pas modifier à la main : `npm run gen-repli-ar` régénère ce bloc.
-   51 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
+   48 déclaration(s) répliquée(s) pour les navigateurs sans aspect-ratio
    (WebView Android 8 = Chrome 61). Sur un navigateur récent, ce bloc
    entier est ignoré. */
 @supports not (aspect-ratio: 1 / 1) {
@@ -2582,8 +2584,6 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .fav-add { height: 0; padding-top: 150%; }
     .fav-add > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .mon-avis img { height: 96px; }
-    .pf-profil, .pf-ajouter { height: 0; padding-top: 133.3333%; }
-    .pf-profil, .pf-ajouter > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .saga-couv { height: 0; padding-top: 150%; }
     .saga-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .se-cover { height: 0; padding-top: 150%; }
@@ -2611,10 +2611,6 @@ html[data-verrou] body > :not(.mh-verrou) { visibility: hidden !important; }
     .up-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
     .vt-couv { height: 0; padding-top: 150%; }
     .vt-couv > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
-  @media (max-width: 640px) {
-      .pf-profil { padding-top: 0; }
-      .pf-grille--paire .pf-ajouter { padding-top: 0; }
-  }
   @media (max-width: 700px) {
       .td-une .td-couv { padding-top: 0; }
   }

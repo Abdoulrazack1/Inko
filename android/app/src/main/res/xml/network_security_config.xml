@@ -85,7 +85,6 @@
         <domain includeSubdomains="true">novelfull.com</domain>
         <domain includeSubdomains="true">novel-bin.com</domain>
         <domain includeSubdomains="true">royalroad.com</domain>
-        <domain includeSubdomains="true">gutenberg.org</domain>
         <domain includeSubdomains="true">gutendex.com</domain>
         <domain includeSubdomains="true">wikisource.org</domain>
         <domain includeSubdomains="true">archive.org</domain>
@@ -93,6 +92,18 @@
         <domain includeSubdomains="true">wikimedia.org</domain>
         <trust-anchors>
             <certificates src="system" />
+        </trust-anchors>
+    </domain-config>
+
+    <!-- C51 : depuis octobre 2026, le certificat de gutenberg.org vient de « SSL.com
+         TLS RSA Root CA 2022 », qu'Android 8 ne connaît pas : le site y était
+         injoignable. Cette autorité est celle de la liste de Mozilla, et ne vaut
+         que pour ce site. SHA-256 : 8FAF7D2E…BC17F2ED, valable jusqu'en 2046. -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">gutenberg.org</domain>
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="@raw/ssl_com_tls_rsa_2022" />
         </trust-anchors>
     </domain-config>
 </network-security-config>

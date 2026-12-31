@@ -11,7 +11,7 @@
 .pf-grille--serree { --pf-large: 176px; }
 .pf-liste { display: contents; list-style: none; }
 .pf-liste li { display: grid; gap: var(--sp-2); width: var(--pf-large); }
-.pf-profil, .pf-ajouter { position: relative; isolation: isolate; width: var(--pf-large); aspect-ratio: 3 / 4; padding: var(--sp-4) var(--sp-5); overflow: hidden; border: 0; border-radius: var(--r-feuille); background: var(--bg3); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.pf-profil, .pf-ajouter { position: relative; isolation: isolate; width: var(--pf-large); height: calc(var(--pf-large) * 4 / 3); padding: var(--sp-4) var(--sp-5); overflow: hidden; border: 0; border-radius: var(--r-feuille); background: var(--bg3); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .pf-profil { display: flex; flex-direction: column; gap: var(--sp-0); transition: transform var(--transition); }
 .pf-nom { overflow: hidden; font-family: var(--font-head); font-size: var(--t-2xl); font-weight: 700; letter-spacing: -.01em; line-height: 1.2; text-overflow: ellipsis; }
 .pf-nom--long { font-size: var(--t-l); }
@@ -53,9 +53,9 @@
   .pf-grille.pf-grille { --pf-large: calc((100vw - 2 * var(--page-cote) - var(--sp-3)) / 2); justify-content: flex-start; gap: var(--sp-3); }
   .pf-profil, .pf-ajouter { padding: var(--sp-3) var(--sp-4); }
   /* En grand texte, la carte grandit : le nom et « Profil ouvert » restent au-dessus de l'avatar. */
-  .pf-profil { height: auto; min-height: calc(var(--pf-large) * 4 / 3); aspect-ratio: auto; }
+  .pf-profil { height: auto; min-height: calc(var(--pf-large) * 4 / 3); }
   .pf-profil .pf-avatar--image { position: static; order: 1; align-self: flex-end; margin-top: auto; }
-  .pf-grille--paire .pf-ajouter { grid-auto-flow: column; align-items: center; width: 100%; min-height: 84px; aspect-ratio: auto; }
+  .pf-grille--paire .pf-ajouter { grid-auto-flow: column; align-items: center; width: 100%; height: auto; min-height: 84px; }
   .pf-actions { flex-direction: column; align-items: stretch; width: 100%; margin-top: auto; }
   .pf-demander { justify-content: space-between; }
   .pf-note { text-align: left; }

@@ -59,10 +59,10 @@
             choix.value = vues.includes(avant) ? avant : '';
             filtrer();
         }
-        /** Les installées d'abord, puis ma langue, puis le reste. */
+        /** Les installées d'abord, puis ma langue, puis le reste ; celles pour adultes ferment la liste. */
         function filtrer() {
             const t = plat(recherche.value), l = choix.value, miennes = langues(l);
-            const rang = (x) => (x.maj ? 0 : x.installee ? 1 : miennes.includes(x.lang) ? 2 : x.lang === 'multi' ? 3 : 4);
+            const rang = (x) => (x.maj ? 0 : x.installee ? 1 : x.contenu === 'adulte' && !t ? 5 : miennes.includes(x.lang) ? 2 : x.lang === 'multi' ? 3 : 4);
             const vues = d.extensions.filter((x) => (!l || x.lang === l) && (!t || plat(x.nom).includes(t))).sort((a, b) => rang(a) - rang(b));
             info.textContent = !d.depots.length ? 'Ajoute le catalogue, ou un autre dépôt, pour voir ses extensions.' : !d.extensions.length ? 'Ce dépôt ne propose rien pour l’instant.' : vues.length ? `${vues.length} extension${vues.length > 1 ? 's' : ''}` : 'Aucune extension à ce nom.';
             liste.innerHTML = MH.html`${vues.slice(0, montrees).map(ligne)}`;

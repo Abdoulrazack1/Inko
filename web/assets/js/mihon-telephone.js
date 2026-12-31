@@ -64,10 +64,25 @@
         };
     }
 
+    // Comme Mihon : ce que la fiche d'une extension ne redit pas, on le garde de
+    // la liste d'où l'on vient. Sinon, une série perdait sa couverture en s'ouvrant.
+    const CLE_VUES = 'inko_mihon_vues', VUES_MAX = 60;
+    const vues = () => { try { return JSON.parse(sessionStorage.getItem(CLE_VUES) || '{}'); } catch (e) { return {}; } };
+    function retenir(source, r) {
+        const tout = vues();
+        for (const c of r.results) { delete tout[source + c.id]; tout[source + c.id] = c; }
+        try { sessionStorage.setItem(CLE_VUES, JSON.stringify(Object.fromEntries(Object.entries(tout).slice(-VUES_MAX)))); } catch (e) { /* mémoire refusée ou pleine */ }
+        return r;
+    }
+    function completer(fiche, vue) {
+        const vide = (v) => !v || (Array.isArray(v) && !v.length);
+        return vue ? Object.fromEntries(Object.entries(fiche).map(([k, v]) => [k, vide(v) ? vue[k] ?? v : v])) : fiche;
+    }
+
     /** Un chapitre porte aussi sa série : le rouvrir après un redémarrage demande les deux. */
     const SEP = '.';
     function source(x) {
-        const lire = decoupeur(x.id);
+        const lots = decoupeur(x.id), lire = async (...a) => retenir(x.id, await lots(...a));
         return {
             id: PREFIXE + x.id, name: `${x.nom} (${x.lang === 'multi' ? 'ALL' : x.lang.toUpperCase()})`, lang: x.lang, type: 'manga', unit: 'chapter', version: x.version, baseUrl: x.adresse,
             nsfw: x.contenu === 'adulte', contenu: x.contenu, description: 'Par les extensions Mihon, sur ce téléphone.',
@@ -79,7 +94,7 @@
                 const t = String(q || title || '').trim();
                 return t ? lire('SEARCH', t, p) : lire(filters.sort === 'latest' && x.recents ? 'LATEST' : 'POPULAR', '', p);
             },
-            get: async (id) => ({ ...carte(x.id, await demander('fiche', { source: x.id, url: decoder(id) })), id }),
+            get: async (id) => ({ ...completer(carte(x.id, await demander('fiche', { source: x.id, url: decoder(id) })), vues()[x.id + id]), id }),
             async chapters(id) {
                 const { chapitres } = await demander('chapitres', { source: x.id, url: decoder(id) });
                 const results = chapitres.map((c) => ({

@@ -103,6 +103,8 @@ public class WidgetNouveautes extends AppWidgetProvider {
         RelativeDateTimeFormatter f = RelativeDateTimeFormatter.getInstance(langue);
         if (jours == 0) return f.format(RelativeDateTimeFormatter.Direction.THIS, RelativeDateTimeFormatter.AbsoluteUnit.DAY);
         if (jours == 1) return f.format(RelativeDateTimeFormatter.Direction.LAST, RelativeDateTimeFormatter.AbsoluteUnit.DAY);
+        if (jours >= 365) return f.format(jours / 365, RelativeDateTimeFormatter.Direction.LAST, RelativeDateTimeFormatter.RelativeUnit.YEARS);
+        if (jours >= 60) return f.format(jours / 30, RelativeDateTimeFormatter.Direction.LAST, RelativeDateTimeFormatter.RelativeUnit.MONTHS);
         return f.format(jours, RelativeDateTimeFormatter.Direction.LAST, RelativeDateTimeFormatter.RelativeUnit.DAYS);
     }
 

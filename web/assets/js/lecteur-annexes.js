@@ -19,6 +19,7 @@ window.MHLecteur.annexes = function (L) {
             <button type="button" aria-label="Fermer">${MH.icon('fermer', 16)}</button>`;
         b.querySelector('button').addEventListener('click', () => b.remove());
         document.body.appendChild(b);
+        setTimeout(() => b.remove(), 12000);   // il couvrait le haut de chaque planche
     }
 
     // ── Source de secours ──────────────────────────────────

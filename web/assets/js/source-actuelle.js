@@ -11,6 +11,8 @@
     function langue(code) {
         const c = String(code || '').toLowerCase();
         if (!c || c === 'multi' || c === 'all') return 'Plusieurs langues';
+        if (c === 'other') return 'Autre langue';
+        if (c === 'be') return 'Biélorusse';   // Android ne connaît pas son nom
         try {
             const nom = new Intl.DisplayNames([document.documentElement.lang || 'fr'], { type: 'language' }).of(c);
             return nom.charAt(0).toUpperCase() + nom.slice(1);

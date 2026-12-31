@@ -21,6 +21,8 @@ new Function('window', 'document', 'DOMParser',
     fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'import-listes.js'), 'utf8'))(window, undefined, window.DOMParser);
 const { lireExport, correspondance, noteSurDix } = window.MH.importListes;
 window.DecompressionStream = globalThis.DecompressionStream;   // jsdom ne l’a pas, Node si
+// eslint-disable-next-line no-new-func
+window.MH.charger = async (f) => new Function('window', fs.readFileSync(path.join(__dirname, '..', '..', '..', 'web', f), 'utf8'))(window);
 const versJs = (x) => JSON.parse(JSON.stringify(x));   // tableaux d'un autre realm (jsdom)
 
 const MAL = `<?xml version="1.0" encoding="UTF-8" ?>

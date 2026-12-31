@@ -280,7 +280,11 @@
     const noteRelais = () => (relais ? MH.html`<p class="chap-relais" role="status">${`${MH.sourceName(API.sources.current)} ne répond pas : chapitres de ${MH.sourceName(relais)} en attendant.`}</p>` : '');
 
     // Rien à lire : « Commencer la lecture » n'aurait mené nulle part (MOB-15).
-    const montrerDebut = () => { const b = document.getElementById('btnReadStart'); if (b) b.hidden = !chapters.length; };
+    const montrerDebut = () => {
+        const b = document.getElementById('btnReadStart'), attente = /** @type {HTMLElement|null} */ (b?.closest('[data-lire]'));
+        if (b) b.hidden = !chapters.length;
+        if (attente) { delete attente.dataset.lire; if (chapters.length) b?.click(); }
+    };
 
     async function loadChapters() {
         try {

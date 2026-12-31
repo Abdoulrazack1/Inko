@@ -168,6 +168,7 @@
 
     function versChapitre(c) {
         const a = c.attributes || {};
+        const equipes = (c.relationships || []).filter((r) => r.type === 'scanlation_group').map((r) => String(r.attributes?.name || '').trim()).filter(Boolean);
         return {
             id: c.id,
             chapter: a.chapter ? parseFloat(a.chapter) : null,
@@ -177,6 +178,7 @@
             pages: a.pages || 0,
             publishedAt: a.publishAt || a.publishedAt,
             externalUrl: a.externalUrl || null,
+            scanlator: equipes.join(' & ') || null,
         };
     }
 
@@ -241,6 +243,11 @@
                     'order[chapter]': 'asc',
                     'contentRating[]': RATINGS,
                     includeExternalUrl: 0,
+                    // Dès qu'un de ces filtres est donné, MangaDex ajoute les
+                    // chapitres sans page réservés à l'éditeur (datés de 2037) :
+                    // Inko les ouvrait à la place des vrais.
+                    includeEmptyPages: 0, includeFuturePublishAt: 0,
+                    'includes[]': ['scanlation_group'],   // FIC-03, comme le hub
                 }, 60000);
                 const lot = (d.data || []).map(versChapitre);
                 out.push(...lot);
@@ -471,6 +478,21 @@
      * `auPc` pose la meme question au PC appaire, quand il repond : ses sources a lui
      * (extensions Mihon, serveurs de la maison) s'ajoutent a celles du telephone.
      */
+    // La fiche et ses chapitres, gardés pour le jour sans réseau : une série
+    // téléchargée ne montrait plus que « Pas de connexion internet ».
+    const RESERVE = 'inko-fiches', FICHES_MAX = 150;
+    const estFiche = (quoi, suite) => quoi === 'mangas' && !['popular', 'latest', 'search', 'tags'].includes(suite) && /^[^/]+(\/chapters)?$/.test(suite);
+    const cleFiche = (s, suite, p) => `${location.origin}/_inko_fiche_/${encodeURIComponent(s.id)}/${suite}?lang=${p.get('lang') || ''}`;
+    async function garder(cle, id, r) {
+        if (!window.caches || !r || window.MH?.isIncognito?.(id)) return;
+        const c = await caches.open(RESERVE);
+        await c.delete(cle);   // remise en fin de file
+        await c.put(cle, new Response(JSON.stringify(r)));
+        const cles = await c.keys();
+        for (const vieille of cles.slice(0, Math.max(0, cles.length - FICHES_MAX))) await c.delete(vieille);
+    }
+    const gardee = async (cle) => (window.caches ? (await (await caches.open(RESERVE)).match(cle))?.json() : null);
+
     async function repondre(path, auPc) {
         const duPc = async () => {
             if (!auPc) return null;
@@ -494,7 +516,16 @@
         if (!m) return undefined;
         const [, id, quoi, suite = ''] = m, s = await trouver(decodeURIComponent(id || 'mangadex'));
         if (!s) return undefined;                 // source qui exige le hub
-        try { return await demander(s, quoi, suite, p, nombre); } catch (e) { throw panne(e, s); }
+        const cle = estFiche(quoi, suite) && cleFiche(s, suite, p);
+        try {
+            const r = await demander(s, quoi, suite, p, nombre);
+            if (cle) garder(cle, decodeURIComponent(suite.split('/')[0]), r).catch((e) => window.MH?.err?.('sources-embarquees.js', e));
+            return r;
+        } catch (e) {
+            const vue = cle && navigator.onLine === false ? await gardee(cle).catch(() => null) : null;
+            if (vue) return vue;
+            throw panne(e, s);
+        }
     }
 
     function demander(s, quoi, suite, p, nombre) {

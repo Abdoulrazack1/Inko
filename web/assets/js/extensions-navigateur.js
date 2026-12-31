@@ -180,10 +180,17 @@
     async function archive(axios, url, config) {
         const reserve = await window.caches?.open('inko-archives').catch(() => null);
         const deja = await reserve?.match(url).catch(() => null);
-        if (deja && Date.now() - Number(deja.headers.get('x-pris-le')) < 7 * 86400_000) return new Uint8Array(await deja.arrayBuffer());
+        if (deja && Date.now() - Number(deja.headers.get('x-pris-le')) < 7 * 86400_000) return lisible(new Uint8Array(await deja.arrayBuffer()));
         const { data } = await axios.get(url, { ...config, binaire: true });
         await reserve?.put(url, new Response(data, { headers: { 'x-pris-le': String(Date.now()) } })).catch(() => {});
-        return data;
+        return lisible(data);
+    }
+    /** Sur Android 8, ni `DecompressionStream` ni `Blob.stream` : l'extension reçoit le fichier déjà ouvert, et de quoi le parcourir. */
+    async function lisible(octets) {
+        if (!Blob.prototype.stream) Blob.prototype.stream = function () { return /** @type {any} */ (new Response(this).body); };
+        if (window.DecompressionStream || octets[0] !== 0x1f || octets[1] !== 0x8b) return octets;
+        if (!window.MHGz) await window.MH.charger('assets/js/gz.js');
+        return window.MHGz.ouvrir(octets);
     }
 
     /**

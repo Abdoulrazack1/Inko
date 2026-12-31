@@ -28,10 +28,10 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const SRC = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'sources-embarquees.js'), 'utf8');
 const lire = (f) => fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', f), 'utf8');
 
-function charger(reponse) {
+function charger(reponse, adresses = []) {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' });
     const w = dom.window;
-    w.fetch = async () => ({ ok: true, json: async () => reponse, text: async () => JSON.stringify(reponse) });
+    w.fetch = async (u) => adresses.push(String(u)) && ({ ok: true, json: async () => reponse, text: async () => JSON.stringify(reponse) });
     w.eval(SRC);
     return w.INKO_SOURCES_EMBARQUEES;
 }
@@ -50,6 +50,18 @@ test('MangaDex embarqué rend ses chapitres sous `results`', async () => {
     assert.ok(Array.isArray(r.results), `reçu : ${JSON.stringify(Object.keys(r))}`);
     assert.deepStrictEqual(r.results.map(c => c.id), ['c1', 'c2']);
     assert.equal(r.total, 2);
+});
+
+test('MangaDex embarqué écarte les chapitres sans page et nomme l’équipe', async () => {
+    const adresses = [];
+    const c = { ...chapitreMD('c1', 1), relationships: [{ type: 'scanlation_group', attributes: { name: 'Équipe A' } }, { type: 'manga' }] };
+    const M = charger({ total: 1, data: [c] }, adresses);
+    const r = JSON.parse(JSON.stringify(await M.defaut.chapters('m1')));
+    assert.equal(r.results[0].scanlator, 'Équipe A');
+    const q = new URL(adresses.find((a) => a.includes('/feed'))).searchParams;
+    assert.equal(q.get('includeEmptyPages'), '0');
+    assert.equal(q.get('includeFuturePublishAt'), '0');
+    assert.deepStrictEqual(q.getAll('includes[]'), ['scanlation_group']);
 });
 
 test('MangaDex embarqué rend ses tags en tableau, comme le hub', async () => {
@@ -81,4 +93,20 @@ test('une extension qui rend déjà `{ total, results }` passe telle quelle', as
     const ext = M.adapter({ id: 'y', name: 'Y', popular: async () => ({ results: [] }), search: async () => ({ results: [] }),
         getManga: async () => ({ id: 'm' }), getPages: async () => ({ pages: [] }), getChapters: async () => forme });
     assert.deepStrictEqual(await ext.chapters('m'), forme);
+});
+
+test('sans réseau, une fiche déjà ouverte se rouvre avec ses chapitres ; une inconnue le dit', async () => {
+    const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' }), w = dom.window;
+    const reserve = new Map();
+    const boite = { delete: async (k) => reserve.delete(k), put: async (k, v) => { reserve.set(k, v); }, match: async (k) => reserve.get(k)?.clone(), keys: async () => [...reserve.keys()] };
+    w.caches = { open: async () => boite }; w.Response = Response;
+    let coupe = false;
+    Object.defineProperty(w.navigator, 'onLine', { get: () => !coupe });
+    w.fetch = async () => { if (coupe) throw new TypeError('Failed to fetch'); const r = { total: 1, data: [chapitreMD('c1', 1)] }; return { ok: true, json: async () => r, text: async () => JSON.stringify(r) }; };
+    w.eval(SRC);
+    const M = w.INKO_SOURCES_EMBARQUEES, route = '/sources/mangadex/mangas/m1/chapters?lang=fr';
+    await M.repondre(route); await new Promise((r) => setTimeout(r, 20));
+    coupe = true; M._cache?.clear?.();
+    assert.equal((await M.repondre(route)).results[0].id, 'c1');
+    await assert.rejects(M.repondre('/sources/mangadex/mangas/m2/chapters?lang=fr'), (e) => e.horsLigne === true);
 });
