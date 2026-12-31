@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.widget.RemoteViews;
@@ -75,7 +76,9 @@ public class WidgetReprise extends AppWidgetProvider {
             v.setTextViewText(R.id.widget_sous_titre, vide ? ctx.getString(R.string.widget_vide_sous_titre) : ou(ctx, e, l < 200 ? "\n" : " · "));
             v.setTextColor(R.id.widget_titre, ctx.getColor(vide ? R.color.affiche_encre : R.color.affiche_clair));
             v.setTextColor(R.id.widget_sous_titre, ctx.getColor(vide ? R.color.affiche_encre_douce : R.color.affiche_clair_doux));
-            v.setTextViewTextSize(R.id.widget_titre, TypedValue.COMPLEX_UNIT_SP, h >= 100 && !(vide && l < 260) ? 20 : vide && l < 200 ? 14 : 16);
+            int corps = h >= 100 && !(vide && l < 260) ? 20 : vide && l < 200 ? 14 : 16;
+            if (!vide) corps = sansCouper(ctx, e.optString("t", ""), corps, l - couv - 28);
+            v.setTextViewTextSize(R.id.widget_titre, TypedValue.COMPLEX_UNIT_SP, corps);
             // Étroit, le chapitre et la page ont chacun leur ligne, et le titre en rend une.
             v.setInt(R.id.widget_titre, "setMaxLines", h >= (l < 200 ? 100 : 85) ? 2 : 1);
             v.setInt(R.id.widget_sous_titre, "setMaxLines", vide && l < 260 && h >= 95 ? 3 : (vide ? l < 300 : l < 200) && h >= 64 ? 2 : 1);
@@ -83,6 +86,19 @@ public class WidgetReprise extends AppWidgetProvider {
             v.setOnClickPendingIntent(android.R.id.background, Widgets.ouvrir(ctx, e.optString("l", "")));
             return v;
         });
+    }
+
+    /** Étroit, « Chainsaw » se coupait en « Chai / nsaw » : le titre rapetisse jusqu'à ce que son plus long mot tienne. */
+    private static int sansCouper(Context ctx, String titre, int corps, float largeur) {
+        Paint p = new Paint();
+        p.setTypeface(Typeface.create("serif", Typeface.BOLD));
+        for (; corps > 12; corps--) {
+            p.setTextSize(corps * ctx.getResources().getConfiguration().fontScale);
+            float plusLong = 0;
+            for (String mot : titre.split("\\s+")) plusLong = Math.max(plusLong, p.measureText(mot));
+            if (plusLong <= largeur) break;
+        }
+        return corps;
     }
 
     /** « Chapitre 129 · page 4/47 ». */
