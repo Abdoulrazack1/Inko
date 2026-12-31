@@ -79,6 +79,8 @@ interface Window {
     INKO_ANIME4K_X2?: string;
     INKO_HORS_LIGNE?: any;
     INKO_MIHON?: any;
+    INKO_ROMANS?: any;
+    InkoLivresAudio?: any;
     INKO_SOURCES_EMBARQUEES?: any;
     INKO_FICHIERS_LOCAUX?: any;
     INKO_LIBARCHIVE?: any;
@@ -107,6 +109,7 @@ interface Window {
     InkoCopie?: any;
     InkoSuiviRegles?: any;
     InkoNouveautes?: any;
+    InkoRomans?: any;
     InkoVeilleSeule?: any;
     InkoVeilleRetour?: any;
     InkoKoreader?: any;

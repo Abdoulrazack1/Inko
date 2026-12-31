@@ -11993,6 +11993,118 @@
         }
       }
     },
+    "/livres-audio": {
+      "get": {
+        "summary": "Cherche un livre audio gratuit chez LibriVox",
+        "x-summary-en": "Searches LibriVox for a free audiobook",
+        "operationId": "LivresAudio_rechercher",
+        "tags": [
+          "Livres importés"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/livres-audio/{id}": {
+      "get": {
+        "summary": "Un livre audio gratuit et l’adresse d’écoute de chaque partie",
+        "x-summary-en": "A free audiobook and each part’s listening address",
+        "operationId": "LivresAudio_ouvrir",
+        "tags": [
+          "Livres importés"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/livres-audio/flux/{jeton}/{n}": {
+      "get": {
+        "summary": "Le son d’une partie, par morceaux ; le jeton vaut douze heures",
+        "x-summary-en": "One part’s sound, in ranges; the token lasts twelve hours",
+        "operationId": "LivresAudio_flux",
+        "tags": [
+          "Livres importés"
+        ],
+        "security": [],
+        "x-auth": "aucune",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [
+          {
+            "name": "jeton",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "n",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/library/local": {
       "get": {
         "summary": "Tes livres importés",

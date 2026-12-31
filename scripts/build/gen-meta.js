@@ -51,7 +51,7 @@ const DESCRIPTIONS = {
     'notifications.html':     'Tes notifications : nouveaux chapitres des séries que tu suis.',
     'downloads.html':         'Tes chapitres téléchargés, disponibles hors connexion.',
     'import.html':            'Importe tes livres, tes mangas et tes livres audio : EPUB, PDF, MOBI, AZW3, FB2, CBZ, CBR, texte, Markdown, DOCX, M4B, MP3.',
-    'ecouter.html':           'Écoute tes livres audio M4B et MP3 : chapitres, vitesse, minuteur, et la reprise au même mot sur tes autres appareils.',
+    'ecouter.html':           'Écoute tes livres audio M4B et MP3, ou les classiques gratuits de LibriVox : chapitres, vitesse, minuteur, et la reprise au même mot sur tes autres appareils.',
     'sources.html':           'Gère tes sources de contenu : extensions mangas et romans.',
     'parametres.html':        'Réglages de lecture, apparence, confidentialité et comptes liés.',
     'systeme.html':           'Le système de style d’Inko, lu dans les feuilles réellement servies : couleurs, typographie, rayons, élévations, espacement.',
