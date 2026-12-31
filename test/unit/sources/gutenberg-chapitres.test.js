@@ -19,7 +19,7 @@ async function avecLivre(id, texte, suite, encodage = 'utf8') {
         const url = args[args.length - 1];
         demandes.push(url);
         cb(null, url.includes('gutendex') ? JSON.stringify({ id: 7, title: 'Le Livre', formats: {} })
-            : Buffer.from(`The Project Gutenberg eBook\n\nCharacter set encoding: ${encodage === 'utf8' ? 'UTF-8' : 'ISO-8859-1'}\n\n*** START OF THE PROJECT GUTENBERG EBOOK LE LIVRE ***\n\n${texte}\n\n*** END OF THE PROJECT GUTENBERG EBOOK LE LIVRE ***\n\nLICENCE`.replace(/\n/g, '\r\n'), encodage));
+            : Buffer.from(`The Project Gutenberg eBook\n\nTitle: Le\n Livre\n\nCharacter set encoding: ${encodage === 'utf8' ? 'UTF-8' : 'ISO-8859-1'}\n\n*** START OF THE PROJECT GUTENBERG EBOOK LE LIVRE ***\n\n${texte}\n\n*** END OF THE PROJECT GUTENBERG EBOOK LE LIVRE ***\n\nLICENCE`.replace(/\n/g, '\r\n'), encodage));
     };
     try {
         delete require.cache[fichier(id)];
@@ -47,7 +47,7 @@ test('sommaire, chapitres et ancien « livre complet », un seul téléchargemen
             assert.match(tout.content, /Elle nageait[\s\S]*Il marchait/);
             await assert.rejects(x.getText('7:4'), /introuvable/);
             await assert.rejects(x.getText('7:0'), /introuvable/);
-            assert.equal(demandes.filter((u) => u.includes('gutenberg.org')).length, 1);
+            assert.equal(demandes.length, 1, 'ni second téléchargement, ni Gutendex (C51)');
         });
     }
 });

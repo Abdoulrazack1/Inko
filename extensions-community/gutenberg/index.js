@@ -34,21 +34,42 @@ function curlGet(url, maxBuffer = 32 * 1024 * 1024, asBuffer = false, delaiMs = 
 }
 
 const cache = new Map();
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+// ── Gutendex laisse parfois une demande sans réponse (C51) ──
+// Mesuré le 31 décembre : une demande pend, et la même, refaite aussitôt,
+// répond en 0,1 s. On relance donc sans abandonner la première, et la plus
+// rapide gagne. Le tout tient sous les 15 s de la recherche générale du hub.
+const DELAI_MS = 14_000, RELANCE_MS = 4000, ESSAIS = 3;
+function insister(url, delaiMs) {
+    const debut = Date.now();
+    return new Promise((ok, ko) => {
+        let lances = 0, rates = 0, gagne = false, minuteur = null;
+        const lancer = () => {
+            const reste = delaiMs - (Date.now() - debut);
+            if (gagne || lances >= ESSAIS || (lances && reste < 1000)) return;
+            lances++;
+            if (lances < ESSAIS) minuteur = setTimeout(lancer, RELANCE_MS);
+            curlGet(url, undefined, false, reste).then((brut) => {
+                const val = JSON.parse(brut);
+                gagne = true; clearTimeout(minuteur); ok(val);
+            }).catch((e) => {
+                if (gagne || ++rates < lances) return;
+                // Refus net : on souffle une seconde avant de redemander.
+                clearTimeout(minuteur);
+                if (lances >= ESSAIS || delaiMs - (Date.now() - debut) < 2200) return ko(e);
+                minuteur = setTimeout(lancer, 1200);
+            });
+        };
+        lancer();
+    });
+}
+
+// Un délai court demandé par l'appelant (le tri, qui est facultatif) ne
+// mérite qu'un essai : on veut échouer VITE pour se rabattre.
 async function getJson(url, ttl = 300_000, delaiMs = 0) {
     const hit = cache.get(url);
     if (hit && hit.exp > Date.now()) return hit.val;
-    // Gutendex répond parfois lentement (throttling) : une 2e tentative suffit.
-    let raw;
-    // Un delai court demande par l'appelant (le tri, qui est facultatif)
-    // ne merite pas deux tentatives : on veut echouer VITE pour retomber
-    // sur la requete qui, elle, repond.
-    const essais = delaiMs ? 1 : 2;
-    for (let attempt = 1; attempt <= essais; attempt++) {
-        try { raw = await curlGet(url, undefined, false, delaiMs); break; }
-        catch (e) { if (attempt === essais) throw e; await sleep(1200); }
-    }
-    const val = JSON.parse(raw);
+    const val = delaiMs ? JSON.parse(await curlGet(url, undefined, false, delaiMs)) : await insister(url, DELAI_MS);
     cache.set(url, { val, exp: Date.now() + ttl });
     return val;
 }
@@ -68,6 +89,31 @@ function mapBook(b) {
         contentRating: 'safe',
         langs: b.languages || [],
     };
+}
+
+// ── La fiche, quand Gutendex se tait (C51) ──────────────────
+// gutenberg.org décrit chaque livre dans un petit fichier OPDS. Sa recherche,
+// elle, est fermée aux programmes (robots.txt) : on ne s'en sert pas.
+const FICHE_MS = 6000;
+const lisible = (t) => t.replace(/<[^>]+>/g, '')
+    .replace(/&#(x?)([\da-f]+);/gi, (_, x, n) => String.fromCodePoint(parseInt(n, x ? 16 : 10)))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
+async function ficheDuSite(id) {
+    const n = encodeURIComponent(id);
+    const xml = await curlGet(`https://www.gutenberg.org/ebooks/${n}.opds`, undefined, false, 15_000);
+    const livre = xml.slice(xml.lastIndexOf('<entry>'));
+    const tous = (re) => [...livre.matchAll(re)].map((m) => lisible(m[1])).filter(Boolean);
+    const [title] = tous(/<title>([\s\S]*?)<\/title>/g);
+    if (!livre.startsWith('<entry>') || !title) throw new Error('réponse vide');
+    return mapBook({
+        id, title,
+        authors: tous(/<author>\s*<name>([\s\S]*?)<\/name>/g).map((name) => ({ name })),
+        summaries: tous(/<p>\s*Summary:([\s\S]*?)<\/p>/g),
+        subjects: tous(/<category scheme="[^"]*\/LCSH" term="([^"]*)"/g),
+        languages: tous(/<dcterms:language>([\s\S]*?)<\/dcterms:language>/g),
+        formats: { 'image/jpeg': `https://www.gutenberg.org/cache/epub/${n}/pg${n}.cover.medium.jpg` },
+    });
 }
 
 // Boucle sur les pages Gutendex (32/page) jusqu'à réunir `limit` résultats
@@ -315,25 +361,31 @@ function decouper(texte) {
 }
 // ── Fin du découpage ────────────────────────────────────────
 
+/** Le titre écrit en tête du fichier : « Title: … », parfois sur deux lignes. */
+function titreDuFichier(texte) {
+    const m = /^Title:[ \t]*(.+(?:\r?\n[ \t]+\S.*)*)/m.exec(texte.slice(0, 5000));
+    return m ? m[1].replace(/\s+/g, ' ').trim() : null;
+}
+
 async function chercherTexte(id) {
-    const b = await getJson(`${API}/books/${encodeURIComponent(id)}/`);
-    const f = b.formats || {};
-    // Le chemin /ebooks/<id>.txt.utf-8 fourni par Gutendex est souvent bloqué ;
-    // le miroir /cache/epub/<id>/pg<id>.txt(.utf8) répond de façon fiable.
-    const candidates = [
-        `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`,
-        `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt.utf8`,
-        f['text/plain; charset=utf-8'], f['text/plain; charset=us-ascii'], f['text/plain'],
-    ].filter(Boolean);
-    let raw = null;
-    for (const url of candidates) {
+    const lire = async (url) => {
         try {
             const r = await curlGet(url, 48 * 1024 * 1024, true);   // Buffer brut
-            if (r && r.length > 500) { raw = r; break; }
-        } catch (e) { /* essaie le suivant */ }
+            return r && r.length > 500 ? decodeBook(r) : null;
+        } catch (e) { return null; }
+    };
+    // Le texte vient du site lui-même : il s'ouvre donc sans Gutendex (C51).
+    for (const fin of ['.txt', '.txt.utf8']) {
+        const brut = await lire(`https://www.gutenberg.org/cache/epub/${id}/pg${id}${fin}`);
+        if (brut) return brut;
     }
-    if (!raw) throw new Error('Texte du livre indisponible');
-    return { titre: b.title || null, brut: raw };
+    // Quelques livres rangent leur texte ailleurs : Gutendex sait où.
+    const f = (await getJson(`${API}/books/${encodeURIComponent(id)}/`)).formats || {};
+    for (const url of [f['text/plain; charset=utf-8'], f['text/plain; charset=us-ascii'], f['text/plain']]) {
+        const brut = url && await lire(url);
+        if (brut) return brut;
+    }
+    throw new Error('Texte du livre indisponible');
 }
 
 // Le sommaire et chaque chapitre viennent du même fichier : on garde les
@@ -341,9 +393,9 @@ async function chercherTexte(id) {
 const ouverts = new Map(), LIVRES_GARDES = 3;
 function livre(id) {
     if (ouverts.has(id)) return ouverts.get(id);
-    const p = chercherTexte(id).then(({ titre, brut }) => {
-        const texte = corpsDuLivre(decodeBook(brut));
-        return { titre, texte, chapitres: decouper(texte) };
+    const p = chercherTexte(id).then((brut) => {
+        const texte = corpsDuLivre(brut);
+        return { titre: titreDuFichier(brut), texte, chapitres: decouper(texte) };
     });
     ouverts.set(id, p);
     if (ouverts.size > LIVRES_GARDES) ouverts.delete(ouverts.keys().next().value);
@@ -381,8 +433,17 @@ module.exports = {
     // repond en 0,08 s. Mesure du 9 novembre. Meme cause que pour les
     // listes — la redirection de Gutendex est devenue un piege.
     async getManga(id) {
-        const b = await getJson(`${API}/books/${encodeURIComponent(id)}/`);
-        return mapBook(b);
+        const url = `${API}/books/${encodeURIComponent(id)}/`;
+        const hit = cache.get(url);
+        if (hit && hit.exp > Date.now()) return mapBook(hit.val);
+        try {
+            const val = await insister(url, FICHE_MS);
+            cache.set(url, { val, exp: Date.now() + 300_000 });
+            return mapBook(val);
+        } catch (e) {
+            // Ni l'un ni l'autre : la première erreur est la plus parlante.
+            return ficheDuSite(String(id)).catch(() => { throw e; });
+        }
     },
 
     async getChapters(id) {

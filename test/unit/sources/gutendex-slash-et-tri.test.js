@@ -84,8 +84,8 @@ test('le repli n’est pas plus lent que l’echec qu’il remplace', () => {
         assert.match(src, /function curlGet\(url, maxBuffer = 32 \* 1024 \* 1024, asBuffer = false, delaiMs = 0\)/, f);
         assert.match(src, /const max = delaiMs \? String\(Math\.max\(1, Math\.round\(delaiMs \/ 1000\)\)\) : '30';/,
             f + ' : le delai doit atteindre curl, pas seulement la promesse');
-        assert.match(src, /const essais = delaiMs \? 1 : 2;/,
-            f + ' : deux tentatives sur une requete qu’on sait facultative, c’est le double de l’attente');
+        assert.match(src, /delaiMs \? JSON\.parse\(await curlGet\(url, undefined, false, delaiMs\)\) : await insister/,
+            f + ' : une requête qu’on sait facultative n’est pas relancée');
     }
 });
 
@@ -140,4 +140,82 @@ test('un tri en panne ne fait pas oublier le titre cherché', async () => {
             delete require.cache[chemin];
         }
     } finally { cp.execFile = vrai; console.warn = avertir; }
+});
+
+// ── C51 : Gutendex muet ─────────────────────────────────────
+/** L'extension avec un site joué : `repondre(url, n)` rend un texte, une erreur, ou rien (demande pendante). */
+async function avecSite(f, repondre, suite) {
+    const cp = require('child_process'), vrai = cp.execFile, vues = [];
+    cp.execFile = (cmd, args, o, cb) => {
+        const url = args.at(-1), r = repondre(url, vues.filter((u) => u === url).length);
+        vues.push(url);
+        const s = Number(args[args.indexOf('-m') + 1]);
+        if (r instanceof Error) setImmediate(cb, r);
+        else if (r) setImmediate(cb, null, r);
+        else setTimeout(cb, s * 1000, new Error('délai dépassé'));
+    };
+    const chemin = path.join(RACINE, 'extensions-community', f, 'index.js');
+    delete require.cache[chemin];
+    try { return await suite(require(chemin), vues); } finally { cp.execFile = vrai; delete require.cache[chemin]; }
+}
+/** Fait passer le temps jusqu'à la fin de la promesse ; rend [résultat ou erreur, millisecondes]. */
+async function chrono(t, promesse) {
+    let fini = false, r;
+    promesse.then((v) => { fini = true; r = v; }, (e) => { fini = true; r = e; });
+    let ms = 0;
+    for (; !fini && ms < 90_000; ms += 100) { await new Promise((s) => setImmediate(s)); await new Promise((s) => setImmediate(s)); if (!fini) t.mock.timers.tick(100); }
+    return [r, ms];
+}
+
+test('une demande qui pend est relancée, sans attendre son échec', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    for (const f of LES_DEUX) {
+        await avecSite(f, (_u, n) => (n ? JSON.stringify({ count: 1, results: [{ id: 5, title: 'Alice' }] }) : null), async (x) => {
+            const [r, ms] = await chrono(t, x.search({ q: 'alice' }));
+            assert.equal(r.results[0].title, 'Alice');
+            assert.ok(ms <= 4500, `${f} : ${ms} ms`);
+        });
+        // Muet jusqu'au bout : l'erreur vient avant les 15 s de la recherche générale.
+        await avecSite(f, () => null, async (x, vues) => {
+            const [e, ms] = await chrono(t, x.search({ q: 'alice' }));
+            assert.ok(e instanceof Error);
+            assert.ok(ms < 15_000, `${f} : ${ms} ms`);
+            assert.equal(vues.length, 3);
+        });
+    }
+});
+
+test('Gutendex muet : la fiche vient de gutenberg.org, jamais de sa recherche', async (t) => {
+    t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+    // Forme relevée le 31 décembre sur /ebooks/11.opds, raccourcie.
+    const opds = `<?xml version="1.0" encoding="utf-8"?><feed><title>Alice by Lewis</title><author>
+<name>Project Gutenberg</name></author><entry><title>Sans images</title></entry>
+<entry>
+<title>Alice&#39;s Adventures &amp; more</title>
+<content type="xhtml"><div><p>
+Title:
+Alice
+</p><p>
+Summary:
+A <i>curious</i> girl.
+</p></div></content>
+<author>
+<name>Carroll, Lewis</name>
+</author>
+<category scheme="http://purl.org/dc/terms/LCSH" term="Fantasy fiction"/><category scheme="http://purl.org/dc/terms/LCC" term="PR" label="x"/>
+<dcterms:language>en</dcterms:language>
+</entry></feed>`;
+    for (const f of LES_DEUX) {
+        await avecSite(f, (u) => (u.includes('gutendex') ? null : opds), async (x, vues) => {
+            const [m, ms] = await chrono(t, x.getManga('11'));
+            assert.deepEqual([m.id, m.title, m.author, m.description, m.tags, m.langs], ['11', "Alice's Adventures & more", 'Carroll, Lewis', 'A curious girl.', ['Fantasy fiction'], ['en']]);
+            assert.equal(m.cover, 'https://www.gutenberg.org/cache/epub/11/pg11.cover.medium.jpg');
+            assert.ok(ms <= 6500, `${f} : ${ms} ms`);
+            assert.ok(!vues.some((u) => u.includes('/ebooks/search')));
+        });
+        await avecSite(f, () => new Error('HTTP 404'), async (x) => {
+            const [e] = await chrono(t, x.getManga('999999999'));
+            assert.match(e.message, /404/);
+        });
+    }
 });

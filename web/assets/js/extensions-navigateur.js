@@ -187,8 +187,12 @@
                 const iW = args.indexOf('-w');
                 const format = iW >= 0 ? String(args[iW + 1]) : '';
                 const echoue = args.some((a) => a === '-f' || a === '--fail' || /^-[a-zA-Z]*f[a-zA-Z]*$/.test(a));
+                // C51 : `-m <secondes>`. Sans lui, l'extension qui voulait échouer
+                // vite pour redemander attendait vingt secondes à chaque essai.
+                const iM = args.indexOf('-m');
+                const timeout = iM >= 0 ? Number(args[iM + 1]) * 1000 || undefined : undefined;
                 const ecrire = (statut) => format.replace(/%\{http_code\}/g, String(statut)).replace(/%\{[a-z_]+\}/g, '');
-                axios.get(url, { headers: entetes, responseType: 'text' })
+                axios.get(url, { headers: entetes, responseType: 'text', timeout })
                     .then((r) => rappel(null, String(r.data ?? '') + ecrire(r.status || 200)))
                     .catch((e) => {
                         const statut = e && e.response && e.response.status;
