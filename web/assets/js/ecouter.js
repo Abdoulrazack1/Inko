@@ -8,6 +8,10 @@
 // Le son vient du hub par morceaux (une adresse à jeton, voir audio-fichier.js),
 // ou du téléphone lui-même quand il n'a pas de hub. La position part avec les
 // réglages du compte : on reprend au même mot sur un autre appareil.
+//
+// M27 : un livre de LibriVox (`?livre=`) s'écoute pareil, sans être importé. Sa
+// position est une seule entrée, qui dit la partie. Sans livre, la page montre
+// le catalogue (livres-audio.js).
 // ============================================================
 (function () {
     'use strict';
@@ -23,6 +27,7 @@
     son.preload = 'metadata';
     let fichiers = [];                     // un seul pour un M4B, dans l'ordre pour des MP3
     let ici = 0, detail = null, chapitres = [], suite = null;
+    let gratuit = null;                    // le livre de LibriVox, quand c'en est un
     let voulu = 0, vouluJouer = false, tour = 0, relance = false;
     let vitesse = 1, minuteur = null, pauseLe = 0, chAffiche = -1;
     const details = new Map(), $ = (id) => document.getElementById(id);
@@ -57,6 +62,11 @@
     function detailDe(f) {
         if (!details.has(f.id)) {
             const p = (async () => {
+                if (gratuit) {
+                    // Une adresse d'écoute ratée est oubliée : on en redemande.
+                    gratuit = await MH.livresAudio.livre(gratuit.id, relance);
+                    return { duree: f.meta.duree, chapitres: [], pochette: gratuit.pochette, flux: gratuit.parties[f.rang].flux };
+                }
                 if (!window.INKO_AUTONOME || !window.INKO_FICHIERS_LOCAUX) {
                     const d = await API.local.audio(f.id);
                     return { ...d, flux: API.base + d.flux, pochette: d.pochette ? API.base + d.pochette : '' };
@@ -83,7 +93,7 @@
         dresser();
         son.src = d.flux;
         son.load();
-        if (fichiers.length > 1) history.replaceState(history.state, '', API.local.lien(fichiers[i].id, fichiers[i].type));
+        if (fichiers.length > 1 && !gratuit) history.replaceState(history.state, '', API.local.lien(fichiers[i].id, fichiers[i].type));
     }
     son.addEventListener('loadedmetadata', () => {
         son.playbackRate = vitesse;
@@ -99,11 +109,11 @@
         // Une adresse d'écoute vaut douze heures : une nouvelle, une fois, au même endroit.
         if (!relance) {
             relance = true;
-            details.delete(fichiers[ici].id);
+            if (gratuit) details.clear(); else details.delete(fichiers[ici].id);
             try { await ouvrir(ici, temps() || voulu, vouluJouer || !son.paused); return; } catch (e) { MH.err('ecouter.js', e); }
         }
-        const codec = son.error?.code === 4 && navigator.onLine !== false;
-        MH.annonce({ id: 'ecErreur', ton: 'alerte', texte: codec ? 'Cet appareil n’arrive pas à lire ce fichier audio.' : 'Le son n’arrive plus. Vérifie que le hub est allumé.',
+        const codec = !gratuit && son.error?.code === 4 && navigator.onLine !== false;
+        MH.annonce({ id: 'ecErreur', ton: 'alerte', texte: codec ? 'Cet appareil n’arrive pas à lire ce fichier audio.' : gratuit ? 'Le son n’arrive plus. Vérifie ta connexion à Internet.' : 'Le son n’arrive plus. Vérifie que le hub est allumé.',
             actions: [{ texte: 'Réessayer', principal: true, faire: () => { relance = false; ouvrir(ici, temps() || voulu, true).catch(MH.toastErreur); } }] });
     });
 
@@ -149,12 +159,17 @@
         if (!f || !dureeFichier()) return;
         noteLe = t;
         if (envoi || t - envoiLe > ENVOYER) { envoiLe = t; envoi = true; }
-        MH.positions.garder(f.id, { mode: 'audio', temps: Math.round(temps() * 10) / 10, total: Math.round(dureeFichier()) }, { envoi: Boolean(envoi) });
+        const p = { mode: 'audio', temps: Math.round(temps() * 10) / 10, total: Math.round(dureeFichier()) };
+        if (gratuit) {
+            const avance = total() ? Math.min(1, (avant() + temps()) / total()) : 0;
+            Object.assign(p, { partie: ici, titre: gratuit.titre, auteurs: gratuit.auteurs.slice(0, 2), avance: Math.round(avance * 1000) / 1000, fini: ici === fichiers.length - 1 && p.temps >= p.total - 5 });
+        }
+        MH.positions.garder(gratuit ? MH.livresAudio.cle(gratuit.id) : f.id, p, { envoi: Boolean(envoi) });
     }
     /** Le temps écouté compte comme du temps de lecture, écran éteint compris (STA-03). */
     function verser(tout) {
         if (credit < (tout ? 5 : 30)) return;
-        API.me.ajouterTempsLecture(Math.round(credit), { mangaId: String(fichiers[0].id), source: 'fichier' });
+        API.me.ajouterTempsLecture(Math.round(credit), gratuit ? null : { mangaId: String(fichiers[0].id), source: 'fichier' });
         credit = 0;
     }
     function mesurer() {
@@ -233,7 +248,7 @@
                 </div>
             </section>
             <section class="ec-liste" id="ecListe" aria-label="${parties ? 'Parties' : 'Chapitres'}" tabindex="-1" hidden></section>
-            ${m.resume || faits ? MH.html`<section class="ec-propos"><h2>À propos de ce livre</h2>${m.resume ? MH.html`<p>${m.resume}</p>` : ''}${faits ? MH.html`<p class="ec-faits">${faits}</p>` : ''}</section>` : ''}
+            ${m.resume || faits || gratuit ? MH.html`<section class="ec-propos"><h2>À propos de ce livre</h2>${m.resume ? MH.html`<p>${m.resume}</p>` : ''}${faits ? MH.html`<p class="ec-faits">${faits}</p>` : ''}${gratuit ? MH.html`<p class="ec-faits"><a href="${gratuit.page}" target="_blank" rel="noopener noreferrer">Enregistré par LibriVox, dans le domaine public</a></p>` : ''}</section>` : ''}
             ${suite ? MH.html`<a class="chemin ec-suite" href="${API.local.lien(suite.id, suite.type)}"><span class="chemin-ico" aria-hidden="true">${MH.brut(MH.icon('casque', 22))}</span><span class="chemin-texte"><small>La suite</small><b>${suite.title}</b></span></a>` : ''}`;
         window.MHCouleur?.teinter($('ecPoste'), /** @type {HTMLImageElement} */ (document.querySelector('.ec .decor img')));
         brancher();
@@ -383,12 +398,38 @@
         f();
     });
 
+    async function reprendre(i, t, p) {
+        const v = Number(reglages().vitesse);
+        if (v >= 0.5 && v <= 3) { vitesse = v; son.defaultPlaybackRate = v; }
+        await ouvrir(i, t && Date.now() - (p.at || 0) > PAUSE_LONGUE ? Math.max(0, t - RAPPEL) : t, false);
+        peindre();
+    }
+    async function ouvrirGratuit(page, id) {
+        let l;
+        try { l = await MH.livresAudio.livre(id); } catch (e) {
+            if (e.status !== 404) throw e;
+            MH.poserEtatVide(page, { icone: 'casque', titre: 'Livre introuvable', texte: 'LibriVox ne propose pas ce livre, ou ne le propose plus.', niveau: 1, actions: [{ libelle: 'Livres audio gratuits', href: 'ecouter.html' }] });
+            return;
+        }
+        await MH.positions.recevoir();
+        gratuit = l;
+        fichiers = l.parties.map((x, i) => ({ id: `${MH.livresAudio.cle(id)}#${i}`, rang: i, type: 'mp3', title: l.parties.length > 1 ? x.titre : l.titre, meta: { titre: x.titre, serie: l.titre, auteurs: l.auteurs, duree: x.duree, resume: l.resume } }));
+        const p = MH.positions.lire(MH.livresAudio.cle(id));
+        if (!p || p.fini || !fichiers[p.partie]) await reprendre(0, 0, p);
+        // Arrêté sur les derniers mots d'une partie : la suivante.
+        else if (p.temps >= p.total - 5 && fichiers[p.partie + 1]) await reprendre(p.partie + 1, 0, p);
+        else await reprendre(p.partie, p.temps, p);
+    }
     async function demarrer() {
-        const page = $('ecPage'), id = new URLSearchParams(location.search).get('id');
+        const page = $('ecPage'), params = new URLSearchParams(location.search), id = params.get('id'), libre = params.get('livre');
         await (API.ready || Promise.resolve());
         if (!API.isLoggedIn()) { page.innerHTML = MH.html`<div class="ec-vide">${MH.brut(MH.guestNotice())}</div>`; return; }
-        if (!id) { location.replace('import.html'); return; }
         try {
+            if (!id) {
+                await MH.charger('assets/js/livres-audio.js');
+                if (libre) await ouvrirGratuit(page, libre); else await MH.livresAudio.catalogue(page);
+                return;
+            }
             const r = await API.local.list(), items = Array.isArray(r) ? r : (r.items || []);
             const it = items.find((x) => String(x.id) === id);
             if (!it) {
@@ -400,11 +441,8 @@
             const serie = MH.fichiersListe.grouper(items).series.find((s) => s.tomes.some((t) => t.id === it.id));
             fichiers = serie && serie.parties ? serie.tomes : [it];
             suite = serie && !serie.parties ? serie.tomes[serie.tomes.findIndex((t) => t.id === it.id) + 1] || null : null;
-            const v = Number(reglages().vitesse);
-            if (v >= 0.5 && v <= 3) { vitesse = v; son.defaultPlaybackRate = v; }
             const p = MH.positions.lire(it.id), lu = p && p.mode === 'audio' && p.temps < p.total - 5 ? p.temps : 0;
-            await ouvrir(fichiers.findIndex((f) => f.id === it.id), lu && Date.now() - (p.at || 0) > PAUSE_LONGUE ? Math.max(0, lu - RAPPEL) : lu, false);
-            peindre();
+            await reprendre(fichiers.findIndex((f) => f.id === it.id), lu, p);
         } catch (e) { MH.err('ecouter.js', e); MH.poserEtatErreur(page, e, { onRetry: demarrer }); }
     }
     MH.ecoute = { horloge, etat: () => ({ ici, temps: temps(), vitesse, minuteur, chapitre: chapitreIci() }) };
