@@ -77,7 +77,7 @@
     }
 
     /** Le code et les limites d'un enfant : chargés quand on y touche. */
-    const parental = () => MH.charger('assets/js/parental.js');
+    const parental = () => MH.charger('assets/js/api-admin.js').then(() => MH.charger('assets/js/parental.js'));
 
     async function charger({ garderErreur = false } = {}) {
         if (!garderErreur) erreur(null);

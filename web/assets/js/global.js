@@ -2501,87 +2501,10 @@
         });
     }
 
-    // ── Vérification des nouveaux chapitres ──
-    // Interroge toutes les œuvres suivies, met à jour le badge et notifie.
-    // { force } ignore le throttle ; { silent } supprime les toasts.
-    let _checkInFlight = false;
-    window.MH.checkUpdates = async function ({ force = false, silent = false } = {}) {
-        if (!window.API?.isLoggedIn()) { if (!silent) MH.toast('Connecte-toi pour suivre tes séries'); return null; }
-        if (_checkInFlight) return null;
-        _checkInFlight = true;
-        setRefreshSpinning(true);
-        // Retour immédiat au clic manuel : le scan peut durer (toutes les sources).
-        if (!silent && force) MH.toast('Recherche de nouveaux chapitres…');
-        try {
-            const lang = window.Storage?.getPref('readingLang') || 'fr,en';
-            const data = await API.me.scanUpdates({ lang, force }, ({ faits, total }) => {
-                window.dispatchEvent(new CustomEvent('updates:progress', { detail: { faits, total } }));
-                document.querySelectorAll('#btnRefresh').forEach(b => {
-                    b.title = total ? `Vérification des nouveaux chapitres : ${faits} / ${total}` : 'Vérification en cours…';
-                    b.dataset.progress = total ? String(Math.round(faits / total * 100)) : '';
-                    b.style.setProperty('--refresh-pct-n', total ? String(faits / total) : '0');
-                });
-            });
-            const ups = data.updates || [];
-            const newCount = ups.filter(u => u.unreadCount > 0).length;
-            const fresh    = ups.filter(u => u.hasNew);
-            try {
-                localStorage.setItem('inko_lib_newcount', String(newCount));
-                localStorage.setItem('inko_lib_lastcheck', String(Date.now()));
-            } catch (e) { window.MH?.err?.('global.js', e); }
-            window.MH.updateLibBadge();
-            try { window.dispatchEvent(new CustomEvent('updates:checked', { detail: data })); } catch (e) { window.MH?.err?.('global.js', e); }
-            if (!silent) {
-                const echecs = (data.failures || []).length;
-                if (echecs && force) {
-                    setTimeout(() => MH.toast(`${echecs} série${echecs > 1 ? 's' : ''} n’ont pas pu être vérifiée${echecs > 1 ? 's' : ''} (source indisponible) — détail dans Bibliothèque › Mises à jour`), 2600);
-                }
-                if (fresh.length) {
-                    const names = fresh.slice(0, 2).map(u => u.title).filter(Boolean).join(', ');
-                    MH.toast(`Nouveaux chapitres : ${names}${fresh.length > 2 ? ` (+${fresh.length - 2})` : ''}`);
-                } else if (force && newCount > 0) {   // d'elle-même, le badge suffit
-                    MH.toast(`${newCount} série(s) avec des chapitres non lus`);
-                } else if (force) {
-                    // BUG-13 : le serveur garde 15 min entre deux scans complets
-                    // et rend alors le DERNIER résultat connu (`frais: false`).
-                    // Annoncer « Tout est à jour ✓ » serait faux : rien n'a été
-                    // vérifié à l'instant. On dit ce qui s'est réellement passé.
-                    if (data && data.frais === false) {
-                        const min = Math.ceil((data.prochainScanDansMs || 0) / 60000);
-                        MH.toast(`Déjà vérifié récemment — nouvelle recherche possible dans ${min} min`);
-                    } else {
-                        MH.toast('Tout est à jour');
-                    }
-                }
-            }
-            return data;
-        } catch (e) {
-            if (!silent && force) {
-                // Message clair selon la cause réelle (le scan est long par nature)
-                const msg = e.network || /délai|too long|met trop de temps/i.test(e.message || '')
-                    ? 'Certaines sources sont lentes — réessaie dans un moment.'
-                    : 'Actualisation impossible : ' + (e.message || 'erreur');
-                MH.toast(msg);
-            }
-            return null;
-        } finally {
-            _checkInFlight = false;
-            setRefreshSpinning(false);
-        }
-    };
-
-    function setRefreshSpinning(on) {
-        document.querySelectorAll('#btnRefresh').forEach(b => {
-            b.classList.toggle('spinning', on);
-            b.disabled = on;
-            // `disabled` + une animation ne disent RIEN à un lecteur d'écran :
-            // le bouton devient injoignable, sans qu'on sache pourquoi. Le scan
-            // peut durer plusieurs dizaines de secondes (toutes les sources).
-            b.setAttribute('aria-busy', String(on));
-            if (on) b.setAttribute('aria-label', 'Vérifier : recherche de nouveaux chapitres en cours…');
-            else majTitreRefresh();
-        });
-    }
+    // La vérification des nouveaux chapitres vit dans son fichier : une fois par
+    // session au lancement, ensuite seulement si on la demande (C22).
+    window.MH.checkUpdates = (o) => MH.charger('assets/js/verification-chapitres.js')
+        .then(() => window.MH.checkUpdates(o), (e) => { if (o && o.force && !o.silent) MH.toastErreur(e); return null; });
 
     /**
      * Le bouton dit QUAND il a cherché pour la dernière fois.
@@ -3085,29 +3008,7 @@
     const LISEUSES = /\b(Kobo|Kindle|Silk\/|PocketBook|BOOX|Onyx|tolino|NOOK|reMarkable|Bigme|Meebook)\b/i;
     window.MH.estLiseuse = (ua = navigator.userAgent) => LISEUSES.test(String(ua || ''));
     function proposerLiseuse() {
-        const S = window.Storage;
-        if (!S?.getPref || !window.MH.estLiseuse()) return;
-        if (S.getPref('encre') != null || S.getPref('encre_propose') === 'oui') return;
-        S.setPref('encre_propose', 'oui');
-        const bar = document.createElement('div');
-        bar.className = 'undo-bar liseuse-propose';
-        bar.setAttribute('role', 'status');
-        const texte = document.createElement('span');
-        texte.className = 'undo-bar-texte';
-        texte.textContent = 'Écran de liseuse reconnu : passer en mode liseuse (noir et blanc, sans animation) ?';
-        const oui = document.createElement('button');
-        oui.type = 'button'; oui.className = 'undo-bar-action'; oui.textContent = 'Activer';
-        const non = document.createElement('button');
-        non.type = 'button'; non.className = 'undo-bar-close'; non.setAttribute('aria-label', 'Non merci'); non.insertAdjacentHTML('beforeend', MH.icon('fermer', 16));
-        bar.append(texte, oui, non);
-        oui.addEventListener('click', () => {
-            S.setPref('encre', 'oui');
-            window.Theme?.applyEncre?.('oui');
-            bar.remove();
-            window.MH.toast('Mode liseuse activé — Réglages › Apparence pour le couper.', 4000);
-        });
-        non.addEventListener('click', () => bar.remove());
-        document.body.appendChild(bar);
+        if (window.MH.estLiseuse() && window.Storage?.getPref?.('encre_propose') !== 'oui') MH.charger('assets/js/liseuse-propose.js').catch(() => {});
     }
 
     // UX-12 / DSK-09 : « Confidentialité » et « Système » chargent global.js et
@@ -3155,7 +3056,6 @@
         brancherInterrupteurs();
         memoriserDefilement();
         initSearch();
-        initFooterButtons();
         initHeaderButtons();
         initNotifications();
         proposerLiseuse();
@@ -3703,15 +3603,6 @@
         });
     }
 
-    /* ── Footer ──────────────────────────────────────────── */
-    function initFooterButtons() {
-        // (audit S15) handler newsletter retiré avec le formulaire — il
-        // confirmait un succès sans jamais envoyer l'email nulle part.
-        // (audit UX-03) handler `.footer-coming` retiré avec les trois liens
-        // morts qu'il servait : le pied de page ne pointe plus que vers des
-        // destinations réelles.
-    }
-
     /* ── Header buttons ──────────────────────────────────── */
     let headerButtonsBound = false;
     function initHeaderButtons() {
@@ -3808,71 +3699,13 @@
         });
 
         // ── Favoris : handler délégué unique (cœurs de cartes + bouton « + Suivre ») ──
-        document.addEventListener('click', async e => {
+        document.addEventListener('click', e => {
             const btn = e.target.closest('[data-fav]');
             if (!btn) return;
             e.preventDefault();
             e.stopPropagation();
             if (!window.API?.isLoggedIn()) { MH.toast('Connecte-toi pour ajouter des favoris'); return; }
-            const id = btn.dataset.fav;
-            // Bouton icône (cœur) sur les cartes ET le hero ; bouton texte ailleurs
-            const isIcon = btn.classList.contains('card-fav-btn') || btn.classList.contains('hero-fav-btn');
-            const ctx = btn.closest('.manga-card') || btn.closest('.hero-inner');
-            // La couverture enregistrée doit être l'URL DE LA SOURCE, jamais
-            // celle du proxy. Lire `img.src` rend deux défauts d'un coup :
-            //   · l'URL est déjà proxifiée (`/api/img?u=…`) ;
-            //   · `.src` la résout en ABSOLU, donc figée sur l'origine du
-            //     moment — `http://127.0.0.1:8088/api/img?u=…`.
-            // Relevé en base avant correction : 83 favoris avec une couverture
-            // proxifiée, dont 67 en absolu vers 127.0.0.1. Conséquences : les
-            // couvertures cassent si le port change, et depuis un autre
-            // appareil `127.0.0.1` désigne CET appareil, pas le hub.
-            // Le bouton porte déjà l'URL brute dans `data-cover` (c'est ce que
-            // fait le menu « ajouter à une liste », plus haut) : on la préfère,
-            // et on ne retombe sur le `src` qu'en la dé-proxifiant.
-            const brute = (u) => {
-                if (!u) return null;
-                const m = /\/api\/img\?u=([^&]+)/.exec(u);
-                return m ? decodeURIComponent(m[1]) : u;
-            };
-            const meta = {
-                title: ctx?.querySelector('.manga-card-title, .hero-title')?.textContent?.trim() || null,
-                cover: btn.dataset.cover
-                    || brute(ctx?.querySelector('.hero-poster, img')?.getAttribute('src'))
-                    || null,
-                source: API.sources.current,
-            };
-            const willFav = !btn.classList.contains('is-fav');
-            btn.dataset.favTouched = '1';
-            MH.vibrer?.(willFav ? 'succes' : 'selection');
-            // Audit A11Y-08 : passe par le point unique, qui met aussi à jour
-            // l'infobulle et aria-pressed (le clic ne le faisait pas non plus).
-            if (isIcon) {
-                MH.setFavButtonState(btn, willFav);
-            } else {
-                btn.classList.toggle('is-fav', willFav);
-                btn.textContent = willFav ? 'Suivi' : '+ Suivre';
-                btn.setAttribute('aria-pressed', String(willFav));
-            }
-            try {
-                const r = willFav ? await API.me.addFavorite(id, meta) : await API.me.removeFavorite(id);
-                // Met à jour le cache partagé
-                const set = await MH.getFavSet();
-                if (willFav) set.add(String(id)); else set.delete(String(id));
-                // FEA-22 : déjà suivie sur une autre source ? On le dit tout de suite.
-                if (willFav && !MH.signalerDoublonAjout(meta.title, meta.source, id)) MH.toast('Ajouté aux favoris');
-                else MH.annulerRetrait(r && r.lot, 'Retiré des favoris', async () => {   // UX-09
-                    (await MH.getFavSet()).add(String(id));
-                    if (isIcon) MH.setFavButtonState(btn, true);
-                    else { btn.classList.add('is-fav'); btn.textContent = 'Suivi'; btn.setAttribute('aria-pressed', 'true'); }
-                });
-            } catch (err) {
-                // Rollback visuel en cas d'échec
-                btn.classList.toggle('is-fav', !willFav);
-                if (isIcon) btn.innerHTML = MH.heartIcon(!willFav);
-                else        btn.textContent = !willFav ? 'Suivi' : '+ Suivre';
-                MH.toastErreur(err);
-            }
+            MH.charger('assets/js/favori-clic.js').then(() => window.MH.basculerFavori(btn), (err) => MH.toastErreur(err));
         });
     }
 

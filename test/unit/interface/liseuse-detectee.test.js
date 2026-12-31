@@ -25,7 +25,8 @@ test('les liseuses courantes sont reconnues, pas les téléphones ni les ordinat
 });
 
 test('la proposition ne change rien sans geste, et ne revient pas', () => {
-    const bloc = /function proposerLiseuse\(\) \{[\s\S]*?\n    \}\n/.exec(src)[0];
+    const module = fs.readFileSync(path.join(RACINE, 'web', 'assets', 'js', 'liseuse-propose.js'), 'utf8');
+    const bloc = /function proposerLiseuse\(\) \{[\s\S]*?\n    \}\n/.exec(module)[0];
     assert.match(bloc, /getPref\('encre'\) != null \|\| S\.getPref\('encre_propose'\) === 'oui'/);
     // `encre_propose` est posé AVANT l'affichage : fermer l'onglet compte comme une réponse.
     assert.ok(bloc.indexOf("setPref('encre_propose', 'oui')") < bloc.indexOf('appendChild(bar)'));

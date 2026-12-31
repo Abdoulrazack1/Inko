@@ -1729,35 +1729,6 @@
             }),
         },
 
-        // ── Administration & modération (role=admin) ──
-        admin: {
-            stats:         ()              => get('/admin/stats'),
-            users:         (q = '')        => get('/admin/users' + (q ? '?q=' + encodeURIComponent(q) : '')),
-            setRole:       (id, role)      => put('/admin/users/' + id + '/role', { role }),
-            setBan:        (id, banned)    => put('/admin/users/' + id + '/ban', { banned }),
-            reports:       (status = 'open') => get('/admin/reports?status=' + encodeURIComponent(status)),
-            resolveReport: (id, action)    => post('/admin/reports/' + id + '/resolve', { action }),
-            // CPT-05 : mode d'inscription et liens d'invitation.
-            inscriptions:      ()          => get('/admin/inscriptions'),
-            reglerInscriptions: (mode)     => put('/admin/inscriptions', { mode }),
-            inviter:           (d = {})    => post('/admin/invitations', d),
-            retirerInvitation: (id)        => del('/admin/invitations/' + encodeURIComponent(id)),
-            // CPT-11 : profil enfant d'un compte.
-            parental:        (id)          => get('/admin/users/' + id + '/parental'),
-            reglerParental:  (id, reglage) => put('/admin/users/' + id + '/parental', reglage),
-            retirerParental: (id)          => del('/admin/users/' + id + '/parental'),
-            // CPT-15 : quota d'imports et sources permises d'un compte.
-            quotas:          (id)          => get('/admin/users/' + id + '/quotas'),
-            reglerQuotas:    (id, limites) => put('/admin/users/' + id + '/quotas', limites),
-            retirerQuotas:   (id)          => del('/admin/users/' + id + '/quotas'),
-        },
-        // FMT-02 : dossiers du hub indexés sans copie (administrateur, depuis le hub).
-        dossiers: {
-            liste:    ()       => get('/admin/dossiers'),
-            ajouter:  (chemin) => post('/admin/dossiers', { chemin }),
-            analyser: (id)     => post('/admin/dossiers/' + encodeURIComponent(id) + '/analyser', {}),
-            retirer:  (id)     => del('/admin/dossiers/' + encodeURIComponent(id)),
-        },
         /** CPT-11 : les limites du profil connecté ({ actif:false } sans contrôle parental). */
         parental: () => get('/me/parental'),
 
