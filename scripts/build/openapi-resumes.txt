@@ -303,6 +303,9 @@ GET /me/parental  Les limites posées sur ton compte  | The limits set on your a
 == Livres importés : tes propres fichiers  | Imported books : your own files
 POST /library/import/local  Importe un fichier : CBZ, ZIP, EPUB, PDF, texte…  | Imports a file: CBZ, ZIP, EPUB, PDF, text…
 POST /library/import/adresse  Importe un fichier depuis une adresse  | Imports a file from an address
+GET /livres-audio  Cherche un livre audio gratuit chez LibriVox  | Searches LibriVox for a free audiobook
+GET /livres-audio/:id  Un livre audio gratuit et l’adresse d’écoute de chaque partie  | A free audiobook and each part’s listening address
+GET /livres-audio/flux/:jeton/:n  Le son d’une partie, par morceaux ; le jeton vaut douze heures  | One part’s sound, in ranges; the token lasts twelve hours
 GET /library/local  Tes livres importés  | Your imported books
 GET /library/local/:id/file  Le fichier d’un livre  | A book’s file
 GET /library/local/:id/couverture  La couverture d’un livre  | A book’s cover
