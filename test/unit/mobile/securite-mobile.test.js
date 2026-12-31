@@ -149,8 +149,8 @@ test('les hôtes contactés en direct sont interdits de trafic en clair', () => 
     const brut = lire('android/app/src/main/res/xml/network_security_config.xml');
     const xml = brut.replace(/<!--[\s\S]*?-->/g, '');
 
-    const bloc = /<domain-config cleartextTrafficPermitted="false">([\s\S]*?)<\/domain-config>/.exec(xml);
-    assert.ok(bloc, 'un bloc interdisant le clair doit exister');
+    const bloc = [null, [...xml.matchAll(/<domain-config cleartextTrafficPermitted="false">([\s\S]*?)<\/domain-config>/g)].map((m) => m[1]).join('')];
+    assert.ok(bloc[1], 'un bloc interdisant le clair doit exister');
     const domaines = [...bloc[1].matchAll(/<domain[^>]*>([^<]+)<\/domain>/g)].map((m) => m[1].trim());
 
     // Tous les hôtes réellement appelés doivent être couverts.
