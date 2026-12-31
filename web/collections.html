@@ -78,8 +78,9 @@
       <textarea id="listDesc" class="list-modal-input" rows="2" maxlength="500" placeholder="Une courte description…"></textarea>
       <label class="ls-choix">
         <span><b>Liste publique</b><small>Toute personne qui a le lien peut la lire.</small></span>
-        <input type="checkbox" class="bascule" id="listPublic">
+        <input type="checkbox" class="bascule" id="listPublic" aria-describedby="listPriveAvis">
       </label>
+      <p class="ls-avis" id="listPriveAvis" role="status"></p>
       <!-- Audit AMEL-38 : les filtres de la bibliothèque calculaient déjà
            « statut X + catégorie Y », mais ce calcul était jetable — impossible
            de le figer, de le nommer, d'y revenir. Une liste intelligente n'a
