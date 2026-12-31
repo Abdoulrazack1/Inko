@@ -226,13 +226,16 @@
             el.querySelector('[data-oubli]').replaceWith(p, b);
         });
         setTimeout(() => { const a = document.activeElement; if (!fini && (a === el || !el.contains(a))) champ.focus(); }, 30);
-        if (c && c.cle) setTimeout(() => { if (!fini) el.querySelector('[data-empreinte]')?.click(); }, 300);
-        return fermer;
+        const proposer = () => { if (c && c.cle) setTimeout(() => { if (!fini) el.querySelector('[data-empreinte]')?.click(); }, 300); };
+        proposer();
+        return { proposer };
     }
 
     let ecran = null;
     function afficher() {
-        if (ecran || !lire()) return;
+        // Déjà verrouillé : partir avait fermé la fenêtre de l'empreinte, on la propose de nouveau.
+        if (ecran) { ecran.proposer(); return; }
+        if (!lire()) return;
         // Ce qu'on avait montré derrière le code se referme avec l'application.
         try { sessionStorage.removeItem(CACHEES_OK); } catch (e) { /* noop */ }
         document.documentElement.setAttribute('data-verrou', '');
