@@ -40,7 +40,7 @@
     /** @param {Uint8Array} octets un .gz @returns {Promise<Uint8Array>} */
     async function ouvrir(octets) {
         if (window.DecompressionStream) {
-            const flux = new Blob([octets]).stream().pipeThrough(new window.DecompressionStream('gzip'));
+            const flux = new Blob([/** @type {BlobPart} */ (octets)]).stream().pipeThrough(new window.DecompressionStream('gzip'));
             return new Uint8Array(await new Response(flux).arrayBuffer());
         }
         if (octets.length < 18) throw new Error('Fichier abîmé ou incomplet');

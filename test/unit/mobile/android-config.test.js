@@ -69,7 +69,7 @@ test('MOB-03 : plus de contenu mixte autorisé (la page est servie en http://)',
 test('gutenberg.org : l’autorité ajoutée pour Android 8 est celle de Mozilla, et ne vaut que pour ce site (C51)', () => {
     const { X509Certificate } = require('crypto');
     const res = path.join(__dirname, '..', '..', '..', 'android', 'app', 'src', 'main', 'res');
-    const c = new X509Certificate(fs.readFileSync(path.join(res, 'raw', 'ssl_com_tls_rsa_2022.pem')));
+    const c = new X509Certificate(fs.readFileSync(path.join(res, 'raw', 'ssl_com_tls_rsa_2022.crt')));
     assert.ok(require('tls').rootCertificates.some((p) => new X509Certificate(p).fingerprint256 === c.fingerprint256));
     const blocs = fs.readFileSync(path.join(res, 'xml', 'network_security_config.xml'), 'utf8').match(/<(base|domain)-config[\s\S]*?<\/\1-config>/g).filter((b) => b.includes('@raw/'));
     assert.equal(blocs.length, 1);
