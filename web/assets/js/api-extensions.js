@@ -3,10 +3,10 @@
 // Une partie de `API.sources`, à part : aucune autre page ne s'en sert (ING-04).
 (function () {
     'use strict';
-    const { appel } = API.sources;
+    const { appel, lire } = API.sources;
     Object.assign(API.sources, {
         // SRC-12 : Komga, Kavita, Suwayomi (administrateur)
-        serveurs:         ()  => appel('GET', '/instance/serveurs').then((r) => r.serveurs || []),
+        serveurs:         ()  => lire('/instance/serveurs').then((r) => r.serveurs || []),
         serveurEssayer:   (s) => appel('POST', '/instance/serveurs/essai', s),
         serveurAjouter:   (s) => appel('POST', '/instance/serveurs', s),
         serveurRetirer:   (id) => appel('DELETE', '/instance/serveurs/' + encodeURIComponent(id)),
