@@ -189,6 +189,7 @@
         document.getElementById('listName').value = list ? (list.name || '') : '';
         document.getElementById('listDesc').value = list ? (list.description || '') : '';
         document.getElementById('listPublic').checked = list ? !!list.isPublic : false;
+        direPrive();
         // Audit AMEL-38 : etat des regles, si la liste en a.
         const regles = list?.rules || null;
         document.getElementById('listSmart').checked = !!regles;
@@ -205,6 +206,17 @@
         setTimeout(() => document.getElementById('listName')?.focus(), 50);
     }
     function closeModal() { fenetreListe?.fermer(); }
+
+    /** Le hub refuse le lien d'une liste publique tant que le PROFIL est privé, ce qu'il est au départ (C34). */
+    async function profilPrive() {
+        if (!window.API.lien?.('liste.html')) return false;   // sans PC, rien ne se partage
+        try { return !!(await API.me.settings())?.privacy?.privateProfile; } catch (e) { return false; }
+    }
+    async function direPrive() {
+        const zone = document.getElementById('listPriveAvis'), coche = document.getElementById('listPublic');
+        const dire = coche.checked && await profilPrive();
+        zone.textContent = dire && coche.checked ? 'Ton profil est privé : le lien ne s’ouvrira pour personne tant qu’il le reste.' : '';
+    }
     // DS-04 : la boîte écrite dans la page passe par la fenêtre commune. Elle
     // n'était pas un dialogue : ni Échap, ni piège, et Tab partait dans la
     // page derrière le voile.
@@ -218,6 +230,7 @@
         modale.querySelector('#listModalClose')?.addEventListener('click', closeModal);
         modale.querySelector('#listCancel')?.addEventListener('click', closeModal);
         modale.querySelector('#listSave')?.addEventListener('click', save);
+        modale.querySelector('#listPublic')?.addEventListener('change', direPrive);
         modale.querySelector('#listSmart')?.addEventListener('change', (e) => {
             modale.querySelector('#listRules').hidden = !e.target.checked;
             apercu?.rafraichir();
@@ -277,6 +290,10 @@
             else        { await API.me.createList(payload);        MH.toast?.('Liste créée'); }
             closeModal();
             load();
+            if (payload.isPublic && await profilPrive()) {
+                MH.bandeau('Ta liste est publique, mais ton profil est privé : le lien ne s’ouvre pas encore.',
+                    { action: 'Régler mon profil', duree: 9000, onAction: () => { location.href = 'profil.html#confidentialite'; } });
+            }
         } catch (e) { MH.toastErreur(e, { quoi: 'Liste non enregistrée.' }); }
         finally { btn.disabled = false; }
     }

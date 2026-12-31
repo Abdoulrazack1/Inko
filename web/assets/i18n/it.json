@@ -25,6 +25,9 @@
     "footer.legal": "Note legali"
   },
   "strings": {
+    "Régler mon profil": "Imposta il mio profilo",
+    "Ta liste est publique, mais ton profil est privé : le lien ne s’ouvre pas encore.": "La tua lista è pubblica, ma il tuo profilo è privato: il link non si apre ancora.",
+    "Ton profil est privé : le lien ne s’ouvrira pour personne tant qu’il le reste.": "Il tuo profilo è privato: il link non si aprirà per nessuno finché resta così.",
     "Extensions de romans et livres gratuits": "Estensioni di romanzi e libri gratuiti",
     ": si tu ajoutes le catalogue de LNReader, le hub contacte": ": se aggiungi il catalogo di LNReader, l’hub contatta",
     "et le site de chaque extension installée. Une bibliothèque ajoutée fait contacter la sienne :": "e il sito di ogni estensione installata. Una biblioteca aggiunta fa contattare il proprio:",
@@ -6216,7 +6219,6 @@
     "Afficher plus": "Mostra altro"
   },
   "patterns": [
-    ["^Taille de l’interface : (\\d+) %$", "Dimensione dell’interfaccia: $1 %"],
     [
       "^([\\d\\s.,]+) livre audio$",
       "$1 audiolibro"
@@ -6260,6 +6262,10 @@
     [
       "^« (.+) » ne se charge pas : (.+)$",
       "«$1» non si carica: $2"
+    ],
+    [
+      "^Taille de l’interface : (\\d+) %$",
+      "Dimensione dell’interfaccia: $1 %"
     ],
     [
       "^Dernière synchronisation (.+)$",

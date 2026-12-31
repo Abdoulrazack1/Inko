@@ -112,3 +112,32 @@ test('ses couvertures en éventail, et le signe quand elle est vide', async ({ p
         await expect(page.locator('.cd-affiche .ev-carte[data-temoin]')).toHaveCount(1);
     } finally { await page.evaluate((l) => Promise.all(l.map((x) => API.me.deleteList(x))), [pleine, vide]); }
 });
+
+test('rendre une liste publique avec un profil privé : c’est dit avant et après', async ({ page }) => {
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/collections.html');
+    await page.waitForFunction(() => window.API?.isLoggedIn?.());
+    const prive = (v) => page.evaluate((v) => API.me.settings().then((s) => API.me.saveSettings({ ...s, privacy: { ...s.privacy, privateProfile: v } })), v);
+    await prive(true);
+    try {
+        await page.reload();
+        await page.getByRole('button', { name: /Nouvelle liste|Créer une liste/ }).first().click();
+        await page.locator('#listName').fill('Avis privé');
+        await expect(page.locator('#listPriveAvis')).toBeHidden();
+        await page.getByText('Liste publique').click();
+        await expect(page.locator('#listPriveAvis')).toContainText('Ton profil est privé');
+        await page.locator('#listSave').click();
+        await expect(page.getByText('mais ton profil est privé')).toBeVisible();
+        await page.getByRole('button', { name: 'Régler mon profil' }).click();
+        await expect(page.locator('#tab-confidentialite')).toBeVisible();
+        await prive(false);
+        await page.goto('/collections.html');
+        await page.getByRole('button', { name: /Nouvelle liste|Créer une liste/ }).first().click();
+        await page.getByText('Liste publique').click();
+        await page.waitForTimeout(300);
+        await expect(page.locator('#listPriveAvis')).toBeHidden();
+    } finally {
+        await prive(true);
+        await page.evaluate(async () => { for (const l of await API.me.lists()) if (l.name === 'Avis privé') await API.me.deleteList(l.id); });
+    }
+});

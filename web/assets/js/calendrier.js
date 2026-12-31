@@ -123,7 +123,7 @@
             ${l.map((d) => { const k = cle(d), es = evts.get(k) || [], n = es.length;
                 return MH.html`<button type="button" class="cal-case${d.getMonth() === repere.getMonth() ? '' : ' hors'}${k === auj ? ' auj' : ''}${n && es.every((e) => e.type !== 'sorti') ? ' attente' : ''}" data-jour="${k}" aria-pressed="${k === choisi ? 'true' : 'false'}"
                     aria-label="${`${nomJour(d)} : ${n ? `${n} sortie${n > 1 ? 's' : ''}` : 'rien de prévu'}`}"><span class="cal-num">${d.getDate()}</span>
-                    ${n ? MH.html`<span class="cal-piles">${es.slice(0, 3).map((e) => MH.html`<span class="cal-mini" data-type="${e.type}">${image(e.f, '')}</span>`)}${n > 1 ? MH.html`<span class="cal-reste">${n}</span>` : ''}${n > 3 ? MH.html`<span class="cal-plus">+${n - 3}</span>` : ''}</span>` : ''}</button>`; })}`.toString();
+                    ${n ? MH.html`<span class="cal-piles" aria-hidden="true">${es.slice(0, 3).map((e) => MH.html`<span class="cal-mini" data-type="${e.type}">${image(e.f, '')}</span>`)}${n > 1 ? MH.html`<span class="cal-reste">${n}</span>` : ''}${n > 3 ? MH.html`<span class="cal-plus">+${n - 3}</span>` : ''}</span>` : ''}</button>`; })}`.toString();
         const d = l.find((x) => cle(x) === choisi), es = evts.get(choisi) || [], bloc = $('calJour');
         bloc.hidden = false;
         bloc.innerHTML = MH.html`<h2>${nomJour(d).replace(/^./, (c) => c.toUpperCase())}</h2>${es.length ? MH.html`<ul>${es.map((e) => ligne(e, d))}</ul>` : MH.html`<p>Rien de prévu ce jour-là.</p>`}`.toString();

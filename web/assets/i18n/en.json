@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Régler mon profil": "Set up my profile",
+    "Ta liste est publique, mais ton profil est privé : le lien ne s’ouvre pas encore.": "Your list is public, but your profile is private: the link doesn’t open yet.",
+    "Ton profil est privé : le lien ne s’ouvrira pour personne tant qu’il le reste.": "Your profile is private: the link won’t open for anyone while it stays that way.",
     "Livres audio de LibriVox": "LibriVox audiobooks",
     "Quand tu ouvres la page Livres audio, cherches ou écoutes un livre.": "When you open the Audiobooks page, search for a book or listen to one.",
     "Les mots cherchés, la langue choisie et le livre écouté.": "The words you search for, the language you pick and the book you listen to.",
