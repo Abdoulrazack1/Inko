@@ -32,6 +32,7 @@
                     <button type="button" class="btn btn-primary" id="imChoisir">Choisir des fichiers</button>
                     <button type="button" class="btn btn-ghost" id="imChoisirDossier">Un dossier</button>
                     <button type="button" class="btn btn-ghost" id="imParAdresse" aria-expanded="false" aria-controls="imAdresse">Une adresse</button>
+                    <a class="btn btn-ghost" href="ecouter.html">Livres audio gratuits</a>
                 </div>
                 <input type="file" id="imFile" accept=".epub,.pdf,.cbz,.zip,.cbr,.cb7,.cbt,.mobi,.azw,.azw3,.prc,.fb2,.fbz,.txt,.md,.markdown,.docx,.m4b,.m4a,.mp3,application/x-mobipocket-ebook,application/vnd.amazon.ebook,application/x-fictionbook+xml" multiple hidden>
                 <input type="file" id="imDossier" webkitdirectory multiple hidden>
