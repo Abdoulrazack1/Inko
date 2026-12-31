@@ -80,6 +80,7 @@ interface Window {
     INKO_HORS_LIGNE?: any;
     INKO_MIHON?: any;
     INKO_ROMANS?: any;
+    InkoLivresAudio?: any;
     INKO_SOURCES_EMBARQUEES?: any;
     INKO_FICHIERS_LOCAUX?: any;
     INKO_LIBARCHIVE?: any;

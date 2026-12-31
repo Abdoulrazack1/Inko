@@ -46,9 +46,10 @@ test('le moteur empaqueté : mêmes identifiants que sur le PC, demandes passée
     assert.equal((await dire({ type: 'charger', code: EXTENSION, infos })).type, 'pret');
     const appel = async (id, methode, ...args) => simple(await dire({ type: 'appel', id, methode, args }));
 
-    const { versId } = require(path.join(ROOT, 'server', 'lib', 'romans', 'adaptateur'))._internes;
+    // L'identifiant que rend le PC pour la même adresse, écrit ici : les paquets du serveur ne sont pas toujours installés.
+    const DU_PC = 'aL3Ivw6l0w6k';
     const l = (await appel(1, 'popular', { limit: 5 })).valeur;
-    assert.deepEqual(l.results.map((x) => [x.id, x.title]), [[versId('/r/été'), 'Été']]);
+    assert.deepEqual(l.results.map((x) => [x.id, x.title]), [[DU_PC, 'Été']]);
     assert.equal((await appel(2, 'search', { q: 'à b' })).valeur.results[0].title, 'reçu');
     const post = recus.at(-1);
     assert.deepEqual([post.method, Buffer.from(post.corps, 'base64').toString()], ['POST', 'q=%C3%A0+b']);

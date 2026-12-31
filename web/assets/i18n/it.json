@@ -6181,9 +6181,48 @@
     "Retélécharger": "Riscarica",
     "Chapitre retéléchargé": "Capitolo riscaricato",
     "Revenir à ce jour": "Torna a questo giorno",
-    "avant un retour en arrière": "prima di un ritorno indietro"
+    "avant un retour en arrière": "prima di un ritorno indietro",
+    "Livres audio de LibriVox": "Audiolibri di LibriVox",
+    "Quand tu ouvres la page Livres audio, cherches ou écoutes un livre.": "Quando apri la pagina Audiolibri, cerchi o ascolti un libro.",
+    "Les mots cherchés, la langue choisie et le livre écouté.": "Le parole cercate, la lingua scelta e il libro ascoltato.",
+    "Livres audio gratuits": "Audiolibri gratuiti",
+    "Les classiques lus par les bénévoles de LibriVox, à écouter dans Inko.": "I classici letti dai volontari di LibriVox, da ascoltare in Inko.",
+    "Parcourir les livres audio": "Sfoglia gli audiolibri",
+    "Le son n’arrive plus. Vérifie ta connexion à Internet.": "L’audio non arriva più. Controlla la connessione a Internet.",
+    "Enregistré par LibriVox, dans le domaine public": "Registrato da LibriVox, di pubblico dominio",
+    "LibriVox ne propose pas ce livre, ou ne le propose plus.": "LibriVox non propone questo libro, o non lo propone più.",
+    "Le catalogue de LibriVox a répondu autre chose que prévu.": "Il catalogo di LibriVox ha risposto in modo inatteso.",
+    "Ce livre audio n’est pas chez LibriVox.": "Questo audiolibro non è su LibriVox.",
+    "Ce livre audio n’a pas de fichier qu’Inko sache lire.": "Questo audiolibro non ha file che Inko sappia leggere.",
+    "Mode strict : sans PC, ce téléphone ne contacte pas LibriVox lui-même.": "Modalità rigorosa: senza PC, questo telefono non contatta LibriVox da solo.",
+    "LibriVox est injoignable.": "LibriVox non è raggiungibile.",
+    "LibriVox ne répond pas.": "LibriVox non risponde.",
+    "Internet Archive renvoie vers un autre site.": "Internet Archive rimanda a un altro sito.",
+    "Réponse trop volumineuse.": "La risposta è troppo grande.",
+    "Aucun livre audio trouvé": "Nessun audiolibro trovato",
+    "Essaie un autre mot, ou cherche dans toutes les langues.": "Prova un’altra parola o cerca in tutte le lingue.",
+    "Essaie un autre mot : un titre ou un auteur.": "Prova un’altra parola: un titolo o un autore.",
+    "Inko — Livres audio": "Inko — Audiolibri",
+    "Livres audio": "Audiolibri",
+    "Chercher un livre audio": "Cerca un audiolibro",
+    "Langue du livre": "Lingua del libro",
+    "Des classiques du domaine public, lus par les bénévoles de LibriVox. Gratuits, sans compte.": "Classici di pubblico dominio, letti dai volontari di LibriVox. Gratis, senza account.",
+    "Mes fichiers audio": "I miei file audio",
+    "Afficher plus": "Mostra altro"
   },
   "patterns": [
+    [
+      "^([\\d\\s.,]+) livre audio$",
+      "$1 audiolibro"
+    ],
+    [
+      "^([\\d\\s.,]+) livres audio$",
+      "$1 audiolibri"
+    ],
+    [
+      "^LibriVox a refusé \\((\\d+)\\)\\.$",
+      "LibriVox ha rifiutato ($1)."
+    ],
     [
       "^Contacter (.+)$",
       "Contatta $1"

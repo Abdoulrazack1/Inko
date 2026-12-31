@@ -247,7 +247,7 @@
         await codes('readwrite', (s) => s.put(code, id));
         await fermer(id);
         const d = lire();
-        d.installees[id] = { nom: x.nom, site: x.site, langue: x.langue, version: x.version, hotes, sha256: await empreinte(code), le: new Date().toISOString() };
+        d.installees = Object.fromEntries([...Object.entries(d.installees), [id, { nom: x.nom, site: x.site, langue: x.langue, version: x.version, hotes, sha256: await empreinte(code), le: new Date().toISOString() }]]);
         ecrire(d);
     }
     async function retirer(id) {
