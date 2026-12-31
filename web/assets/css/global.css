@@ -2349,7 +2349,7 @@ body:has(> .mh-hors-ligne) #mh-toasts { bottom: calc(112px + var(--mh-barre-ongl
 .mh-ariane a { color: var(--accent-text); text-decoration: none; }
 .mh-ariane a:hover { text-decoration: underline; }
 .mh-ariane [aria-current="page"] { color: var(--text); max-width: 40ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; }
-@media (max-width: 768px) { .mh-ariane { display: none; } }
+@media (max-width: 768px), (max-width: 1024px) and (max-height: 480px) { .mh-ariane { display: none; } }
 @media print { .mh-ariane { display: none; } }
 
 /* ══ Habillage « application » sur téléphone ═════════════════════════
