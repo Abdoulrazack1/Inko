@@ -188,7 +188,7 @@ function generer(cible, { mariadbDossier, mariadbVersion } = {}) {
             { titre: 'Serveur (npm)', composants: serveur() }, { titre: 'Fenêtre Windows (Rust)', composants: rust() });
     } else if (cible === 'android') {
         const deps = Object.keys(JSON.parse(lire(RACINE, 'package.json')).dependencies);
-        sections.push({ titre: 'Application Android', composants: [...npm(RACINE, deps), ...maven()] });
+        sections.push({ titre: 'Application Android', composants: [...npm(RACINE, [...deps, ...require('../mobile/romans-moteur/construire').PAQUETS]), ...maven()] });
     } else if (cible !== 'web') throw new Error(`cible inconnue : ${cible}`);
     return rediger(sections);
 }

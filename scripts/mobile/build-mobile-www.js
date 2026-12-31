@@ -372,6 +372,9 @@ function construire() {
         nbExt = embarquerExtensions(EXTENSIONS_SRC, dest);
     }
 
+    // M46 : ce qui fait tourner les extensions de romans. Déjà abaissé, donc écrit tel quel.
+    if (esbuild) fs.writeFileSync(path.join(SORTIE, 'assets', 'js', 'romans-moteur.js'), require('./romans-moteur/construire').construire(esbuild, CIBLE));
+
     for (const f of [...DONNEES, ...FICHIERS_RACINE]) {
         const s = path.join(WEB, f);
         if (fs.existsSync(s)) { fs.copyFileSync(s, path.join(SORTIE, f)); actifs++; }
@@ -433,6 +436,8 @@ function injecterHub(dir) {
         '<script src="assets/js/extensions-navigateur.js"></script>',
         // SRC-13 : avant sources-embarquees.js, qui attend ses sources pour repondre.
         '<script src="assets/js/mihon-telephone.js"></script>',
+        // M46 : les extensions de romans, avant sources-embarquees.js pour la même raison.
+        '<script src="assets/js/romans-telephone.js"></script>',
         // Les sources du paquet, pour qu'il sache lesquelles attendre.
         `<script src="assets/js/sources-embarquees.js" data-extensions="${embarquees.join(',')}"></script>`,
         // MOB-29 : range ce qui a été vérifié application fermée, AVANT que moi-local ne lise.

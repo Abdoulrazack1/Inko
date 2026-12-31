@@ -34,3 +34,5 @@ if [[ -f /tmp/ancienne.apk ]]; then
 fi
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 node scripts/mobile/essai-mihon-app.js /tmp
+# M46 : les extensions de romans, dans la même app.
+node scripts/mobile/essai-romans-app.js /tmp
