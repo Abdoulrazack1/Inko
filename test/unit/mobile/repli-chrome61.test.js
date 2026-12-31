@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { JSDOM } = require('jsdom');
 const fs = require('node:fs');
 const path = require('node:path');
-const { replier, replierDansJs, lire, enPixels, melanger } = require('../../../scripts/build/repli-chrome61');
+const { replier, replierDansJs, lire, enPixels, melanger, ecrireEnClair } = require('../../../scripts/build/repli-chrome61');
 
 const plat = (css) => css.replace(/\s+/g, ' ');
 const sansGap = (css, ctx) => { const n = lire(replier(css, ctx)).find((x) => /not \(appearance/.test(x.tete || '')); return n ? n.enfants : []; };
@@ -136,4 +136,29 @@ test('une feuille posée par MH.poserStyle a les mêmes replis qu’un fichier',
     const js = replierDansJs("MH.poserStyle('x-css', `.barre{display:flex;gap:8px;inset:auto 0 0}`);", {});
     assert.match(js, /\.barre > \* \+ \* \{\s*margin-left: 8px;/);
     assert.doesNotMatch(js, /inset/);
+});
+
+test('`:is()` est écrit en clair, sans changer qui passe devant', () => {
+    assert.deepEqual(ecrireEnClair('.a :is(.b, .c)'), ['.a .b', '.a .c']);
+    assert.deepEqual(ecrireEnClair('.x:is(p, .y):hover'), ['p.x:not(._):hover', '.x.y:hover']);
+    assert.deepEqual(ecrireEnClair('html :is(.o, .p > button)'), ['html .o:not(x-x)', 'html .p > button']);
+    // Plusieurs niveaux ailleurs que derrière la racine : le sens changerait.
+    assert.deepEqual(ecrireEnClair('.a :is(.b .c, .d)'), ['.a :is(.b .c, .d)']);
+    // Une seule forme inconnue ne doit pas emporter les autres.
+    assert.match(replier('.a :is(.b, .c:focus-visible) { color: red; }'), /\.a \.b[^{,]* \{/);
+});
+
+test('`:not(a, b)` et `:where()` ont un repli réservé aux vieux moteurs', () => {
+    const vieux = (css) => sansGap(css).map((r) => r.tete);
+    assert.deepEqual(lire(replier('.a:not(.b, .c) { color: red; }')).map((n) => n.enfants ? n.enfants[0].tete : n.tete), ['.a:not(.b, .c)', '.a:not(.b):not(.c)']);
+    assert.deepEqual(vieux(":where(button, a[href], [role='button']) > * { position: relative; }"), ["button > *, a > *, [role='button'] > *"]);
+});
+
+test('aucune feuille de l’app ne garde un `:is()` qu’Android 8 jetterait', () => {
+    const dossier = path.join(__dirname, '../../../web/assets/css');
+    const restes = fs.readdirSync(dossier).filter((f) => f.endsWith('.css')).flatMap((f) => {
+        const voir = (l) => l.flatMap((n) => (n.enfants ? voir(n.enfants) : n.decls && /:is\(/.test(n.tete) && !/:has\(/.test(n.tete) ? [f + ' : ' + n.tete] : []));
+        return voir(lire(replier(fs.readFileSync(path.join(dossier, f), 'utf8'))));
+    });
+    assert.deepEqual(restes, []);
 });

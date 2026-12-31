@@ -74,7 +74,7 @@ const cspDirectives = {
     // ces deux lignes et garde styleSrc. Test : entetes-production.test.js.
     styleSrcElem: ["'self'", 'https://fonts.googleapis.com', 'https://accounts.google.com/gsi/style',
         "'sha256-UiVfx//DnITFOM/26dyDBPEHhqLDFbGbm14U2j4qUu4='",    // index.html
-        "'sha256-6AE0bGBf2eoNOY+MFsyPleHCMY8TbZwEBzEDWpHYc3o='"],   // offline.html
+        "'sha256-At3Aq4swS3+/BNvpzC181MA1JoexBQckbyPuCW86AHE='"],   // offline.html
     styleSrcAttr: ["'unsafe-inline'"],
     imgSrc: ["'self'", 'data:', 'blob:', 'https:'],   // couvertures proxifiées + externes
     // fetch API + AniList/Google. Dans l'app de bureau, le canal de Tauri aussi :
