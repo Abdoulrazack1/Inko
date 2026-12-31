@@ -244,7 +244,6 @@ html[data-encre] .src-souci, html[data-theme="contrast"] .src-souci { border: 1p
 .depot-form input { min-height: 44px; padding: 0 var(--sp-3); border: 1px solid var(--border2); border-radius: var(--r-controle); background: var(--bg2); color: var(--text); font-size: var(--t-m); }
 .depot-apercu h3 { font-size: var(--t-m); margin: 0 0 var(--sp-2); }
 .depot-apercu-liste { margin: var(--sp-2) 0 0; padding-left: var(--sp-5); font-size: var(--t-s); }
-.depot-apercu [hidden], .depots[hidden] { display: none !important; }
 
 /* SRC-03 : la boutique — filtres, contenu, versions */
 .boutique-filtres { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); margin: var(--sp-6) 0 var(--sp-5); }

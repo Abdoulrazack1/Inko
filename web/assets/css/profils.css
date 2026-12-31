@@ -45,7 +45,6 @@
 .pf-demander { display: inline-flex; align-items: center; gap: var(--sp-3); min-height: 44px; cursor: pointer; }
 .pf-erreur { margin: 0; color: var(--red-text); text-align: center; }
 .pf-note { max-width: 46ch; margin: 0; color: var(--text2); line-height: 1.6; text-align: center; text-wrap: pretty; }
-.pf [hidden] { display: none !important; }
 
 @media (max-width: 640px) {
   .pf { justify-content: flex-start; gap: var(--sp-5); min-height: calc(100vh - var(--haut-h) - var(--mh-barre-onglets, 64px) - 16px); padding: var(--sp-4) var(--page-cote) var(--sp-3); }
@@ -61,7 +60,7 @@
   .pf-demander { justify-content: space-between; }
   .pf-note { text-align: left; }
 }
-@media (prefers-reduced-motion: reduce) { .pf-profil, .pf-avatar { transition: none; } .pf-profil:hover, .pf-profil:hover .pf-avatar { transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pf-profil, .pf-avatar { transition: none; } .pf-profil:not(:disabled):hover, .pf-profil:not(:disabled):hover .pf-avatar { transform: none; } }
 html[data-theme="contrast"] .pf-profil, html[data-encre] .pf-profil { border: 1px solid var(--text); background: var(--bg); }
 html[data-theme="contrast"] .pf-avatar, html[data-encre] .pf-avatar { color: var(--signe-pale); }
 html[data-encre] .pf-profil[aria-current="true"] { box-shadow: none; outline: 3px solid var(--text); }

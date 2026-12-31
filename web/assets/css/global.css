@@ -1808,8 +1808,8 @@ html[data-encre] :is([data-nsfw] ~ .manga-card-cover, [data-nsfw] ~ .shelf-cover
   /* DS-10 : le dock et sa pastille suivent la hauteur RÉELLE de la barre
      (mesurée par global.js), au lieu de 58 et 76 px écrits pour une barre
      de 64 px. Doublées pour Android 8, qui jette env(). */
-  #inko-music { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas)) !important; }
-  .im-pill { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas) + 18px) !important; }
+  body #inko-music { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas)); }
+  body #inko-music .im-pill { bottom: calc(var(--mh-barre-onglets, 58px) + var(--zone-bas) + 18px); }
 }
 
 /* LARGEUR-DEBORDE : sous 360 px les écarts de l'en-tête se resserrent. */

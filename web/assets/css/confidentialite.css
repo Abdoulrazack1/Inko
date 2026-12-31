@@ -23,12 +23,12 @@
 .cf-mode h3 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin: 0; font-size: var(--t-xl); }
 .cf-ici { padding: var(--sp-0) var(--sp-3); border-radius: var(--r-pastille); background: var(--accent); color: var(--sur-couleur); font-family: var(--font-body); font-size: var(--t-xs); font-weight: 600; }
 .cf-mode p { max-width: 56ch; margin: 0; color: var(--text2); font-size: var(--t-m); line-height: 1.6; }
-.cf-trajet { display: flex; margin-block: var(--sp-5) !important; }
+.cf-page .cf-trajet { display: flex; margin-block: var(--sp-5); }
 .cf-trajet li { position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 0; text-align: center; font-size: var(--t-s); font-weight: 600; }
 .cf-trajet svg { position: relative; z-index: 1; box-sizing: border-box; width: 64px; height: 64px; padding: var(--sp-4); border-radius: 50%; background: var(--bg4); color: var(--text); }
 .cf-trajet li + li::before { content: ""; position: absolute; top: 31px; right: 50%; width: 100%; height: 2px; background: var(--bg4); }
 .cf-trajet .cf-vu svg { background: var(--accent); color: var(--sur-couleur); }
-.cf-vu + li::before { background: var(--accent) !important; }
+.cf-trajet .cf-vu + li::before { background: var(--accent); }
 .cf-autonome { margin-top: var(--sp-3); }
 .cf-autonome summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); font-weight: 600; cursor: pointer; }
 .cf-autonome li { max-width: 76ch; margin-top: var(--sp-3); color: var(--text2); line-height: 1.7; }
@@ -72,15 +72,17 @@
 .cf-qui[data-qui="app"]::before { background: var(--accent); }
 
 /* Ce qu'Inko garde. */
-.cf-garde { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); margin-top: var(--sp-5) !important; }
+.cf-page .cf-garde { margin-top: var(--sp-5); }
+.cf-garde { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); }
 .cf-garde li { display: flex; flex-direction: column; padding: var(--sp-5); border-radius: var(--r-carte); background: var(--bg2); }
 .cf-garde h3 { margin: 0; font-size: var(--t-l); }
 .cf-garde p { margin: var(--sp-2) 0 var(--sp-4); color: var(--text2); line-height: 1.55; }
 .cf-ou { margin-top: auto; font-size: var(--t-s); font-weight: 600; }
-.cf-portes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin-top: var(--sp-5) !important; }
+.cf-page .cf-portes { margin-top: var(--sp-5); }
+.cf-portes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
 .cf-fin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-7); }
 .cf-fin h2 { font-size: var(--t-xl); }
-.cf-oui { margin-top: var(--sp-3) !important; }
+.cf-page .cf-oui { margin-top: var(--sp-3); }
 .cf-oui li { padding-block: var(--sp-1); color: var(--text2); }
 .cf-oui li::before { top: .72em; color: var(--green-text); }
 .cf-fin p { max-width: 60ch; margin: var(--sp-3) 0 0; color: var(--text2); line-height: 1.6; }

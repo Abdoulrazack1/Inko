@@ -30,7 +30,7 @@
 
       <!-- Étape 0 : dans quel sens -->
       <section class="dm-etape dm-sens" id="dmChoix" aria-labelledby="dmChoixTitre">
-        <h2 id="dmChoixTitre" class="dm-sr">Dans quel sens ?</h2>
+        <h2 id="dmChoixTitre" class="a11y-invisible">Dans quel sens ?</h2>
         <button type="button" class="dm-porte signe-genre dm-part" data-signe="発" id="dmPartir">
           <b>Je pars d’ici</b><span>Créer le fichier à emporter.</span><span class="dm-geste">Préparer le fichier</span>
         </button>
@@ -87,7 +87,7 @@
             <p>Rien n’est effacé ici : les deux bibliothèques se fusionnent, et l’état d’avant est sauvegardé.</p>
           </header>
           <div class="as-corps">
-            <input type="file" id="dmFichier" accept="application/json,.json" class="dm-sr" aria-label="Fichier de déménagement" tabindex="-1">
+            <input type="file" id="dmFichier" accept="application/json,.json" class="a11y-invisible" aria-label="Fichier de déménagement" tabindex="-1">
             <button type="button" class="dm-depot" id="dmChoisir"><span class="chemin-ico" data-icone="upload" aria-hidden="true"></span><b>Choisir le fichier</b><small>Ou dépose-le ici. Son nom commence par « inko-demenagement ».</small></button>
             <div id="dmApercu" hidden>
               <p class="dm-fichier" id="dmApercuTitre"></p>
@@ -110,7 +110,7 @@
           </header>
           <div class="as-corps">
             <table class="dm-table">
-              <caption class="dm-sr">Comparaison entre le fichier et ce compte</caption>
+              <caption class="a11y-invisible">Comparaison entre le fichier et ce compte</caption>
               <thead><tr><th scope="col">Quoi</th><th scope="col">Dans le fichier</th><th scope="col">Ici</th><th scope="col">État</th></tr></thead>
               <tbody id="dmVerifLignes"></tbody>
             </table>
