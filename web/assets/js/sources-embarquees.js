@@ -168,6 +168,7 @@
 
     function versChapitre(c) {
         const a = c.attributes || {};
+        const equipes = (c.relationships || []).filter((r) => r.type === 'scanlation_group').map((r) => String(r.attributes?.name || '').trim()).filter(Boolean);
         return {
             id: c.id,
             chapter: a.chapter ? parseFloat(a.chapter) : null,
@@ -177,6 +178,7 @@
             pages: a.pages || 0,
             publishedAt: a.publishAt || a.publishedAt,
             externalUrl: a.externalUrl || null,
+            scanlator: equipes.join(' & ') || null,
         };
     }
 
@@ -241,6 +243,11 @@
                     'order[chapter]': 'asc',
                     'contentRating[]': RATINGS,
                     includeExternalUrl: 0,
+                    // Dès qu'un de ces filtres est donné, MangaDex ajoute les
+                    // chapitres sans page réservés à l'éditeur (datés de 2037) :
+                    // Inko les ouvrait à la place des vrais.
+                    includeEmptyPages: 0, includeFuturePublishAt: 0,
+                    'includes[]': ['scanlation_group'],   // FIC-03, comme le hub
                 }, 60000);
                 const lot = (d.data || []).map(versChapitre);
                 out.push(...lot);

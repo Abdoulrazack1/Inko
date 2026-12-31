@@ -28,10 +28,10 @@ const ROOT = path.join(__dirname, '..', '..', '..');
 const SRC = fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', 'sources-embarquees.js'), 'utf8');
 const lire = (f) => fs.readFileSync(path.join(ROOT, 'web', 'assets', 'js', f), 'utf8');
 
-function charger(reponse) {
+function charger(reponse, adresses = []) {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/', runScripts: 'outside-only' });
     const w = dom.window;
-    w.fetch = async () => ({ ok: true, json: async () => reponse, text: async () => JSON.stringify(reponse) });
+    w.fetch = async (u) => adresses.push(String(u)) && ({ ok: true, json: async () => reponse, text: async () => JSON.stringify(reponse) });
     w.eval(SRC);
     return w.INKO_SOURCES_EMBARQUEES;
 }
@@ -50,6 +50,18 @@ test('MangaDex embarqué rend ses chapitres sous `results`', async () => {
     assert.ok(Array.isArray(r.results), `reçu : ${JSON.stringify(Object.keys(r))}`);
     assert.deepStrictEqual(r.results.map(c => c.id), ['c1', 'c2']);
     assert.equal(r.total, 2);
+});
+
+test('MangaDex embarqué écarte les chapitres sans page et nomme l’équipe', async () => {
+    const adresses = [];
+    const c = { ...chapitreMD('c1', 1), relationships: [{ type: 'scanlation_group', attributes: { name: 'Équipe A' } }, { type: 'manga' }] };
+    const M = charger({ total: 1, data: [c] }, adresses);
+    const r = JSON.parse(JSON.stringify(await M.defaut.chapters('m1')));
+    assert.equal(r.results[0].scanlator, 'Équipe A');
+    const q = new URL(adresses.find((a) => a.includes('/feed'))).searchParams;
+    assert.equal(q.get('includeEmptyPages'), '0');
+    assert.equal(q.get('includeFuturePublishAt'), '0');
+    assert.deepStrictEqual(q.getAll('includes[]'), ['scanlation_group']);
 });
 
 test('MangaDex embarqué rend ses tags en tableau, comme le hub', async () => {

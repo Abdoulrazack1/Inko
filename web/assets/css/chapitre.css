@@ -686,7 +686,7 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 /* Chapitre lu sur une source de secours : on le dit, une ligne. */
 .bandeau-secours {
   position: fixed; left: 50%; top: calc(66px + var(--reader-tb)); transform: translateX(-50%); z-index: 89;   /* sous la barre (90) et ses menus */
-  display: flex; gap: 10px; align-items: center; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
+  display: flex; gap: 10px; align-items: center; width: max-content; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
   padding: 10px var(--sp-3) 10px var(--sp-4); border-radius:  var(--r-carte); font-size: var(--t-s);
   background: var(--bg2); color: var(--text);
   border: 1px solid var(--amber-text); box-shadow: var(--e-flottant);
