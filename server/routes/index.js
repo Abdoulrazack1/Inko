@@ -482,6 +482,11 @@ router.delete('/comments/:commentId',     auth.authRequired, User.deleteComment)
 // local.controller.js, seule source de vérité.
 router.post  ('/library/import/local',    auth.authRequired, Local.importLocal);
 router.post  ('/library/import/adresse',  auth.authRequired, relayLimiter, schema({ adresse: T.texte(4096) }), require('../lib/import-adresse').servir);   // PAGE-13
+// M27 : les livres audio gratuits de LibriVox, cherchés et relayés par le hub.
+const LivresAudio = require('../lib/livres-audio');
+router.get   ('/livres-audio',            auth.authRequired, relayLimiter, LivresAudio.rechercher);
+router.get   ('/livres-audio/:id',        auth.authRequired, relayLimiter, LivresAudio.ouvrir);
+router.get   ('/livres-audio/flux/:jeton/:n', relayLimiter, LivresAudio.flux);   // le jeton est l'accès, comme pour /library/local/flux
 router.get   ('/library/local',           auth.authRequired, Local.listLocal);
 router.get   ('/library/local/:id/file',  auth.authRequired, Local.getLocalFile);
 router.get   ('/library/local/:id/couverture', auth.authRequired, Local.couvertureLocale);   // FMT-02
