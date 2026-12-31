@@ -15,6 +15,7 @@
 
     // Écrits en toutes lettres : le contrôle des pages et la liste du mode
     // hors-ligne lisent ces lignes.
+    const admin = () => MH.charger('assets/js/api-admin.js');
     const SCRIPTS = new Map([
         ['compte', () => [
             MH.charger('assets/js/profils-reglage.js'), // Le réglage lit verrou.js : sans l'attendre, il arrivait parfois avant lui et la carte restait muette.
@@ -25,12 +26,12 @@
         ['appareils', () => [MH.charger('assets/js/appairage.js'), MH.charger('assets/js/depuis-navigateur.js'), MH.charger('assets/js/kobo-reglage.js')]],
         ['donnees', () => [
             MH.charger('assets/js/sauvegarde-chiffree.js'), MH.charger('assets/js/sauvegarde-distante.js'),
-            MH.charger('assets/js/emplacements.js'), MH.charger('assets/js/dossiers-surveilles.js'),
+            MH.charger('assets/js/emplacements.js'), admin().then(() => MH.charger('assets/js/dossiers-surveilles.js')),
             MH.charger('assets/js/import-listes.js'), MH.charger('assets/js/export-mal.js'),
         ]],
         ['hub', () => [
-            MH.charger('assets/js/invitations.js'), MH.charger('assets/js/parental.js'), MH.charger('assets/js/quotas-comptes.js'),
-            MH.charger('assets/js/moderation.js'), MH.charger('assets/js/reseau-hub.js'), MH.charger('assets/js/journal-serveur.js'),
+            admin().then(() => MH.charger('assets/js/invitations.js')), admin().then(() => MH.charger('assets/js/parental.js')), admin().then(() => MH.charger('assets/js/quotas-comptes.js')),
+            admin().then(() => MH.charger('assets/js/moderation.js')), MH.charger('assets/js/reseau-hub.js'), MH.charger('assets/js/journal-serveur.js'),
             MH.charger('assets/js/oidc.js'), MH.charger('assets/js/jetons-api.js'), MH.charger('assets/js/home-assistant.js'), MH.charger('assets/js/synchro-hubs.js'),
             MH.charger('assets/js/presence-discord.js'), MH.charger('assets/js/moteurs-reglage.js'), MH.charger('assets/js/sante.js'), MH.charger('assets/js/diagnostic.js'),
         ]],
