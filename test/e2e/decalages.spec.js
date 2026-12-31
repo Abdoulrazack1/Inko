@@ -12,7 +12,7 @@
 // On mesure ici ce que le navigateur mesure (PerformanceObserver
 // « layout-shift », hors interaction) et l'on échoue au-delà de 0,1, le seuil
 // « bon » des Web Vitals. Les pages au téléphone sont celles qui tiennent
-// déjà le budget ; « sources » et « accueil » ont un reste connu, voulu
+// déjà le budget ; « accueil » a un reste connu, voulu
 // (liste des mises à jour, étagère des nouveautés : contenu qui n'existe que
 // s'il y a quelque chose à montrer), suivi à part.
 // ============================================================
@@ -24,7 +24,7 @@ const BUDGET = 0.1;
 const COUVERTURE = require('fs').readFileSync(require('path').join(__dirname, '..', '..', 'web', 'assets', 'img', 'icon-192.png'));
 const BUREAU = ['accueil', 'catalogue', 'bibliotheque', 'sources', 'stats', 'recherche', 'notifications',
     'profil', 'parametres', 'downloads', 'collections', 'notes', 'import', 'connexion', 'confidentialite', 'reference-api', 'aide', 'tendances', 'clubs'];
-const TELEPHONE = ['catalogue', 'bibliotheque', 'stats', 'recherche', 'notes', 'profil', 'connexion', 'aide', 'downloads', 'bienvenue', 'collections', 'clubs', 'parametres'];
+const TELEPHONE = ['catalogue', 'sources', 'import', 'bibliotheque', 'stats', 'recherche', 'notes', 'profil', 'connexion', 'aide', 'downloads', 'bienvenue', 'collections', 'clubs', 'parametres'];
 
 async function mesurer(page, chemin) {
     await page.addInitScript(() => {
@@ -92,6 +92,19 @@ for (const [chemin, quoi] of [['/serie.html?id=ref-0&source=weebcentral', 'la fi
     await page.route(/\/tendances(\?|$)/, async (r) => { await new Promise((k) => setTimeout(k, 400)); await r.fulfill({ json: { montent: OEUVRES, nouvelles: [] } }); });
     await page.route(/\/tendances\/saison/, async (r) => { await new Promise((k) => setTimeout(k, 600)); await r.fulfill({ json: { oeuvres: OEUVRES } }); });
     const { cls, pires } = await mesurer(page, chemin);
+    expect(cls, `CLS ${cls.toFixed(3)} :\n  ${pires.join('\n  ')}`).toBeLessThan(BUDGET);
+});
+
+// C45 : AniList muet, la page remontait d'un écran entier (0,93 mesuré).
+for (const [nom, l, h] of [['téléphone', 390, 844], ['bureau', 1366, 800]]) test(`les tendances ne sautent pas quand AniList ne répond pas : ${nom}`, async ({ page }) => {
+    await figer(page, 'light');
+    await page.setViewportSize({ width: l, height: h });
+    const muet = (ms) => async (r) => { await new Promise((k) => setTimeout(k, ms)); await r.fulfill({ status: 502, json: { error: 'AniList ne répond pas.' } }); };
+    await page.route(/\/tendances(\?|$)/, muet(700));
+    await page.route(/\/tendances\/saison/, muet(400));
+    const { cls, pires } = await mesurer(page, '/tendances.html');
+    await expect(page.locator('#tdPanne [role="alert"]')).toBeVisible();
+    await expect(page.locator('.td-parcours')).toBeVisible();
     expect(cls, `CLS ${cls.toFixed(3)} :\n  ${pires.join('\n  ')}`).toBeLessThan(BUDGET);
 });
 
