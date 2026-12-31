@@ -14,9 +14,6 @@
 // IDs : livre = id numérique Gutenberg ; chapitre = "<id>:<rang>" (ou ":full", tout le livre).
 // ============================================================
 const { execFile } = require('child_process');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
 
 const API  = 'https://gutendex.com';
 const UA   = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
@@ -380,15 +377,15 @@ const sansSignes = (t) => (/[^\0-\x7f]/.test(t) ? t.normalize('NFD').replace(/\p
 const enMots = (t) => sansSignes(t).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 
 // Chaque page du téléphone recharge l'extension : sans cette note, chacune
-// attendrait de nouveau Gutendex cinq secondes avant de chercher.
-const NOTE = path.join(os.tmpdir(), 'inko-gutendex-muet.json');
+// attendrait de nouveau Gutendex cinq secondes. Sur le PC, la mémoire suffit.
+const NOTE = 'inko-gutendex-muet';
 function estMuet() {
-    try { muetJusqua = Math.max(muetJusqua, Number(JSON.parse(fs.readFileSync(NOTE, 'utf8')).jusqua) || 0); } catch (e) { /* pas de note */ }
+    try { muetJusqua = Math.max(muetJusqua, Number(globalThis.sessionStorage.getItem(NOTE)) || 0); } catch (e) { /* pas de navigateur */ }
     return Date.now() < muetJusqua && muetJusqua <= Date.now() + REPIT_MS;
 }
 function noterMuet(jusqua) {
     muetJusqua = jusqua;
-    try { fs.writeFileSync(NOTE, JSON.stringify({ jusqua })); } catch (e) { /* la mémoire suffit */ }
+    try { globalThis.sessionStorage.setItem(NOTE, String(jusqua)); } catch (e) { /* pas de navigateur */ }
 }
 
 function prendreCatalogue() {

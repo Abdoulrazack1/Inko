@@ -47,9 +47,9 @@ const path = require('path');
 const RACINE = path.join(__dirname, '..', '..', '..');
 const lire = (f) => fs.readFileSync(path.join(RACINE, 'extensions-community', f, 'index.js'), 'utf8')
     .replace(/\r\n/g, '\n');
-// La note « Gutendex est muet » d'un essai ne doit pas servir au suivant.
-const NOTE = path.join(fs.mkdtempSync(path.join(require('os').tmpdir(), 'inko-gutendex-')), 'inko-gutendex-muet.json');
-process.env.TMPDIR = process.env.TEMP = process.env.TMP = path.dirname(NOTE);
+// Le stockage de l'onglet, tel que le téléphone le prête à l'extension.
+const NOTES = new Map();
+Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: { getItem: (k) => NOTES.get(k) ?? null, setItem: (k, v) => { NOTES.set(k, v); } } });
 const LES_DEUX = ['gutenberg', 'gutenberg-fr'];
 
 test('aucune URL Gutendex ne part sans son slash final', () => {
@@ -159,7 +159,7 @@ async function avecSite(f, repondre, suite, garder = false) {
     };
     const chemin = path.join(RACINE, 'extensions-community', f, 'index.js');
     delete require.cache[chemin];
-    if (!garder) fs.rmSync(NOTE, { force: true });
+    if (!garder) NOTES.clear();
     try { return await suite(require(chemin), vues); } finally { cp.execFile = vrai; delete require.cache[chemin]; }
 }
 /** Fait passer le temps jusqu'à la fin de la promesse ; rend [résultat ou erreur, millisecondes]. */
