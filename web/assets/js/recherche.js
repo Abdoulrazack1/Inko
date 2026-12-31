@@ -61,7 +61,7 @@
         //
         // Rien ici n'a besoin de `favSet` : il ne sert qu'au rendu des
         // resultats, et il est relu a ce moment-la.
-        document.getElementById('seGo').addEventListener('click', () => submit(input.value));
+        document.getElementById('seGo').addEventListener('click', () => { if (input.value.trim()) submit(input.value); else input.focus(); });
         // DEC-12 : une image choisie, collée ou déposée se cherche aussi.
         const parImage = async (fichier) => {
             try { await MH.charger('assets/js/recherche-image.js'); await window.MHRechercheImage.ouvrir(fichier); } catch (e) { MH.toastErreur(e); }

@@ -20,6 +20,33 @@ const SAUTER = /(installer la mise|mettre à jour l.app|mise à jour de l.app|qu
 const BLOQUE_ECRITURE = /\/api\/(app\/update|auth\/google-config|anilist\/config|extensions\/update|extensions\/[^/]+\/(uninstall|reinstall)|me\/avatar|spotify\/)/;
 const SELECTEUR = 'a[href], button, [role=button], [role=tab], [role=menuitem], [role=switch], [role=checkbox], summary, input:not([type=hidden]), select, textarea, [onclick]';
 
+/**
+ * Dans la page : retrouve le contrôle, l'amène au centre et dit où cliquer.
+ * Le clic d'avant a pu ajouter ou retirer des éléments : le rang ne suffit
+ * plus, le nom doit être le même. Une couche posée devant est d'abord refermée.
+ */
+async function viser({ SEL, i, nom, tag }) {
+    const dire = (e) => (e.getAttribute('aria-label') || e.getAttribute('title') || (e.labels && e.labels[0] && e.labels[0].textContent) || e.textContent || e.getAttribute('placeholder') || e.getAttribute('alt') || e.value || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    const bon = (e) => !!e && e.tagName.toLowerCase() === tag && dire(e) === nom && e.getClientRects().length > 0;
+    const tous = [...document.querySelectorAll(SEL)];
+    const e = bon(tous[i]) ? tous[i] : tous.find(bon);
+    if (!e) return null;
+    const placer = async () => {
+        for (let k = 0; k < 2; k++) { e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); await new Promise((ok) => setTimeout(ok, 120)); }   // la page peut encore grandir sous le contrôle
+        const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, dessus = document.elementFromPoint(x, y);
+        return { x, y, dessus, couvert: !!dessus && dessus !== e && !e.contains(dessus) && !dessus.contains(e) };
+    };
+    let p = await placer();
+    if (p.couvert) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((ok) => setTimeout(ok, 450)); p = await placer(); }
+    window.__sondeMut = 0;
+    if (!window.__sondeObs) { window.__sondeObs = new MutationObserver((m) => { window.__sondeMut += m.length; }); window.__sondeObs.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); }
+    window.__sondeDialAvant = document.querySelectorAll('[role=dialog],[aria-modal="true"],dialog[open],.mh-modal,.mh-feuille,.mh-overlay').length;
+    const s = p.couvert ? getComputedStyle(p.dessus) : null;
+    // Un onglet déjà choisi, le lien de la page où l'on est : ne rien faire est la bonne réponse.
+    const dejaFait = ['aria-current', 'aria-selected', 'aria-pressed'].some((a) => e.hasAttribute(a) && e.getAttribute(a) !== 'false') || (e.tagName === 'A' && e.href.split('#')[0] === location.href.split('#')[0]);
+    return { x: p.x, y: p.y, couvert: p.couvert, dejaFait, par: s && { el: p.dessus.tagName.toLowerCase() + (p.dessus.id ? '#' + p.dessus.id : '') + (typeof p.dessus.className === 'string' && p.dessus.className ? '.' + p.dessus.className.trim().split(/\s+/).slice(0, 2).join('.') : ''), fond: s.backgroundColor, opacite: s.opacity, pos: s.position, z: s.zIndex } };
+}
+
 module.exports = {
     nom: 'boutons',
     description: 'Chaque contrôle de chaque page : recouvrement, clic réel, effet, erreurs ; scénarios mise à jour et lecture',
@@ -130,8 +157,8 @@ module.exports = {
                             const petits = liste.filter(c => (c.l < 32 || c.h < 32) && !c.desactive && c.tag !== 'a' || ((c.l < 24 || c.h < 24) && c.tag === 'a' && c.nom));
                             if (petits.length > 4) ctx.trouver({ gravite: 'basse', id: 'BTN-CIBLE-PETITE', categorie: 'mobile', titre: `${f} : ${petits.length} cibles tactiles trop petites (< 32 px)`, fichier: f, detail: petits.slice(0, 8).map(c => `${c.nom || c.tag} ${c.l}×${c.h}`).join('\n'), correctif: 'Zone tactile ≥ 44×44 (padding ou ::before invisible).', effort: 'M' });
                         }
-                        // liens : vides, ancres mortes (l'aide, la référence de l'API et les Paramètres ouvrent leurs sujets eux-mêmes)
-                        const parAdresse = /^(aide|reference-api|parametres)\.html$/.test(f);
+                        // liens : vides, ancres mortes (l'aide, la référence de l'API, les Paramètres et les Versions ouvrent leurs sujets eux-mêmes)
+                        const parAdresse = /^(aide|reference-api|parametres|versions)\.html$/.test(f);
                         for (const c of liste.filter(c => c.tag === 'a')) {
                             if (c.href === '#' || /^javascript:/i.test(c.href) || c.href === '') ctx.trouver({ gravite: 'basse', id: 'LIEN-VIDE', categorie: 'bug', titre: `${f} : lien « ${c.nom} » sans destination (${c.href || 'href vide'})`, fichier: f, effort: 'S' });
                             else if (!parAdresse && c.href.startsWith('#') && c.href.length > 1) { const ok = await page.evaluate((id) => !!document.getElementById(id) || !!document.getElementsByName(id)[0], c.href.slice(1)); if (!ok) ctx.trouver({ gravite: 'moyenne', id: 'LIEN-ANCRE-MORTE', categorie: 'bug', titre: `${f} : l'ancre ${c.href} (« ${c.nom} ») n'existe pas`, fichier: f, effort: 'S' }); }
@@ -141,7 +168,8 @@ module.exports = {
                         if (texte < 40) ctx.trouver({ gravite: 'haute', id: 'PAGE-VIDE', categorie: 'bug', titre: `${f} (${nomProfil}) : page quasi vide (${texte} caractères)`, fichier: f, effort: 'M' });
 
                         // ── 2. clics réels (bureau seulement) ──
-                        if (nomProfil === 'bureau' && !process.env.BOUTONS_SANS_CLICS) {
+                        // (systeme.html montre les composants sans rien brancher derrière : rien à y cliquer)
+                        if (nomProfil === 'bureau' && f !== 'systeme.html' && !process.env.BOUTONS_SANS_CLICS) {
                             const vus = new Map(); const cibles = [];
                             for (const c of liste) {
                                 if (c.desactive || c.type === 'file' || SAUTER.test(c.nom)) continue;
@@ -155,36 +183,33 @@ module.exports = {
                             const debut = Date.now();
                             for (const c of cibles.slice(0, MAX)) {
                                 if (Date.now() - debut > 110000) { rel.tronque = true; break; }
-                                // re-trouve le contrôle par son index d'origine (même DOM tant qu'on n'a pas navigué)
                                 const avant = { url: page.url(), reqs: evt.reqs, ko: evt.ko.length, con: evt.console.length, exc: evt.exceptions.length, dlg: evt.dialogues, pop: evt.popups, dl: evt.telechargements };
-                                let etat;
-                                try {
-                                    etat = await page.evaluate(async ({ SEL, i }) => {
-                                        const e = document.querySelectorAll(SEL)[i]; if (!e) return null;
-                                        e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-                                        await new Promise((ok) => setTimeout(ok, 120));   // la page peut encore grandir sous le contrôle
-                                        e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' });
-                                        const r = e.getBoundingClientRect();
-                                        window.__sondeMut = 0;
-                                        if (!window.__sondeObs) { window.__sondeObs = new MutationObserver(m => { window.__sondeMut += m.length; }); window.__sondeObs.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); }
-                                        const dial = () => document.querySelectorAll('[role=dialog],[aria-modal="true"],dialog[open],.mh-modal,.mh-feuille,.mh-overlay').length;
-                                        window.__sondeDialAvant = dial();
-                                        return { x: r.left + r.width / 2, y: r.top + r.height / 2, attr: e.outerHTML.slice(0, 0) };
-                                    }, { SEL: SELECTEUR, i: c.i });
-                                } catch (e) { break; }
-                                if (!etat) continue;
-                                rel.clics++;
-                                try { await page.mouse.click(etat.x, etat.y); } catch (e) { continue; }
-                                await page.waitForTimeout(650);
-                                // Machine chargée : une fenêtre ou une page peut mettre plus d'une demi-seconde à venir.
-                                if (page.url() === avant.url && evt.reqs === avant.reqs && !(await page.evaluate(() => window.__sondeMut).catch(() => 1))) await page.waitForTimeout(1500);
-                                const apres = await page.evaluate(() => ({ mut: window.__sondeMut || 0, dial: document.querySelectorAll('[role=dialog],[aria-modal="true"],dialog[open],.mh-modal,.mh-feuille,.mh-overlay').length, avant: window.__sondeDialAvant, y: scrollY })).catch(() => ({ mut: 0, dial: 0, avant: 0, y: 0 }));
+                                const rienVu = () => page.url() === avant.url && evt.reqs === avant.reqs && evt.dialogues === avant.dlg && evt.popups === avant.pop && evt.telechargements === avant.dl;
+                                let apres = null;
+                                // Deux essais : un clic sans effet ne compte qu'une fois refait sur une page neuve.
+                                // Sinon, ce que le clic d'avant avait laissé ouvert passait pour un bouton mort.
+                                for (let essai = 0; essai < 2; essai++) {
+                                    if (essai) { await page.goto(`${J.url}/${cible}`, { waitUntil: 'load', timeout: 20000 }).catch(() => { }); await page.waitForTimeout(1800); avant.reqs = evt.reqs; avant.url = page.url(); }
+                                    let etat;
+                                    try { etat = await page.evaluate(viser, { SEL: SELECTEUR, i: c.i, nom: c.nom, tag: c.tag }); } catch (e) { break; }
+                                    if (!etat) { if (essai) break; continue; }
+                                    c.couvert = etat.couvert; if (etat.par) c.par = etat.par;
+                                    c.dejaFait = etat.dejaFait;
+                                    try { await page.mouse.click(etat.x, etat.y); } catch (e) { continue; }
+                                    if (!essai) rel.clics++;
+                                    await page.waitForTimeout(650);
+                                    // Machine chargée : une fenêtre ou une page peut mettre plus d'une demi-seconde à venir.
+                                    if (rienVu() && !(await page.evaluate(() => window.__sondeMut).catch(() => 1))) await page.waitForTimeout(1500);
+                                    apres = await page.evaluate(() => ({ mut: window.__sondeMut || 0, dial: document.querySelectorAll('[role=dialog],[aria-modal="true"],dialog[open],.mh-modal,.mh-feuille,.mh-overlay').length, avant: window.__sondeDialAvant, y: scrollY })).catch(() => ({ mut: 0, dial: 0, avant: 0, y: 0 }));
+                                    if (c.dejaFait || apres.mut || !rienVu()) break;
+                                }
+                                if (!apres) continue;
                                 const effet = {
                                     nav: page.url() !== avant.url, mut: apres.mut, dialogue: apres.dial > apres.avant, reqs: evt.reqs - avant.reqs, ko: evt.ko.slice(avant.ko), erreurs: evt.console.slice(avant.con).concat(evt.exceptions.slice(avant.exc)),
                                     fenetres: evt.dialogues - avant.dlg, popups: evt.popups - avant.pop, dl: evt.telechargements - avant.dl,
                                 };
                                 c.effet = effet;
-                                const aEffet = effet.nav || effet.mut > 0 || effet.dialogue || effet.reqs > 0 || effet.fenetres || effet.popups || effet.dl;
+                                const aEffet = c.dejaFait || effet.nav || effet.mut > 0 || effet.dialogue || effet.reqs > 0 || effet.fenetres || effet.popups || effet.dl;
                                 if (!aEffet && /(play|lecture)\s*\/\s*pause/i.test(c.nom)) { /* lecteur sans piste : sans effet attendu */ }
                                 else if (!aEffet && c.couvert && c.tag !== 'input' && c.tag !== 'select') ctx.trouver({ gravite: 'haute', id: 'BTN-RECOUVERT', categorie: 'bug', titre: `${f} : « ${c.nom || c.tag} » ne répond pas au clic — recouvert par ${c.par.el}`, fichier: f, detail: `fond ${c.par.fond}, opacité ${c.par.opacite}, position ${c.par.pos}, z-index ${c.par.z}`, correctif: 'Le clic atteint la couche et non le contrôle : pointer-events:none sur la couche, ou rehausser le contrôle.', effort: 'S' });
                                 else if (!aEffet && c.tag !== 'input' && c.tag !== 'select') ctx.trouver({ gravite: 'moyenne', id: 'BTN-MORT', categorie: 'bug', titre: `${f} : « ${c.nom || c.tag} » ne produit aucun effet visible au clic`, fichier: f, detail: `${c.tag}${c.role ? '[role=' + c.role + ']' : ''} ${c.l}×${c.h} · aucun changement du DOM, aucune requête, aucune fenêtre`, correctif: 'Vérifier le gestionnaire : écouteur absent ou jeté par une erreur au chargement ; ou contrôle décoratif à retirer/griser.', effort: 'S' });

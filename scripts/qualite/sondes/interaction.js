@@ -5,7 +5,17 @@ const path = require('path');
 const E = require('./_explore');
 
 const DIALOGUES = '[role=dialog],[aria-modal="true"],dialog[open],.mh-modal,.mh-feuille,[role=menu],.lib-pop,.mh-menu-carte,.mh-continue-menu,.reader-settings-pop,.novel-settings-pop,.novel-toc-pop,.signet-pop,.histo-menu';
-const ouverts = (p) => p.evaluate((S) => [...document.querySelectorAll(S)].filter(e => { const s = getComputedStyle(e); return s.display !== 'none' && s.visibility !== 'hidden' && e.getClientRects().length && +s.opacity > .1 && !e.closest('#inko-music'); }).length, DIALOGUES);
+// Ce qui est VRAIMENT à l'écran : un volet fermé reste souvent dans la page, caché ou glissé dehors.
+const VISIBLES = `[...document.querySelectorAll(${JSON.stringify(DIALOGUES)})].filter((e) => {
+    if (e.closest('#inko-music,[inert]') || !e.getClientRects().length) return false;
+    const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+    if (s.visibility === 'hidden' || r.right <= 0 || r.left >= innerWidth || r.bottom <= 0 || r.top >= innerHeight) return false;
+    for (let a = e; a; a = a.parentElement) if (+getComputedStyle(a).opacity <= .1) return false;
+    return true;
+})`;
+const ouverts = (p) => p.evaluate(VISIBLES + '.length');
+/** Le dernier panneau ouvert ; `null` s'il n'y en a pas. */
+const dernier = (p) => p.evaluateHandle(VISIBLES + '.pop() || null');
 
 module.exports = {
     nom: 'interaction',
@@ -67,17 +77,20 @@ module.exports = {
                         if (!(await h.click({ timeout: 900 }).then(() => true).catch(() => false))) continue;
                         await p.waitForTimeout(450);
                         if (s.exceptions.length > exc) ctx.trouver({ gravite: 'haute', id: 'FENETRE-EXCEPTION', categorie: 'bug', titre: `${f} : « ${t.nom} » lève une exception`, fichier: f, detail: s.exceptions.slice(exc).join('\n'), effort: 'S' });
+                        await p.waitForTimeout(150);   // la fin de l'entrée animée
                         if ((await ouverts(p)) <= avant) { if (p.url().split('?')[0] !== `${J.url}/${u}`.split('?')[0]) await aller(); continue; }
                         totaux.fenetres++;
-                        const m = await p.evaluate((S) => { const d = [...document.querySelectorAll(S)].filter(e => e.getClientRects().length && !e.closest('#inko-music')).pop(); const r = d.getBoundingClientRect(); const modale = d.matches('[role=dialog],[aria-modal="true"],dialog,.mh-modal,.mh-feuille'); return { modale, focusDedans: d.contains(document.activeElement), nom: !!(d.getAttribute('aria-label') || d.getAttribute('aria-labelledby')), sortEcran: r.right > innerWidth + 2 || r.bottom > innerHeight + 2 || r.left < -2 || r.top < -2, defile: d.scrollHeight > d.clientHeight + 4, controles: [...d.querySelectorAll('button,a[href],input,select,textarea')].filter(e => e.getClientRects().length).length, brut: /undefined|NaN|\[object|\bnull\b/.test(d.innerText) ? d.innerText.slice(0, 160) : '' }; }, DIALOGUES);
+                        const m = await (await dernier(p)).evaluate((d) => { const r = d.getBoundingClientRect(); const modale = d.matches('[role=dialog],[aria-modal="true"],dialog,.mh-modal,.mh-feuille'); return { modale, focusDedans: d.contains(document.activeElement), nom: !!(d.getAttribute('aria-label') || d.getAttribute('aria-labelledby')), sortEcran: r.right > innerWidth + 2 || r.bottom > innerHeight + 2 || r.left < -2 || r.top < -2, defile: d.scrollHeight > d.clientHeight + 4, controles: [...d.querySelectorAll('button,a[href],input,select,textarea')].filter(e => e.getClientRects().length).length, brut: /undefined|NaN|\[object|\bnull\b/.test(d.innerText) ? d.innerText.slice(0, 160) : '' }; });
                         if (m.modale && !m.focusDedans) ctx.trouver({ gravite: 'moyenne', id: 'FENETRE-FOCUS', categorie: 'accessibilité', titre: `${f} : la fenêtre « ${t.nom} » s'ouvre sans prendre le focus`, fichier: f, correctif: 'MH.piegerFocus.', effort: 'S' });
                         if (m.modale && !m.nom) ctx.trouver({ gravite: 'basse', id: 'FENETRE-SANS-NOM', categorie: 'accessibilité', titre: `${f} : la fenêtre « ${t.nom} » n'a pas de nom accessible`, fichier: f, correctif: 'aria-labelledby sur le titre.', effort: 'S' });
                         if (m.sortEcran && !m.defile) ctx.trouver({ gravite: 'moyenne', id: 'FENETRE-HORS-ECRAN', categorie: 'mise en page', titre: `${f} : « ${t.nom} » s'ouvre en partie hors de l'écran`, fichier: f, effort: 'S' });
                         if (m.brut) ctx.trouver({ gravite: 'moyenne', id: 'FENETRE-VALEUR-BRUTE', categorie: 'bug', titre: `${f} : valeur manquante dans « ${t.nom} »`, fichier: f, detail: m.brut, effort: 'S' });
                         await p.evaluate(axe);
-                        const v = await p.evaluate(async (S) => { const d = [...document.querySelectorAll(S)].filter(e => e.getClientRects().length && !e.closest('#inko-music')).pop(); if (!d) return []; return (await window.axe.run(d, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } })).violations.map(v => v.id + ' × ' + v.nodes.length + ' (' + v.nodes[0].target.join(' ') + ')'); }, DIALOGUES).catch(() => []);
+                        const v = await (await dernier(p)).evaluate(async (d) => { if (!d) return []; return (await window.axe.run(d, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] } })).violations.map(v => v.id + ' × ' + v.nodes.length + ' (' + v.nodes[0].target.join(' ') + ')'); }).catch(() => []);
                         if (v.length) ctx.trouver({ gravite: 'moyenne', id: 'FENETRE-AXE', categorie: 'accessibilité', titre: `${f} : « ${t.nom} » — ${v.length} défaut(s) d'accessibilité`, fichier: f, detail: v.join('\n'), effort: 'S' });
                         await p.keyboard.press('Escape'); await p.waitForTimeout(350);
+                        // Une sortie animée peut durer : on ne conclut qu'après une seconde de plus.
+                        for (let k = 0; k < 5 && (await ouverts(p)) > avant; k++) await p.waitForTimeout(200);
                         if ((await ouverts(p)) > avant) { ctx.trouver({ gravite: 'moyenne', id: 'FENETRE-ECHAP', categorie: 'accessibilité', titre: `${f} : Échap ne ferme pas « ${t.nom} »`, fichier: f, effort: 'S' }); await aller(); }
                     } catch (e) { await aller(); }   // le contrôle a changé de page : on revient et on continue
                     // ── 3. chaque champ : saisie longue, accents, validation ──
