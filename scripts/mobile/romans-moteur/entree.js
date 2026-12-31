@@ -13,8 +13,9 @@ const { poser } = require('./fs');
 const erreurDe = (e) => ({ message: String((e && e.message) || e).slice(0, 500), code: e && e.code, status: e && e.status });
 let source = null;
 
-self.onmessage = async ({ data: m, origin }) => {
-    if (origin) return;   // seul le cadre qui a créé ce fil lui parle, et il n'a pas d'origine
+self.onmessage = async (e) => {
+    if (e.origin !== '') return;   // seul le cadre qui a créé ce fil lui parle, et il n'a pas d'origine
+    const m = e.data;
     if (m.type === 'reponse') { recevoir(m); return; }
     if (m.type === 'charger') {
         try { poser(m.code); source = charger('extension.js', m.infos); self.postMessage({ type: 'pret' }); }

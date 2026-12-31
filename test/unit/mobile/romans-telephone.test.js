@@ -29,7 +29,7 @@ function fil(repondre) {
     const recus = [], attentes = [];
     const self = vm.createContext({ ArrayBuffer, Uint8Array, TextEncoder, TextDecoder, URL, URLSearchParams, FormData, Headers, Request, Response, atob, btoa, setTimeout, clearTimeout, console });
     vm.runInContext('self = globalThis', self);
-    const envoyer = (m) => self.onmessage({ data: m });
+    const envoyer = (m) => self.onmessage({ data: m, origin: '' });
     self.postMessage = (m) => {
         if (m.type === 'demande') { recus.push(m); envoyer({ type: 'reponse', id: m.id, ...repondre(m) }); return; }
         const i = attentes.findIndex((a) => a.id === m.id);

@@ -60,7 +60,8 @@
     const ENTITES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '’', nbsp: ' ', '#39': '’' };
     /** Le résumé sans balises, et sans l'annonce que LibriVox met à la fin de chacun. */
     function resume(v) {
-        const texte = liste(v).join('\n').replace(/<(br|\/p|\/div)\b[^>]*>/gi, '\n').replace(/<[^>]*>/g, '')
+        // Coupé à chaque « < » : aucune balise, même mal fermée, ne peut rester.
+        const texte = liste(v).join('\n').split('<').map((m, i) => (!i ? m : (/^(br|\/p|\/div)\b/i.test(m) ? '\n' : '') + (m.includes('>') ? m.slice(m.indexOf('>') + 1) : ''))).join('')
             .replace(/&(#39|[a-z]+);/gi, (t, e) => ENTITES[e.toLowerCase()] || t);
         const lignes = texte.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
         const fin = lignes.findIndex((l) => /^(for (further|more) |to (hear|volunteer)|download m4b|m4b |pour (plus|de plus amples|tout|télécharger)|visit librivox|this (book|reading) is)/i.test(l));

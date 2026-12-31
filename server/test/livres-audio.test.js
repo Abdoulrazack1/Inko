@@ -35,10 +35,10 @@ test('les résultats : auteur à l’endroit, durée, langue ; un identifiant é
 test('un livre : une partie par enregistrement, le fichier léger, l’ordre des pistes', () => {
     const l = R.lireLivre(objet([...paire('t_10', '10/11', '10 - La fin', '600.5'), ...paire('t_02', '2/11', '02 - Le vent', '723.59'),
         { name: 'couv.jpg', source: 'original', format: 'JPEG' }, { name: 'couv_thumb.jpg', source: 'derivative', format: 'JPEG Thumb' }],
-    { description: 'Un <em>phare</em> &amp; la mer.<br/><br/>Pour plus d’informations, <a href="x">ici</a>.' }), 'phare_librivox');
+    { description: 'Un <em>phare</em> &amp; la mer.<scr<script>ipt><br/><br/>Pour plus d’informations, <a href="x">ici</a>.' }), 'phare_librivox');
     assert.deepEqual(l.parties, [{ fichier: 't_02_64kb.mp3', duree: 724, titre: 'Le vent' }, { fichier: 't_10_64kb.mp3', duree: 601, titre: 'La fin' }]);
     assert.equal(l.duree, 1325);
-    assert.equal(l.resume, 'Un phare & la mer.');
+    assert.equal(l.resume, 'Un phare & la mer.ipt>');
     assert.equal(l.pochette, 'https://archive.org/download/phare_librivox/couv.jpg');
 });
 test('des pistes sans numéro suivent l’ordre des noms ; un original seul suffit', () => {
