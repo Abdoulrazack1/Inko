@@ -99,7 +99,7 @@
             const verdict = (latest, echec, deCache, notes) => ({
                 current: h.version, latest: latest || null,
                 hasUpdate: !!latest && cmpVer(latest, h.version) > 0, essai: /-essai/.test(latest || ''),
-                echec: echec || null, deCache: !!deCache, portable: h.portable === true,
+                echec: echec || null, deCache: !!deCache, portable: h.portable === true, paquet: h.majParPaquet === true,
                 notes: Array.isArray(notes) ? notes : [],
             });
 
@@ -202,6 +202,8 @@
                 })) window.open(r.essai ? 'https://github.com/Abdoulrazack1/Inko/releases/download/v' + r.latest + '/Inko-Portable.zip' : UPDATE_PORTABLE, '_blank');
                 return;
             }
+            // PLT-04 : sous Linux et macOS, c'est le paquet du système qui s'installe.
+            if (r && r.paquet) { window.open('https://github.com/Abdoulrazack1/Inko/releases/tag/v' + r.latest, '_blank'); return; }
             const ok = await MH.confirm('Installer la mise à jour maintenant ?', {
                 title: r && r.latest ? 'Inko v' + r.latest : undefined,
                 message: (r && r.essai ? 'C’est une version d’essai : elle peut avoir des défauts. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même.\n\n' : '')

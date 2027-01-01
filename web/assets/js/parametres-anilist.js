@@ -89,6 +89,7 @@ window.MHParametres.anilist = function (L) {
                     st.textContent = (r.essai ? 'Version d’essai disponible : v' : 'Nouvelle version disponible : v') + r.latest
                         + (r.echec ? ' (relevé daté)' : '');
                     btnDl.hidden = false;
+                    if (r.paquet) btnDl.textContent = 'Voir le téléchargement';
                 } else if (!r.current) {
                     st.textContent = 'Version de développement — mises à jour non applicables.';
                     btnDl.hidden = true;

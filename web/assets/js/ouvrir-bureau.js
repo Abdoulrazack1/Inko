@@ -74,7 +74,7 @@
         if (window.MH.lang && window.MH.lang !== 'fr') await window.MH.loadI18n();
         const t = window.MH.trText || ((s) => s);
         const textes = { ouvrir: t('Ouvrir Inko'), reprendre: t('Reprendre la lecture'), bibliotheque: t('Bibliothèque'), recherche: t('Recherche'),
-            telechargements: t('Téléchargements'), parametres: t('Paramètres'), demarrage: t('Démarrer avec Windows'), quitter: t('Quitter Inko') };
+            telechargements: t('Téléchargements'), parametres: t('Paramètres'), demarrage: t('Démarrer avec l’ordinateur'), quitter: t('Quitter Inko') };
         await window.__TAURI__.core.invoke('traduire_menu', { textes });
     }
 

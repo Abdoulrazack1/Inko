@@ -552,6 +552,20 @@ calcule `SHA256SUMS` et crée la release.
 
 ---
 
+### Sous Linux (Debian, Ubuntu)
+
+La même commande, lancée sous Linux, construit un paquet `.deb`. Il demande au
+système `mariadb-server-core` au lieu d'embarquer une base : Inko lance la sienne,
+avec ses données dans `~/.config/Inko/db`, sans toucher au service ni aux réglages
+de la machine. Aucun paquet n'est publié pour l'instant.
+
+```bash
+sudo apt install libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+(cd server && npm ci --omit=dev) && npm ci --ignore-scripts
+cd desktop-tauri && npm ci && npm run build
+bash ../scripts/release/essayer-linux.sh src-tauri/target/release/bundle/deb/*.deb   # machine d'essai
+```
+
 ## Application Android
 
 L'APK embarque **l'interface complète** (les mêmes fichiers que le site, transpilés

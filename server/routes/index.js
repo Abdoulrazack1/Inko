@@ -115,6 +115,8 @@ router.get('/health', async (req, res) => {
         ...(require('../lib/tls-local').active() ? { cle: require('../lib/tls-local').active() } : {}),
         ...(dbOk ? {} : { error: 'Base de données injoignable' }),
         ...(process.env.APP_VERSION ? { version: process.env.APP_VERSION } : {}),
+        // PLT-04 : seule l'app Windows s'installe elle-même ; ailleurs, la page mène au téléchargement.
+        ...(process.env.APP_VERSION && process.platform !== 'win32' ? { majParPaquet: true } : {}),
         ...(process.env.INKO_DB_FALLBACK === '1' ? { dbFallback: true } : {}),
         ...(process.env.INKO_PORTABLE === '1' ? { portable: true } : {}),   // PLT-09
         // DSK-12 : l'écran de démarrage prouve qu'il parle au serveur qu'il a

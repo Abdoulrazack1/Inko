@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name={{name}}
+Comment=Lire des mangas et des romans
+Comment[en]=Read manga and novels
+Exec={{exec}} %U
+Icon={{icon}}
+Categories=Graphics;Viewer;Literature;
+StartupWMClass={{exec}}
+Terminal=false
+MimeType={{mime_type}};x-scheme-handler/inko;

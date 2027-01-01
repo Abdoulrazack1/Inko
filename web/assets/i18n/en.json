@@ -20,6 +20,9 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Voir le téléchargement": "See the download",
+    "Inko démarrera avec l’ordinateur": "Inko will start with the computer",
+    "Démarrer avec l’ordinateur": "Start with the computer",
     "C’est une version d’essai : elle peut avoir des défauts. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même.": "This is a preview version: it may have bugs. Your database is backed up first, and you can go back to the previous version right here.",
     "Version d’essai disponible : v": "Preview version available: v",
     "GitHub ne répond pas : la version d’essai n’a pas été trouvée.": "GitHub is not responding: the preview version was not found.",

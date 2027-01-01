@@ -25,6 +25,9 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "Voir le téléchargement": "Download ansehen",
+    "Inko démarrera avec l’ordinateur": "Inko startet mit dem Computer",
+    "Démarrer avec l’ordinateur": "Mit dem Computer starten",
     "C’est une version d’essai : elle peut avoir des défauts. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même.": "Das ist eine Testversion: Sie kann Fehler haben. Deine Datenbank wird zuerst gesichert, und du kannst hier zur vorherigen Version zurückkehren.",
     "Version d’essai disponible : v": "Testversion verfügbar: v",
     "GitHub ne répond pas : la version d’essai n’a pas été trouvée.": "GitHub antwortet nicht: Die Testversion wurde nicht gefunden.",

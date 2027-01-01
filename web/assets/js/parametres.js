@@ -502,7 +502,7 @@
                 // un antivirus peuvent refuser l'entree de registre.
                 const obtenu = await invoke('definir_autostart', { actif: veut });
                 tgl.classList.toggle('on', !!obtenu);
-                toast(obtenu ? 'Inko démarrera avec Windows' : 'Démarrage automatique désactivé');
+                toast(obtenu ? 'Inko démarrera avec l’ordinateur' : 'Démarrage automatique désactivé');
             } catch (e) {
                 tgl.classList.toggle('on', !veut);
                 toast('Impossible de modifier le démarrage automatique : ' + e);
