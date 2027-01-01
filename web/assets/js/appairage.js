@@ -242,6 +242,17 @@
     });
 })();
 
+// ── Casque et montre (PLT-15) ───────────────────────────────
+// Dans l'application Android seulement : un navigateur ne reçoit pas ces boutons.
+(function reglageCasque() {
+    const ligne = document.getElementById('rowCasque');
+    const choix = /** @type {HTMLInputElement|null} */ (document.getElementById('chkCasque'));
+    if (!ligne || !choix || !window.INKO_NATIF?.casquePossible?.()) return;
+    ligne.hidden = false;
+    choix.checked = window.Storage?.getPref?.('casque') === 'on';
+    choix.addEventListener('change', () => window.Storage?.setPref?.('casque', choix.checked ? 'on' : 'off'));
+})();
+
 // ── Vibrations (UXD-17) ─────────────────────────────────────
 // Le même endroit et la même règle : au doigt seulement. vibrations.js relit
 // la préférence à chaque secousse, il n'y a rien à lui dire.

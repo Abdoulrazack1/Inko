@@ -259,6 +259,7 @@
         window.addEventListener('pagehide', () => {
             window.INKO_NATIF?.orientation?.(null);
             window.INKO_NATIF?.toucherVolume?.(false);
+            window.INKO_NATIF?.boutonsCasque?.(false);
         });
         // `orientationchange` n'existe pas partout et `resize` seul confond une
         // rotation avec l'ouverture du clavier virtuel. Les deux, débruités
@@ -334,6 +335,7 @@
                 // Fallback : objet minimal
                 currentChap = { id: chapterId, chapter: '?', pages: pagesData.pages?.length || 0 };
             }
+            window.INKO_NATIF?.boutonsCasque?.(true, currentChap?.chapter ? 'Chapitre ' + currentChap.chapter : 'Lecture', manga?.title || '');
             pages = pagesData.pages || [];
             totalPages = pages.length;
 

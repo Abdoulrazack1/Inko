@@ -41,3 +41,19 @@ test('japonais annoncé en français : la langue du texte l’emporte', async ({
     await expect(page.locator('#novelTimeLeft')).toContainText('min');
     await page.evaluate(() => window.scrollTo(0, 0));
 });
+
+test('un bouton « suivant » (volume, casque, montre) tourne la page d’un roman', async ({ page }) => {
+    await page.addInitScript(() => {
+        localStorage.setItem('mh_prefs', JSON.stringify({ ...JSON.parse(localStorage.getItem('mh_prefs') || '{}'), novel_mode: 'pages' }));
+        window.__boutons = [];
+        window.INKO_NATIF = { boutonsCasque: (...a) => { window.__boutons.push(a); }, toucherVolume: () => {} };
+    });
+    const texte = await ouvrir(page, '<p>Une phrase pour remplir plusieurs pages.</p>'.repeat(200), 'fr');
+    await expect.poll(() => page.evaluate(() => window.__boutons)).toEqual([[true, 'Chapitre 1', 'Roman']]);
+    const x = () => texte.evaluate((c) => Math.round(c.scrollLeft));
+    await page.evaluate(() => window.INKO_toucheVolume('suivant'));
+    await expect.poll(x).toBeGreaterThan(100);
+    await page.waitForTimeout(600);
+    await page.evaluate(() => window.INKO_toucheVolume('precedent'));
+    await expect.poll(x).toBe(0);
+});

@@ -1,5 +1,7 @@
 package app.inko.mobile;
 
+import android.webkit.WebView;
+
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -32,6 +34,16 @@ public class VolumePlugin extends Plugin {
     public void setActif(PluginCall call) {
         actif = Boolean.TRUE.equals(call.getBoolean("actif", false));
         call.resolve();
+    }
+
+    /** « suivant » ou « precedent », dit à la page ouverte. Sert aussi au casque et à la montre. */
+    static void tourner(final WebView vue, final String sens) {
+        if (vue == null) return;
+        vue.post(() -> {
+            try {
+                vue.evaluateJavascript("window.INKO_toucheVolume && window.INKO_toucheVolume('" + sens + "')", null);
+            } catch (RuntimeException e) { /* page en cours de chargement */ }
+        });
     }
 
     /**

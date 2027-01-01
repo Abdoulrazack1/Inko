@@ -51,6 +51,7 @@ public class MainActivity extends BridgeActivity {
         // déjà consommé — il n'existerait jamais côté page, sans la moindre
         // erreur pour le signaler.
         registerPlugin(VolumePlugin.class);
+        registerPlugin(CasquePlugin.class);
         registerPlugin(DecouvertePlugin.class);
         registerPlugin(RaccourcisPlugin.class);
         registerPlugin(VeillePlugin.class);
@@ -136,15 +137,7 @@ public class MainActivity extends BridgeActivity {
             // La vue est capturée MAINTENANT : au moment où le message sera
             // dépilé, l'activité peut avoir été détruite et `getBridge()`
             // rendre null.
-            final android.webkit.WebView vue = getBridge().getWebView();
-            vue.post(() -> {
-                try {
-                    vue.evaluateJavascript(
-                        "window.INKO_toucheVolume && window.INKO_toucheVolume('" + sens + "')", null);
-                } catch (Exception ignore) {
-                    // Page en cours de chargement : on laisse passer.
-                }
-            });
+            VolumePlugin.tourner(getBridge().getWebView(), sens);
         }
         return true;
     }

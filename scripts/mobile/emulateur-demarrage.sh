@@ -220,6 +220,10 @@ node scripts/mobile/essai-widgets.js /tmp
 echo "── le telephone reconnait-il son hub en https, et lui seul ? ──"
 node scripts/mobile/essai-ancrage.js
 
+# ── Casque et montre (PLT-15) ───────────────────────────────
+echo "── les boutons d'un casque tournent-ils les pages ? ──"
+node scripts/mobile/essai-casque.js /tmp
+
 # ── La voix, écran éteint (ROM-07) ──────────────────────────
 echo "── la voix lit-elle ecran eteint ? ──"
 node scripts/mobile/essai-voix.js /tmp
