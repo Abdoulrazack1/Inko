@@ -439,6 +439,20 @@
         return { appliques, refuses };
     }
 
+    // M45 : sur papier, toujours en clair. Un thème sombre imprimait du gris
+    // très pâle sur du blanc. Vaut aussi pour Ctrl+P.
+    let avantPapier = null;
+    window.addEventListener('beforeprint', () => {
+        const h = document.documentElement;
+        if (avantPapier) return;
+        avantPapier = h.getAttribute('data-theme') || 'light';
+        if (avantPapier !== 'contrast') h.setAttribute('data-theme', 'light');
+    });
+    window.addEventListener('afterprint', () => {
+        if (avantPapier) document.documentElement.setAttribute('data-theme', avantPapier);
+        avantPapier = null;
+    });
+
     window.Theme = {
         apply,
         poserPapier,

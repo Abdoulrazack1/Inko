@@ -31,9 +31,12 @@
         // « Récit » ne dépendent que du HTML ; ils répondaient après les chiffres.
         brancherJournal();
         document.getElementById('jrExportMd')?.addEventListener('click', () => exporterMarkdown());
+        const papier = document.getElementById('jrImprimer');
+        // Retirés, pas cachés : la barre remontre tous ses boutons dès qu'il y a des notes.
+        if (window.Capacitor) papier.remove(); else papier.addEventListener('click', () => window.print());
         const ailleurs = document.getElementById('jrAilleurs');
         // Sans hub, personne n'est là pour envoyer.
-        ailleurs.hidden = !!window.INKO_AUTONOME && !window.INKO_HUB;
+        if (window.INKO_AUTONOME && !window.INKO_HUB) ailleurs.remove();
         ailleurs.addEventListener('click', async () => {
             try { await MH.charger('assets/js/journal-ailleurs.js'); MH.journalAilleurs(); } catch (e) { MH.toastErreur(e); }
         });

@@ -725,6 +725,17 @@ or more files onto the window does the same. An `inko://serie?id=…&source=…`
 by default: right-click a file, **Open with › Choose another app**, **Inko**,
 **Always**.
 
+## Print my journal or my statistics
+<!-- de : imprimer-mon-journal-ou-mes-statistiques 4dc055ef -->
+
+In the **Reading journal**, **⋯ › Print** menu. In **Statistics**, the **Print**
+button, at the bottom. For any other page: **Ctrl + K**, then **Print this page**,
+or **Ctrl + P**.
+
+Only the content comes out, on a white background, even if you use a dark theme.
+Choose **Save as PDF** in the print window to keep a file. The Android app doesn't
+print: use a computer.
+
 ## Read several series side by side on Windows
 <!-- de : lire-plusieurs-series-cote-a-cote-sous-windows 79b30527 -->
 

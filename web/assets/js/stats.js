@@ -118,9 +118,11 @@
             <div class="st-panel st-large st-export">
                 <div><h2>Emporter mes statistiques</h2>
                     <p class="st-export-aide">CSV : une ligne par série, pour un tableur. JSON : les totaux et le détail jour par jour.</p></div>
+                ${window.Capacitor ? '' : '<button type="button" class="btn btn-secondary btn-sm" id="stImprimer">Imprimer</button>'}
                 <button type="button" class="btn btn-secondary btn-sm" data-export="csv">CSV</button>
                 <button type="button" class="btn btn-secondary btn-sm" data-export="json">JSON</button>
             </div></div>`;
+        document.getElementById('stImprimer')?.addEventListener('click', () => window.print());
         body.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click', () => {
             window.MHExports.exporterStats(b.dataset.export, { stats, favoris: favs, lus });
             MH.toast?.('Statistiques enregistrées');
