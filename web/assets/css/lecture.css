@@ -68,6 +68,15 @@ html:is([data-theme="dark"], [data-theme="amoled"]):not([data-papier]) .novel-wr
 /* ROM-04 : la césure suit la langue du texte (attribut lang). */
 .novel-justifie .novel-content p { text-align: justify; }
 .novel-cesure .novel-content p { hyphens: auto; }
+/* A11-06 : chaque écriture a ses règles de coupe, et aucune n'aime nos réglages.
+   L'arabe s'écrit attaché : un écart entre les lettres le casse. */
+.novel-wrap .novel-content[data-ecriture] { letter-spacing: normal; }
+.novel-content[data-ecriture="arabe"], .novel-content[data-ecriture="hebreu"] { font-size: calc(var(--novel-size) * 1.12); }
+.novel-content[data-ecriture="japonais"] p, .novel-content[data-ecriture="chinois"] p { line-break: strict; }
+.novel-justifie .novel-content:is([data-ecriture="japonais"], [data-ecriture="chinois"]) p { text-justify: inter-character; }
+/* Une traduction garde son sens au milieu d'un texte arabe. */
+.novel-content[dir="rtl"] .nv-trad { unicode-bidi: plaintext; }
+.novel-content[data-ecriture="coreen"] p { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* FEA-12 : police aérée — l'espacement compte autant que le dessin des
    lettres (recommandations de la British Dyslexia Association). */

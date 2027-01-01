@@ -163,6 +163,18 @@ ouvre les réglages. Chaque choix s'applique tout de suite, derrière :
 **Comme Inko** suit le thème de l'application, clair le jour et sombre la
 nuit si tu l'as réglé ainsi. Les autres papiers ne changent que la lecture.
 
+## Lire un roman en japonais, chinois, coréen ou arabe
+<!-- thème : Romans -->
+
+Rien à régler : Inko reconnaît l'écriture du texte, même quand la source annonce
+une autre langue.
+
+- **Arabe et hébreu** : le texte se lit de droite à gauche. En mode pages, la
+  suite est à gauche : flèche **←**, ou un appui sur le bord gauche.
+- **Japonais et chinois** : les lignes se coupent aux bons endroits, et le temps
+  restant compte les caractères.
+- **Coréen** : les mots ne sont jamais coupés au milieu.
+
 ## Lire un CBZ ou un PDF page par page
 <!-- thème : Lire -->
 

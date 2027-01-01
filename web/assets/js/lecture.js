@@ -616,10 +616,6 @@
     function remplir(el, textData, chap, dire) {
         const title = titreDuChapitre(textData, chap);
         el.innerHTML = `<h1 class="novel-chap-title">${MH.esc(title)}</h1>` + imagesDuHub(textData.rendu ?? textData.content ?? '');
-        // La césure et la lecture vocale du système suivent la langue du TEXTE,
-        // pas celle de l'interface.
-        el.lang = chap.lang || manga.langs?.[0] || '';
-        if (!el.lang) el.removeAttribute('lang');
         // Sécurité : retire tout script résiduel (le serveur assainit déjà)
         el.querySelectorAll('script, iframe, object, embed, base, form').forEach(n => n.remove());
         // Audit S4 (défense en profondeur, en plus du serveur) : neutralise
@@ -641,6 +637,9 @@
         const retires = window.MH.nettoyage ? window.MH.nettoyage.appliquer(el, window.MH.nettoyage.reglesPour(API.sources.current, manga.id)).retires : [];
         // ROM-11 : les noms renommés, juste après — tout ce qui suit lit le texte remplacé.
         const remplaces = window.MH.remplacements ? window.MH.remplacements.appliquer(el, window.MH.remplacements.pour(API.sources.current, manga.id)) : 0;
+        // La césure, la police et la voix du système suivent la langue du TEXTE,
+        // pas celle de l'interface ; l'arabe se lit de droite à gauche (A11-06).
+        MH.ecriture.poser(el, chap.lang || manga.langs?.[0]);
         dire?.({ retires, remplaces });
     }
 
@@ -656,8 +655,7 @@
     let motsTotal = 0;
 
     function compterMots(el) {
-        const t = (el.textContent || '').trim();
-        motsTotal = t ? t.split(/\s+/).length : 0;
+        motsTotal = MH.ecriture.mots(el.textContent);
     }
 
     function majTempsRestant() {
@@ -714,12 +712,15 @@
             const c = conteneurPagine();
             if (!c) return 0;
             const max = c.scrollWidth - c.clientWidth;
-            return max > 0 ? Math.min(100, Math.round((c.scrollLeft / max) * 100)) : 100;
+            return max > 0 ? Math.min(100, Math.round((Math.abs(c.scrollLeft) / max) * 100)) : 100;
         }
         const h = document.documentElement;
         const max = h.scrollHeight - h.clientHeight;
         return max > 0 ? Math.min(100, Math.round((h.scrollTop / max) * 100)) : 100;
     }
+
+    /** 1 : la suite est à droite. -1 : à gauche, pour un texte en arabe ou en hébreu. */
+    const versLaSuite = () => (MH.ecriture.aRebours(conteneurPagine()) ? -1 : 1);
 
     function tientALEcran() {
         const c = estPagine() ? conteneurPagine() : document.documentElement;
@@ -734,11 +735,11 @@
         // LEC-19 : sur une liseuse, la page saute d'un coup, avec l'éclair qui efface la précédente.
         const encre = !!window.MH?.encreActive?.();
         // Après la dernière page : la suite, puis le chapitre suivant.
-        const auBout = c.scrollLeft + c.clientWidth >= c.scrollWidth - 2, descendu = window.scrollY > 8;
+        const auBout = Math.abs(c.scrollLeft) + c.clientWidth >= c.scrollWidth - 2, descendu = window.scrollY > 8;
         if (sens > 0 && descendu) { goChapter(1); return; }
         if (sens > 0 && auBout) { document.getElementById('novelEnd')?.scrollIntoView({ block: 'end' }); return; }
         if (sens < 0 && descendu) { window.scrollTo(0, 0); return; }
-        c.scrollBy({ left: sens * c.clientWidth, behavior: encre ? 'auto' : 'smooth' });
+        c.scrollBy({ left: sens * versLaSuite() * c.clientWidth, behavior: encre ? 'auto' : 'smooth' });
         if (encre) window.MH.eclairEncre();
     }
     /* ── Redimensionner ne doit pas perdre la page ───────────
@@ -805,7 +806,7 @@
         window.MHBarre.effacer({
             zone: document.getElementById('novelWrap'),
             occupe: () => !!document.querySelector('#novelSettings, #novelFind, #novelToc, #novelChapitres, .novel-sel-bar'),
-            tourner: (sens) => { if (!estPagine()) return false; tournerPage(sens); return true; },
+            tourner: (sens) => { if (!estPagine()) return false; tournerPage(sens * versLaSuite()); return true; },
         });
         // En mode pages, c'est le CONTENEUR qui défile, pas la fenêtre : sans
         // cet écouteur la barre de progression resterait figée à 0 %.
@@ -894,7 +895,7 @@
             // horizontal du conteneur. Sans ce cas, reprendre une
             // lecture ramenait au tout debut.
             const c = conteneurPagine();
-            if (c) c.scrollLeft = (pct / 100) * (c.scrollWidth - c.clientWidth);
+            if (c) c.scrollLeft = versLaSuite() * (pct / 100) * (c.scrollWidth - c.clientWidth);
         } else {
             const h = document.documentElement;
             const max = h.scrollHeight - h.clientHeight;
@@ -969,6 +970,7 @@
         // Les touches du lecteur sont les siennes (voir global.js).
         window.MH?.reserverTouches?.(['n', 'N', 'p', 'P', 's', 'S', 'j', 'J', 'f', 'F', 'c', 'C']);
         window.MHTouches?.reserver('romans');
+        const cote = (d) => (estPagine() ? tournerPage : goChapter)(d * versLaSuite());
         document.addEventListener('keydown', e => {
             // Ctrl/Cmd+F reste à nous, et c'est voulu : la recherche du
             // navigateur ne voit pas les colonnes hors écran du mode pages.
@@ -979,8 +981,8 @@
                 // Les faire changer de chapitre y serait déroutant — c'est le
                 // geste de lecture le plus courant, et il n'existait pas.
                 // `n`/`p` gardent le changement de chapitre dans les deux modes.
-                case 'ArrowRight': estPagine() ? tournerPage(1)  : goChapter(1);  break;
-                case 'ArrowLeft':  estPagine() ? tournerPage(-1) : goChapter(-1); break;
+                case 'ArrowRight': cote(1); break;
+                case 'ArrowLeft': cote(-1); break;
                 case 'PageDown': if (estPagine()) { e.preventDefault(); tournerPage(1); } break;
                 case 'PageUp':   if (estPagine()) { e.preventDefault(); tournerPage(-1); } break;
                 case 'n': case 'N': goChapter(1); break;
