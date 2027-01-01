@@ -5,6 +5,47 @@
 //  · cartes enrichies (statut) + suggestions personnalisées à vide
 (function () {
     'use strict';
+    /**
+     * Distance de Damerau-Levenshtein, bornee.
+     *
+     * Bornee parce qu'on ne s'en sert que pour « c'est a une faute pres » :
+     * calculer la distance exacte entre « blulok » et un titre de quarante
+     * caracteres ne sert a rien, et 496 series x plusieurs mots chacune, a
+     * chaque frappe, se paie. Des qu'une ligne du tableau depasse le plafond,
+     * on sort : la distance reelle ne peut plus redescendre.
+     *
+     * Damerau et non Levenshtein simple : la faute la plus courante au clavier
+     * est l'inversion de deux lettres (« bleu » pour « blue »), et Levenshtein
+     * la compte pour deux.
+     */
+    window.MH.distanceMots = function (a, b, max) {
+        a = String(a || ''); b = String(b || '');
+        const plafond = Number.isFinite(max) ? max : Math.max(a.length, b.length);
+        if (Math.abs(a.length - b.length) > plafond) return plafond + 1;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+        let avantPrec = null;
+        let prec = new Array(b.length + 1);
+        for (let j = 0; j <= b.length; j++) prec[j] = j;
+        for (let i = 1; i <= a.length; i++) {
+            const cour = new Array(b.length + 1);
+            cour[0] = i;
+            let mini = i;
+            for (let j = 1; j <= b.length; j++) {
+                const cout = a[i - 1] === b[j - 1] ? 0 : 1;
+                let v = Math.min(cour[j - 1] + 1, prec[j] + 1, prec[j - 1] + cout);
+                if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                    v = Math.min(v, avantPrec[j - 2] + 1);   // transposition
+                }
+                cour[j] = v;
+                if (v < mini) mini = v;
+            }
+            if (mini > plafond) return plafond + 1;
+            avantPrec = prec; prec = cour;
+        }
+        return prec[b.length];
+    };
+
 
     let favSet = new Set();
     let lastMerged = [];
@@ -95,7 +136,9 @@
             if (e.key === 'Enter') { clearTimeout(liveTimer); submit(input.value); }
             else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { moveHistoryHighlight(e.key === 'ArrowDown' ? 1 : -1, e); }
         });
-        input.focus();
+        // C61 : au doigt, le champ attend qu'on le touche. Le clavier s'ouvrait avec la
+        // page, la figeait une seconde et couvrait les genres ou les résultats.
+        if (!window.matchMedia?.('(pointer: coarse)').matches) input.focus();
 
         // ROB-02 : la recherche demandée par l'adresse partait APRÈS les
         // réglages, les signets et les favoris, chargés l'un après l'autre.

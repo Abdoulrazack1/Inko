@@ -1,8 +1,8 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "lecteur",
-  "description": "Fenêtre de lecture à part : ses boutons de fenêtre, rien d'autre (pas de sidecar, pas de notification).",
-  "windows": ["lecteur"],
+  "description": "Fenêtre de lecture à part : ses boutons de fenêtre et les liens vers le navigateur, rien d'autre (pas de sidecar, pas de notification).",
+  "windows": ["lecteur", "lecteur-2", "lecteur-3", "lecteur-4"],
   "remote": {
     "urls": ["http://127.0.0.1:8088/*"]
   },
@@ -13,6 +13,7 @@
     "core:window:allow-toggle-maximize",
     "core:window:allow-close",
     "core:window:allow-set-fullscreen",
-    "core:window:allow-start-dragging"
+    "core:window:allow-start-dragging",
+    "shell:allow-open"
   ]
 }

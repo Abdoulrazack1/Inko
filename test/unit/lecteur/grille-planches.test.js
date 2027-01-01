@@ -10,7 +10,7 @@ test('la grille passe par l’écouteur commun data-act, et se charge à la dema
     const src = lire('lecteur-reperes.js');
     assert.match(src, /data-act="page" data-arg="\$\{i \+ 1\}"/);
     assert.match(src, /if \(!MH\.feuille\) \{\s*try \{ await MH\.charger\('assets\/js\/feuille\.js'\);/);
-    assert.match(src, /return \{ applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille,/);
+    assert.match(src, /return \{ applyInitialScroll, armerBarreProgression, marquerMiniature, ouvrirGrille,/);
 });
 
 test('la touche G est réservée au lecteur et ouvre la grille', () => {

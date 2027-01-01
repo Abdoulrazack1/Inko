@@ -50,3 +50,30 @@ test('un essai qui n’attend plus rien avant sa fin échoue, au lieu de passer 
     assert.match(muet.stderr, /arrêté avant la fin/);
     assert.equal(jouer('').status, 0);
 });
+
+test('un WebView qui se tait fait échouer l’attente en le disant, sans arrêter l’essai', { timeout: 15000 }, async () => {
+    const http = require('node:http');
+    const { createHash } = require('node:crypto');
+    const { connecter } = require('../../../scripts/mobile/mesure-webview');
+    let accepte = false; const prises = [];
+    const serveur = http.createServer((req, res) => res.end(JSON.stringify([{ type: 'page', url: 'http://localhost/', webSocketDebuggerUrl: `ws://127.0.0.1:${port}/page` }])));
+    serveur.on('upgrade', (req, prise) => {
+        prises.push(prise);
+        prise.on('error', () => {});
+        if (!accepte) return;   // la connexion s'ouvre et rien ne vient
+        const cle = createHash('sha1').update(req.headers['sec-websocket-key'] + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11').digest('base64');
+        prise.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${cle}\r\n\r\n`);
+    });
+    await new Promise((ok) => serveur.listen(0, '127.0.0.1', () => ok(null)));
+    const port = /** @type {any} */ (serveur.address()).port;
+    try {
+        await assert.rejects(connecter(port, { connexion: 200 }), /connexion refusée par le WebView : sans réponse/);
+        accepte = true;
+        const c = await connecter(port, { reponse: 200 });
+        await assert.rejects(c.appeler('Page.enable'), /Page\.enable : sans réponse/);
+        c.fermer();
+    } finally { prises.forEach((p) => p.destroy()); serveur.close(); }
+    // Le délai retient Node : sinon l'essai s'arrête avant de pouvoir réessayer.
+    const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', '..', 'scripts', 'mobile', 'mesure-webview.js'), 'utf8');
+    assert.doesNotMatch(src.slice(src.indexOf('async function connecter')), /unref\(\)/);
+});

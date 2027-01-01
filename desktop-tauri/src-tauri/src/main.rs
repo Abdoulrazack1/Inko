@@ -9,10 +9,10 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod fenetres;
+mod menu;
 mod portable;
 
 use tauri::{Emitter, Manager};
-use tauri::menu::{Menu, MenuItem};
 use tauri::tray::TrayIconBuilder;
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_autostart::ManagerExt;
@@ -56,7 +56,9 @@ fn definir_autostart(app: tauri::AppHandle, actif: bool) -> Result<bool, String>
     let m = app.autolaunch();
     let r = if actif { m.enable() } else { m.disable() };
     r.map_err(|e| e.to_string())?;
-    Ok(m.is_enabled().unwrap_or(actif))
+    let obtenu = m.is_enabled().unwrap_or(actif);
+    menu::cocher_demarrage(&app, obtenu);
+    Ok(obtenu)
 }
 
 // DSK-12 : un secret propre à CE lancement. Le sidecar le reçoit par son
@@ -416,7 +418,7 @@ fn arreter_serveur(app: &tauri::AppHandle) {
 /// (DAT-06) se fait avant que le serveur soit arrêté.
 fn sortir(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window(fenetres::PRINCIPALE) { let _ = w.hide(); }
-    fenetres::enregistrer_lecture(app);
+    fenetres::enregistrer_lectures(app);
     if let Some(j) = app.try_state::<JetonLancement>() { sauvegarder_avant_fermeture(&j.0); }
     app.exit(0);
 }
@@ -443,7 +445,7 @@ fn main() {
         .plugin(tauri_plugin_window_state::Builder::default()
             .with_state_flags(fenetres::memoire())
             .with_filename(portable::places())
-            .with_filter(|etiquette| etiquette == fenetres::PRINCIPALE || etiquette == fenetres::LECTEUR)
+            .with_filter(|etiquette| etiquette == fenetres::PRINCIPALE || fenetres::est_lecteur(etiquette))
             .build())
         .plugin(fenetres::greffon())
         .plugin(tauri_plugin_shell::init())
@@ -459,7 +461,7 @@ fn main() {
         // n'est pas une amelioration, c'est une intrusion.
         .plugin(tauri_plugin_autostart::init(MacosLauncher::LaunchAgent, None))
         .invoke_handler(tauri::generate_handler![autostart_actif, definir_autostart, jeton_lancement, ouvrir_site, ouvertures_en_attente, lire_fichier, annoncer,
-            fenetres::ouvrir_lecteur, fenetres::lecteur_a_part, fenetres::definir_lecteur_a_part])
+            fenetres::ouvrir_lecteur, fenetres::lecteur_a_part, fenetres::definir_lecteur_a_part, menu::traduire_menu])
         .setup(|app| {
             // PLT-06 / PLT-07 : lancé par un double-clic sur un fichier ou par un lien.
             if let Some(o) = app.try_state::<Ouvertures>() {
@@ -476,33 +478,13 @@ fn main() {
             // lecture des autres appareils sans prevenir. On propose donc de
             // continuer en arriere-plan, avec un menu explicite — et « Quitter
             // Inko » reste la sortie franche, distincte du bouton de fermeture.
-            let ouvrir  = MenuItem::with_id(app, "ouvrir", "Ouvrir Inko", true, None::<&str>)?;
-            // FEA-16 : ouvrir directement la dernière planche lue.
-            let reprendre = MenuItem::with_id(app, "reprendre", "Reprendre la lecture", true, None::<&str>)?;
-            let quitter = MenuItem::with_id(app, "quitter", "Quitter Inko", true, None::<&str>)?;
-            let menu = Menu::with_items(app, &[&ouvrir, &reprendre, &quitter])?;
+            let menu = menu::construire(app.handle())?;
             let _ = TrayIconBuilder::with_id("inko-tray")
                 .icon(app.default_window_icon().unwrap().clone())
                 .tooltip("Inko — serveur actif")
                 .menu(&menu)
                 .show_menu_on_left_click(false)
-                .on_menu_event(|app, ev| match ev.id().as_ref() {
-                    "ouvrir" => {
-                        fenetres::montrer(app, fenetres::PRINCIPALE);
-                    }
-                    // La page sait trouver la dernière lecture (?reprendre=1,
-                    // global.js) : la fenêtre n'a qu'à y aller.
-                    "reprendre" => {
-                        fenetres::montrer(app, fenetres::PRINCIPALE);
-                        if let Some(w) = app.get_webview_window(fenetres::PRINCIPALE) {
-                            let _ = w.eval("location.href = '/accueil.html?reprendre=1'");
-                        }
-                    }
-                    // Quitter par le menu doit VRAIMENT quitter : c'est le seul
-                    // geste qui arrete le serveur volontairement.
-                    "quitter" => sortir(app),
-                    _ => {}
-                })
+                .on_menu_event(|app, ev| menu::choisir(app, ev.id().as_ref()))
                 .on_tray_icon_event(|tray, event| {
                     // Clic gauche sur l'icone = rouvrir. C'est le geste attendu,
                     // et sans lui l'app parait perdue une fois reduite.
@@ -540,9 +522,9 @@ fn main() {
                         // PLT-09 : une clé se retire. Rien ne doit rester ouvert derrière.
                         if portable::donnees().is_some() { sortir(window.app_handle()); } else { let _ = window.hide(); }
                     }
-                    fenetres::LECTEUR => {
+                    l if fenetres::est_lecteur(l) => {
                         api.prevent_close();
-                        fenetres::fermer_lecteur(window.app_handle());
+                        fenetres::fermer_lecteur(window.app_handle(), l);
                     }
                     _ => {}
                 }

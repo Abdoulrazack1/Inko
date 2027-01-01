@@ -104,7 +104,7 @@
         get ancrerZoomSur() { return ancrerZoomSur; }, set autoTimer(v) { autoTimer = v; },
     };
     const { bindWheel, bumpAutoSpeed, resetPagedScroll, scrollOrStep, stopAutoScroll, toggleAutoScroll, tourner, updateAutoBtn } = window.MHLecteur.defilement(L);
-    const { annulerEnchainement, armerEnchainement, autoNextActif, chapitreSuivant, oublierSuite, preparerSuite } = window.MHLecteur.suite(L);
+    const { annulerEnchainement, armerEnchainement, autoNextActif, chapitreSuivant, oublierSuite, preparerSuite, survole } = window.MHLecteur.suite(L);
     const { appliquerFiltres, enregistrerReglage, estLu, garderPourSerie, majHeure, reglagesSerie } = window.MHLecteur.confort(L);
     const { planHtml, presenterZones, zonesHtml } = window.MHLecteur.zones(L);
     const { CROP_KEY, armerRecadrage, autoCropActif, cropCache } = window.MHLecteur.recadrage(L);
@@ -115,7 +115,7 @@
     const { renderToolbar, showError, showLoader, couvrirAttente } = window.MHLecteur.barres(L);
     const { basculerTiroir } = window.MHLecteur.tiroir(L);
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
-    const { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderThumbnails } = window.MHLecteur.reperes(L);
+    const { applyInitialScroll, armerBarreProgression, marquerMiniature, ouvrirGrille, renderNavigation, renderThumbnails } = window.MHLecteur.reperes(L);
     const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, urlChapitre } = window.MHLecteur.clavier(L);
     const { renderNextChapter, showChapterTransition } = window.MHLecteur.fin(L);
     const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
@@ -467,7 +467,11 @@
             // d'un chapitre repris : on l'appelle plutot que d'en ecrire une
             // seconde version qui derivera.
             if (readMode === 'scroll') applyInitialScroll(pageAvant);
-            else resetPagedScroll(1);
+            else {
+                // Le bas du long ruban devient le pied de page : la planche était au-dessus de l'écran.
+                window.scrollTo({ top: 0, behavior: 'instant' });
+                resetPagedScroll(1);
+            }
         });
     }
 
@@ -593,6 +597,8 @@
         const area = document.getElementById('readerPagesArea');
         const pct = Math.max(20, Math.min(100, zoom)) / 100;
         const largeurColonne = (area ? area.clientWidth : window.innerWidth) * pct;
+        // « Largeur » n'a pas de plafond : 1100 px de large, comme la feuille.
+        if (rs.fit === 'width') { const w = Math.min(largeurColonne, 1100); return { w: Math.round(w), h: Math.round(w * ratio) }; }
         const h = Math.min(largeurColonne * ratio, window.innerHeight * PLAFOND_VH);
         return { w: Math.round(h / ratio), h: Math.round(h) };
     }
@@ -608,23 +614,23 @@
         const b = boiteReservee(idx);
         return `<img class="reader-page-img" data-idx="${idx}" data-page="${idx + 1}"
                  alt="Page ${idx + 1}" decoding="async"
-                 style="width:${b.w}px;height:${b.h}px"
+                 style="--l:${b.w}px;--h:${b.h}px"
                  >`;
     }
     function estBande(ratio) { return readMode === 'scroll' && ratio > RATIO_BANDE; }
-    const styleBande = (ratio) => `width:100%;height:auto;aspect-ratio:1/${Number(ratio).toFixed(4)}`;
+    const styleBande = (ratio) => `aspect-ratio:1/${Number(ratio).toFixed(4)}`;
     /** La boîte d'une planche chargée : pleine largeur pour une bande, sinon la boîte réservée. */
     function poserBoite(img, ratio, boite) {
         img.style.aspectRatio = `1/${ratio}`;
         if (estBande(ratio)) {
             img.classList.add('reader-page-haute');
-            img.style.width = '100%';
-            img.style.height = 'auto';
+            img.style.removeProperty('--l');
+            img.style.removeProperty('--h');
             return;
         }
         img.classList.remove('reader-page-haute');
-        img.style.width = boite.w + 'px';
-        img.style.height = boite.h + 'px';
+        img.style.setProperty('--l', boite.w + 'px');
+        img.style.setProperty('--h', boite.h + 'px');
     }
 
     function enqueueLoad(img) {
@@ -726,11 +732,15 @@
         if (rs.decouper !== '1' || readMode !== 'page' || !estDouble(img)) {
             enveloppe.classList.remove('mh-demi');
             enveloppe.removeAttribute('data-demi');
+            img.style.aspectRatio = '';
             demi = null;
             return;
         }
         if (demi === 'fin') demi = secondeMoitie();      // planche atteinte en reculant
         if (demi === null) demi = premiereMoitie();
+        img.style.aspectRatio = String(img.naturalWidth / 2 / img.naturalHeight);
+        img.style.setProperty('--demi', String(img.naturalWidth / 2 / img.naturalHeight));
+        img.style.setProperty('--demi-l', img.naturalWidth / 2 + 'px');
         enveloppe.classList.add('mh-demi');
         enveloppe.setAttribute('data-demi', String(demi));
         // Le compteur doit dire ou l'on est DANS la planche : sans ca, deux
@@ -1005,7 +1015,7 @@
         <div class="reader-page-wrapper reader-spread" style="--zoom:${zoom / 100}">
             ${spread}
         </div>
-        <div class="page-counter-badge">Pages <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · de droite à gauche' : ''}</div>`;
+        <div class="page-counter-badge">${next ? 'Pages' : 'Page'} <strong>${num}${next ? '–' + (num+1) : ''}</strong> / ${totalPages}${rtl && next ? ' · de droite à gauche' : ''}</div>`;
         armImages(el);
         animerTransition(el, num);
         window.MH?.eclairEncre?.();   // LEC-19
@@ -1039,8 +1049,7 @@
         // la planche 1 et où le cache mémoire a tout le temps d'évincer.
         if (totalPages && p >= totalPages - 2) preloadNextChapter({ profond: true });
         afficherReseau(fenetre);
-        document.querySelectorAll('.reader-thumb').forEach((t, i) => t.classList.toggle('active', i + 1 === p));
-        centerActiveThumb();   // recentre la miniature SANS jamais bouger la fenêtre
+        marquerMiniature(p);
         const pct = document.querySelector('.modebar-pct');
         if (pct) {
             const remaining = Math.max(0, totalPages - p);
@@ -1055,7 +1064,8 @@
 
         if (sleepEchu && p >= totalPages) afficherRappelMinuteur();
         // Sauvegarde progression (debounce)
-        if (estLu(p, totalPages, rs.seuilLu) && API.isLoggedIn()) marquerUneFois();
+        const enPassant = survole(p);
+        if (!enPassant && estLu(p, totalPages, rs.seuilLu) && API.isLoggedIn()) marquerUneFois();
         majHeure();
         debouncedSave();
 
@@ -1063,7 +1073,7 @@
         // Quitter la dernière page (retour en arrière) annule l'enchaînement —
         // sinon on serait emmené au chapitre suivant après avoir explicitement
         // fait demi-tour.
-        if (readMode === 'scroll' && rs.continu === '1' && p >= totalPages - 1) preparerSuite();
+        if (readMode === 'scroll' && rs.continu === '1' && p >= totalPages - 1 && !enPassant) preparerSuite();
         if (p >= totalPages) reagir(true);   // SOC-07
         if (p >= totalPages && autoNextActif() && !sleepEchu && !(readMode === 'scroll' && rs.continu === '1')) armerEnchainement(chapitreSuivant());
         else if (p < totalPages) annulerEnchainement();

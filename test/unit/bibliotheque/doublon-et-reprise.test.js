@@ -52,8 +52,8 @@ test('FEA-16 : la reprise choisit la progression la plus récente qui a un chapi
 });
 
 test('FEA-16 : le menu de la zone de notification propose « Reprendre la lecture »', () => {
-    const rs = lire('desktop-tauri', 'src-tauri', 'src', 'main.rs');
-    assert.match(rs, /MenuItem::with_id\(app, "reprendre", "Reprendre la lecture"/);
-    assert.match(rs, /"reprendre" => \{[\s\S]*?location\.href = '\/accueil\.html\?reprendre=1'/);
+    const rs = lire('desktop-tauri', 'src-tauri', 'src', 'menu.rs');
+    assert.match(rs, /\("reprendre", "Reprendre la lecture", "\/accueil\.html\?reprendre=1"\)/);
+    assert.match(rs, /location\.href = '\{page\}'/);
     assert.match(G, /new URLSearchParams\(location\.search\)\.get\('reprendre'\) === '1'/);
 });

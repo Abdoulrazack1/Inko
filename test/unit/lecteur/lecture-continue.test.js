@@ -21,7 +21,7 @@ const SRC = require('../../helpers/source-lecteur').sourceLecteur();
 const extraire = (debut) => require('../../helpers/extraire').extraire(SRC, debut);
 
 test('la suite se prépare à l\'avant-dernière planche, en défilement seulement, si l\'option est active', () => {
-    assert.match(SRC, /if \(readMode === 'scroll' && rs\.continu === '1' && p >= totalPages - 1\) preparerSuite\(\);/);
+    assert.match(SRC, /if \(readMode === 'scroll' && rs\.continu === '1' && p >= totalPages - 1 && !enPassant\) preparerSuite\(\);/);
     const f = extraire('async function preparerSuite(');
     assert.match(f, /if \(suite \|\| readMode !== 'scroll'\) return;/, 'une seule suite à la fois');
     assert.match(f, /if \(readMode !== 'scroll' \|\| currentChap\.id !== pourChap \|\| !suite \|\| suite\.chap !== chap\) return;/,

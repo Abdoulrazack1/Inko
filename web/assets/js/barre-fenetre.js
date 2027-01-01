@@ -25,7 +25,7 @@
         feuille.replaceSync((avecFeuille ? '' : '#inko-titlebar{position:fixed;top:0;left:0;right:0;height:32px;z-index:10000;display:flex;align-items:center;justify-content:space-between;background:#17171b;border-bottom:1px solid rgba(233,231,224,.09);user-select:none;-webkit-user-select:none;color:#bcbab5;font:600 13px system-ui,sans-serif}'
             + '#inko-titlebar .tb-brand{display:flex;align-items:center;gap:8px;padding-left:12px;height:100%;flex:1}#inko-titlebar .tb-logo{width:16px;height:16px;pointer-events:none}'
             + '#inko-titlebar .tb-controls{display:flex;height:100%}')
-            + '#inko-titlebar .tb-btn{width:46px;height:100%;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--text,#e9e7e0);cursor:default}'
+            + '#inko-titlebar .tb-btn{width:46px;height:100%;min-height:0;padding:0;border-radius:0;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--text,#e9e7e0);cursor:default}'
             + '#inko-titlebar .tb-btn:hover{background:color-mix(in srgb,var(--text,#e9e7e0) 8%,transparent)}#inko-titlebar .tb-btn:active{background:color-mix(in srgb,var(--text,#e9e7e0) 5%,transparent)}'
             + '#inko-titlebar .tb-close:hover,#inko-titlebar .tb-close:active{background:#c42b1c;color:#fff}'
             + '.fenetre-en-retrait #inko-titlebar .tb-title,.fenetre-en-retrait #inko-titlebar .tb-btn:not(:hover){color:var(--text3,#8a8880)}');
@@ -76,6 +76,23 @@
         window.addEventListener('focus', main(true));
         window.addEventListener('blur', main(false));
     }
+
+    // WebView2 jette `window.open` sans rien dire : « Définir », « Traduire » ou un
+    // téléchargement ne faisaient rien. Dehors, c'est le navigateur de Windows ;
+    // une page d'Inko s'ouvre ici, il n'y a pas d'onglets.
+    function liensDehors() {
+        const invoke = window.__TAURI__?.core?.invoke, dOrigine = window.open;
+        if (!invoke) return;
+        window.open = function (adresse, ...reste) {
+            let u;
+            try { u = new URL(String(adresse || ''), location.href); } catch (e) { return null; }
+            if (!/^https?:$/.test(u.protocol)) return dOrigine.call(window, adresse, ...reste);
+            if (u.origin === location.origin) { location.href = u.href; return null; }
+            invoke('plugin:shell|open', { path: u.href }).catch(() => window.MH?.toast?.('Ton navigateur ne s’est pas ouvert.'));
+            return null;
+        };
+    }
+    liensDehors();
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', poser);
     else poser();

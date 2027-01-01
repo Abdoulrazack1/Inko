@@ -51,7 +51,7 @@ function charger({ hub = false, autonome = false } = {}) {
     w.EventSource = FauxEventSource;
     if (hub) w.INKO_HUB = true;
     if (autonome) w.INKO_AUTONOME = true;
-    w.API = { base: '/api' };
+    w.API = { base: '/api', sources: {} };
 
     w.eval(SRC);
     return { w, flux, MH: w.MH };

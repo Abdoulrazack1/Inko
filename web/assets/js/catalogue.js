@@ -1,6 +1,42 @@
 // catalogue.js — Recherche live + filtres via API (source-aware)
 (function () {
     'use strict';
+    /* ── SRC-02 : une source en panne se DIT en panne ────────
+     * Une source dont le site a changé de balisage ne lève aucune erreur :
+     * elle analyse une page qu'elle ne comprend plus et rend une liste vide.
+     * À l'écran, c'était donc indistinguable d'un catalogue sans contenu — et
+     * le message « Modifiez les filtres » accusait le geste de l'utilisateur
+     * d'une panne qui ne lui appartenait pas.
+     *
+     * Trois règles tenues ici :
+     *   · jamais de code technique à l'écran ;
+     *   · jamais « une erreur est survenue » — on dit QUOI et on propose QUOI FAIRE ;
+     *   · une action réelle, pas seulement un constat.
+     */
+    window.MH.blocSourceMuette = function (sourceId, opts = {}) {
+        const nom = window.MH.sourceName?.(sourceId) || sourceId || 'Cette source';
+        const quoi = opts.quoi || 'série';
+        return `
+        <div class="src-muette mh-etat-vide mh-etat-vide--grille">
+            <h2 class="mh-vide-titre">${window.MH.esc(nom)} n'a renvoyé aucune ${window.MH.esc(quoi)}</h2>
+            <div class="mh-vide-texte">
+                Aucun filtre n'est actif : ce n'est donc pas ta recherche. Le site est
+                peut-être momentanément indisponible, ou il a changé et la source doit
+                être mise à jour.
+            </div>
+            <div class="mh-vide-actions">
+                <button class="btn btn-ghost btn-sm" data-src-action="reessayer">Réessayer</button>
+                <a class="btn btn-ghost btn-sm" href="sources.html">Voir l'état des sources</a>
+            </div>
+        </div>`;
+    };
+
+    // Délégué au document : le bloc est réinséré à chaque rendu, et un
+    // gestionnaire posé sur le bouton disparaîtrait avec lui.
+    document.addEventListener('click', (e) => {
+        if (e.target.closest?.('[data-src-action="reessayer"]')) window.location.reload();
+    });
+
 
     const PER_PAGE = 24;
     let currentPage   = 1;

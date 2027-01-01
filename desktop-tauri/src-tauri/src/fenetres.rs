@@ -1,15 +1,18 @@
 // ============================================================
 // Les fenêtres d'Inko (UXD-25)
 // ------------------------------------------------------------
-// « main » : l'application. « lecteur » : une lecture sortie de l'application,
-// à poser sur un second écran ou à côté du reste. Les fenêtres « site-… »
-// (ouvrir_site) montrent un site et n'ont aucun droit.
+// « main » : l'application. « lecteur », « lecteur-2 »… : des lectures sorties
+// de l'application, à poser sur un second écran ou côte à côte. Une par série
+// (M43). Les fenêtres « site-… » (ouvrir_site) montrent un site et n'ont aucun
+// droit.
 //
 // Quand on choisit de toujours lire à part, le tri se fait ici, au moment où
 // la page change d'adresse : tous les chemins vers un chapitre passent par là
 // (lien, bouton Reprendre, clavier), sans rien changer dans les pages.
 // ============================================================
-use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::time::Duration;
 use tauri::plugin::TauriPlugin;
 use tauri::{AppHandle, Manager, Url, Wry};
@@ -18,7 +21,11 @@ use tauri_plugin_window_state::{AppHandleExt, StateFlags};
 use crate::PORT;
 
 pub const PRINCIPALE: &str = "main";
-pub const LECTEUR: &str = "lecteur";
+/// Les fenêtres de lecture, dans l'ordre où elles s'ouvrent. Chacune garde sa
+/// place d'une fois sur l'autre. capabilities/lecteur.json donne la même liste.
+const LECTEURS: [&str; 4] = ["lecteur", "lecteur-2", "lecteur-3", "lecteur-4"];
+
+pub fn est_lecteur(etiquette: &str) -> bool { LECTEURS.contains(&etiquette) }
 
 /// Ce qui est gardé d'une fois sur l'autre. Ni « visible » (l'app peut être
 /// quittée depuis la zone de notification, donc cachée) ni les bordures.
@@ -34,7 +41,19 @@ pub struct Lecteur {
     a_part: AtomicBool,
     /// Change à chaque ouverture : une fermeture en cours ne détruit pas une
     /// fenêtre rouverte entre-temps.
-    ouverture: AtomicU64,
+    ouvertures: Mutex<HashMap<String, u64>>,
+}
+
+fn numero(app: &AppHandle, etiquette: &str) -> u64 {
+    app.try_state::<Lecteur>()
+        .and_then(|e| e.ouvertures.lock().ok().and_then(|o| o.get(etiquette).copied()))
+        .unwrap_or(0)
+}
+
+fn compter_ouverture(app: &AppHandle, etiquette: &str) {
+    if let Some(e) = app.try_state::<Lecteur>() {
+        if let Ok(mut o) = e.ouvertures.lock() { *o.entry(etiquette.to_string()).or_insert(0) += 1; }
+    }
 }
 
 fn est_inko(url: &Url) -> bool {
@@ -46,6 +65,23 @@ fn est_lecture(url: &Url) -> bool {
     est_inko(url) && matches!(url.path(), "/chapitre.html" | "/lecture.html")
 }
 
+/// La série qu'une adresse de lecture montre : sa source et son numéro.
+fn serie_lue(url: &Url) -> Option<(String, String)> {
+    if !est_lecture(url) { return None; }
+    let lire = |cle: &str| url.query_pairs().find(|(k, _)| k == cle).map(|(_, v)| v.into_owned());
+    Some((lire("source").unwrap_or_default(), lire("manga")?))
+}
+
+/// Dans quelle fenêtre ouvrir `url` ? Celle qui lit déjà cette série, sinon une
+/// neuve ; quand toutes servent, la première.
+fn choisir_lecteur(url: &Url, ouvertes: &[(&'static str, Option<Url>)]) -> &'static str {
+    let serie = serie_lue(url);
+    if serie.is_some() {
+        if let Some(f) = ouvertes.iter().find(|f| f.1.as_ref().and_then(serie_lue) == serie) { return f.0; }
+    }
+    LECTEURS.iter().copied().find(|l| !ouvertes.iter().any(|f| f.0 == *l)).unwrap_or(LECTEURS[0])
+}
+
 #[derive(Debug, PartialEq)]
 enum Destination { Ici, Lecteur, Principale }
 
@@ -55,7 +91,7 @@ fn destination(etiquette: &str, url: &Url, a_part: bool) -> Destination {
         PRINCIPALE if a_part && est_lecture(url) => Destination::Lecteur,
         // La fenêtre de lecture ne montre que des chapitres : la fiche de la
         // série, les réglages… s'ouvrent dans l'application.
-        LECTEUR if est_inko(url) && !est_lecture(url) => Destination::Principale,
+        l if est_lecteur(l) && est_inko(url) && !est_lecture(url) => Destination::Principale,
         _ => Destination::Ici,
     }
 }
@@ -90,13 +126,17 @@ pub fn garder_places(app: &AppHandle) {
 }
 
 fn ouvrir(app: &AppHandle, url: Url) -> Result<(), String> {
-    if let Some(etat) = app.try_state::<Lecteur>() { etat.ouverture.fetch_add(1, Ordering::SeqCst); }
-    if let Some(w) = app.get_webview_window(LECTEUR) {
+    let ouvertes: Vec<_> = LECTEURS.iter()
+        .filter_map(|&l| app.get_webview_window(l).map(|w| (l, w.url().ok())))
+        .collect();
+    let etiquette = choisir_lecteur(&url, &ouvertes);
+    compter_ouverture(app, etiquette);
+    if let Some(w) = app.get_webview_window(etiquette) {
         w.navigate(url).map_err(|e| e.to_string())?;
-        montrer(app, LECTEUR);
+        montrer(app, etiquette);
         return Ok(());
     }
-    tauri::WebviewWindowBuilder::new(app, LECTEUR, tauri::WebviewUrl::External(url))
+    tauri::WebviewWindowBuilder::new(app, etiquette, tauri::WebviewUrl::External(url))
         .title("Inko")
         .inner_size(1000.0, 1000.0)
         .min_inner_size(420.0, 480.0)
@@ -109,24 +149,29 @@ fn ouvrir(app: &AppHandle, url: Url) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+/// Avant de quitter : chaque fenêtre de lecture enregistre sa position.
+pub fn enregistrer_lectures(app: &AppHandle) {
+    for l in LECTEURS { enregistrer_lecture(app, l); }
+}
+
 /// Demande à la page de lecture d'enregistrer la position. Détruire la fenêtre
 /// ne prévient pas la page : la dernière planche tournée serait perdue.
-pub fn enregistrer_lecture(app: &AppHandle) {
-    if let Some(w) = app.get_webview_window(LECTEUR) {
+fn enregistrer_lecture(app: &AppHandle, etiquette: &str) {
+    if let Some(w) = app.get_webview_window(etiquette) {
         let _ = w.hide();
         let _ = w.eval("window.dispatchEvent(new Event('pagehide'))");
     }
 }
 
-pub fn fermer_lecteur(app: &AppHandle) {
+pub fn fermer_lecteur(app: &AppHandle, etiquette: &str) {
     garder_places(app);
-    enregistrer_lecture(app);
-    let numero = app.try_state::<Lecteur>().map(|e| e.ouverture.load(Ordering::SeqCst));
-    let app = app.clone();
+    enregistrer_lecture(app, etiquette);
+    let avant = numero(app, etiquette);
+    let (app, etiquette) = (app.clone(), etiquette.to_string());
     std::thread::spawn(move || {
         std::thread::sleep(DELAI_ENREGISTREMENT);
-        if app.try_state::<Lecteur>().map(|e| e.ouverture.load(Ordering::SeqCst)) != numero { return; }
-        if let Some(w) = app.get_webview_window(LECTEUR) { let _ = w.destroy(); }
+        if numero(&app, &etiquette) != avant { return; }
+        if let Some(w) = app.get_webview_window(&etiquette) { let _ = w.destroy(); }
         if let Some(w) = app.get_webview_window(PRINCIPALE) {
             let _ = w.eval("window.dispatchEvent(new Event('inko:lecteur-ferme'))");
         }
@@ -141,7 +186,8 @@ pub fn greffon() -> TauriPlugin<Wry> {
             let app = vue.app_handle().clone();
             let a_part = app.try_state::<Lecteur>().map(|e| e.a_part.load(Ordering::Relaxed)).unwrap_or(false);
             let url = url.clone();
-            match destination(vue.label(), &url, a_part) {
+            let etiquette = vue.label().to_string();
+            match destination(&etiquette, &url, a_part) {
                 Destination::Ici => true,
                 Destination::Lecteur => {
                     tauri::async_runtime::spawn(async move {
@@ -153,7 +199,7 @@ pub fn greffon() -> TauriPlugin<Wry> {
                     tauri::async_runtime::spawn(async move {
                         if let Some(w) = app.get_webview_window(PRINCIPALE) { let _ = w.navigate(url); }
                         montrer(&app, PRINCIPALE);
-                        fermer_lecteur(&app);
+                        fermer_lecteur(&app, &etiquette);
                     });
                     false
                 }
@@ -205,6 +251,30 @@ pub async fn ouvrir_lecteur(app: AppHandle, adresse: String) -> Result<(), Strin
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const LECTEUR: &str = LECTEURS[0];
+
+    #[test]
+    fn une_fenetre_par_serie() {
+        let c = |manga: &str, chapitre: &str| u(&format!("http://127.0.0.1:8088/chapitre.html?manga={manga}&chapter={chapitre}&source=s"));
+        assert_eq!(choisir_lecteur(&c("1", "a"), &[]), "lecteur");
+        let une = [("lecteur", Some(c("1", "a")))];
+        assert_eq!(choisir_lecteur(&c("1", "b"), &une), "lecteur", "même série, autre chapitre");
+        assert_eq!(choisir_lecteur(&c("2", "a"), &une), "lecteur-2");
+        assert_eq!(choisir_lecteur(&u("http://127.0.0.1:8088/lecture.html?manga=1&source=autre"), &une), "lecteur-2", "même numéro, autre source");
+        // La première fermée, sa place se reprend ; toutes ouvertes, la première sert.
+        assert_eq!(choisir_lecteur(&c("3", "a"), &[("lecteur-2", Some(c("2", "a")))]), "lecteur");
+        let toutes: Vec<_> = LECTEURS.iter().map(|&l| (l, None)).collect();
+        assert_eq!(choisir_lecteur(&c("9", "a"), &toutes), "lecteur");
+    }
+
+    #[test]
+    fn chaque_fenetre_de_lecture_a_ses_droits() {
+        let droits = include_str!("../capabilities/lecteur.json");
+        for l in LECTEURS { assert!(droits.contains(&format!("\"{l}\"")), "{l}"); }
+        assert!(est_lecteur("lecteur-4") && !est_lecteur("lecteur-5") && !est_lecteur(PRINCIPALE));
+        assert_eq!(destination("lecteur-3", &u("http://127.0.0.1:8088/serie.html?id=1"), false), Destination::Principale);
+    }
 
     fn u(s: &str) -> Url { Url::parse(s).unwrap() }
 

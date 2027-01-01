@@ -77,7 +77,7 @@ jobs:
           cache: gradle   # sans lui, chaque construction retéléchargeait tout : Maven a fini par répondre 429
 
       - name: Dépendances
-        run: npm ci
+        run: npm ci || npm ci
 
       - name: Préparer le contenu embarqué
         run: node scripts/mobile/build-mobile-www.js

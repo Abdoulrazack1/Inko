@@ -35,12 +35,11 @@ const path = require('path');
 
 const JS = path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js');
 const lire = (f) => fs.readFileSync(path.join(JS, f), 'utf8').replace(/\r\n/g, '\n');
-const GLOBAL = lire('global.js');
 const RECHERCHE = lire('recherche.js');
 
 /** Extrait `MH.distanceMots` et l'exécute. */
 function distance() {
-    const m = /window\.MH\.distanceMots = function \(a, b, max\) \{\n([\s\S]*?)\n    \};/.exec(GLOBAL);
+    const m = /window\.MH\.distanceMots = function \(a, b, max\) \{\n([\s\S]*?)\n    \};/.exec(RECHERCHE);
     assert.ok(m, 'distanceMots doit rester repérable');
     const fn = new Function('a', 'b', 'max', m[1]);
     return (a, b, max) => fn(a, b, max);

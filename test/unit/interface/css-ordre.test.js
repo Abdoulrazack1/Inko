@@ -44,7 +44,7 @@ test('un message passe devant une fenêtre, une fenêtre devant une feuille', ()
 // restent battent un style en ligne ou un réglage de l'appareil (contraste,
 // animations réduites, liseuse) ; le reste se règle par un sélecteur plus précis.
 test('pas un « !important » de plus', () => {
-    const PLAFONDS = { 'accueil.css': 4, 'barre-lecteur.css': 2, 'blocs.css': 2, 'chapitre.css': 20, 'encre.css': 10, 'global.css': 32, 'hub.css': 10, 'lecture.css': 4, 'parametres.css': 2, 'stats.css': 1 };
+    const PLAFONDS = { 'accueil.css': 4, 'blocs.css': 2, 'chapitre.css': 1, 'encre.css': 10, 'global.css': 32, 'hub.css': 10, 'lecture.css': 4, 'parametres.css': 2, 'stats.css': 1 };
     for (const f of fs.readdirSync(CSS_SITE).filter((n) => n.endsWith('.css'))) {
         const n = (fs.readFileSync(path.join(CSS_SITE, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').match(/!important/g) || []).length;
         assert.equal(n, PLAFONDS[f] || 0, `${f} : plus haut, préciser le sélecteur ; plus bas, baisser le chiffre ici`);

@@ -8,6 +8,38 @@
 // ============================================================
 (function () {
     'use strict';
+    /**
+     * Où une note a été prise, dit dans l'unité de son lecteur.
+     *
+     * Le champ `page` d'une note ne veut pas dire la même chose des deux
+     * côtés : un NUMÉRO de planche pour le lecteur d'images, un POURCENTAGE
+     * de défilement pour celui de romans — c'est déjà ce que la progression
+     * et `?page=` y transportent. Trois endroits l'écrivaient « page 53 »
+     * sans distinction : sur un roman, ça désigne une page qui n'existe pas.
+     */
+    window.MH.notePosLabel = function (source, page, opts) {
+        if (page == null || page === '') return '';
+        const o = opts || {};
+        if (window.MH.isNovelSource(source)) return `${Math.round(Number(page))} %`;
+        return (o.short ? 'p.' : 'page') + ' ' + page;
+    };
+
+    /** UX-01 : une note supprimée se recrée à l'identique (date d'origine et
+     *  épingle comprises). Rend la nouvelle note. */
+    window.MH.recreerNote = async function (n) {
+        const r = await window.API.me.addNote({
+            mangaId: n.mangaId, source: n.source, mangaTitle: n.mangaTitle, cover: n.cover,
+            chapterId: n.chapterId, chapterNum: n.chapterNum, page: n.page,
+            body: n.body, mood: n.mood, kind: n.kind, couleur: n.couleur, createdAt: n.createdAt, image: n.donneesImage,
+        });
+        const nouvelle = r && r.note;
+        if (nouvelle && n.pinned) {
+            try { await window.API.me.updateNote(nouvelle.id, { pinned: true }); nouvelle.pinned = true; }
+            catch (e) { window.MH?.err?.('global.js', e); }
+        }
+        return nouvelle || null;
+    };
+
     let dernieresNotes = [];   // dernière liste affichée : de quoi recréer une note supprimée (UX-01)
 
     // Étiquettes d'humeur en TEXTE (pas d'emoji), et la couleur du thème qui les écrit.

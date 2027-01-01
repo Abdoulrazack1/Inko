@@ -99,3 +99,13 @@ test('C48 : les lignes coupées à 70 signes se recollent, les vers et les adres
         });
     }
 });
+
+test('_l’italique_ de Gutenberg se voit, un tiret bas dans un mot reste', async () => {
+    const texte = 'La ville s’appelle _Valdberghoff-trarbk-\ndikdorff_, près de <là>.\n\nLe fichier mon_livre_2 et la note __.\n\n_Tout un titre_\n\n' + 'Une phrase de remplissage. '.repeat(40);
+    for (const id of LES_DEUX) await avecLivre(id, texte, async (x) => {
+        const h = (await x.getText('7:full')).content;
+        assert.match(h, /<em>Valdberghoff-trarbk-(?:<br>| )dikdorff<\/em>, près de &lt;là&gt;/);
+        assert.match(h, /mon_livre_2 et la note __\./);
+        assert.match(h, /<p><em>Tout un titre<\/em><\/p>/);
+    });
+});

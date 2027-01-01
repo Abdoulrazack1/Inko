@@ -16,7 +16,7 @@ window.MHProfil.historique = function (L) {
                 .slice(0, 4);
             if (!items.length) {
                 MH.poserEtatVide(el, { titre: 'Aucune lecture en cours', densite: 'compact' });
-                document.getElementById('lastReadEmpty')?.style.removeProperty('display');
+                document.getElementById('lastReadEmpty')?.removeAttribute('hidden');
                 return;
             }
             await MH.loadSourceTypes();
