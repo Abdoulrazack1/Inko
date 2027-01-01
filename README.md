@@ -566,6 +566,19 @@ cd desktop-tauri && npm ci && npm run build
 bash ../scripts/release/essayer-linux.sh src-tauri/target/release/bundle/deb/*.deb   # machine d'essai
 ```
 
+### Sous macOS
+
+`npm run build` donne `Inko.app`, sans signature Apple : au premier lancement, clic
+droit puis « Ouvrir ». La base vient de Homebrew (`brew install mariadb`) ; Inko lance
+la sienne, avec ses données dans `~/.config/Inko/db`. Rien n'est publié.
+
+```bash
+brew install mariadb
+(cd server && npm ci --omit=dev) && npm ci --ignore-scripts
+cd desktop-tauri && npm ci && npm run build
+open src-tauri/target/release/bundle/macos/Inko.app
+```
+
 ## Application Android
 
 L'APK embarque **l'interface complète** (les mêmes fichiers que le site, transpilés

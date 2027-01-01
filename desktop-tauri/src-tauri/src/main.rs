@@ -182,7 +182,7 @@ fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String
             sortie.push(("lien".to_string(), a));
             continue;
         }
-        // Un bureau Linux donne une adresse « file:// » plutôt qu'un chemin (PLT-04).
+        // Linux et macOS donnent une adresse « file:// » plutôt qu'un chemin (PLT-04).
         let adresse = a.starts_with("file://").then(|| tauri::Url::parse(&a).ok().and_then(|u| u.to_file_path().ok())).flatten();
         let p = adresse.as_deref().unwrap_or(std::path::Path::new(&a));
         let ext = p.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
@@ -558,7 +558,16 @@ fn main() {
         .expect("erreur au lancement d'Inko")
         // `app.exit` sort sans détruire la fenêtre : l'arrêt ne tient donc pas à
         // elle, sinon node gardait son port et l'app ne se rouvrait plus.
-        .run(|app, event| if let tauri::RunEvent::Exit = event { arreter_serveur(app); portable::balayer(app); });
+        .run(|app, event| match event {
+            tauri::RunEvent::Exit => { arreter_serveur(app); portable::balayer(app); }
+            // PLT-04 : macOS n'écrit ni le fichier ni le lien sur la ligne de commande,
+            // il les annonce. Un clic sur l'icône du Dock ramène la fenêtre réduite.
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Opened { urls } => recevoir_ouvertures(app, ouvertures_de(urls.iter().map(|u| u.to_string()))),
+            #[cfg(target_os = "macos")]
+            tauri::RunEvent::Reopen { .. } => fenetres::montrer(app, fenetres::PRINCIPALE),
+            _ => {}
+        });
 }
 
 #[cfg(test)]

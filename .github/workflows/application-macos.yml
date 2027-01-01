@@ -1,0 +1,63 @@
+name: Application macOS
+
+# PLT-04 : construire Inko.app, l’ouvrir avec sa propre base et le fermer.
+# Ni signée par Apple ni publiée.
+on:
+  pull_request:
+    paths:
+      - 'desktop-tauri/**'
+      - 'server/package-lock.json'
+      - 'server/lib/embedded-db.js'
+      - 'scripts/build/gen-licences.js'
+      - 'scripts/build/build-web.js'
+      - 'scripts/release/essayer-macos.sh'
+      - '.github/workflows/application-macos.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: application-macos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  construire:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            desktop-tauri/src-tauri/target/release/deps
+            desktop-tauri/src-tauri/target/release/build
+            desktop-tauri/src-tauri/target/release/.fingerprint
+          key: ${{ runner.os }}-app-${{ hashFiles('desktop-tauri/src-tauri/Cargo.lock') }}
+
+      - name: MariaDB (demandée au système, comme chez la personne)
+        run: brew install --quiet mariadb
+
+      - name: Dépendances
+        run: |
+          (cd server && npm ci --omit=dev)
+          (cd desktop-tauri && npm ci)
+          npm ci --ignore-scripts
+
+      - name: Construire
+        working-directory: desktop-tauri
+        run: npm run build
+
+      - name: Démarrage, fermeture
+        run: bash scripts/release/essayer-macos.sh desktop-tauri/src-tauri/target/release/bundle/macos/Inko.app
