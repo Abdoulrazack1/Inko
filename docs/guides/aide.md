@@ -103,6 +103,19 @@ d'aide est en français et en anglais : les autres langues le montrent en anglai
 Ce réglage ne touche pas aux chapitres. Leur langue se choisit juste au-dessus,
 avec **Langue de lecture**.
 
+## Mettre Inko sur un iPhone ou un iPad
+<!-- thème : Appareils et sauvegardes -->
+
+Il n'y a pas d'application à télécharger : Inko se pose sur l'écran d'accueil.
+
+1. Ouvre l'adresse de ton Inko dans **Safari**.
+2. Touche **Partager**, puis **Sur l'écran d'accueil**, puis **Ajouter**.
+3. Ouvre Inko par sa nouvelle icône : il prend tout l'écran.
+
+Les téléchargements et les notifications demandent une adresse en **https**. Sans
+elle, tu lis tant que l'ordinateur répond. Les notifications demandent aussi iOS
+16.4 ou plus récent.
+
 ## Tourner les pages avec un casque ou une montre
 <!-- thème : Lire -->
 

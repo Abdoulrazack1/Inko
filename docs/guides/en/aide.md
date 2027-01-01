@@ -99,6 +99,18 @@ centre is in French and in English: the other languages show it in English.
 This setting doesn't affect chapters. Their language is chosen just above, with
 **Reading language**.
 
+## Put Inko on an iPhone or an iPad
+<!-- de : mettre-inko-sur-un-iphone-ou-un-ipad 656102a2 -->
+
+There is no app to download: Inko goes on the home screen.
+
+1. Open the address of your Inko in **Safari**.
+2. Tap **Share**, then **Add to Home Screen**, then **Add**.
+3. Open Inko from its new icon: it fills the screen.
+
+Downloads and notifications need an **https** address. Without it, you can read as
+long as the computer answers. Notifications also need iOS 16.4 or later.
+
 ## Turn pages with a headset or a watch
 <!-- de : tourner-les-pages-avec-un-casque-ou-une-montre f2b093de -->
 
