@@ -27,6 +27,5 @@
 **Sources › Livres gratuits** ajoute une bibliothèque en ligne comme serveur OPDS (SRC-12). Elle se renomme et se retire dans « Mes serveurs ». La liste est dans `web/assets/js/sources-romans.js` : n'y mettre que des catalogues sans compte, d'œuvres libres ou du domaine public.
 
 - Ebooks libres et gratuits, en français.
-- Gallica (EPUB), les livres numériques de la BnF.
 
 Project Gutenberg et Wikisource ont déjà leur extension officielle. Le flux complet de Standard Ebooks est réservé à ses mécènes.

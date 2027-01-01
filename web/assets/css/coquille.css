@@ -288,5 +288,5 @@ html[data-theme="contrast"] .signe-genre[data-signe]::before, html[data-encre] .
   main [data-actions]:not(#_), main [role="toolbar"]:not(#_), main [role="tablist"]:not(#_),
   main input:not(#_), main select:not(#_), main textarea:not(#_) { display: none; }
   main h1, main h2, main h3 { break-after: avoid; }
-  main li, main article, main figure, main tr, main img { break-inside: avoid; }
+  main li, main article, main figure, main tr, main img, main .st-panel { break-inside: avoid; }
 }

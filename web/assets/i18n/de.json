@@ -199,7 +199,6 @@
     "Parcourir les extensions de romans": "Romanerweiterungen durchsuchen",
     "Ebooks libres et gratuits": "Ebooks libres et gratuits",
     "Environ 3 000 livres en français, relus par des bénévoles.": "Etwa 3.000 Bücher auf Französisch, von Freiwilligen Korrektur gelesen.",
-    "Les livres numériques de la Bibliothèque nationale de France.": "Die E-Books der französischen Nationalbibliothek.",
     "Ajoutée": "Hinzugefügt",
     "Introuvable dans cette source.": "In dieser Quelle nicht gefunden.",
     "Ce roman ne se lit pas sur ce site.": "Dieser Roman lässt sich auf dieser Website nicht lesen.",
@@ -11291,6 +11290,10 @@
     [
       "^« (.+) » est connecté\\. Ses livres sont dans le catalogue\\.$",
       "„$1“ ist verbunden. Seine Bücher stehen im Katalog."
+    ],
+    [
+      "^(.+) n’accepte que les navigateurs : Inko ne peut pas l’ouvrir\\.$",
+      "$1 lässt nur Browser zu: Inko kann es nicht öffnen."
     ],
     [
       "^(.+) refuse la clé ou le mot de passe\\.$",

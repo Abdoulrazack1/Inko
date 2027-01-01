@@ -86,7 +86,7 @@ test('une bibliothèque en ligne s’ajoute d’un clic, une fois', async ({ pag
     });
     await page.goto('/sources.html');
     const zone = page.locator('#bibliotheques');
-    await expect(zone.getByRole('listitem')).toHaveCount(2);
+    await expect(zone.getByRole('listitem')).toHaveCount(1);
     await zone.getByRole('button', { name: 'Ajouter Ebooks libres et gratuits' }).click();
     await expect(zone.getByRole('listitem').first()).toContainText('Ajoutée');
     await expect(page.locator('#serveursListe')).toContainText('Ebooks libres et gratuits');

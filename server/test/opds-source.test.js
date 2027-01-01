@@ -45,6 +45,7 @@ before(async () => {
         vus.push(p + u.search);
         const xml = (d) => { r.writeHead(200, { 'content-type': 'application/atom+xml' }); r.end(d); };
         const n = (/(\d+)\.(epub|png)$/.exec(p) || [])[1];
+        if (p === '/protege') { r.writeHead(403, { server: 'cloudflare' }); return r.end('Just a moment...'); }
         if (q.headers.authorization !== 'Basic ' + Buffer.from('moi:secret').toString('base64')) { r.writeHead(401); return r.end(); }
         if (p === '/opds') { r.writeHead(301, { location: '/opds/' }); return r.end(); }
         if (p === '/opds/') return xml(flux(`<link rel="search" type="application/opensearchdescription+xml" href="/opds/osd.xml"/>${rayon('Par auteur', 'auteurs', 'navigation')}${rayon('Récents', 'recents', 'acquisition', 'http://opds-spec.org/sort/new')}`));
@@ -69,6 +70,7 @@ after(async () => { await new Promise((f) => srv.close(f)); fs.rmSync(process.en
 test('connexion : redirection du même serveur suivie, mauvais mot de passe et page ordinaire refusés', async () => {
     assert.match((await appeler(S.enregistrer, { type: 'opds', url: base, utilisateur: 'moi', secret: 'faux' })).error, /refuse/);
     assert.match((await appeler(S.enregistrer, { type: 'opds', url: base + '/couv/1.png', utilisateur: 'moi', secret: 'secret' })).error, /ne mène pas à un catalogue OPDS/);
+    assert.match((await appeler(S.enregistrer, { type: 'opds', url: base.replace('/opds', '/protege') })).error, /n’accepte que les navigateurs/);
     const r = await appeler(S.enregistrer, { type: 'opds', nom: 'Étagère', url: base, utilisateur: 'moi', secret: 'secret' });
     id = r.serveur.id; src = loader.get(id);
     assert.deepEqual([src.name, src.type], ['Étagère', 'book']);

@@ -68,6 +68,8 @@ async function demander(s, chemin, /** @type {any} */ { method = 'GET', params, 
 }
 function exiger(s, r) {
     if (r.status >= 200 && r.status < 300) return r;
+    // Gallica, 1er janvier 2027 : Cloudflare demande à un navigateur de prouver qu'il en est un.
+    if (r.status === 403 && /cloudflare/i.test(r.headers?.server || '')) throw erreur(`${s.nom} n’accepte que les navigateurs : Inko ne peut pas l’ouvrir.`, 502);
     if (r.status === 401 || r.status === 403) throw erreur(`${s.nom} refuse la clé ou le mot de passe.`, 502);
     if (r.status >= 300 && r.status < 400) throw erreur(`${s.nom} redirige ailleurs : donne son adresse finale.`, 502);
     if (r.status === 404) throw erreur(`Introuvable sur ${s.nom}.`, 404);
