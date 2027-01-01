@@ -88,11 +88,18 @@ html[data-theme="contrast"] .ec-liste [aria-current], html[data-encre] .ec-liste
 html[data-encre] .ec-pochette img { box-shadow: none; }
 
 /* ── Le catalogue de LibriVox (M27) ── */
-.ec-cat-tete p { max-width: 60ch; margin: 0 0 var(--sp-5); color: var(--text2); }
-.ec-cherche { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-bottom: var(--sp-5); }
+.ec-tete { --genre-h: 205; --signe-taille: 360px; display: flex; flex-direction: column; justify-content: center; min-height: 252px; padding: var(--sp-6) var(--sp-7); border-radius: var(--r-feuille); }
+.ec-tete h1 { margin: 0; font-size: var(--t-l); }
+.ec-phrase { margin: var(--sp-1) 0 var(--sp-5); font-family: var(--font-head); font-size: var(--t-4xl); font-weight: 700; letter-spacing: -.02em; line-height: 1.04; text-wrap: balance; }
+.ec-cherche { display: flex; flex-wrap: wrap; gap: var(--sp-2); max-width: 680px; }
+.ec-cherche :is(input, select) { --champ-rayon: var(--r-pastille); --champ-bordure: transparent; --champ-rembourrage: 0 var(--sp-5); height: 56px; background-color: var(--bg); font-size: var(--t-m); }
+html[data-theme="contrast"] .ec-cherche :is(input, select), html[data-encre] .ec-cherche :is(input, select) { --champ-bordure: var(--text); }
 .ec-cherche input { flex: 1 1 280px; min-width: 0; }
-.ec-cherche .btn { flex: none; }
-.ec-compte { min-height: 1.5em; margin: 0 0 var(--sp-3); color: var(--text2); font-size: var(--t-s); }
+.ec-credit { margin: var(--sp-4) 0 0; color: var(--text); font-size: var(--t-s); }
+.ec-pistes { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-4) 0 var(--sp-6); }
+.ec-pistes [aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.ec-barre { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 44px; margin-bottom: var(--sp-3); }
+.ec-compte { min-height: 1.5em; margin: 0; color: var(--text2); font-size: var(--t-s); }
 #ecEnCours { margin-bottom: var(--sp-6); }
 .ec-grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-5) var(--sp-4); margin: 0; padding: 0; list-style: none; }
 .ec-carte { display: grid; align-content: start; color: var(--text); font-size: var(--t-s); line-height: 1.35; text-decoration: none; }
@@ -105,4 +112,12 @@ html[data-encre] .ec-pochette img { box-shadow: none; }
 .ec-carte:hover b { text-decoration: underline; }
 .ec-carte small { overflow: hidden; color: var(--text2); font-size: var(--t-xs); text-overflow: ellipsis; white-space: nowrap; }
 .ec-plus { display: block; margin: var(--sp-6) auto 0; }
-@media (max-width: 600px) { .ec-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ec-cherche > * { flex: 1 1 140px; } .ec-cherche input { flex-basis: 100%; } }
+@media (max-width: 600px) { .ec-grille { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ec-tete { --signe-taille: 150px; min-height: 0; padding: var(--sp-5) var(--sp-4); }
+  .ec-tete h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }   /* l'en-tête le dit déjà */
+  .ec-phrase { font-size: var(--t-3xl); }
+  .ec-credit { max-width: 24ch; }
+  .ec-cherche > * { flex: 1 1 100%; }
+  /* Une ligne qui glisse : six noms empilés repousseraient les livres. */
+  .ec-pistes { flex-wrap: nowrap; margin-inline: calc(-1 * var(--page-cote)); padding-inline: var(--page-cote); overflow-x: auto; scrollbar-width: none; }
+  .ec-pistes::-webkit-scrollbar { display: none; }
+  .ec-pistes .puce { flex: none; min-height: 44px; } }

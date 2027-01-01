@@ -60,6 +60,15 @@
 
     // ── La page ─────────────────────────────────────────────
     const $ = (id) => document.getElementById(id);
+    /** Par où commencer : des auteurs du domaine public, dans la langue choisie. Ce sont des noms, ils ne se traduisent pas. */
+    const PISTES = {
+        fr: ['Jules Verne', 'Victor Hugo', 'Alexandre Dumas', 'Maupassant', 'Zola', 'La Fontaine'],
+        en: ['Sherlock Holmes', 'Jane Austen', 'Charles Dickens', 'Edgar Allan Poe', 'Mark Twain', 'H. G. Wells'],
+        es: ['Cervantes', 'Bécquer', 'Pérez Galdós', 'Rubén Darío', 'Horacio Quiroga'],
+        de: ['Grimm', 'Goethe', 'Kafka', 'Schiller', 'Heine', 'Fontane'],
+        it: ['Collodi', 'Dante', 'Pirandello', 'Manzoni', 'Salgari'],
+        pt: ['Machado de Assis', 'Eça de Queirós', 'Camões', 'José de Alencar'],
+    };
     let etat = { q: '', langue: '', page: 1 }, tour = 0;
     const nomLangue = (c) => { try { const n = new Intl.DisplayNames([document.documentElement.lang || 'fr'], { type: 'language' }).of(c); return n[0].toUpperCase() + n.slice(1); } catch (e) { return c; } };
 
@@ -98,13 +107,13 @@
             plus.hidden = !r.encore;
             $('ecCompte').textContent = r.total ? `${MH.nombre(r.total)} livre${r.total > 1 ? 's' : ''} audio` : '';
             if (!r.livres.length && !suite) {
-                MH.poserEtatVide($('ecEtat'), { icone: 'casque', densite: 'compact', titre: 'Aucun livre audio trouvé', texte: etat.langue ? 'Essaie un autre mot, ou cherche dans toutes les langues.' : 'Essaie un autre mot : un titre ou un auteur.',
+                MH.poserEtatVide($('ecEtat'), { icone: 'casque', titre: 'Aucun livre audio trouvé', texte: etat.langue ? 'Essaie un autre mot, ou cherche dans toutes les langues.' : 'Essaie un autre mot : un titre ou un auteur.',
                     actions: etat.langue ? [{ libelle: 'Toutes les langues', onClick: () => { /** @type {HTMLSelectElement} */ ($('ecLangue')).value = ''; etat.langue = ''; remplir(false); } }] : [] });
             }
         } catch (e) {
             if (moi !== tour) return;
             if (suite) etat.page--; else { grille.innerHTML = ''; $('ecCompte').textContent = ''; }
-            MH.poserEtatErreur($('ecEtat'), e, { onRetry: () => remplir(suite), densite: 'compact' });
+            MH.poserEtatErreur($('ecEtat'), e, { onRetry: () => remplir(suite), ...(suite ? { densite: 'compact' } : {}) });
         } finally { if (moi === tour) { grille.removeAttribute('aria-busy'); plus.disabled = false; } }
     }
     async function catalogue(page) {
@@ -112,15 +121,18 @@
         etat = { q: p.get('q') || '', langue: voulue === 'toutes' ? '' : Object.hasOwn(R.LANGUES, voulue || '') ? voulue : Object.hasOwn(R.LANGUES, MH.lang) ? MH.lang : 'en', page: 1 };
         document.title = 'Inko — Livres audio';
         page.innerHTML = MH.html`
-            <div class="ec-cat-tete"><h1 class="titre-page">Livres audio</h1>
-                <p>Des classiques du domaine public, lus par les bénévoles de LibriVox. Gratuits, sans compte.</p></div>
-            <form class="ec-cherche" id="ecCherche" role="search">
-                <input type="search" class="champ" id="ecMots" enterkeyhint="search" placeholder="Un titre, un auteur" aria-label="Chercher un livre audio" value="${etat.q}" autocomplete="off" maxlength="200">
-                <select class="champ" id="ecLangue" aria-label="Langue du livre"><option value="">Toutes les langues</option>${Object.keys(R.LANGUES).map((c) => MH.html`<option value="${c}">${nomLangue(c)}</option>`)}</select>
-                <a class="btn btn-ghost" href="import.html">Mes fichiers audio</a>
-            </form>
+            <header class="ec-tete signe-genre" data-signe="話">
+                <h1>Livres audio</h1>
+                <p class="ec-phrase">Des classiques à écouter.</p>
+                <form class="ec-cherche" id="ecCherche" role="search">
+                    <input type="search" class="champ" id="ecMots" enterkeyhint="search" placeholder="Un titre, un auteur" aria-label="Chercher un livre audio" value="${etat.q}" autocomplete="off" maxlength="200">
+                    <select class="champ" id="ecLangue" aria-label="Langue du livre"><option value="">Toutes les langues</option>${Object.keys(R.LANGUES).map((c) => MH.html`<option value="${c}">${nomLangue(c)}</option>`)}</select>
+                </form>
+                <p class="ec-credit">Lus par les bénévoles de LibriVox. Gratuits, sans compte.</p>
+            </header>
+            <nav class="ec-pistes" id="ecPistes" aria-label="Pour commencer"></nav>
             <section id="ecEnCours" aria-labelledby="ecEnCoursTitre" hidden><h2 id="ecEnCoursTitre">Reprendre l’écoute</h2><ul class="ec-grille" id="ecEnCoursListe"></ul></section>
-            <p class="ec-compte" id="ecCompte" role="status"></p>
+            <div class="ec-barre"><p class="ec-compte" id="ecCompte" role="status"></p><a class="btn btn-ghost btn-sm" href="import.html">Mes fichiers audio</a></div>
             <ul class="ec-grille" id="ecGrille" aria-label="Livres audio"></ul>
             <div id="ecEtat"></div>
             <button type="button" class="btn btn-secondary ec-plus" id="ecPlusLivres" hidden>Afficher plus</button>`;
@@ -132,8 +144,22 @@
             const q = champ.value.trim();
             if (q === etat.q && langue.value === etat.langue) return;
             etat.q = q; etat.langue = langue.value;
+            pistes();
             remplir(false);
         };
+        const pistes = () => {
+            const l = PISTES[etat.langue] || PISTES.en;
+            $('ecPistes').innerHTML = MH.html`${l.map((n) => MH.html`<button type="button" class="puce" data-piste="${n}" aria-pressed="${String(n === etat.q)}">${n}</button>`)}`;
+        };
+        $('ecPistes').addEventListener('click', (e) => {
+            const b = /** @type {HTMLElement|null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-piste]'));
+            if (!b) return;
+            const n = b.dataset.piste;
+            champ.value = n === etat.q ? '' : n;   // un second appui rend tout le catalogue
+            lancer();
+            /** @type {HTMLElement|null} */ ($('ecPistes').querySelector(`[data-piste="${CSS.escape(n)}"]`))?.focus();
+        });
+        pistes();
         $('ecCherche').addEventListener('submit', (e) => { e.preventDefault(); lancer(); });
         champ.addEventListener('input', () => { clearTimeout(attente); attente = setTimeout(lancer, 600); });
         langue.addEventListener('change', lancer);
