@@ -115,7 +115,7 @@
     const { renderToolbar, showError, showLoader, couvrirAttente } = window.MHLecteur.barres(L);
     const { basculerTiroir } = window.MHLecteur.tiroir(L);
     const { debouncedSave, lirePositionFine, markChapterRead, saveProgress } = window.MHLecteur.reprise(L);
-    const { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderThumbnails } = window.MHLecteur.reperes(L);
+    const { applyInitialScroll, armerBarreProgression, marquerMiniature, ouvrirGrille, renderNavigation, renderThumbnails } = window.MHLecteur.reperes(L);
     const { bindKeyboard, chapitresTries, chargerLus, goChapter, neighborChapter, retenirChapitreVide, urlChapitre } = window.MHLecteur.clavier(L);
     const { renderNextChapter, showChapterTransition } = window.MHLecteur.fin(L);
     const { ancrerZoomSur, appliquerZoom, bindTouch, quitterZoomCase, zoomCaseActif, zoomerSurCase } = window.MHLecteur.zoom(L);
@@ -1049,8 +1049,7 @@
         // la planche 1 et où le cache mémoire a tout le temps d'évincer.
         if (totalPages && p >= totalPages - 2) preloadNextChapter({ profond: true });
         afficherReseau(fenetre);
-        document.querySelectorAll('.reader-thumb').forEach((t, i) => t.classList.toggle('active', i + 1 === p));
-        centerActiveThumb();   // recentre la miniature SANS jamais bouger la fenêtre
+        marquerMiniature(p);
         const pct = document.querySelector('.modebar-pct');
         if (pct) {
             const remaining = Math.max(0, totalPages - p);

@@ -238,6 +238,8 @@ html[data-theme="contrast"] .page-body { --text: #ffffff; --text2: #e2e2e6; --te
 .reader-thumb {
     flex: 0 0 52px;
     height: 72px;
+    padding: 0;
+    border: 0;
     overflow: hidden;
     border-radius: var(--r-controle);
     cursor: pointer;
@@ -252,7 +254,8 @@ html[data-theme="contrast"] .page-body { --text: #ffffff; --text2: #e2e2e6; --te
     transition: opacity var(--transition);
 }
 .reader-thumb.active img,
-.reader-thumb:hover img { opacity: 1; }
+.reader-thumb:hover img,
+.reader-thumb:focus img { opacity: 1; }
 .reader-thumb-num {
     position: absolute;
     inset: 0;
