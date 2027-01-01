@@ -38,7 +38,8 @@ test('le paquet Linux demande MariaDB au lieu de l’embarquer, et laisse « nod
     const conf = JSON.parse(lire('desktop-tauri/src-tauri/tauri.linux.conf.json')).bundle;
     assert.deepEqual(conf.targets, ['deb']);
     assert.equal(conf.resources['resources/mariadb'], null);
-    assert.ok(conf.linux.deb.depends.includes('mariadb-server-core'));
+    // Le second apporte my_print_defaults, sans lequel la base ne se crée pas.
+    for (const p of ['mariadb-server-core', 'mariadb-client-core']) assert.ok(conf.linux.deb.depends.includes(p), p);
     assert.deepEqual(conf.externalBin, ['binaries/inko-node']);
     assert.match(lire('desktop-tauri/src-tauri/src/main.rs'), /cfg!\(target_os = "linux"\) \{ "inko-node" \}/);
     assert.match(lire('desktop-tauri/prep.js'), /'inko-node-'/);

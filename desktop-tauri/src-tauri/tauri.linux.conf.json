@@ -8,7 +8,7 @@
     "externalBin": ["binaries/inko-node"],
     "resources": { "resources/mariadb": null },
     "linux": {
-      "deb": { "depends": ["mariadb-server-core", "curl"], "desktopTemplate": "inko.desktop" }
+      "deb": { "depends": ["mariadb-server-core", "mariadb-client-core", "curl"], "desktopTemplate": "inko.desktop" }
     }
   }
 }

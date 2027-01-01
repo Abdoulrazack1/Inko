@@ -555,7 +555,7 @@ calcule `SHA256SUMS` et crée la release.
 ### Sous Linux (Debian, Ubuntu)
 
 La même commande, lancée sous Linux, construit un paquet `.deb`. Il demande au
-système `mariadb-server-core` au lieu d'embarquer une base : Inko lance la sienne,
+système `mariadb-server-core` et `mariadb-client-core` au lieu d'embarquer une base : Inko lance la sienne,
 avec ses données dans `~/.config/Inko/db`, sans toucher au service ni aux réglages
 de la machine. Aucun paquet n'est publié pour l'instant.
 
