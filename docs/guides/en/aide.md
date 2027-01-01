@@ -99,6 +99,19 @@ centre is in French and in English: the other languages show it in English.
 This setting doesn't affect chapters. Their language is chosen just above, with
 **Reading language**.
 
+## Have someone try Inko
+<!-- de : faire-essayer-inko-a-quelqu-un 049ea340 -->
+
+To find out whether Inko is simple, lend it to someone who doesn't know it:
+**Settings**, **Help**, **Have someone try Inko**.
+
+There are five timed things to do, then ten sentences to rate from 1 to 5. Inko
+turns them into a **score out of 100**: 68 is average, above 80 is very good. The
+score of each version is kept, to see whether the next one does better.
+
+Don't help during the test. Five people are enough to find most of the sticking
+points. Nothing is sent: **Export** gives a table.
+
 ## Put Inko on an iPhone or an iPad
 <!-- de : mettre-inko-sur-un-iphone-ou-un-ipad 656102a2 -->
 

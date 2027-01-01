@@ -25,6 +25,42 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Voir tous les essais": "Ver todas las pruebas",
+    "Cet appareil a refusé de garder l’essai : note le score.": "Este dispositivo no ha podido guardar la prueba: anota la puntuación.",
+    "L’essai est gardé sur cet appareil.": "La prueba queda guardada en este dispositivo.",
+    "Tout à fait d’accord": "Totalmente de acuerdo",
+    "Pas du tout d’accord": "Totalmente en desacuerdo",
+    "Ton avis": "Tu opinión",
+    "Abandon": "Abandono",
+    "Inko reste ouvert derrière : ouvre-le dans un autre onglet ou sur un autre appareil.": "Inko sigue abierto detrás: ábrelo en otra pestaña o en otro dispositivo.",
+    "Effacer tous les essais gardés sur cet appareil ?": "¿Borrar todas las pruebas guardadas en este dispositivo?",
+    "Tout reste sur cet appareil.": "Todo se queda en este dispositivo.",
+    "personnes": "personas",
+    "personne": "persona",
+    "Effacer les essais": "Borrar las pruebas",
+    "Prête Inko à quelqu’un qui ne le connaît pas. Cinq choses à faire, puis dix phrases à noter : dix minutes. Ne l’aide pas, regarde où ça bloque.": "Presta Inko a alguien que no lo conozca. Cinco cosas que hacer y luego diez frases que puntuar: diez minutos. No ayudes, mira dónde se atasca.",
+    "Difficile à utiliser": "Difícil de usar",
+    "À améliorer": "Se puede mejorar",
+    "Plutôt simple": "Bastante sencillo",
+    "Très simple à utiliser": "Muy sencillo de usar",
+    "J’ai dû apprendre beaucoup de choses avant de pouvoir m’en servir.": "Tuve que aprender muchas cosas antes de poder usarlo.",
+    "Je me suis senti à l’aise en l’utilisant.": "Me sentí a gusto usándolo.",
+    "Je trouve Inko lourd à utiliser.": "Inko me parece pesado de usar.",
+    "La plupart des gens apprendraient vite à s’en servir.": "La mayoría de la gente aprendería rápido a usarlo.",
+    "Je trouve qu’il y a trop d’incohérences.": "Me parece que hay demasiadas incoherencias.",
+    "Les différentes parties vont bien ensemble.": "Las distintas partes encajan bien.",
+    "J’aurais besoin d’aide pour m’en servir.": "Necesitaría ayuda para usarlo.",
+    "Je trouve Inko facile à utiliser.": "Inko me parece fácil de usar.",
+    "Je trouve Inko compliqué pour rien.": "Inko me parece complicado sin necesidad.",
+    "J’aimerais utiliser Inko souvent.": "Me gustaría usar Inko a menudo.",
+    "Passe Inko en thème sombre.": "Pon Inko en tema oscuro.",
+    "Télécharge un chapitre pour le lire sans réseau.": "Descarga un capítulo para leerlo sin conexión.",
+    "Reprends la lecture là où tu t’étais arrêté.": "Retoma la lectura donde la dejaste.",
+    "Ajoute cette série à ta bibliothèque.": "Añade esta serie a tu biblioteca.",
+    "Trouve une série et ouvre son premier chapitre.": "Busca una serie y abre su primer capítulo.",
+    "Commencer un essai": "Empezar una prueba",
+    "Cinq tâches et dix questions pour savoir si l'application est simple. Rien n'est envoyé": "Cinco tareas y diez preguntas para saber si la aplicación es sencilla. No se envía nada",
+    "Faire essayer Inko": "Haz que alguien pruebe Inko",
     "Voir comment": "Ver cómo",
     "Ton serveur répond en http : tu lis, mais rien ne se télécharge sur cet appareil. Avec une adresse en https, la lecture hors ligne marche aussi.": "Tu servidor responde en http: puedes leer, pero nada se descarga en este dispositivo. Con una dirección https, también funciona la lectura sin conexión.",
     "Tes téléchargements y restent, même après plusieurs semaines sans ouvrir Inko.": "Tus descargas se quedan ahí, incluso tras varias semanas sin abrir Inko.",
@@ -6291,6 +6327,14 @@
     "avant un retour en arrière": "antes de volver atrás"
   },
   "patterns": [
+    [
+      "^(\\d+) tâches réussies sur (\\d+)\\.$",
+      "$1 tareas logradas de $2."
+    ],
+    [
+      "^(\\d+) personnes?$",
+      "$1 persona(s)"
+    ],
     [
       "^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Ce qui change :([\\s\\S]+?)\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$",
       "Es una versión de prueba: puede tener fallos. Primero se hace una copia de tu base, y puedes volver a la versión anterior aquí mismo.\n\nQué cambia:$1\n\nInko se cerrará unos segundos para instalar la nueva versión y se volverá a abrir solo."

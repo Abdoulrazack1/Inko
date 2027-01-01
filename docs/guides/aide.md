@@ -103,6 +103,19 @@ d'aide est en français et en anglais : les autres langues le montrent en anglai
 Ce réglage ne touche pas aux chapitres. Leur langue se choisit juste au-dessus,
 avec **Langue de lecture**.
 
+## Faire essayer Inko à quelqu'un
+<!-- thème : Dépannage -->
+
+Pour savoir si Inko est simple, prête-le à quelqu'un qui ne le connaît pas :
+**Paramètres**, **Aide**, **Faire essayer Inko**.
+
+Il y a cinq choses à faire, chronométrées, puis dix phrases à noter de 1 à 5.
+Inko en tire un **score sur 100** : 68 est la moyenne, au-dessus de 80 c'est très
+bon. Le score de chaque version est gardé, pour voir si la suivante fait mieux.
+
+Ne l'aide pas pendant l'essai. Cinq personnes suffisent à trouver la plupart des
+blocages. Rien n'est envoyé : **Exporter** donne un tableau.
+
 ## Mettre Inko sur un iPhone ou un iPad
 <!-- thème : Appareils et sauvegardes -->
 

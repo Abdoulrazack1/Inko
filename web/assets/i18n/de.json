@@ -25,6 +25,42 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "Voir tous les essais": "Alle Tests ansehen",
+    "Cet appareil a refusé de garder l’essai : note le score.": "Dieses Gerät konnte den Test nicht speichern: Notiere die Punktzahl.",
+    "L’essai est gardé sur cet appareil.": "Der Test ist auf diesem Gerät gespeichert.",
+    "Tout à fait d’accord": "Stimme voll zu",
+    "Pas du tout d’accord": "Stimme gar nicht zu",
+    "Ton avis": "Deine Meinung",
+    "Abandon": "Aufgegeben",
+    "Inko reste ouvert derrière : ouvre-le dans un autre onglet ou sur un autre appareil.": "Inko bleibt dahinter offen: Öffne es in einem anderen Tab oder auf einem anderen Gerät.",
+    "Effacer tous les essais gardés sur cet appareil ?": "Alle auf diesem Gerät gespeicherten Tests löschen?",
+    "Tout reste sur cet appareil.": "Alles bleibt auf diesem Gerät.",
+    "personnes": "Personen",
+    "personne": "Person",
+    "Effacer les essais": "Tests löschen",
+    "Prête Inko à quelqu’un qui ne le connaît pas. Cinq choses à faire, puis dix phrases à noter : dix minutes. Ne l’aide pas, regarde où ça bloque.": "Gib Inko jemandem, der es nicht kennt. Fünf Aufgaben, dann zehn Sätze zum Bewerten: zehn Minuten. Hilf nicht, schau, wo es hakt.",
+    "Difficile à utiliser": "Schwer zu benutzen",
+    "À améliorer": "Verbesserungswürdig",
+    "Plutôt simple": "Ziemlich einfach",
+    "Très simple à utiliser": "Sehr einfach zu benutzen",
+    "J’ai dû apprendre beaucoup de choses avant de pouvoir m’en servir.": "Ich musste viel lernen, bevor ich es benutzen konnte.",
+    "Je me suis senti à l’aise en l’utilisant.": "Ich habe mich beim Benutzen sicher gefühlt.",
+    "Je trouve Inko lourd à utiliser.": "Ich finde Inko umständlich.",
+    "La plupart des gens apprendraient vite à s’en servir.": "Die meisten würden schnell lernen, es zu benutzen.",
+    "Je trouve qu’il y a trop d’incohérences.": "Ich finde, es gibt zu viele Unstimmigkeiten.",
+    "Les différentes parties vont bien ensemble.": "Die verschiedenen Teile passen gut zusammen.",
+    "J’aurais besoin d’aide pour m’en servir.": "Ich bräuchte Hilfe, um es zu benutzen.",
+    "Je trouve Inko facile à utiliser.": "Ich finde Inko leicht zu benutzen.",
+    "Je trouve Inko compliqué pour rien.": "Ich finde Inko unnötig kompliziert.",
+    "J’aimerais utiliser Inko souvent.": "Ich würde Inko gern oft benutzen.",
+    "Passe Inko en thème sombre.": "Stelle Inko auf das dunkle Design um.",
+    "Télécharge un chapitre pour le lire sans réseau.": "Lade ein Kapitel herunter, um es ohne Netz zu lesen.",
+    "Reprends la lecture là où tu t’étais arrêté.": "Lies dort weiter, wo du aufgehört hast.",
+    "Ajoute cette série à ta bibliothèque.": "Füge diese Serie deiner Bibliothek hinzu.",
+    "Trouve une série et ouvre son premier chapitre.": "Finde eine Serie und öffne ihr erstes Kapitel.",
+    "Commencer un essai": "Test starten",
+    "Cinq tâches et dix questions pour savoir si l'application est simple. Rien n'est envoyé": "Fünf Aufgaben und zehn Fragen, um zu erfahren, ob die App einfach ist. Nichts wird gesendet",
+    "Faire essayer Inko": "Inko ausprobieren lassen",
     "Voir comment": "So geht’s",
     "Ton serveur répond en http : tu lis, mais rien ne se télécharge sur cet appareil. Avec une adresse en https, la lecture hors ligne marche aussi.": "Dein Server antwortet über http: Du kannst lesen, aber auf dieses Gerät wird nichts heruntergeladen. Mit einer https-Adresse geht auch das Lesen offline.",
     "Tes téléchargements y restent, même après plusieurs semaines sans ouvrir Inko.": "Deine Downloads bleiben dort, auch wenn du Inko wochenlang nicht öffnest.",
@@ -6291,6 +6327,14 @@
     "avant un retour en arrière": "vor einer Rückkehr zu früher"
   },
   "patterns": [
+    [
+      "^(\\d+) tâches réussies sur (\\d+)\\.$",
+      "$1 von $2 Aufgaben geschafft."
+    ],
+    [
+      "^(\\d+) personnes?$",
+      "$1 Person(en)"
+    ],
     [
       "^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Ce qui change :([\\s\\S]+?)\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$",
       "Das ist eine Testversion: Sie kann Fehler haben. Deine Datenbank wird zuerst gesichert, und du kannst hier zur vorherigen Version zurückkehren.\n\nWas sich ändert:$1\n\nInko schließt sich für einige Sekunden, um die neue Version zu installieren, und öffnet sich dann von selbst."

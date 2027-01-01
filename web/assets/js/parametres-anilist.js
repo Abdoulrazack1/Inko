@@ -8,6 +8,7 @@ window.MHParametres.anilist = function (L) {
     async function bindConnections() {
         // Bouton "Ouvrir le lecteur" de musique
         document.getElementById('btnReplayTour')?.addEventListener('click', () => MH.startTour());
+        document.getElementById('btnEssaiPersonne')?.addEventListener('click', () => MH.charger('assets/js/essai-personne.js').then(() => MH.essaiPersonne.ouvrir()).catch((e) => MH.toastErreur(e)));
         document.getElementById('btnDiagVoir')?.addEventListener('click', L.afficherDiagnostic);
         document.getElementById('btnLicences')?.addEventListener('click', L.afficherLicences);
         document.getElementById('btnJournalVoir')?.addEventListener('click', L.afficherJournal);
