@@ -20,6 +20,7 @@ const sessions = () => essayer('shell', 'dumpsys', 'media_session');
 
 // ── Dans la page. Syntaxe de 2017. ──────────────────────────
 function pret() { return !!(window.INKO_NATIF && window.INKO_NATIF.casquePossible && window.INKO_NATIF.casquePossible()); }
+function propose() { const l = document.getElementById('rowCasque'); return !!l && !l.hidden; }
 function armer() {
     window.Storage.setPref('casque', 'on');
     window.__recu = [];
@@ -30,9 +31,10 @@ function recu() { return window.__recu; }
 function ranger() { window.Storage.setPref('casque', 'off'); return window.INKO_NATIF.boutonsCasque(false); }
 
 (async () => {
-    const c = await ouvrir('/parametres.html', pret);
+    const c = await ouvrir('/parametres.html#appareils', pret);
     try {
-        if (await c.evaluer(() => document.getElementById('rowCasque').hidden)) throw new Error('le réglage n’est pas proposé');
+        // La rubrique ne charge son code qu'à l'ouverture.
+        await jusqua(() => c.evaluer(propose), 'le réglage dans « Ce téléphone »', 20000);
         await c.evaluer(armer);
         await jusqua(() => /InkoCasque/.test(sessions()), 'la session d’Inko', 10000);
         await dormir(1500);
