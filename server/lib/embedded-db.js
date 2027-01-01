@@ -6,6 +6,9 @@
 //      on l'utilise — c'est le cas du dev (Laragon) et des self-hosts.
 //   2. Sinon, on démarre la MariaDB EMBARQUÉE dans l'app (port 3406,
 //      données dans %APPDATA%\Inko\db), on crée la base + le schéma.
+//      Sous Linux (PLT-04), c'est la MariaDB du système, que le paquet demande :
+//      lancée par Inko, dans ~/.config/Inko/db, sans toucher au service ni à
+//      la configuration de la machine.
 // Appelé par server.js AVANT tout require de l'app : le pool MySQL lit
 // process.env au moment du require, il faut fixer DB_* d'abord.
 // ============================================================
@@ -28,6 +31,19 @@ function mariadbDir() {
     if (process.env.INKO_MARIADB_DIR) return process.env.INKO_MARIADB_DIR;
     return path.join(__dirname, '..', '..', 'mariadb');
 }
+
+const SUR_WINDOWS = process.platform === 'win32';
+/** Le programme `nom` : dans le dossier demandé ou livré, sinon celui du système (hors Windows). */
+function programme(nom) {
+    const bin = path.join(mariadbDir(), 'bin');
+    const livre = [nom + '.exe', nom].map((n) => path.join(bin, n)).find((p) => fs.existsSync(p));
+    if (livre || SUR_WINDOWS || process.env.INKO_MARIADB_DIR) return livre || path.join(bin, nom + '.exe');
+    const ou = ['/usr/sbin', '/usr/bin', '/usr/local/sbin', '/usr/local/bin', '/opt/homebrew/bin', '/opt/homebrew/opt/mariadb/bin'];
+    return ou.map((d) => path.join(d, nom)).find((p) => fs.existsSync(p)) || path.join(bin, nom);
+}
+// Hors Windows, la machine peut avoir sa propre MariaDB : ni ses réglages, ni sa
+// prise, ni son fichier de processus ne doivent servir à la nôtre.
+const aPart = () => (SUR_WINDOWS ? [] : [`--socket=${path.join(dataDir(), 'inko.sock')}`, `--pid-file=${path.join(dataDir(), 'inko.pid')}`]);
 
 // Les données de l'utilisateur SURVIVENT aux mises à jour et à la
 // désinstallation : %APPDATA%\Inko\db, jamais dans le dossier d'install.
@@ -208,13 +224,15 @@ let enArret = false;
 function lancerMariadb() {
     log(`démarrage de MariaDB embarquée (port ${EMBEDDED_PORT})…`);
     lanceeA = Date.now();
-    const enfant = spawn(path.join(mariadbDir(), 'bin', 'mariadbd.exe'), [
+    const enfant = spawn(programme('mariadbd'), [
+        ...(SUR_WINDOWS ? [] : ['--no-defaults']),   // toujours en premier
         `--datadir=${dataDir()}`,
         `--port=${EMBEDDED_PORT}`,
         '--bind-address=127.0.0.1',
         '--skip-networking=0',
         '--skip-name-resolve',
         '--console',
+        ...aPart(),
     ], { windowsHide: true, stdio: 'ignore' });
     const fini = (raison) => { log(`mariadbd terminé (${raison})`); if (mariadbChild === enfant) mariadbChild = null; };
     enfant.on('exit', (code) => fini(`code ${code}`));
@@ -264,8 +282,7 @@ async function arreter() {
 }
 
 async function startEmbedded() {
-    const dir = mariadbDir();
-    const exe = path.join(dir, 'bin', 'mariadbd.exe');
+    const exe = programme('mariadbd');
     if (!fs.existsSync(exe)) {
         throw new Error(`MySQL injoignable et MariaDB embarquée absente (${exe})`);
     }
@@ -275,8 +292,9 @@ async function startEmbedded() {
     if (!fs.existsSync(path.join(data, 'mysql'))) {
         log('premier lancement : initialisation de la base embarquée…');
         fs.mkdirSync(data, { recursive: true });
-        const install = path.join(dir, 'bin', 'mariadb-install-db.exe');
-        const r = spawnSync(install, [`--datadir=${data}`, '--password='], {
+        const r = spawnSync(programme('mariadb-install-db'), SUR_WINDOWS ? [`--datadir=${data}`, '--password=']
+            // Sans `normal`, root n'entrerait que par la prise du système, jamais par 127.0.0.1.
+            : ['--no-defaults', `--datadir=${data}`, '--auth-root-authentication-method=normal', '--skip-test-db'], {
             windowsHide: true, timeout: 120000, encoding: 'utf8',
         });
         if (r.status !== 0 || !fs.existsSync(path.join(data, 'mysql'))) {
@@ -369,4 +387,4 @@ function dossierActif() {
     return String(process.env.DB_PORT) === String(EMBEDDED_PORT) ? dataDir() : null;
 }
 
-module.exports = { ensureDatabase, secureEmbedded, dossierActif, arreter, __test: { secureEmbedded, ensureSchemaOn, surveiller, lancerMariadb, tuerMariadb } };
+module.exports = { ensureDatabase, secureEmbedded, dossierActif, arreter, __test: { programme, secureEmbedded, ensureSchemaOn, surveiller, lancerMariadb, tuerMariadb } };

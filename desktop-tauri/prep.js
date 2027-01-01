@@ -4,7 +4,8 @@
 // Copie (comme l'extraResources d'electron-builder) :
 //   · ../server    → src-tauri/resources/server   (avec node_modules)
 //   · le frontend  → src-tauri/resources/frontend (html + assets + PWA)
-//   · node.exe     → src-tauri/binaries/node-x86_64-pc-windows-msvc.exe
+//   · node         → src-tauri/binaries/node-<cible Rust>[.exe]
+// Windows embarque MariaDB ; le paquet Linux la demande au système (PLT-04).
 // ============================================================
 const { execSync, execFileSync } = require('child_process');
 const fs = require('fs');
@@ -14,8 +15,25 @@ const ROOT = path.resolve(__dirname, '..');
 const RES  = path.join(__dirname, 'src-tauri', 'resources');
 const BIN  = path.join(__dirname, 'src-tauri', 'binaries');
 
+const WINDOWS = process.platform === 'win32';
+/** La même copie hors de Windows : mêmes exclusions, lues dans la même liste. */
+function copier(src, dst, extra) {
+    const sansFichiers = [], sansDossiers = [];
+    let ou = null;
+    for (const x of extra) {
+        if (x === '/XF') ou = sansFichiers; else if (x === '/XD') ou = sansDossiers;
+        else ou.push(x.replace(/^"|"$/g, ''));
+    }
+    const fichier = (n) => sansFichiers.some((m) => (m.endsWith('*') ? n.startsWith(m.slice(0, -1)) : n === m));
+    fs.cpSync(src, dst, { recursive: true, filter: (f) => {
+        if (f === src) return true;
+        const nom = path.basename(f);
+        return fs.statSync(f).isDirectory() ? !sansDossiers.includes(nom) && !sansDossiers.includes(f) : !fichier(nom);
+    } });
+}
 function robocopy(src, dst, extra = []) {
     fs.mkdirSync(dst, { recursive: true });
+    if (!WINDOWS) { copier(src, dst, extra); return; }
     // robocopy : 0-7 = succès
     try {
         execSync(`robocopy "${src}" "${dst}" /E /NJH /NJS /NDL /NFL /NP ${extra.join(' ')}`, { stdio: 'inherit' });
@@ -113,7 +131,7 @@ const CACHE = path.join(__dirname, '.cache');
 const MDB_MIN = path.join(CACHE, 'mariadb-min-' + MARIADB_VER);
 // Un cache d'avant DOC-05 n'a pas les textes de licence : on le refait.
 const MDB_LICENCES = ['COPYING', 'THIRDPARTY', 'README.md'];
-if (!['bin/mariadbd.exe', ...MDB_LICENCES].every((f) => fs.existsSync(path.join(MDB_MIN, f)))) {
+if (WINDOWS && !['bin/mariadbd.exe', ...MDB_LICENCES].every((f) => fs.existsSync(path.join(MDB_MIN, f)))) {
     console.log('[prep] téléchargement MariaDB ' + MARIADB_VER + '…');
     fs.mkdirSync(CACHE, { recursive: true });
     const zip = path.join(CACHE, 'mariadb.zip');
@@ -147,17 +165,24 @@ if (!['bin/mariadbd.exe', ...MDB_LICENCES].every((f) => fs.existsSync(path.join(
     fs.rmSync(zip, { force: true });
     console.log('[prep] MariaDB min prête (cache)');
 }
-console.log('[prep] mariadb embarquée…');
-robocopy(MDB_MIN, path.join(RES, 'mariadb'));
+if (WINDOWS) {
+    console.log('[prep] mariadb embarquée…');
+    robocopy(MDB_MIN, path.join(RES, 'mariadb'));
+}
 
 console.log('[prep] sidecar node…');
 fs.mkdirSync(BIN, { recursive: true });
-const nodeExe = process.execPath;
-fs.copyFileSync(nodeExe, path.join(BIN, 'node-x86_64-pc-windows-msvc.exe'));
+// Tauri cherche le programme sous le nom de la machine visée : celle qui construit.
+const CPU = { x64: 'x86_64', arm64: 'aarch64' }[process.arch];
+const CIBLES = { win32: '-pc-windows-msvc.exe', linux: '-unknown-linux-gnu', darwin: '-apple-darwin' };
+if (!CPU || !CIBLES[process.platform]) throw new Error(`[prep] ABANDON : ${process.platform} ${process.arch} n'est pas pris en charge.`);
+const nodeLivre = path.join(BIN, (process.platform === 'linux' ? 'inko-node-' : 'node-') + CPU + CIBLES[process.platform]);
+fs.copyFileSync(process.execPath, nodeLivre);
+fs.chmodSync(nodeLivre, 0o755);
 
 // DOC-05 : licences de tout ce qui part dans l'installeur. Un composant dont la
 // licence est inconnue arrête le build.
 console.log('[prep] licences…');
-execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts', 'build', 'gen-licences.js')}" --cible windows --mariadb "${MDB_MIN}" --mariadb-version ${MARIADB_VER} --sortie "${path.join(RES, 'frontend', 'assets', 'licences.txt')}"`, { stdio: 'inherit' });
+execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts', 'build', 'gen-licences.js')}" ${WINDOWS ? `--cible windows --mariadb "${MDB_MIN}" --mariadb-version ${MARIADB_VER}` : '--cible linux'} --sortie "${path.join(RES, 'frontend', 'assets', 'licences.txt')}"`, { stdio: 'inherit' });
 
 console.log('[prep] OK');

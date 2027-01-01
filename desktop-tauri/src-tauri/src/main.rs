@@ -182,7 +182,9 @@ fn ouvertures_de<I: IntoIterator<Item = String>>(args: I) -> Vec<(String, String
             sortie.push(("lien".to_string(), a));
             continue;
         }
-        let p = std::path::Path::new(&a);
+        // Un bureau Linux donne une adresse « file:// » plutôt qu'un chemin (PLT-04).
+        let adresse = a.starts_with("file://").then(|| tauri::Url::parse(&a).ok().and_then(|u| u.to_file_path().ok())).flatten();
+        let p = adresse.as_deref().unwrap_or(std::path::Path::new(&a));
         let ext = p.extension().map(|e| e.to_string_lossy().to_ascii_lowercase()).unwrap_or_default();
         if EXTENSIONS_OUVRABLES.contains(&ext.as_str()) && p.is_file() {
             if let Ok(c) = std::fs::canonicalize(p) {
@@ -302,7 +304,9 @@ fn lancer_serveur(app: &tauri::AppHandle, essais: u32) {
     let frontend = strip(resources.join("resources").join("frontend"));
     log(&format!("[inko] server.js={server_js}"));
 
-    let sidecar = match app.shell().sidecar("node") {
+    // Le paquet Linux pose ce programme dans /usr/bin, où « node » est déjà pris.
+    let node = if cfg!(target_os = "linux") { "inko-node" } else { "node" };
+    let sidecar = match app.shell().sidecar(node) {
         Ok(c) => c,
         Err(e) => { log(&format!("[inko] sidecar() error: {e}")); return; }
     };
@@ -384,6 +388,10 @@ fn arreter_serveur(app: &tauri::AppHandle) {
     let Some(serveur) = app.try_state::<Serveur>() else { return };
     if serveur.arret.swap(true, Ordering::SeqCst) { return; }
     let enfant = serveur.enfant.lock().ok().and_then(|mut g| g.take());
+    // PLT-04 : hors de Windows, on demande l'arrêt au lieu de tuer. Le serveur ferme alors
+    // sa base lui-même ; tué net, il l'aurait laissée tourner seule.
+    #[cfg(unix)]
+    let enfant = enfant.and_then(|e| if arret_demande(e.pid()) { None } else { Some(e) });
     if let Some(Err(e)) = enfant.map(|e| e.kill()) { log(&format!("[inko] arrêt du serveur en échec : {e}")); }
     #[cfg(windows)]
     {
@@ -412,6 +420,18 @@ fn arreter_serveur(app: &tauri::AppHandle) {
             _ => {}
         }
     }
+}
+
+/// SIGTERM, puis cinq secondes au plus pour que le port se libère.
+#[cfg(unix)]
+fn arret_demande(pid: u32) -> bool {
+    if !std::process::Command::new("kill").arg(pid.to_string()).status().map(|s| s.success()).unwrap_or(false) { return false; }
+    let debut = Instant::now();
+    while debut.elapsed() < Duration::from_secs(5) {
+        if !port_pris(PORT) { return true; }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    false
 }
 
 /// La sortie franche : la fenêtre disparaît tout de suite, la sauvegarde du jour

@@ -45,7 +45,7 @@ pub fn construire(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     // PLT-09 : une clé retirée ne peut pas démarrer avec Windows.
     let demarrage = match crate::autostart_actif(app.clone()) {
         Ok(actif) => {
-            let c = CheckMenuItem::with_id(app, DEMARRAGE, "Démarrer avec Windows", true, actif, None::<&str>)?;
+            let c = CheckMenuItem::with_id(app, DEMARRAGE, "Démarrer avec l’ordinateur", true, actif, None::<&str>)?;
             menu.append(&c)?;
             Some(c)
         }

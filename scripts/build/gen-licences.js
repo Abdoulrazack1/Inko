@@ -7,7 +7,7 @@
 // `assets/licences.txt` DANS LA COPIE LIVRÉE, à partir de ce qu'elle contient
 // vraiment : rien n'est commité, donc rien ne peut être en retard d'une version.
 //
-//   node scripts/build/gen-licences.js --cible web|android|windows --sortie <fichier>
+//   node scripts/build/gen-licences.js --cible web|android|windows|linux|macos --sortie <fichier>
 //
 // Un composant inconnu ARRÊTE la construction : mieux vaut un build rouge
 // qu'une bibliothèque livrée sans sa licence.
@@ -105,8 +105,10 @@ const serveur = () => npm(path.join(RACINE, 'server'), Object.keys(JSON.parse(li
 
 // ── Windows : Node, MariaDB, crates Rust ────────────────────
 function node() {
-    const f = path.join(path.dirname(process.execPath), 'LICENSE');
-    if (!fs.existsSync(f)) throw new Error(`texte de licence de Node introuvable : ${f}`);
+    // À côté du programme sous Windows, un dossier plus haut ailleurs.
+    const bin = path.dirname(process.execPath);
+    const f = [path.join(bin, 'LICENSE'), path.join(bin, '..', 'LICENSE')].find((x) => fs.existsSync(x));
+    if (!f) throw new Error(`texte de licence de Node introuvable près de ${bin}`);
     return { nom: `Node.js ${process.version}`, licence: 'MIT et licences des composants inclus', url: 'https://github.com/nodejs/node', texte: lire(f) };
 }
 function mariadb(dossier, version) {
@@ -117,8 +119,8 @@ function mariadb(dossier, version) {
             + lire(dossier, 'COPYING') + '\n\n── Composants inclus dans MariaDB ──\n\n' + lire(dossier, 'THIRDPARTY'),
     };
 }
-function rust() {
-    const sortie = execFileSync('cargo', ['metadata', '--locked', '--format-version', '1', '--filter-platform', 'x86_64-pc-windows-msvc'], {
+function rust(plateforme = 'x86_64-pc-windows-msvc') {
+    const sortie = execFileSync('cargo', ['metadata', '--locked', '--format-version', '1', '--filter-platform', plateforme], {
         cwd: path.join(RACINE, 'desktop-tauri', 'src-tauri'), maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'inherit'],
     });
     return crates(JSON.parse(sortie.toString('utf8')));
@@ -186,6 +188,9 @@ function generer(cible, { mariadbDossier, mariadbVersion } = {}) {
     if (cible === 'windows') {
         sections.push({ titre: 'Programmes embarqués', composants: [node(), mariadb(mariadbDossier, mariadbVersion)] },
             { titre: 'Serveur (npm)', composants: serveur() }, { titre: 'Fenêtre Windows (Rust)', composants: rust() });
+    } else if (cible === 'linux' || cible === 'macos') {
+        // PLT-04 : MariaDB vient du système, elle n'est pas dans le paquet.
+        sections.push({ titre: 'Programmes embarqués', composants: [node()] }, { titre: 'Serveur (npm)', composants: serveur() }, { titre: 'Fenêtre (Rust)', composants: rust(cible === 'linux' ? 'x86_64-unknown-linux-gnu' : 'aarch64-apple-darwin') });
     } else if (cible === 'android') {
         const deps = Object.keys(JSON.parse(lire(RACINE, 'package.json')).dependencies);
         sections.push({ titre: 'Application Android', composants: [...npm(RACINE, [...deps, ...require('../mobile/romans-moteur/construire').PAQUETS]), ...maven()] });
@@ -198,7 +203,7 @@ module.exports = { generer, vendor, polices, serveur, maven, mariadb, crates, re
 if (require.main === module) {
     const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
     const sortie = arg('--sortie');
-    if (!sortie) { console.error('✖ --cible web|android|windows --sortie <fichier>'); process.exit(2); }
+    if (!sortie) { console.error('✖ --cible web|android|windows|linux|macos --sortie <fichier>'); process.exit(2); }
     const texte = generer(arg('--cible') || 'web', { mariadbDossier: arg('--mariadb'), mariadbVersion: arg('--mariadb-version') });
     fs.mkdirSync(path.dirname(sortie), { recursive: true });
     fs.writeFileSync(sortie, texte);
