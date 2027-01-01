@@ -31,6 +31,8 @@ test.describe('serveur injoignable', () => {
         try {
             await page.goto('/notes.html');
             await expect(page.locator('main')).toContainText(MOT);
+            // La copie s'écrit quand la page est au repos : la quitter avant la perdait.
+            await garde('|/me/notes');
             await page.goto('/collections.html');
             await expect(page.locator('main')).toContainText('Liste hors ligne');
             await garde('|/me/lists');

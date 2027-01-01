@@ -83,22 +83,33 @@ function refuserLArretMuet() {
     });
 }
 
-async function connecter(port) {
-    const cibles = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
+/**
+ * Chaque attente a un délai qui RETIENT Node. Un émulateur figé ne ferme pas ses
+ * connexions : sans délai, ou avec un délai que Node peut oublier (`unref`),
+ * l'essai finissait au milieu au lieu de dire quoi n'a pas répondu et de réessayer.
+ */
+async function connecter(port, { connexion = 10000, reponse = 30000 } = {}) {
+    const cibles = await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(connexion) })).json();
     const cible = cibles.find(c => c.type === 'page' && /^https?:/.test(c.url)) || cibles.find(c => c.type === 'page');
     if (!cible) throw new Error('aucune page à déboguer : ' + JSON.stringify(cibles));
     const ws = new WebSocket(cible.webSocketDebuggerUrl);
     // Fermée avant d'être ouverte, une connexion ne dit pas toujours d'erreur.
-    await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ws.onclose = () => ko(new Error('connexion refusée par le WebView')); });
+    await new Promise((ok, ko) => {
+        const delai = setTimeout(() => { ko(new Error('connexion refusée par le WebView : sans réponse')); ws.close(); }, connexion);
+        ws.onopen = () => { clearTimeout(delai); ok(null); };
+        ws.onerror = ws.onclose = () => { clearTimeout(delai); ko(new Error('connexion refusée par le WebView')); };
+    });
     let n = 0; const attente = new Map();
-    ws.onmessage = (e) => { const m = JSON.parse(e.data); const a = attente.get(m.id); if (a) { attente.delete(m.id); if (m.error) a.ko(new Error(m.error.message)); else a.ok(m.result); } };
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); const a = attente.get(m.id); if (a) { attente.delete(m.id); clearTimeout(a.delai); if (m.error) a.ko(new Error(m.error.message)); else a.ok(m.result); } };
     // L'émulateur décroche parfois. Sans ça, plus rien ne retenait Node : l'essai
     // s'arrêtait au milieu, sans un mot, et passait pour réussi.
-    ws.onclose = () => { for (const a of attente.values()) a.ko(new Error('le WebView a coupé la connexion')); attente.clear(); };
+    ws.onclose = () => { for (const a of attente.values()) { clearTimeout(a.delai); a.ko(new Error('le WebView a coupé la connexion')); } attente.clear(); };
     const appeler = (method, params = {}) => new Promise((ok, ko) => {
         if (ws.readyState !== WebSocket.OPEN) { ko(new Error('le WebView a coupé la connexion')); return; }
-        const id = ++n; attente.set(id, { ok, ko }); ws.send(JSON.stringify({ id, method, params }));
-        setTimeout(() => { if (attente.delete(id)) ko(new Error(method + ' : sans réponse')); }, 30000).unref();
+        const id = ++n;
+        const delai = setTimeout(() => { if (attente.delete(id)) ko(new Error(method + ' : sans réponse')); }, reponse);
+        attente.set(id, { ok, ko, delai });
+        ws.send(JSON.stringify({ id, method, params }));
     });
     const evaluer = async (f, ...args) => {
         const r = await appeler('Runtime.evaluate', { expression: `(${f})(${args.map(a => JSON.stringify(a)).join(',')})`, returnByValue: true });
