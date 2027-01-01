@@ -1,6 +1,11 @@
 // pwa.js — Enregistre le service worker et propose l'installation
 (function () {
     'use strict';
+    // PLT-10 : avant le test qui suit, car un iPhone n'a pas de worker en http.
+    // Un iPad se présente comme un Mac ; l'écran tactile le trahit.
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        window.addEventListener('load', () => window.MH?.charger?.('assets/js/iphone.js').catch(() => { /* hors ligne */ }));
+    }
     if (!('serviceWorker' in navigator)) return;
 
     // HL-MAJ-SILENCIEUSE : le worker prend la main dès qu'une nouvelle version
