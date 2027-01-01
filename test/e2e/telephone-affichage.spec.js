@@ -96,6 +96,18 @@ test('sans réseau, la recherche le dit au lieu d’accuser le titre', async ({ 
     await context.setOffline(false);
 });
 
+// C61 : le clavier s'ouvrait avec la page, la figeait et couvrait les genres ou les résultats.
+test('au doigt, la recherche n’ouvre pas le clavier toute seule', async ({ page }) => {
+    await figer(page, 'dark');
+    for (const adresse of ['/recherche.html', '/recherche.html?q=la']) {
+        await page.goto(adresse);
+        await expect(page.locator('.se-group, .se-card').first()).toBeVisible();
+        await expect(page.locator('#seInput')).not.toBeFocused();
+    }
+    await page.locator('#seInput').tap();
+    await expect(page.locator('#seInput')).toBeFocused();
+});
+
 test('un message court ne se pose pas sur le bandeau du bas', async ({ page }) => {
     await figer(page, 'dark');
     await page.goto('/import.html');

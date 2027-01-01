@@ -93,7 +93,9 @@
             if (e.key === 'Enter') { clearTimeout(liveTimer); submit(input.value); }
             else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { moveHistoryHighlight(e.key === 'ArrowDown' ? 1 : -1, e); }
         });
-        input.focus();
+        // C61 : au doigt, le champ attend qu'on le touche. Le clavier s'ouvrait avec la
+        // page, la figeait une seconde et couvrait les genres ou les résultats.
+        if (!window.matchMedia?.('(pointer: coarse)').matches) input.focus();
 
         // ROB-02 : la recherche demandée par l'adresse partait APRÈS les
         // réglages, les signets et les favoris, chargés l'un après l'autre.
