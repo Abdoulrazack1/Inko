@@ -16,6 +16,7 @@ const COMMANDES: &[&str] = &[
     "ouvrir_lecteur",
     "lecteur_a_part",
     "definir_lecteur_a_part",
+    "traduire_menu",
 ];
 
 fn main() {

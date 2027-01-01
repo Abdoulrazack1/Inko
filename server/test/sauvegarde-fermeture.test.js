@@ -84,7 +84,8 @@ test('si la sauvegarde échoue, on peut quand même quitter : 500 nommé, pas de
 
 test('le lanceur Tauri appelle ce point d’entrée AVANT de quitter', () => {
     const rs = fs.readFileSync(path.join(__dirname, '..', '..', 'desktop-tauri', 'src-tauri', 'src', 'main.rs'), 'utf8');
-    assert.match(rs, /"quitter" => sortir\(app\)/);
+    const menu = fs.readFileSync(path.join(__dirname, '..', '..', 'desktop-tauri', 'src-tauri', 'src', 'menu.rs'), 'utf8');
+    assert.match(menu, /"quitter" => crate::sortir\(app\)/);
     const quitter = /fn sortir\([^)]*\) \{([\s\S]*?)app\.exit\(0\);/.exec(rs);
     assert.ok(quitter, 'la sortie doit rester repérable');
     assert.match(quitter[1], /sauvegarder_avant_fermeture\(/);

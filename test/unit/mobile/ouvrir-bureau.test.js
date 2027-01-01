@@ -82,3 +82,23 @@ test('Windows propose Inko pour chaque format lisible, sans remplacer l’applic
     const retrait = nsh.slice(nsh.indexOf('NSIS_HOOK_POSTUNINSTALL'));
     assert.match(retrait, /NePlusProposerInko[\s\S]*DeleteRegKey HKCU "Software\\Classes\\Inko\.Document"/);
 });
+
+test('le menu près de l’horloge reçoit ses mots dans la langue choisie', async () => {
+    const e = bureau();
+    const menus = () => e.appels.filter(([c]) => c === 'traduire_menu').map(([, a]) => a.textes);
+    Object.assign(e.w.MH, { lang: 'de', loadI18n: async () => {}, trText: (s) => `de:${s}` });
+    e.w.MH.ouvertureBureau();
+    await new Promise((r) => setTimeout(r, 5));
+    assert.strictEqual(menus()[0].quitter, 'de:Quitter Inko');
+    // Chaque ligne du menu a son texte, et rien d'autre ne part.
+    const rs = lire('desktop-tauri', 'src-tauri', 'src', 'menu.rs');
+    const lignes = [...rs.matchAll(/^    \("([a-z]+)", "[^"]+", "\/([a-z]+\.html)[^"]*"\),$/gm)];
+    assert.ok(lignes.length >= 5);
+    for (const [, , page] of lignes) assert.ok(fs.existsSync(path.join(ROOT, 'web', page)), page);
+    assert.deepStrictEqual(Object.keys(menus()[0]).sort(), ['ouvrir', 'quitter', 'demarrage', ...lignes.map((l) => l[1])].sort());
+    // Changer de langue change le menu.
+    e.w.MH.lang = 'fr'; e.w.MH.trText = (s) => s;
+    e.w.dispatchEvent(new e.w.CustomEvent('i18n:change'));
+    await new Promise((r) => setTimeout(r, 5));
+    assert.strictEqual(menus()[1].quitter, 'Quitter Inko');
+});

@@ -17,6 +17,7 @@
     "allow-ouvrir-lecteur",
     "allow-lecteur-a-part",
     "allow-definir-lecteur-a-part",
+    "allow-traduire-menu",
     "core:default",
     "core:window:allow-minimize",
     "core:window:allow-maximize",
