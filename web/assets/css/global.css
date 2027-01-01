@@ -402,6 +402,12 @@
   --plan-bulle: 50000;
   --plan-verrou: 60000;
 }
+/* L'écran visible, barres du téléphone déduites. Le WebView d'Android 8 ne lit pas
+   `dvh` ; dans un calcul qui contient `var()`, la valeur doublée juste avant ne
+   sert pas de repli : toute la mesure tombe, et la planche avec. */
+:root { --dvh: 1vh; --svh: 1vh; }
+@supports (height: 1dvh) { :root { --dvh: 1dvh; --svh: 1svh; } }
+
 /* ── Les zones du système (UXD-15) ───────────────────────────
    Android 15 dessine l'application SOUS l'heure et la barre de gestes, un
    iPhone sous son encoche. Le fond y va ; ce qui se lit et se touche s'arrête

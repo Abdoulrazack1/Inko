@@ -181,3 +181,12 @@ test('quitter, être retiré ; l’export ne dit pas qui a ajouté quoi', async 
     await pool.query('DELETE FROM users WHERE id = ?', [idB]);
     assert.deepEqual((await listeDe(A, liste)).mangaIds, ['sp-3', 'sp-2']);
 });
+
+test('liste intelligente « En cours » : une série suivie d’un cœur compte dès qu’elle est commencée', async (t) => {
+    if (!disponible) return t.skip('MySQL indisponible');
+    await pool.query("INSERT INTO favorites (user_id, manga_id, title, status) VALUES (?, 'coeur-lu', 'Lue', NULL), (?, 'coeur', 'Pas lue', NULL), (?, 'finie', 'Finie', 'completed')", [idC, idC, idC]);
+    await pool.query("INSERT INTO progress (user_id, manga_id, chapter_id) VALUES (?, 'coeur-lu', 'c1'), (?, 'finie', 'c9')", [idC, idC]);
+    const ids = async (status) => (await api(C, 'POST', '/me/lists/apercu', { rules: { status: [status] } })).corps.items.map((x) => x.id);
+    assert.deepEqual(await ids('reading'), ['coeur-lu']);
+    assert.deepEqual(await ids('completed'), ['finie']);
+});

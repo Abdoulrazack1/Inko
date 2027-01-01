@@ -58,13 +58,14 @@ function declarations(code) {
 }
 
 test('aucun env() sans repli : sur Android 8 la déclaration entière est jetée', () => {
-    const sources = [...fichiers('assets/css', '.css'), ...fichiers('assets/js', '.js')];
+    const sources = [...fichiers('web/assets/css', '.css'), ...fichiers('web/assets/js', '.js')];
     const fautifs = [];
 
     for (const f of sources) {
         const decls = declarations(f.code);
         decls.forEach((d, i) => {
-            if (!/\benv\s*\(/.test(d.valeur)) return;
+            // Les quatre mesures `--zone-*` sont posées sous un @supports (global.css).
+            if (!/\benv\s*\(/.test(d.valeur) || d.prop.startsWith('--zone-')) return;
             // Le repli doit porter sur la MÊME propriété et la précéder
             // immédiatement — sinon la cascade ne le garde pas.
             const precedente = decls[i - 1];
@@ -79,6 +80,17 @@ test('aucun env() sans repli : sur Android 8 la déclaration entière est jetée
         'Ces déclarations utilisent env() sans valeur de repli juste avant. Sur le WebView '
         + 'd’Android 8 la propriété n’est PAS appliquée du tout — un élément fixe sans '
         + '`bottom` remonte en haut de l’écran. Doubler la ligne : valeur simple, puis env().');
+});
+
+// 1er janvier 2027, sur un vrai Android 8 : la planche du lecteur faisait 0 px de
+// haut et un appui ouvrait le chapitre suivant. `height: calc(100dvh - var(--x))`
+// y échoue APRÈS la substitution : la ligne doublée juste avant ne sert plus.
+test('dvh et svh ne se mêlent jamais à var() : --dvh et --svh le font', () => {
+    const fautifs = [];
+    for (const f of fichiers('web/assets/css', '.css')) for (const d of declarations(f.code)) {
+        if (/\d[dsl]v[hw]\b/.test(d.valeur) && /var\(/.test(d.valeur)) fautifs.push(`${f.nom} — ${d.prop}: ${d.valeur.trim().slice(0, 70)}`);
+    }
+    assert.deepStrictEqual(fautifs, [], 'Écrire `calc(100 * var(--dvh) - …)` : Android 8 garde alors une vraie hauteur.');
 });
 
 // Pourquoi `inset` n'est PAS testé ici : les trois propriétés ne se traitent
@@ -113,7 +125,7 @@ test('chaque aspect-ratio a son repli généré dans global.css', () => {
 
     // Autant de déclarations à la source que de replis produits.
     let aLaSource = 0;
-    for (const f of fichiers('assets/css', '.css')) {
+    for (const f of fichiers('web/assets/css', '.css')) {
         const avant = f.nom.endsWith('global.css')
             ? f.code.split(/@supports\s+not\s*\(\s*aspect-ratio/)[0]
             : f.code;
@@ -160,7 +172,7 @@ test('aucun inset: dans le CSS écrit en JavaScript', () => {
     // reste cliquable derrière la modale, et la boîte de dialogue se place où
     // le flux l'aurait mise.
     const fautifs = [];
-    for (const f of fichiers('assets/js', '.js')) {
+    for (const f of fichiers('web/assets/js', '.js')) {
         // `inset:` seul — jamais `box-shadow: … inset`, jamais `inset-inline`.
         if (/[^-\w]inset\s*:/.test(f.code)) fautifs.push(f.nom);
     }

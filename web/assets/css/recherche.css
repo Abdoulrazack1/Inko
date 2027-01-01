@@ -89,6 +89,7 @@ html[data-theme="contrast"] .se-enreg-liste li, html[data-encre] .se-enreg-liste
 .se-puces { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); }
 /* ── Filtres avancés (DEC-02) ── */
 .se-filtres > summary { cursor: pointer; padding: var(--puce-rembourrage); display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--puce-taille); color: var(--text); border-radius: var(--puce-rayon); box-shadow: inset 0 0 0 1px var(--border2); }
+.se-filtres > summary::-webkit-details-marker { display: none; }
 /* Pas ::after : global.css s'en sert pour agrandir la zone tactile. */
 .se-filtres > summary::before { content: ''; order: 9; width: 7px; height: 7px; margin: -4px 2px 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .6; }
 .se-filtres[open] { flex: 1 1 100%; order: 1; padding: var(--sp-3) 0; border: solid var(--border); border-width: 1px 0; }

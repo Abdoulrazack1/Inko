@@ -672,13 +672,11 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 .reader-viewer-wrap { grid-template-columns: 1fr; max-width: none; padding: 0 0 40px; gap: 0; }
 .reader-panel:empty { display: none; }
 .reader-pages-area {
-    min-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px));
-    min-height: calc(100dvh - var(--reader-chrome) - var(--reader-tb, 0px));
+    min-height: calc(100 * var(--dvh) - var(--reader-chrome) - var(--reader-tb, 0px));
 }
 .reader-page-wrapper { padding: var(--sp-2) 0; min-height: 0; }
 .fit-height .reader-page-img {
-    max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px);
-    max-height: calc(100dvh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px);
+    max-height: calc(100 * var(--dvh) - var(--reader-chrome) - var(--reader-tb, 0px) - 16px);
     width: auto; max-width: 100%;
 }
 .fit-width .paged .reader-page-img, .fit-width .reader-page-img.loaded, .fit-width .reader-page-haute { width: min(100%, 1100px); height: auto; }

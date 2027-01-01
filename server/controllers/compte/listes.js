@@ -51,7 +51,10 @@ async function itemsDeRegles(userId, regles) {
     const where = ['f.user_id = ?'];
     const params = [userId];
     if (regles.status?.length) {
-        where.push(`f.status IN (${regles.status.map(() => '?').join(',')})`);
+        // Une série suivie d'un cœur n'a pas de statut : commencée, elle est en cours, comme sur l'accueil.
+        const commencee = regles.status.includes('reading')
+            ? ' OR (f.status IS NULL AND EXISTS (SELECT 1 FROM progress c WHERE c.user_id = f.user_id AND c.manga_id = f.manga_id))' : '';
+        where.push(`(f.status IN (${regles.status.map(() => '?').join(',')})${commencee})`);
         params.push(...regles.status);
     }
     if (regles.category) { where.push('f.category = ?'); params.push(regles.category); }

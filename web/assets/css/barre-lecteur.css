@@ -277,7 +277,7 @@ body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-ind
    127 px : la barre du haut, le trait, les commandes et la marge de la carte. */
 @media (max-width: 480px) {
   body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged {
-    min-height: calc(100vh - var(--reader-tb, 0px) - 127px); min-height: calc(100dvh - var(--reader-tb, 0px) - 127px);
+    min-height: calc(100 * var(--dvh) - var(--reader-tb, 0px) - 127px);
     max-height: none; height: 0; align-items: safe center;
   }
 }
@@ -320,8 +320,8 @@ body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-ind
   #readerModebar .modebar-info { order: -1; margin: 0 var(--sp-3) 0 0; }
   #readerModebar .modebar-reseau { order: -2; margin: 0 var(--sp-2) 0 0; }
   /* « Page 2 / 4 » tient sous la planche : les vignettes commencent sous l'écran, elles ne dépassent plus à moitié. */
-  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 4px); height: calc(100svh - var(--reader-chrome) - var(--reader-tb, 0px) - 4px); max-height: none; }
-  .fit-height #readerPagesArea:not(.reader-scrollmode) .reader-page-img { max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px); max-height: calc(100svh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px); }
+  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100 * var(--svh) - var(--reader-chrome) - var(--reader-tb, 0px) - 4px); max-height: none; }
+  .fit-height #readerPagesArea:not(.reader-scrollmode) .reader-page-img { max-height: calc(100 * var(--svh) - var(--reader-chrome) - var(--reader-tb, 0px) - 44px); }
   .reader-thumb:first-child { margin-left: auto; }
   .reader-thumb:last-child { margin-right: auto; }
 }
@@ -350,7 +350,7 @@ body.lecteur-nu:not(.incognito-on)::before { content: ""; position: fixed; z-ind
   .page-body .reader-modebar:has(.modebar-reseau:not([hidden])) { display: flex; }
   .reader-modebar .modebar-btn, .reader-pop-item kbd { display: none; }
   .modebar-reseau { margin-left: auto; }
-  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100dvh - var(--reader-chrome) - var(--reader-tb)); max-height: none; }
+  body:not(.reader-immersive):not(.reader-fullscreen) #readerPagesArea.paged { height: calc(100 * var(--dvh) - var(--reader-chrome) - var(--reader-tb)); max-height: none; }
 }
 
 /* Couché, un téléphone n'a que 390 px de haut : la barre passe par-dessus

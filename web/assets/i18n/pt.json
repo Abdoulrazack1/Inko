@@ -199,7 +199,6 @@
     "Parcourir les extensions de romans": "Explorar as extensões de romances",
     "Ebooks libres et gratuits": "Ebooks libres et gratuits",
     "Environ 3 000 livres en français, relus par des bénévoles.": "Cerca de 3.000 livros em francês, revisados por voluntários.",
-    "Les livres numériques de la Bibliothèque nationale de France.": "Os livros digitais da Biblioteca Nacional da França.",
     "Ajoutée": "Adicionada",
     "Introuvable dans cette source.": "Não encontrado nesta fonte.",
     "Ce roman ne se lit pas sur ce site.": "Este romance não pode ser lido neste site.",
@@ -821,6 +820,10 @@
     "Ce fichier n’est pas un fichier de réglages d’Inko": "Este arquivo não é um arquivo de ajustes do Inko",
     "Inko — Profil public": "Inko — Perfil público",
     "Chinois": "Chinês",
+    "Néerlandais": "Holandês",
+    "Polonais": "Polaco",
+    "Russe": "Russo",
+    "Latin": "Latim",
     "Novels chinois traduits en FRANÇAIS par des équipes de fantrad (xianxia, romance, intrigue). Lecture en texte.": "Romances chineses traduzidos para o FRANCÊS por equipes de fãs (xianxia, romance, intriga). Leitura em texto.",
     "La bibliothèque numérique de la BnF : bandes dessinées anciennes, albums illustrés et livres du domaine public, page par page, comme à la bibliothèque. Gratuit et légal.": "A biblioteca digital da BnF: quadrinhos antigos, álbuns ilustrados e livros em domínio público, página por página, como na biblioteca. Grátis e legal.",
     "70 000+ livres et romans du domaine public (classiques FR/EN/DE/ES…). Lecture en texte, 100% légal et gratuit.": "Mais de 70 000 livros e romances em domínio público (clássicos FR/EN/DE/ES…). Leitura em texto, 100% legal e grátis.",
@@ -11287,6 +11290,10 @@
     [
       "^« (.+) » est connecté\\. Ses livres sont dans le catalogue\\.$",
       "“$1” está conectado. Os livros dele estão no catálogo."
+    ],
+    [
+      "^(.+) n’accepte que les navigateurs : Inko ne peut pas l’ouvrir\\.$",
+      "$1 só aceita navegadores: o Inko não o consegue abrir."
     ],
     [
       "^(.+) refuse la clé ou le mot de passe\\.$",
