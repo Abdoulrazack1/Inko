@@ -25,6 +25,13 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "C’est une version d’essai : elle peut avoir des défauts. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même.": "Das ist eine Testversion: Sie kann Fehler haben. Deine Datenbank wird zuerst gesichert, und du kannst hier zur vorherigen Version zurückkehren.",
+    "Version d’essai disponible : v": "Testversion verfügbar: v",
+    "GitHub ne répond pas : la version d’essai n’a pas été trouvée.": "GitHub antwortet nicht: Die Testversion wurde nicht gefunden.",
+    "Aucune version n’est publiée.": "Es ist keine Version veröffentlicht.",
+    "La version d’essai n’a pas pu être installée. Réessaie plus tard.": "Die Testversion konnte nicht installiert werden. Versuche es später erneut.",
+    "Recevoir les nouveautés avant tout le monde. Elles peuvent avoir des défauts ; la base est sauvegardée avant chaque installation.": "Neuerungen vor allen anderen erhalten. Sie können Fehler haben; die Datenbank wird vor jeder Installation gesichert.",
+    "Versions d'essai": "Testversionen",
     "Chercher par": "Suchen nach",
     "Quel auteur cherches-tu ?": "Welchen Autor suchst du?",
     "Policier, poésie, voyage…": "Krimi, Lyrik, Reisen…",
@@ -6266,6 +6273,18 @@
     "avant un retour en arrière": "vor einer Rückkehr zu früher"
   },
   "patterns": [
+    [
+      "^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Ce qui change :([\\s\\S]+?)\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$",
+      "Das ist eine Testversion: Sie kann Fehler haben. Deine Datenbank wird zuerst gesichert, und du kannst hier zur vorherigen Version zurückkehren.\n\nWas sich ändert:$1\n\nInko schließt sich für einige Sekunden, um die neue Version zu installieren, und öffnet sich dann von selbst."
+    ],
+    [
+      "^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$",
+      "Das ist eine Testversion: Sie kann Fehler haben. Deine Datenbank wird zuerst gesichert, und du kannst hier zur vorherigen Version zurückkehren.\n\nInko schließt sich für einige Sekunden, um die neue Version zu installieren, und öffnet sich dann von selbst."
+    ],
+    [
+      "^Version d’essai disponible : v(.+)$",
+      "Testversion verfügbar: v$1"
+    ],
     [
       "^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) », de (.+)$",
       "$1 Werk(e) für „$2“ von $3"

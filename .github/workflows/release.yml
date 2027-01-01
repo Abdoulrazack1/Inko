@@ -129,6 +129,10 @@ jobs:
         with:
           name: ${{ steps.notes.outputs.titre }}
           body_path: RELEASE_NOTES.md
+          # PLT-08 : « v2.10.0-essai.1 » n'est proposée qu'à qui demande les
+          # versions d'essai, et ne devient jamais « la dernière version ».
+          prerelease: ${{ contains(github.ref_name, '-essai.') }}
+          make_latest: ${{ !contains(github.ref_name, '-essai.') }}
           files: |
             desktop-tauri/src-tauri/target/release/bundle/nsis/*-setup.exe
             Inko-Setup.exe
@@ -198,8 +202,9 @@ jobs:
           # `latest` seulement si c'est la plus haute version publiée : un
           # correctif sur une ancienne série (2.8.3 après la 2.9.0) ne doit pas
           # faire reculer les installations qui suivent `latest`.
-          PLUS_HAUTE=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' | sort -V | tail -1)
-          ETIQUETTES="$VERSION $SERIE"
+          PLUS_HAUTE=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' | grep -v -- '-essai\.' | sort -V | tail -1)
+          # Une version d'essai (PLT-08) ne porte que son propre numéro.
+          case "$VERSION" in *-essai.*) ETIQUETTES="$VERSION" ;; *) ETIQUETTES="$VERSION $SERIE" ;; esac
           if [ "$PLUS_HAUTE" = "$GITHUB_REF_NAME" ]; then ETIQUETTES="$ETIQUETTES latest"; fi
           echo "étiquettes : $ETIQUETTES"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
