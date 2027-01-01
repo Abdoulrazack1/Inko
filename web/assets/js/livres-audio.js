@@ -70,7 +70,9 @@
         pt: ['Machado de Assis', 'Eça de Queirós', 'Camões', 'José de Alencar'],
     };
     let etat = { q: '', langue: '', page: 1 }, tour = 0;
-    const nomLangue = (c) => { try { const n = new Intl.DisplayNames([document.documentElement.lang || 'fr'], { type: 'language' }).of(c); return n[0].toUpperCase() + n.slice(1); } catch (e) { return c; } };
+    // Le WebView d'Android ne sait pas nommer le latin : il rend « la ».
+    const LATIN = { de: 'Latein', es: 'Latín', it: 'Latino', pt: 'Latim' };
+    const nomLangue = (c) => { try { const l = document.documentElement.lang || 'fr', n = new Intl.DisplayNames([l], { type: 'language' }).of(c); if (c === 'la' && n === c) return LATIN[l.slice(0, 2)] || 'Latin'; return n[0].toUpperCase() + n.slice(1); } catch (e) { return c; } };
 
     const carte = (l, avance) => MH.html`<li><a class="ec-carte" href="${lien(l.id)}">
         <span class="ec-vignette">${MH.brut(MH.icon('casque', 32))}<img src="${image(l.pochette)}" alt="" loading="lazy">${avance === undefined ? '' : MH.html`<span class="jauge"><i style="--part:${Math.max(2, Math.round(avance * 100))}%"></i></span>`}</span>

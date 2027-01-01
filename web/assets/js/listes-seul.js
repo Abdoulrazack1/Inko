@@ -112,7 +112,7 @@
         const limite = Date.now() - (r.inactifJours || 0) * 864e5;
         return s.favorites.filter((f) => {
             const m = String(f.mangaId), p = s.progress[m], note = (s.ratings[m] || {}).rating;
-            return (!r.status?.length || r.status.includes((s.library[m] || {}).status || f.status))
+            return (!r.status?.length || r.status.includes((s.library[m] || {}).status || f.status || (p ? 'reading' : null)))
                 && (!r.category || f.category === r.category)
                 && (!r.source || f.source === r.source)
                 && (!r.etiquette || (f.etiquettes || []).includes(r.etiquette))

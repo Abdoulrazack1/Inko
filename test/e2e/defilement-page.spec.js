@@ -118,3 +118,15 @@ test('touche Fin maintenue : le chapitre survolé n’est pas marqué lu, et la 
     await expect.poll(() => lus.some((l) => /"c1"|\/c1\b/.test(l))).toBe(true);
     expect(lus.filter((l) => /"c[2-5]"|\/c[2-5]\b/.test(l))).toEqual([]);
 });
+
+for (const [source, touche] of [['gallica', 'ArrowRight'], ['weebcentral', 'ArrowLeft']]) test(`${source} : ${touche} mène à la page suivante`, async ({ page }) => {
+    await page.route(/\/api\/.*\/chapters\/[^/]+\/pages/, (r) => r.fulfill({ json: { pages: Array.from({ length: NB }, (_, i) => ({ url: `https://planches.invalid/p${i}.svg` })) } }));
+    await page.route(/\/api\/.*\/mangas\/[^/]+\/chapters/, (r) => r.fulfill({ json: { results: [{ id: 'c1', chapter: '1' }, { id: 'c2', chapter: '2' }] } }));
+    await page.route(/\/api\/.*\/mangas\/sens-[a-z]+(\?|$)/, (r) => r.fulfill({ json: { id: 'sens-' + source, title: 'Sens', cover: '', coverThumb: '', tags: [] } }));
+    await page.route(/\/api\/img\?|planches\.invalid/, (r) => r.fulfill({ body: planche(1140), contentType: 'image/svg+xml' }));
+    await page.addInitScript(() => { for (const [k, v] of [['mh_eula_v2', '1'], ['inko_tour_done', '1'], ['mh_prefs', '{"readMode":"page"}']]) localStorage.setItem(k, v); });
+    await page.goto(`/chapitre.html?manga=sens-${source}&chapter=c1&source=${source}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.reader-page-img').first()).toHaveClass(/loaded/);
+    await page.keyboard.press(touche);
+    await expect(page.locator('.page-counter-badge strong').first()).toHaveText('2');
+});

@@ -92,6 +92,11 @@ test('sans PC, une liste intelligente se remplit selon ses règles', async () =>
     pareil(await ids({ status: ['planned'] }), ['c']);
     pareil(await ids({ etiquette: 'prêté' }), ['a']);
     pareil(await ids({ source: 'gallica', category: 'Été' }), ['b']);
+    // Suivies d'un cœur, sans statut : « En cours » si elle est commencée, rien sinon.
+    t.s.favorites.push({ mangaId: 'd', title: 'D', unreadCount: 231, addedAt: il(5) }, { mangaId: 'e', title: 'E', unreadCount: 50, addedAt: il(6) });
+    t.s.progress.d = { updatedAt: il(1) };
+    pareil(await ids({ status: ['reading'], nonLusMin: 10 }), ['a', 'd']);
+    pareil(await ids({ status: ['planned'] }), ['c']);
     const [ordinaire, pleine] = t.L.remplir([{ id: 1, rules: null, items: [{ id: 'z' }] }, { id: 2, rules: { minRating: 5 }, items: [] }], t.s);
     pareil(ordinaire.items, [{ id: 'z' }]);
     assert.equal(pleine.smart, true);

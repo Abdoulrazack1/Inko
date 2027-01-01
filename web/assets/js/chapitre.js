@@ -125,6 +125,7 @@
     // ── Réglages lecteur (persistés) ──
     // « Hauteur » par défaut : la planche entière tient à l'écran, comme dans
     // Mihon. « Original » la faisait déborder et obligeait à défiler dans la page.
+    const LIVRES_NUMERISES = new Set(['gallica', 'internet-archive']);
     const rs = { bg: 'dark', brightness: 100, gap: 8, fit: 'height', direction: 'rtl', autospeed: 1.4, warm: 0,
         // IX.8 : « libre » par defaut, et c'est deliberе. Verrouiller
         // d'autorite priverait de la double page en paysage ceux qui la
@@ -205,6 +206,8 @@
         if (prefs['zoom_' + mangaId]) zoom = prefs['zoom_' + mangaId];
         loadReaderSettings();
         if (prefs.readingDir) rs.direction = prefs.readingDir;
+        // Le sens « manga » est celui par défaut : il retournait les livres numérisés, imprimés de gauche à droite.
+        if (LIVRES_NUMERISES.has(src || API.sources.current)) rs.direction = 'ltr';
         Object.assign(rs, reglagesSerie(mangaId) || {});   // FIC-09 : la série l'emporte
         decalDouble = prefs['decal_' + mangaId] === '1';
         // Nuit progressive : réévaluée chaque minute (armée ici, à l'entrée du
