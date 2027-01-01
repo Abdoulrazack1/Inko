@@ -25,6 +25,42 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Voir tous les essais": "Ver todos os testes",
+    "Cet appareil a refusé de garder l’essai : note le score.": "Este dispositivo não guardou o teste: anote a pontuação.",
+    "L’essai est gardé sur cet appareil.": "O teste fica guardado neste dispositivo.",
+    "Tout à fait d’accord": "Concordo totalmente",
+    "Pas du tout d’accord": "Discordo totalmente",
+    "Ton avis": "Sua opinião",
+    "Abandon": "Desistência",
+    "Inko reste ouvert derrière : ouvre-le dans un autre onglet ou sur un autre appareil.": "O Inko continua aberto atrás: abra-o em outra aba ou em outro dispositivo.",
+    "Effacer tous les essais gardés sur cet appareil ?": "Apagar todos os testes guardados neste dispositivo?",
+    "Tout reste sur cet appareil.": "Tudo fica neste dispositivo.",
+    "personnes": "pessoas",
+    "personne": "pessoa",
+    "Effacer les essais": "Apagar os testes",
+    "Prête Inko à quelqu’un qui ne le connaît pas. Cinq choses à faire, puis dix phrases à noter : dix minutes. Ne l’aide pas, regarde où ça bloque.": "Empreste o Inko a alguém que não o conhece. Cinco coisas para fazer, depois dez frases para avaliar: dez minutos. Não ajude, veja onde a pessoa trava.",
+    "Difficile à utiliser": "Difícil de usar",
+    "À améliorer": "Pode melhorar",
+    "Plutôt simple": "Bastante simples",
+    "Très simple à utiliser": "Muito simples de usar",
+    "J’ai dû apprendre beaucoup de choses avant de pouvoir m’en servir.": "Precisei aprender muitas coisas antes de conseguir usá-lo.",
+    "Je me suis senti à l’aise en l’utilisant.": "Eu me senti à vontade ao usá-lo.",
+    "Je trouve Inko lourd à utiliser.": "Acho o Inko trabalhoso de usar.",
+    "La plupart des gens apprendraient vite à s’en servir.": "A maioria das pessoas aprenderia rápido a usá-lo.",
+    "Je trouve qu’il y a trop d’incohérences.": "Acho que há incoerências demais.",
+    "Les différentes parties vont bien ensemble.": "As diferentes partes combinam bem.",
+    "J’aurais besoin d’aide pour m’en servir.": "Eu precisaria de ajuda para usá-lo.",
+    "Je trouve Inko facile à utiliser.": "Acho o Inko fácil de usar.",
+    "Je trouve Inko compliqué pour rien.": "Acho o Inko complicado sem necessidade.",
+    "J’aimerais utiliser Inko souvent.": "Eu gostaria de usar o Inko com frequência.",
+    "Passe Inko en thème sombre.": "Mude o Inko para o tema escuro.",
+    "Télécharge un chapitre pour le lire sans réseau.": "Baixe um capítulo para ler sem rede.",
+    "Reprends la lecture là où tu t’étais arrêté.": "Retome a leitura de onde você parou.",
+    "Ajoute cette série à ta bibliothèque.": "Adicione esta série à sua biblioteca.",
+    "Trouve une série et ouvre son premier chapitre.": "Encontre uma série e abra o primeiro capítulo.",
+    "Commencer un essai": "Começar um teste",
+    "Cinq tâches et dix questions pour savoir si l'application est simple. Rien n'est envoyé": "Cinco tarefas e dez perguntas para saber se o aplicativo é simples. Nada é enviado",
+    "Faire essayer Inko": "Peça para alguém testar o Inko",
     "Voir comment": "Ver como",
     "Ton serveur répond en http : tu lis, mais rien ne se télécharge sur cet appareil. Avec une adresse en https, la lecture hors ligne marche aussi.": "Seu servidor responde em http: você lê, mas nada é baixado neste dispositivo. Com um endereço https, a leitura offline também funciona.",
     "Tes téléchargements y restent, même après plusieurs semaines sans ouvrir Inko.": "Seus downloads ficam lá, mesmo depois de semanas sem abrir o Inko.",
@@ -544,7 +580,7 @@
     "2 · 2 · aucun chapitre lu": "2 · 2 · nenhum capítulo lido",
     "2 · aucun chapitre lu": "2 · nenhum capítulo lido",
     "Le changement n’a pas pu se faire.": "Não foi possível fazer a troca.",
-    "C’est fait": "Pronto",
+    "C’est fait": "Feito",
     "« 2 » se lit maintenant sur 2.": "“2” agora é lido em 2.",
     "2 : leur chapitre n’est pas sur la nouvelle source.": "2: o capítulo deles não está na nova fonte.",
     "Revenir en arrière": "Voltar atrás",
@@ -6291,6 +6327,14 @@
     "avant un retour en arrière": "antes de voltar no tempo"
   },
   "patterns": [
+    [
+      "^(\\d+) tâches réussies sur (\\d+)\\.$",
+      "$1 tarefas concluídas de $2."
+    ],
+    [
+      "^(\\d+) personnes?$",
+      "$1 pessoa(s)"
+    ],
     [
       "^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Ce qui change :([\\s\\S]+?)\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$",
       "Esta é uma versão de teste: ela pode ter falhas. Seu banco de dados é salvo antes, e você pode voltar à versão anterior aqui mesmo.\n\nO que muda:$1\n\nO Inko vai fechar por alguns segundos para instalar a nova versão e depois abrirá sozinho."

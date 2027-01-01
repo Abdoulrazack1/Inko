@@ -46,6 +46,7 @@ const ALWAYS = [
     '/assets/img/scenes/oies.webp', '/assets/img/scenes/vague.webp', '/assets/img/scenes/prunier.webp',
     '/assets/img/icon-192.png',
     '/assets/img/icon-512.png',
+    '/assets/js/essai-personne.js',   // par parametres.js, au clic
     '/assets/js/iphone.js',    // par pwa.js, sur un iPhone ou un iPad
     // ARC-01 : demandés par `MH.charger` (global.js).
     '/assets/js/connexions.js',
