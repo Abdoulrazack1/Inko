@@ -1112,7 +1112,7 @@
             depotApercu:   (url)               => post('/extensions/depots/apercu', { url }),
             depotAjouter:  (url, empreinteCle) => post('/extensions/depots', { url, empreinteCle }),
             depotRetirer:  (url)               => post('/extensions/depots/retirer', { url }),
-            appel:            request, lire: get,   // ce qu'une seule page demande vit dans son fichier (api-extensions.js)
+            appel:            request, lire: get, avecListes,   // ce qu'une seule page demande vit dans son fichier (api-extensions.js)
             // Test de connectivité d'une source + santé globale
             test:         (id)    => get('/extensions/' + encodeURIComponent(id) + '/test'),
             // Essayer une source sur UNE serie, sans l'activer : la chaine
@@ -1605,19 +1605,6 @@
             recent: (limit = 6)       => get('/comments-recent?limit=' + limit),
         },
 
-        // ── Notifications in-app + Web Push ──
-        // INT-06 : envoyer un livre à sa liseuse par courriel.
-        liseuse: {
-            etat:   ()             => get('/me/liseuse'),
-            import: (id, adresse)  => post('/me/liseuse/import/' + encodeURIComponent(id), { adresse }),
-            async envoyer(fichier, { adresse, titre }) {
-                const fd = new FormData();
-                fd.append('adresse', adresse); fd.append('titre', titre); fd.append('fichier', fichier, 'livre.epub');
-                const r = await fetch(API_BASE + '/me/liseuse', { method: 'POST', credentials: 'include', headers: _token ? { Authorization: 'Bearer ' + _token } : {}, body: fd });
-                if (!r.ok) { const d = await r.json().catch(() => ({})); throw Object.assign(new Error(d.error || 'Envoi impossible.'), { status: r.status, code: d.code, data: d }); }
-                return r.json();
-            },
-        },
         notifications: {
             list:      (limit = 30, offset = 0) => get('/me/notifications?limit=' + limit + (offset ? '&offset=' + offset : '')),
             unread:    ()           => get('/me/notifications/unread'),
@@ -1630,12 +1617,6 @@
             archiver:  (id, archive)=> put('/me/notifications/' + id + '/archive', { archive: !!archive }),
             subscribe: (sub)        => post('/me/push/subscribe', sub),
             vapid:     ()           => get('/push/vapid'),
-            // MAJ-05 : recevoir aussi par courriel, Discord, Telegram…
-            canaux:       ()          => get('/me/notif-canaux'),
-            canalAjouter: (c)         => post('/me/notif-canaux', c),
-            canalEssai:   (id)        => post('/me/notif-canaux/' + id + '/essai'),
-            canalRegler:  (id, actif) => put('/me/notif-canaux/' + id, { actif: !!actif }),
-            canalRetirer: (id)        => del('/me/notif-canaux/' + id),
             // Fréquence de scan et séries surveillées (audit AMEL-54)
             prefs:     ()           => get('/me/notif-prefs'),
             /** Une fréquence seule, ou { everyHours, calme, resume } (MAJ-02). */
@@ -1747,31 +1728,6 @@
             similar: (title) => get('/anilist/similar?title=' + encodeURIComponent(title || '')),
         },
 
-        // ── AniList (config OAuth) ──
-        // SUI-01 à SUI-05 : services de suivi. Les jetons restent sur le hub.
-        suivi: {
-            liste:        ()                  => avecListes(get('/me/suivi'), 'services'),
-            connecter:    (svc, champs)       => post('/me/suivi/' + encodeURIComponent(svc) + '/connecter', champs),
-            autoriser:    (svc, redirection, app) => post('/me/suivi/' + encodeURIComponent(svc) + '/autoriser', { redirection, app }),
-            retour:       (etat, code)        => post('/me/suivi/retour', { etat, code }),
-            deconnecter:  (svc)               => del('/me/suivi/' + encodeURIComponent(svc)),
-            chercher:     (svc, titre)        => get('/me/suivi/' + encodeURIComponent(svc) + '/chercher?titre=' + encodeURIComponent(titre)),
-            liens:        (mangaId, source)   => get('/me/suivi/liens' + (mangaId ? '?mangaId=' + encodeURIComponent(mangaId) + '&source=' + encodeURIComponent(source || '') : '')),
-            lier:         (svc, lien)         => put('/me/suivi/' + encodeURIComponent(svc) + '/lien', lien),
-            lire:         (svc, id)           => get('/me/suivi/' + encodeURIComponent(svc) + '/entree/' + encodeURIComponent(id)),
-            ecrire:       (svc, id, entree)   => put('/me/suivi/' + encodeURIComponent(svc) + '/entree/' + encodeURIComponent(id), { entree }),
-            proposer:     (svc, series)       => post('/me/suivi/' + encodeURIComponent(svc) + '/proposer', { series }),
-            lierEnLot:    (svc, liens)        => post('/me/suivi/' + encodeURIComponent(svc) + '/liens', { liens }),
-            ecarts:       (svc)               => get('/me/suivi/' + encodeURIComponent(svc) + '/ecarts'),
-            listeDistante:(svc)               => get('/me/suivi/' + encodeURIComponent(svc) + '/liste'),
-            envois:       ()                  => get('/me/suivi/envois'),
-            rejouer:      (quoi)              => post('/me/suivi/envois/rejouer', quoi || {}),
-            retirerEnvoi: (id)                => del('/me/suivi/envois/' + encodeURIComponent(id)),
-            envoyer:      (svc, series)       => post('/me/suivi/' + encodeURIComponent(svc) + '/envoyer', { series }),
-            regler:       (svc, auto)         => put('/me/suivi/' + encodeURIComponent(svc) + '/auto', { auto }),
-            config:       ()                  => get('/suivi/config'),
-            poserConfig:  (svc, c)            => put('/suivi/config/' + encodeURIComponent(svc), c),
-        },
         anilist: {
             config()           { return get('/anilist/config'); },
             setConfig(clientId) { return put('/anilist/config', { clientId }); },
@@ -1792,24 +1748,7 @@
             retirerJetonPush() { return del('/devices/push-token'); },
         },
 
-        // ── P3.1 : la télécommande ──
-        // Le FLUX ne passe pas par ici : `EventSource` ne sait pas porter
-        // d'en-tête, il s'authentifie par cookie (voir telecommande.js).
-        // Seules les commandes, qui sont des POST, ont besoin du client.
-        remote: {
-            commander(action, valeur) { return post('/me/remote', { action, valeur }); },
-            ecrans()                  { return get('/me/remote/ecrans'); },
-        },
 
-        // ── SOC-08 : lire à deux ──
-        // `attendre` reste ouverte jusqu'au prochain changement, 25 s au plus.
-        aDeux: {
-            ouvrir:    (lieu)       => request('POST', '/me/a-deux', lieu, { sansFile: true }),
-            rejoindre: (code)       => request('POST', '/me/a-deux/' + encodeURIComponent(code) + '/rejoindre', {}, { sansFile: true }),
-            attendre:  (code, moi, v) => request('GET', '/me/a-deux/' + encodeURIComponent(code) + '?moi=' + encodeURIComponent(moi) + '&v=' + v, null, { timeout: 40000 }),
-            aller:     (code, d)    => request('PUT', '/me/a-deux/' + encodeURIComponent(code), d, { sansFile: true }),
-            quitter:   (code, moi)  => request('DELETE', '/me/a-deux/' + encodeURIComponent(code) + '?moi=' + encodeURIComponent(moi), undefined, { sansFile: true }),
-        },
 
         // ── Migration entre sources (audit XIII.1) ──
         // Trois sources ne répondent plus et 13 séries en dépendent. Ces

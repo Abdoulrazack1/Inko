@@ -5,6 +5,14 @@
 // pas. Ensuite la ligne dit si le dernier envoi est passé.
 (function () {
     'use strict';
+    const { appel, lire } = API.sources;
+    Object.assign(API.notifications, {
+        canaux:       ()          => lire('/me/notif-canaux'),
+        canalAjouter: (c)         => appel('POST', '/me/notif-canaux', c),
+        canalEssai:   (id)        => appel('POST', '/me/notif-canaux/' + id + '/essai'),
+        canalRegler:  (id, actif) => appel('PUT', '/me/notif-canaux/' + id, { actif: !!actif }),
+        canalRetirer: (id)        => appel('DELETE', '/me/notif-canaux/' + id),
+    });
     const $ = (id) => document.getElementById(id);
     const TYPES = {
         email: { nom: 'Courriel', ico: 'courriel', champs: [['adresse', 'Adresse', { type: 'email', autocomplete: 'email' }]], aide: 'Les nouveautés arrivées ensemble font un seul courriel.' },
