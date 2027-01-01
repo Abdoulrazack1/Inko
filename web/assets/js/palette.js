@@ -95,6 +95,8 @@
                 try { localStorage.setItem('inko_tele', tele ? '0' : '1'); location.reload(); } catch (e) { MH.toast('Le stockage de ce navigateur est bloqué.'); }
             } },
             { label: 'Télécommande', icon: I('telephone'), act: () => MH.ouvrirTelecommande() },
+            // L'application Android n'a pas d'impression.
+            ...(window.Capacitor ? [] : [{ label: 'Imprimer cette page', icon: I('fileText'), act: () => window.print() }]),
             // UX-05 : l'aide existait (touche ?) mais rien ne la montrait.
             { label: 'Raccourcis clavier (?)', icon: I('zap'), act: () => MH.executerRaccourci('aide') },
         ];

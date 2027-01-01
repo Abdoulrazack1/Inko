@@ -25,6 +25,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Imprimer cette page": "Imprimir esta página",
+    "Imprimer": "Imprimir",
     "Chaque série s’ouvre dans sa fenêtre, à côté d’Inko ou sur un second écran. Quatre au plus.": "Cada série abre na própria janela, ao lado do Inko ou em uma segunda tela. No máximo quatro.",
     "Quitter Inko": "Sair do Inko",
     "Tourner la page": "Virar a página",

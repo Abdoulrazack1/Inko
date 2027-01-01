@@ -275,3 +275,18 @@ html[data-theme="contrast"] .signe-genre[data-signe], html[data-encre] .signe-ge
 html[data-theme="contrast"] .signe-genre[data-signe]::before, html[data-encre] .signe-genre[data-signe]::before { color: var(--signe-pale); }
 /* Une page encore vide : le dessin est dans blocs.css, que les lecteurs chargent aussi. */
 #serieHero > .mh-etat-vide--oeuvre, #upBody > .mh-etat-vide--oeuvre { margin: var(--sp-4) var(--page-cote) var(--sp-6); }
+
+/* M45 : la page sur papier. Le contenu seul, sans barres ni boutons, sur fond
+   blanc (theme.js passe en clair le temps d'imprimer). `:not(#_)` : plus précis
+   que les règles d'affichage de chaque page, sans « !important ». */
+@media print {
+  @page { margin: 14mm; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }   /* barres et anneaux des statistiques */
+  html[data-theme] body.page-body { background: none; padding: 0; }
+  body.page-body > :not(main):not(#_),
+  main .btn:not(#_), main .df-plus:not(#_), main .actions-plus:not(#_),
+  main [data-actions]:not(#_), main [role="toolbar"]:not(#_), main [role="tablist"]:not(#_),
+  main input:not(#_), main select:not(#_), main textarea:not(#_) { display: none; }
+  main h1, main h2, main h3 { break-after: avoid; }
+  main li, main article, main figure, main tr, main img { break-inside: avoid; }
+}
