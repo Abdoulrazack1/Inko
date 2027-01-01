@@ -54,7 +54,7 @@
     // Le WebView d'Android 8 ne sait pas nommer les langues : les menus montraient
     // « fr », « en ». Seules celles que l'app propose sont écrites ici.
     if (!Intl.DisplayNames) {
-        const LANGUES = { fr: 'Français', en: 'Anglais', es: 'Espagnol', de: 'Allemand', it: 'Italien', pt: 'Portugais', ja: 'Japonais', ko: 'Coréen', zh: 'Chinois', la: 'Latin' };
+        const LANGUES = { fr: 'Français', en: 'Anglais', es: 'Espagnol', de: 'Allemand', it: 'Italien', pt: 'Portugais', ja: 'Japonais', ko: 'Coréen', zh: 'Chinois', la: 'Latin', nl: 'Néerlandais', pl: 'Polonais', ru: 'Russe' };
         /** @type {any} */ (Intl).DisplayNames = class { of(c) { const n = LANGUES[String(c).split('-')[0]]; return n ? strMap[n] || n : c; } };
     }
 
