@@ -69,10 +69,24 @@
         if (MONTRENT_LA_LECTURE.test(location.pathname) && !occupe) location.reload();
     }
 
+    // M44 : le menu près de l'horloge, dans la langue d'Inko.
+    async function traduireMenu() {
+        if (window.MH.lang && window.MH.lang !== 'fr') await window.MH.loadI18n();
+        const t = window.MH.trText || ((s) => s);
+        const textes = { ouvrir: t('Ouvrir Inko'), reprendre: t('Reprendre la lecture'), bibliotheque: t('Bibliothèque'), recherche: t('Recherche'),
+            telechargements: t('Téléchargements'), parametres: t('Paramètres'), demarrage: t('Démarrer avec Windows'), quitter: t('Quitter Inko') };
+        await window.__TAURI__.core.invoke('traduire_menu', { textes });
+    }
+
     window.MH.ouvertureBureau = function () {
         const T = window.__TAURI__;
         if (!T) return;
         if (T.core?.invoke) window.MH.lireAPart = lireAPart;
+        if (T.core?.invoke) {
+            const menu = () => traduireMenu().catch((e) => window.MH?.err?.('ouvrir-bureau.js', e));
+            menu();
+            window.addEventListener('i18n:change', menu);
+        }
         // MBW-12 : F11 et Ctrl + / −, que la fenêtre ne fournit pas.
         window.MH.charger('assets/js/touches-bureau.js').then(() => window.MH.touchesBureau(), (e) => window.MH.err?.('ouvrir-bureau.js', e));
         window.addEventListener('inko:lecteur-ferme', lecteurFerme);

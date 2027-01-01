@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Quitter Inko": "Quit Inko",
     "Tourner la page": "Turn the page",
     "Gardé pour ce fichier.": "Kept for this file.",
     "Le plein écran n’est pas permis ici.": "Full screen isn’t allowed here.",
