@@ -115,7 +115,7 @@ test('un marque-place réserve la place d’une planche, en pixels', () => {
         'et la largeur en découle, comme object-fit: contain la calcule');
 
     const ph = corps('function placeholderImg(idx)');
-    assert.match(ph, /width:\$\{b\.w\}px;height:\$\{b\.h\}px/,
+    assert.match(ph, /--l:\$\{b\.w\}px;--h:\$\{b\.h\}px/,
         'le marque-place doit porter une boîte en pixels');
     assert.ok(!/aspect-ratio:1\/\$\{ratioOf\(idx\)\}/.test(ph),
         'width:100% + aspect-ratio ne réservait que 120 px de haut');
@@ -142,6 +142,6 @@ test('une planche chargée repose sa boîte avec son vrai ratio', () => {
     const j = SRC.indexOf('function poserBoite(');
     assert.notEqual(j, -1);
     const corps = SRC.slice(j, j + 600);
-    assert.match(corps, /img\.style\.height = boite\.h \+ 'px';/);
+    assert.match(corps, /img\.style\.setProperty\('--h', boite\.h \+ 'px'\);/);
     assert.match(corps, /if \(estBande\(ratio\)\)/);
 });

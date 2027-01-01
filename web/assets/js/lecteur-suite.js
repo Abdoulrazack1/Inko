@@ -80,7 +80,7 @@ window.MHLecteur.suite = function (L) {
         el.innerHTML = `<div class="reader-suite-tete">${MH.esc(MH.unitLabel(API.sources.current, { short: true }))} ${MH.esc(String(chap.chapter))}${chap.title ? ' · ' + MH.esc(chap.title) : ''}</div>
             <div class="reader-scroll-wrapper" style="--ecart:${L.rs.gap}px;--large:${widthPct}%">
             ${liste.map((p, i) => { const b = L.boitePour(L.RATIO_DEFAUT); return `<img class="reader-page-img reader-suite-img" data-i="${i}" alt="Page ${i + 1}" loading="lazy" decoding="async"
-                style="width:${b.w}px;height:${b.h}px" src="${MH.esc(L.pageSrc(p))}">`; }).join('')}
+                style="--l:${b.w}px;--h:${b.h}px" src="${MH.esc(L.pageSrc(p))}">`; }).join('')}
             </div>`;
         el.querySelectorAll('.reader-suite-img').forEach(im => im.addEventListener('load', () => {
             if (!im.naturalWidth) return;
