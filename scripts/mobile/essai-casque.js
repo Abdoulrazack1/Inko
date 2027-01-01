@@ -35,6 +35,8 @@ function ranger() { window.Storage.setPref('casque', 'off'); return window.INKO_
     try {
         // La rubrique ne charge son code qu'à l'ouverture.
         await jusqua(() => c.evaluer(propose), 'le réglage dans « Ce téléphone »', 20000);
+        // Android 15 ne compte pas un son dont le volume est à zéro.
+        essayer('shell', 'cmd', 'media_session', 'volume', '--stream', '3', '--set', '6');
         await c.evaluer(armer);
         await jusqua(() => /InkoCasque/.test(sessions()), 'la session d’Inko', 10000);
         await dormir(1500);
@@ -62,6 +64,8 @@ function ranger() { window.Storage.setPref('casque', 'off'); return window.INKO_
     }
 })().then(() => process.exit(0)).catch((e) => {
     console.error('::error::Casque : ' + e.message);
-    console.error(sessions().split('\n').slice(0, 60).join('\n'));
+    const tout = sessions();
+    console.error(tout.split('\n').filter((l) => /button session|InkoCasque|state=|active=|package=/i.test(l)).slice(0, 40).join('\n'));
+    console.error(essayer('shell', 'dumpsys', 'audio').split('\n').filter((l) => /AudioPlaybackConfiguration|STREAM_MUSIC|u\/pid/.test(l)).slice(0, 25).join('\n'));
     process.exit(1);
 });
