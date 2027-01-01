@@ -497,7 +497,9 @@
             <div class="novel-endzone"><button type="button" class="novel-suite" id="lrSuite"><span><small>Chapitre suivant</small><strong></strong></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
         </div>`;
         // Celle du livre : césures, et mots gardés (STA-10).
-        if (/^[a-z]{2,3}\b/i.test(langue)) document.getElementById('lrText').lang = langue;
+        // Beaucoup de livres laissent « en » par défaut : le texte a le dernier mot (A11-06).
+        const annoncee = /^[a-z]{2,3}\b/i.test(langue) ? langue : '';
+        const langueLue = () => document.getElementById('lrText').lang || annoncee || 'fr';
         const reglages = window.MHReglagesTexte({ zone: () => document.getElementById('novelWrap') });
         reglages.demarrer();
         const btnReglages = document.getElementById('lrReglages');
@@ -509,7 +511,7 @@
         const voix = window.MHVoix.creer({
             zone: () => document.getElementById('lrText'),
             bouton: 'lrTTS',
-            langue: () => langue || 'fr',
+            langue: langueLue,
             chapitre: () => ({ id: spine[current].href, titre: nomDe(current) }),
             livre: () => ({ titre }),
             async apres(href) {
@@ -564,7 +566,7 @@
             actions: (texte) => [texte.length <= 40 && texte.split(' ').length <= 3 && ['definir', 'Définir', () => motTouche.definir(texte)]],
         });
         // LEC-17 : les dictionnaires ajoutés depuis un roman servent aussi ici.
-        const motTouche = window.MHMotTouche.creer({ zone: () => document.getElementById('lrText'), langue: () => (langue || 'fr').slice(0, 2).toLowerCase(), passages });
+        const motTouche = window.MHMotTouche.creer({ zone: () => document.getElementById('lrText'), langue: () => langueLue().slice(0, 2).toLowerCase(), passages });
         const btnPassages = document.getElementById('lrPassages');
         btnPassages.hidden = false;
         btnPassages.addEventListener('click', () => passages.ouvrirListe());
@@ -591,6 +593,7 @@
             try { texte = await readText(zip, path); } catch (e) { texte = '<p>Chapitre illisible.</p>'; }
             const zone = document.getElementById('lrText');
             zone.replaceChildren(sanitizeChapter(texte, path, imgMap));
+            window.MH.ecriture.poser(zone, annoncee);
             window.MHNotesBulle?.armer(zone);   // ROM-13
             passages.dessiner();
             const avant = i > 0 && (() => aller(i - 1)), apres = i < spine.length - 1 && (() => aller(i + 1));
@@ -616,8 +619,9 @@
             // règle écrite ici — une flèche avec Alt est le « retour » du
             // navigateur, pas un changement de chapitre.
             if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
-            if (e.key === 'ArrowRight') { e.preventDefault(); aller(current + 1); }
-            else if (e.key === 'ArrowLeft') { e.preventDefault(); aller(current - 1); }
+            // En arabe ou en hébreu, la suite est à gauche.
+            const suite = window.MH.ecriture.aRebours(document.getElementById('lrText')) ? 'ArrowLeft' : 'ArrowRight';
+            if (/^Arrow(Left|Right)$/.test(e.key)) { e.preventDefault(); aller(current + (e.key === suite ? 1 : -1)); }
             else if (e.key === 's' || e.key === 'S') reglages.basculer();
             else if (e.key === 'Escape') reglages.fermer();
         });

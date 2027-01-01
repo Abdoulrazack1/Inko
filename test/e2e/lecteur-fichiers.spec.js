@@ -155,3 +155,18 @@ test('M38 : un PDF a ses barres tout de suite et ne garde que les pages proches'
         await expect.poll(() => enVue(page)).toEqual([30]);
     } finally { await oublier(page, id); }
 });
+
+test('un livre en arabe se lit de droite à gauche, la suite est à gauche', async ({ page }) => {
+    test.setTimeout(90000);
+    const p = 'كان يا ما كان في قديم الزمان ملك عظيم الشأن يحب القصص.\n\n'.repeat(20);
+    const id = await importer(page, { name: 'arabe.md', mimeType: 'text/markdown', buffer: Buffer.from(`# Essai rtl\n\n## الأول\n\n${p}## الثاني\n\n${p}`) }, 'Essai rtl', 'epub');
+    try {
+        const texte = page.locator('#lrText');
+        await expect(texte).toHaveAttribute('dir', 'rtl');
+        await expect(texte).toHaveAttribute('lang', 'ar');
+        await page.keyboard.press('ArrowLeft');
+        await expect(page.locator('#lrChapters')).toHaveValue('1');
+        await page.keyboard.press('ArrowRight');
+        await expect(page.locator('#lrChapters')).toHaveValue('0');
+    } finally { await oublier(page, id); }
+});
