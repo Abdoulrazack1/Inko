@@ -25,6 +25,16 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "José de Alencar": "José de Alencar",
+    "Eça de Queirós": "Eça de Queirós",
+    "Machado de Assis": "Machado de Assis",
+    "Rubén Darío": "Rubén Darío",
+    "Pérez Galdós": "Pérez Galdós",
+    "Bécquer": "Bécquer",
+    "La Fontaine": "La Fontaine",
+    "Pour commencer": "Zum Einstieg",
+    "Lus par les bénévoles de LibriVox. Gratuits, sans compte.": "Gelesen von Freiwilligen von LibriVox. Kostenlos, ohne Konto.",
+    "Des classiques à écouter.": "Klassiker zum Anhören.",
     "Voir tous les essais": "Alle Tests ansehen",
     "Cet appareil a refusé de garder l’essai : note le score.": "Dieses Gerät konnte den Test nicht speichern: Notiere die Punktzahl.",
     "L’essai est gardé sur cet appareil.": "Der Test ist auf diesem Gerät gespeichert.",

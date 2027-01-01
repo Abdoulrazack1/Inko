@@ -43,6 +43,16 @@ for (const [nom, width, height] of /** @type {[string, number, number][]} */ ([[
         const { nombre, rapport } = await bloquantes(page);
         expect(nombre, rapport).toBe(0);
 
+        if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE + nom + '.png' });
+        // Un auteur d'un appui, et tout le catalogue d'un second.
+        const piste = page.locator('#ecPistes').getByRole('button', { name: 'Jules Verne' });
+        await piste.click();
+        await expect.poll(() => vus[vus.length - 1]).toBe('?q=Jules+Verne&langue=fr&page=1');
+        await expect(piste).toHaveAttribute('aria-pressed', 'true');
+        await expect(piste).toBeFocused();
+        await piste.click();
+        await expect(page.locator('#ecGrille .ec-carte')).toHaveCount(5);
+
         await page.locator('#ecMots').fill('introuvable');
         await expect(page.getByText('Aucun livre audio trouvé')).toBeVisible();
         await page.locator('#ecMots').fill('phare');
