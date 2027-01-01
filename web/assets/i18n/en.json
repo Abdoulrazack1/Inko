@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "C’est une version d’essai : elle peut avoir des défauts. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même.": "This is a preview version: it may have bugs. Your database is backed up first, and you can go back to the previous version right here.",
+    "Version d’essai disponible : v": "Preview version available: v",
+    "GitHub ne répond pas : la version d’essai n’a pas été trouvée.": "GitHub is not responding: the preview version was not found.",
+    "Aucune version n’est publiée.": "No version has been published.",
+    "La version d’essai n’a pas pu être installée. Réessaie plus tard.": "The preview version could not be installed. Try again later.",
+    "Recevoir les nouveautés avant tout le monde. Elles peuvent avoir des défauts ; la base est sauvegardée avant chaque installation.": "Get new features before everyone else. They may have bugs; the database is backed up before each install.",
+    "Versions d'essai": "Preview versions",
     "Chercher par": "Search by",
     "Quel auteur cherches-tu ?": "Which author are you looking for?",
     "Policier, poésie, voyage…": "Detective, poetry, travel…",
@@ -6261,6 +6268,9 @@
     "avant un retour en arrière": "before going back in time"
   },
   "patterns": [
+      ["^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Ce qui change :([\\s\\S]+?)\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$", "This is a preview version: it may have bugs. Your database is backed up first, and you can go back to the previous version right here.\n\nWhat changes:$1\n\nInko will close for a few seconds to install the new version, then reopen by itself."],
+      ["^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$", "This is a preview version: it may have bugs. Your database is backed up first, and you can go back to the previous version right here.\n\nInko will close for a few seconds to install the new version, then reopen by itself."],
+      ["^Version d’essai disponible : v(.+)$", "Preview version available: v$1"],
       ["^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) », de (.+)$", "$1 work(s) for “$2”, by $3"],
       ["^(\\d[\\d\\s.,]*) œuvre\\(s\\) de « (.+) »$", "$1 work(s) by “$2”"],
       ["^(\\d[\\d\\s.,]*) œuvre\\(s\\) dans la catégorie « (.+) »$", "$1 work(s) in the “$2” category"],

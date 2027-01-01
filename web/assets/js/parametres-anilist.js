@@ -83,8 +83,10 @@ window.MHParametres.anilist = function (L) {
                 // Seulement dans l'application installée (DSK-02).
                 const avant = document.getElementById('rangVersionPrecedente');
                 if (avant) avant.hidden = !r.current;
+                const rang = document.getElementById('rangEssais');
+                if (rang) { rang.hidden = !r.current; document.getElementById('tglEssais').classList.toggle('on', MH.appUpdates.essais()); }
                 if (r.hasUpdate) {
-                    st.textContent = 'Nouvelle version disponible : v' + r.latest
+                    st.textContent = (r.essai ? 'Version d’essai disponible : v' : 'Nouvelle version disponible : v') + r.latest
                         + (r.echec ? ' (relevé daté)' : '');
                     btnDl.hidden = false;
                 } else if (!r.current) {
@@ -109,6 +111,10 @@ window.MHParametres.anilist = function (L) {
         }
         btnCk?.addEventListener('click', () => check(true));
         btnDl?.addEventListener('click', () => MH.appUpdates.install());
+        document.getElementById('tglEssais')?.addEventListener('click', (e) => {
+            e.currentTarget.classList.toggle('on', MH.appUpdates.essais(!MH.appUpdates.essais()));
+            check(true);
+        });
         const btnAvant = document.getElementById('btnVersionPrecedente');
         btnAvant?.addEventListener('click', async () => {
             btnAvant.disabled = true;

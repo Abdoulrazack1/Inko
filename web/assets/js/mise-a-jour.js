@@ -10,12 +10,25 @@
     const UPDATE_EXE = 'https://github.com/Abdoulrazack1/Inko/releases/latest/download/Inko-Setup.exe';
     const UPDATE_PORTABLE = 'https://github.com/Abdoulrazack1/Inko/releases/latest/download/Inko-Portable.zip';
     function cmpVer(a, b) {
-        const pa = String(a || '0').replace(/^v/, '').split('.'), pb = String(b || '0').replace(/^v/, '').split('.');
+        // « 2.10.0-essai.2 » : l'essai n° 2 passe après le n° 1, et avant la 2.10.0.
+        const [na, ea] = String(a || '0').replace(/^v/, '').split('-'), [nb, eb] = String(b || '0').replace(/^v/, '').split('-');
+        const pa = na.split('.'), pb = nb.split('.');
         for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
             const d = (parseInt(pa[i], 10) || 0) - (parseInt(pb[i], 10) || 0);
             if (d) return d;
         }
-        return 0;
+        if (!ea || !eb) return (ea ? 0 : 1) - (eb ? 0 : 1);
+        return (parseInt(ea.replace(/\D/g, ''), 10) || 0) - (parseInt(eb.replace(/\D/g, ''), 10) || 0);
+    }
+
+    /* PLT-08 : les versions d'essai, pour qui les demande. Le choix reste sur
+     * cet appareil : c'est l'application installée ici qui change, pas le compte. */
+    const CLE_ESSAIS = 'inko_maj_essais', TAG_ESSAI = /^v\d+\.\d+\.\d+(-essai\.\d+)?$/;
+    function essais(v) {
+        try {
+            if (v !== undefined) { localStorage.setItem(CLE_ESSAIS, v ? '1' : '0'); localStorage.removeItem(CLE_MAJ); }
+            return localStorage.getItem(CLE_ESSAIS) === '1';
+        } catch (e) { return false; }
     }
     /* ── Le résultat de la dernière interrogation de GitHub ──────
      *
@@ -62,6 +75,7 @@
 
     window.MH.appUpdates = {
         exeUrl: UPDATE_EXE,
+        essais, comparer: cmpVer,
         /* → { current, latest, hasUpdate, echec, deCache }
          *
          * `echec` porte la RAISON quand la vérification n'a pas abouti, et
@@ -84,7 +98,7 @@
 
             const verdict = (latest, echec, deCache, notes) => ({
                 current: h.version, latest: latest || null,
-                hasUpdate: !!latest && cmpVer(latest, h.version) > 0,
+                hasUpdate: !!latest && cmpVer(latest, h.version) > 0, essai: /-essai/.test(latest || ''),
                 echec: echec || null, deCache: !!deCache, portable: h.portable === true,
                 notes: Array.isArray(notes) ? notes : [],
             });
@@ -95,10 +109,12 @@
             // CNF-08 : GitHub verrait l'adresse de l'appareil.
             if (window.MH?.modeStrict?.()) return verdict(cache ? cache.latest : '', 'Mode strict : vérification directe auprès de GitHub désactivée', !!cache);
             let reponse;
+            const avecEssais = essais();
             try {
                 const ctrl = new AbortController();
                 const t = setTimeout(() => ctrl.abort(), 12000);
-                reponse = await fetch('https://api.github.com/repos/Abdoulrazack1/Inko/releases/latest',
+                // « latest » ne désigne jamais une version d'essai : il faut lire la liste.
+                reponse = await fetch('https://api.github.com/repos/Abdoulrazack1/Inko/releases' + (avecEssais ? '?per_page=30' : '/latest'),
                     { headers: { Accept: 'application/vnd.github+json' }, signal: ctrl.signal });
                 clearTimeout(t);
             } catch (e) {
@@ -128,7 +144,8 @@
 
             let latest = '', notes = [];
             try {
-                const j = await reponse.json();
+                let j = await reponse.json();
+                if (avecEssais) j = (Array.isArray(j) ? j : []).filter((x) => !x.draft && TAG_ESSAI.test(x.tag_name || '')).sort((a, b) => cmpVer(b.tag_name, a.tag_name))[0] || {};
                 latest = (j.tag_name || '').replace(/^v/, '');
                 notes = resumerNotes(j.body);
             } catch (e) { window.MH?.err?.('appUpdates.check', e); }
@@ -182,22 +199,25 @@
                     message: (notes.length ? 'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n') + '\n\n' : '')
                         + 'Ferme Inko, puis remplace tout son dossier par le nouveau, sauf « Donnees » : ta bibliothèque y est.',
                     okText: 'Télécharger',
-                })) window.open(UPDATE_PORTABLE, '_blank');
+                })) window.open(r.essai ? 'https://github.com/Abdoulrazack1/Inko/releases/download/v' + r.latest + '/Inko-Portable.zip' : UPDATE_PORTABLE, '_blank');
                 return;
             }
             const ok = await MH.confirm('Installer la mise à jour maintenant ?', {
                 title: r && r.latest ? 'Inko v' + r.latest : undefined,
-                message: (notes.length ? 'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n') + '\n\n' : '')
+                message: (r && r.essai ? 'C’est une version d’essai : elle peut avoir des défauts. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même.\n\n' : '')
+                    + (notes.length ? 'Ce qui change :\n' + notes.map(n => '• ' + n).join('\n') + '\n\n' : '')
                     + 'Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement.',
                 okText: 'Installer maintenant',
             });
             if (!ok) return;
             try {
-                const r = await fetch((window.API?.base || '/api') + '/app/update', { method: 'POST' })
-                    .then(x => x.json());
-                if (r.ok) { MH.toast('Téléchargement de la mise à jour… Inko va redémarrer.', 6000); return; }
-                throw new Error(r.error || 'échec');
+                const rep = await fetch((window.API?.base || '/api') + '/app/update', { method: 'POST', credentials: 'include',
+                    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ essais: essais() }) }).then(x => x.json());
+                if (rep.ok) { MH.toast('Téléchargement de la mise à jour… Inko va redémarrer.', 6000); return; }
+                throw new Error(rep.error || 'échec');
             } catch (e) {
+                // Le lien de secours ne mène qu'à la version normale : mieux vaut le dire que de changer de version en silence.
+                if (r && r.essai) { MH.toast('La version d’essai n’a pas pu être installée. Réessaie plus tard.', 6000); return; }
                 // Pas d'app desktop (ou erreur) → téléchargement navigateur
                 MH.toast('Téléchargement de l’installeur dans ton navigateur…');
                 window.open(UPDATE_EXE, '_blank');

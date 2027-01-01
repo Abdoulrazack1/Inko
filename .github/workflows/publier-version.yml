@@ -60,15 +60,21 @@ jobs:
         run: |
           set -euo pipefail
           V="${SAISIE#v}"
-          if ! [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::« $SAISIE » n'est pas un numéro X.Y.Z."; exit 1
+          if ! [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-essai\.[0-9]+)?$ ]]; then
+            echo "::error::« $SAISIE » n'est pas un numéro X.Y.Z ou X.Y.Z-essai.N."; exit 1
           fi
           TAG="v$V"
           TAGS=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##')
           if echo "$TAGS" | grep -qx "$TAG"; then
             echo "::error::$TAG existe déjà. Une version publiée ne se republie pas : choisir le numéro suivant."; exit 1
           fi
-          PLUS_HAUTE=$(printf '%s\n' $TAGS "$TAG" | sort -V | tail -1)
+          # PLT-08 : un essai ne sort plus une fois sa version finie publiée, et
+          # n'empêche pas celle-ci de sortir.
+          if [ "$TAG" != "${TAG%-essai.*}" ] && echo "$TAGS" | grep -qx "${TAG%-essai.*}"; then
+            echo "::error::${TAG%-essai.*} est déjà publiée : son essai n'a plus lieu d'être."; exit 1
+          fi
+          FINIES=$(echo "$TAGS" | grep -v -- '-essai\.' || true)
+          PLUS_HAUTE=$(printf '%s\n' $FINIES "$TAG" | sort -V | tail -1)
           if [ "$PLUS_HAUTE" != "$TAG" ]; then
             echo "::error::$TAG est inférieure à $PLUS_HAUTE, déjà publiée. Elle deviendrait la « dernière release » et ferait reculer le lien de téléchargement (docs/guides/exploitation.md, section 1)."; exit 1
           fi

@@ -25,6 +25,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "C’est une version d’essai : elle peut avoir des défauts. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même.": "Esta é uma versão de teste: ela pode ter falhas. Seu banco de dados é salvo antes, e você pode voltar à versão anterior aqui mesmo.",
+    "Version d’essai disponible : v": "Versão de teste disponível: v",
+    "GitHub ne répond pas : la version d’essai n’a pas été trouvée.": "O GitHub não responde: a versão de teste não foi encontrada.",
+    "Aucune version n’est publiée.": "Nenhuma versão foi publicada.",
+    "La version d’essai n’a pas pu être installée. Réessaie plus tard.": "Não foi possível instalar a versão de teste. Tente de novo mais tarde.",
+    "Recevoir les nouveautés avant tout le monde. Elles peuvent avoir des défauts ; la base est sauvegardée avant chaque installation.": "Receba as novidades antes de todos. Elas podem ter falhas; o banco de dados é salvo antes de cada instalação.",
+    "Versions d'essai": "Versões de teste",
     "Chercher par": "Buscar por",
     "Quel auteur cherches-tu ?": "Qual autor você procura?",
     "Policier, poésie, voyage…": "Policial, poesia, viagem…",
@@ -6266,6 +6273,18 @@
     "avant un retour en arrière": "antes de voltar no tempo"
   },
   "patterns": [
+    [
+      "^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Ce qui change :([\\s\\S]+?)\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$",
+      "Esta é uma versão de teste: ela pode ter falhas. Seu banco de dados é salvo antes, e você pode voltar à versão anterior aqui mesmo.\n\nO que muda:$1\n\nO Inko vai fechar por alguns segundos para instalar a nova versão e depois abrirá sozinho."
+    ],
+    [
+      "^C’est une version d’essai : elle peut avoir des défauts\\. Ta base est sauvegardée d’abord, et tu peux revenir à la version précédente ici même\\.\\s+Inko va se fermer quelques secondes pour installer la nouvelle version, puis rouvrir automatiquement\\.$",
+      "Esta é uma versão de teste: ela pode ter falhas. Seu banco de dados é salvo antes, e você pode voltar à versão anterior aqui mesmo.\n\nO Inko vai fechar por alguns segundos para instalar a nova versão e depois abrirá sozinho."
+    ],
+    [
+      "^Version d’essai disponible : v(.+)$",
+      "Versão de teste disponível: v$1"
+    ],
     [
       "^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) », de (.+)$",
       "$1 obra(s) para “$2”, de $3"

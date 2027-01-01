@@ -55,6 +55,27 @@ test('dans l’application installée, la vérification charge le module puis r�
     assert.equal(demandes.filter((s) => /mise-a-jour/.test(s)).length, 1, 'un seul chargement');
 });
 
+test('versions d’essai : proposées seulement si on les demande, et l’essai le plus récent (PLT-08)', async () => {
+    const win = loadGlobal({ api: { health: () => Promise.resolve({ ok: true, version: '2.9.0' }) } });
+    suivre(win);
+    const vues = [];
+    win.fetch = async (u) => {
+        vues.push(String(u));
+        const fini = { tag_name: 'v2.9.0', body: '' };
+        return { ok: true, status: 200, json: async () => (/latest$/.test(u) ? fini
+            : [fini, { tag_name: 'apk-latest' }, { tag_name: 'v2.10.0-essai.1' }, { tag_name: 'v2.10.0-essai.2', body: '- Essai' }, { tag_name: 'v3.0.0', draft: true }]) };
+    };
+    let r = await win.MH.appUpdates.check({ forcer: true });
+    assert.equal(r.hasUpdate, false);
+    assert.match(vues[0], /releases\/latest$/);
+    win.MH.appUpdates.essais(true);
+    r = await win.MH.appUpdates.check();   // le relevé d'avant ne sert plus
+    assert.deepStrictEqual([r.latest, r.hasUpdate, r.essai], ['2.10.0-essai.2', true, true]);
+    assert.ok(win.MH.appUpdates.comparer('2.10.0', r.latest) > 0, 'la version finie remplace son essai');
+    win.MH.appUpdates.essais(false);
+    assert.equal((await win.MH.appUpdates.check()).latest, '2.9.0');
+});
+
 test('palette : deux appuis rapprochés ne chargent et n’ouvrent qu’une fenêtre', async () => {
     const win = loadGlobal();
     const demandes = suivre(win);

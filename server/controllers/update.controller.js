@@ -34,17 +34,32 @@ function choisirInstalleur(assets) {
 // permettrait de réinstaller une vieille version aux failles connues, et les
 // migrations ne sont garanties compatibles que d'une version à la suivante
 // (docs/guides/exploitation.md, section 4).
+// PLT-08 : « v2.10.0-essai.2 », une version d'essai, passe avant la 2.10.0. Les
+// autres étiquettes (l'APK de main, les versions mobiles) ne sont pas des versions de l'app.
+const ESSAI = /^v\d+\.\d+\.\d+-essai\.(\d+)$/, FINIE = /^v\d+\.\d+\.\d+$/;
+const essaiDe = (v) => { const m = /-essai\.(\d+)$/.exec(String(v || '')); return m ? parseInt(m[1], 10) : Infinity; };
 const rang = (v) => String(v || '').replace(/^v/, '').split('.').map(n => parseInt(n, 10) || 0);
 function comparer(a, b) {
     const x = rang(a), y = rang(b);
     for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
-    return 0;
+    const ea = essaiDe(a), eb = essaiDe(b);
+    return ea === eb ? 0 : ea < eb ? -1 : 1;
 }
-async function versionPrecedente(actuelle) {
+const listeVersions = async () => {
     const r = await axios.get(`https://api.github.com/repos/${REPO}/releases?per_page=50`,
         { timeout: 12000, headers: { 'User-Agent': 'Inko', Accept: 'application/vnd.github+json' } });
-    const choix = (Array.isArray(r.data) ? r.data : [])
-        .filter(x => !x.draft && !x.prerelease && /^v\d+\.\d+\.\d+$/.test(x.tag_name || ''))
+    return (Array.isArray(r.data) ? r.data : []).filter(x => !x.draft);
+};
+/** La plus haute version publiée, essais compris ; null si la liste ne dit rien d'utile. */
+async function versionEssai() {
+    const choix = (await listeVersions()).filter(x => ESSAI.test(x.tag_name || '') || (!x.prerelease && FINIE.test(x.tag_name || '')))
+        .sort((a, b) => comparer(b.tag_name, a.tag_name))[0];
+    const exe = choix && choisirInstalleur(choix.assets);
+    return exe && exe.browser_download_url ? { url: exe.browser_download_url, tag: choix.tag_name, assets: choix.assets, name: exe.name } : null;
+}
+async function versionPrecedente(actuelle) {
+    const choix = (await listeVersions())
+        .filter(x => !x.prerelease && FINIE.test(x.tag_name || ''))
         .filter(x => comparer(x.tag_name, actuelle) < 0)
         .sort((a, b) => comparer(b.tag_name, a.tag_name))[0];
     const exe = choix && choisirInstalleur(choix.assets);
@@ -242,6 +257,7 @@ function authenticodeValid(file) {
 
 // POST /api/app/update — télécharge le dernier installeur puis le lance.
 // Corps `{ precedente: true }` : la version d'avant, mêmes vérifications.
+// Corps `{ essais: true }` : la plus haute, versions d'essai comprises.
 async function runUpdate(req, res, next) {
     try {
         if (!process.env.APP_VERSION) {
@@ -260,6 +276,11 @@ async function runUpdate(req, res, next) {
             try { cible = await versionPrecedente(process.env.APP_VERSION); }
             catch (e) { return res.status(502).json({ error: 'GitHub ne répond pas : impossible de retrouver la version précédente.' }); }
             if (!cible) return res.status(404).json({ error: 'Aucune version antérieure n’est publiée.' });
+        } else if (req.body && req.body.essais === true) {
+            // Pas de repli vers la version normale : ce n'est pas celle qu'on a annoncée.
+            try { cible = await versionEssai(); }
+            catch (e) { return res.status(502).json({ error: 'GitHub ne répond pas : la version d’essai n’a pas été trouvée.' }); }
+            if (!cible) return res.status(404).json({ error: 'Aucune version n’est publiée.' });
         } else cible = await resolveInstallerUrl();
         const { url, assets, name } = cible;
         const dest = path.join(os.tmpdir(), 'Inko-Setup.exe');
@@ -332,4 +353,4 @@ async function runUpdate(req, res, next) {
     }
 }
 
-module.exports = { runUpdate, precedente, download, cheminMorceau, jeterMorceau, morceauUtilisable, _internes: { expectedSha, versionPrecedente } };
+module.exports = { runUpdate, precedente, download, cheminMorceau, jeterMorceau, morceauUtilisable, _internes: { expectedSha, versionPrecedente, versionEssai, comparer } };
