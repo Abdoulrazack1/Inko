@@ -272,6 +272,9 @@
                 "properties": {
                   "precedente": {
                     "type": "boolean"
+                  },
+                  "essais": {
+                    "type": "boolean"
                   }
                 }
               }

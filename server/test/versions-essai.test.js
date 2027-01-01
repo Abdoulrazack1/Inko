@@ -27,3 +27,8 @@ test('la plus haute est proposée ; l’APK de main, les brouillons et les autre
 test('depuis un essai, « revenir » ramène à la dernière version finie', async () => {
     await avec([rel('v2.10.0-essai.2'), rel('v2.10.0-essai.1'), rel('v2.9.0')], async () => assert.equal((await versionPrecedente('2.10.0-essai.2')).tag, 'v2.9.0'));
 });
+
+test('la route laisse passer « essais » : un champ non déclaré n’arrive jamais au contrôleur', () => {
+    const routes = require('fs').readFileSync(require('path').join(__dirname, '..', 'routes', 'index.js'), 'utf8');
+    assert.match(routes, /'\/app\/update'[^\n]*schema\(\{[^}]*essais: T\.booleen\(\)/);
+});

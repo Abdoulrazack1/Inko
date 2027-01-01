@@ -127,7 +127,7 @@ router.get('/health', async (req, res) => {
 // MAJ intégrée (app desktop). authRequired (audit S2) : sans lui, n'importe
 // quelle page web ouverte pendant que l'app tourne pouvait POST ici (CSRF
 // simple request) et déclencher fermeture + réinstallation silencieuse.
-router.post('/app/update', auth.authRequired, adminRequired, schema({ precedente: T.booleen() }), Update.runUpdate);   // SEC-19
+router.post('/app/update', auth.authRequired, adminRequired, schema({ precedente: T.booleen(), essais: T.booleen() }), Update.runUpdate);   // SEC-19
 router.get('/app/version-precedente', auth.authRequired, adminRequired, relayLimiter, Update.precedente);   // DSK-02
 // DAT-06 : « Quitter Inko » tue le serveur ; le lanceur demande d'abord la
 // sauvegarde du jour. Boucle locale + secret de lancement (lib/fermeture.js).
