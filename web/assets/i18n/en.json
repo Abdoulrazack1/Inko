@@ -20,6 +20,13 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Tout ce que tu as mis de côté pour plus tard.": "Everything you saved for later.",
+    "Celles que tu as notées 5 étoiles.": "The ones you rated 5 stars.",
+    "Coups de cœur": "Favorites",
+    "En cours, mais pas ouvertes depuis un mois.": "Reading, but not opened for a month.",
+    "En cours, avec au moins 10 chapitres non lus.": "Reading, with at least 10 unread chapters.",
+    "À rattraper": "To catch up on",
+    "Des listes qui se remplissent seules": "Lists that fill themselves",
     "José de Alencar": "José de Alencar",
     "Eça de Queirós": "Eça de Queirós",
     "Machado de Assis": "Machado de Assis",

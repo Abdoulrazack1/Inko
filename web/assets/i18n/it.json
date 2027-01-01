@@ -25,6 +25,13 @@
     "footer.legal": "Note legali"
   },
   "strings": {
+    "Tout ce que tu as mis de côté pour plus tard.": "Tutto quello che hai messo da parte per dopo.",
+    "Celles que tu as notées 5 étoiles.": "Quelle a cui hai dato 5 stelle.",
+    "Coups de cœur": "Preferite",
+    "En cours, mais pas ouvertes depuis un mois.": "In corso, ma non aperte da un mese.",
+    "En cours, avec au moins 10 chapitres non lus.": "In corso, con almeno 10 capitoli non letti.",
+    "À rattraper": "Da recuperare",
+    "Des listes qui se remplissent seules": "Liste che si riempiono da sole",
     "José de Alencar": "José de Alencar",
     "Eça de Queirós": "Eça de Queirós",
     "Machado de Assis": "Machado de Assis",

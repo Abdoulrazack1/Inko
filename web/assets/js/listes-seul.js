@@ -93,7 +93,7 @@
         const pris = new Map();
         for (const id of ids) {
             const mienne = s.lists.find((l) => String(l.id) === id);
-            const items = mienne ? mienne.items || [] : (await lire(id, s, ecrire)).items;
+            const items = mienne ? remplir([mienne], s)[0].items || [] : (await lire(id, s, ecrire)).items;
             for (const x of items) {
                 const mangaId = String(x.mangaId ?? x.id);
                 if (!pris.has(mangaId)) pris.set(mangaId, { mangaId, source: x.source || null, title: x.title || null, cover: x.cover || null, addedAt: maintenant() });
@@ -105,9 +105,33 @@
         return { id: l.id, count: l.items.length };
     }
 
+    // ── Listes intelligentes (AMEL-38) ───────────────────────
+    // Les mêmes règles que le PC (server/controllers/compte/listes.js) : sans
+    // elles, une liste intelligente faite au téléphone restait vide à jamais.
+    function selonRegles(r, s) {
+        const limite = Date.now() - (r.inactifJours || 0) * 864e5;
+        return s.favorites.filter((f) => {
+            const m = String(f.mangaId), p = s.progress[m], note = (s.ratings[m] || {}).rating;
+            return (!r.status?.length || r.status.includes((s.library[m] || {}).status || f.status))
+                && (!r.category || f.category === r.category)
+                && (!r.source || f.source === r.source)
+                && (!r.etiquette || (f.etiquettes || []).includes(r.etiquette))
+                && (!r.minRating || Number(note) >= r.minRating * 2)   // étoiles sur 5, notes gardées sur 10
+                && (!r.inactifJours || !p?.updatedAt || new Date(p.updatedAt).getTime() < limite)
+                && (!r.nonLusMin || Number(f.unreadCount) >= r.nonLusMin);
+        }).sort((a, b) => new Date(b.addedAt || 0) - new Date(a.addedAt || 0)).slice(0, 500)
+            .map((f) => ({ id: String(f.mangaId), source: f.source || null, title: f.title || null, cover: f.cover || null }));
+    }
+    const remplir = (listes, s) => listes.map((l) => {
+        if (!l.rules) return l;
+        const items = selonRegles(l.rules, s);
+        return { ...l, smart: true, items, mangaIds: items.map((x) => x.id) };
+    });
+
     function repondre(method, seg, corps, s, ecrire) {
         const id = seg[seg.length - 1];
         if (method === 'GET' && seg[0] === 'lists' && seg.length === 2) return lire(decodeURIComponent(id), s, ecrire);
+        if (method === 'POST' && seg[2] === 'apercu') return { items: selonRegles(corps?.rules || {}, s) };
         if (method === 'POST' && seg[1] === 'lists') return copier(corps || {}, s, ecrire);
         if (seg[1] !== 'listes-suivies') return window.INKO_MOI_LOCAL.ABSENT;
         if (method === 'GET') return suivies(s).map((l) => ({ id: l.id, name: l.name, description: l.description, owner: l.owner, items: l.total, couvertures: l.items.slice(0, 5) }));
@@ -130,5 +154,5 @@
         else MH.toast('Ce n’est pas le lien d’une liste d’Inko.');
     }
 
-    window.InkoListesSeul = { repondre, adresse, ouvrir };
+    window.InkoListesSeul = { repondre, adresse, ouvrir, remplir };
 })();

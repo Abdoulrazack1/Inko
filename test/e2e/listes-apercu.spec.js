@@ -32,3 +32,26 @@ for (const [nom, l, h] of [['bureau', 1280, 800], ['téléphone', 390, 844]]) te
         await page.evaluate(async (l) => { await API.me.removeFavorite(`la-1-${l}`); await API.me.removeFavorite(`la-2-${l}`); }, l);
     }
 });
+
+// Des réglages tout prêts : un appui ouvre la fenêtre remplie, et l'idée prise s'en va.
+for (const [nom, l, h] of [['bureau', 1280, 800], ['téléphone', 390, 844]]) test(`une liste toute prête se crée en deux appuis : ${nom}`, async ({ page }) => {
+    await page.setViewportSize({ width: l, height: h });
+    await passerPremierLancement(page, { consentement: true });
+    await page.goto('/collections.html');
+    const idee = page.locator('.ls-idee', { hasText: 'Coups de cœur' });
+    await expect(idee).toBeVisible();
+    if (process.env.INKO_CAPTURE) { await page.waitForTimeout(900); await page.screenshot({ path: `${process.env.INKO_CAPTURE}idees-${l}.png`, fullPage: true }); }
+    await idee.click();
+    await expect(page.locator('#listModalTitle')).toHaveText('Nouvelle liste');
+    await expect(page.locator('#listName')).toHaveValue('Coups de cœur');
+    await expect(page.locator('#listRuleRating')).toHaveValue('5');
+    await page.locator('#listSave').click();
+    try {
+        await expect(page.locator('#listsGrid')).toContainText('Coups de cœur');
+        await expect(idee).toHaveCount(0);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        if (process.env.INKO_CAPTURE) { await page.waitForTimeout(700); await page.screenshot({ path: `${process.env.INKO_CAPTURE}prise-${l}.png`, fullPage: true }); }
+    } finally {
+        await page.evaluate(async () => { for (const x of await API.me.lists()) if (x.name === 'Coups de cœur') await API.me.deleteList(x.id); });
+    }
+});
