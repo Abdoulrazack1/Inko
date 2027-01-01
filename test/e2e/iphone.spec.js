@@ -36,6 +36,7 @@ test('dans les Paramètres, et l’icône ne laisse pas de coins noirs', async (
     const r = await request.get('/assets/img/icon-180.png');
     expect(r.headers()['content-type']).toContain('image/png');
     await page.goto('/accueil.html');
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/assets/img/icon-180.png');
     const coin = await page.evaluate(async () => {
         const im = new Image(); im.src = '/assets/img/icon-180.png'; await im.decode();
         const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
