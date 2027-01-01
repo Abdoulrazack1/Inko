@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- PLT-07 : les liens inko:// ouvrent l'application. -->
+  <key>CFBundleURLTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleURLName</key>
+      <string>app.inko.reader</string>
+      <key>CFBundleURLSchemes</key>
+      <array><string>inko</string></array>
+    </dict>
+  </array>
+  <!-- Les téléphones de la maison lisent sur cet ordinateur. -->
+  <key>NSLocalNetworkUsageDescription</key>
+  <string>Inko partage ta bibliothèque avec tes autres appareils, à la maison.</string>
+  <key>NSBonjourServices</key>
+  <array><string>_inko._tcp</string></array>
+</dict>
+</plist>

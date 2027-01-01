@@ -38,7 +38,7 @@ function programme(nom) {
     const bin = path.join(mariadbDir(), 'bin');
     const livre = [nom + '.exe', nom].map((n) => path.join(bin, n)).find((p) => fs.existsSync(p));
     if (livre || SUR_WINDOWS || process.env.INKO_MARIADB_DIR) return livre || path.join(bin, nom + '.exe');
-    const ou = ['/usr/sbin', '/usr/bin', '/usr/local/sbin', '/usr/local/bin', '/opt/homebrew/bin', '/opt/homebrew/opt/mariadb/bin'];
+    const ou = ['/usr/sbin', '/usr/bin', '/usr/local/sbin', '/usr/local/bin', '/opt/homebrew/opt/mariadb/bin', '/usr/local/opt/mariadb/bin'];
     return ou.map((d) => path.join(d, nom)).find((p) => fs.existsSync(p)) || path.join(bin, nom);
 }
 // Hors Windows, la machine peut avoir sa propre MariaDB : ni ses réglages, ni sa

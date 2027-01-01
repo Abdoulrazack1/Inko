@@ -183,6 +183,6 @@ fs.chmodSync(nodeLivre, 0o755);
 // DOC-05 : licences de tout ce qui part dans l'installeur. Un composant dont la
 // licence est inconnue arrête le build.
 console.log('[prep] licences…');
-execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts', 'build', 'gen-licences.js')}" ${WINDOWS ? `--cible windows --mariadb "${MDB_MIN}" --mariadb-version ${MARIADB_VER}` : '--cible linux'} --sortie "${path.join(RES, 'frontend', 'assets', 'licences.txt')}"`, { stdio: 'inherit' });
+execSync(`"${process.execPath}" "${path.join(ROOT, 'scripts', 'build', 'gen-licences.js')}" ${WINDOWS ? `--cible windows --mariadb "${MDB_MIN}" --mariadb-version ${MARIADB_VER}` : `--cible ${process.platform === 'darwin' ? 'macos' : 'linux'}`} --sortie "${path.join(RES, 'frontend', 'assets', 'licences.txt')}"`, { stdio: 'inherit' });
 
 console.log('[prep] OK');

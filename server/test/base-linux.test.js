@@ -45,3 +45,19 @@ test('le paquet Linux demande MariaDB au lieu de l’embarquer, et laisse « nod
     assert.match(lire('desktop-tauri/prep.js'), /'inko-node-'/);
     assert.match(lire('desktop-tauri/src-tauri/inko.desktop'), /x-scheme-handler\/inko;/);
 });
+
+test('l’application macOS reçoit les fichiers et les liens, et n’attend pas de signature payante', () => {
+    const conf = JSON.parse(lire('desktop-tauri/src-tauri/tauri.macos.conf.json')).bundle;
+    assert.deepEqual(conf.targets, ['app']);
+    assert.equal(conf.macOS.signingIdentity, '-');
+    assert.equal(conf.resources['resources/mariadb'], null);
+    assert.match(lire('desktop-tauri/src-tauri/Info.plist'), /CFBundleURLSchemes[\s\S]*<string>inko<\/string>/);
+    assert.match(lire('desktop-tauri/src-tauri/src/main.rs'), /target_os = "macos"\)\]\s*tauri::RunEvent::Opened/);
+});
+
+test('les essais des paquets ne se branchent jamais sur une base de la machine', () => {
+    for (const f of ['linux', 'macos']) {
+        const s = lire(`scripts/release/essayer-${f}.sh`);
+        assert.match(s, /export HOME=\$donnees.* DB_PORT=39999/, f);
+    }
+});
