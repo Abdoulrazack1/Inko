@@ -25,6 +25,7 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "Chaque série s’ouvre dans sa fenêtre, à côté d’Inko ou sur un second écran. Quatre au plus.": "Jede Serie öffnet sich in einem eigenen Fenster, neben Inko oder auf einem zweiten Bildschirm. Höchstens vier.",
     "Quitter Inko": "Inko beenden",
     "Tourner la page": "Umblättern",
     "Gardé pour ce fichier.": "Für diese Datei gespeichert.",
@@ -4016,7 +4017,6 @@
     "Densité": "Dichte",
     "Un nombre, pas une taille : les marges des listes et des cartes le multiplient. Serré à la souris, ample au doigt, et réglable dans Paramètres.": "Eine Zahl, keine Größe: Die Abstände von Listen und Karten multiplizieren sie. Eng mit der Maus, weit mit dem Finger und in den Einstellungen anpassbar.",
     "Lire dans une autre fenêtre": "In einem anderen Fenster lesen",
-    "Chaque chapitre s’ouvre à part, à côté d’Inko ou sur un second écran.": "Jedes Kapitel öffnet sich separat, neben Inko oder auf einem zweiten Bildschirm.",
     "La fenêtre de lecture n’a pas pu s’ouvrir.": "Das Lesefenster konnte nicht geöffnet werden.",
     "Vibrations": "Vibration",
     "Une légère secousse quand un choix change, qu'un geste est pris ou qu'une action échoue.": "Eine leichte Vibration, wenn sich eine Auswahl ändert, eine Geste erkannt wird oder eine Aktion fehlschlägt.",
