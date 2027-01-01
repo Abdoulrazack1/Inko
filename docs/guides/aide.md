@@ -201,6 +201,9 @@ une autre langue.
   restant compte les caractères.
 - **Coréen** : les mots ne sont jamais coupés au milieu.
 
+C'est pareil pour un livre importé (EPUB, MOBI, FB2), même si le fichier annonce
+une autre langue.
+
 ## Lire un CBZ ou un PDF page par page
 <!-- thème : Lire -->
 
