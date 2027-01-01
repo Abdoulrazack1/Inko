@@ -42,7 +42,24 @@ html[data-theme="contrast"] .list-card, html[data-encre] .list-card { border: 1p
 .ls-suivies[hidden] { display: none; }
 .ls-suivies h2 { margin: 0 0 var(--sp-5); font-size: var(--t-l); }
 
+.ls-idees { margin-top: var(--sp-7); }
+.ls-idees[hidden] { display: none; }
+.ls-idees h2 { margin: 0 0 var(--sp-4); font-size: var(--t-l); }
+.ls-idees-rang { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--sp-4); }
+.ls-idee { --signe-taille: 130px; position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: var(--sp-1); min-height: 190px; padding: var(--sp-4) var(--sp-5); overflow: hidden; border: 0; border-radius: var(--r-feuille); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.ls-idee:nth-child(4n+1) { --genre-h: 40; }
+.ls-idee:nth-child(4n+2) { --genre-h: 150; }
+.ls-idee:nth-child(4n+3) { --genre-h: 10; }
+.ls-idee:nth-child(4n) { --genre-h: 250; }
+.ls-idee b { font-family: var(--font-head); font-size: var(--t-l); line-height: 1.2; }
+.ls-idee span { color: var(--text); font-size: var(--t-s); line-height: 1.4; }
+@media (hover: hover) { .ls-idee:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; } }
+
 @media (max-width: 600px) {
+  /* Au pouce : elles glissent, pour laisser voir les listes suivies dessous. */
+  .ls-idees { margin-top: var(--sp-6); }
+  .ls-idees-rang { display: flex; gap: var(--sp-3); margin-inline: calc(-1 * var(--sp-4)); padding-inline: var(--sp-4); overflow-x: auto; scrollbar-width: none; }
+  .ls-idee { flex: none; width: 200px; min-height: 176px; padding: var(--sp-4); }
   .ls-page { padding-top: var(--page-haut); }
   .lists-head { justify-content: flex-end; margin-bottom: var(--sp-3); }
   /* MOB-33 : un bouton de plus sans PC ; la rangée se partage la largeur. */

@@ -351,7 +351,9 @@ ordre** garde ce rangement ; les autres tris ne le touchent pas.
 
 Une **liste intelligente** se remplit toute seule avec les séries de ta
 bibliothèque qui suivent tes critères. Ses critères se règlent derrière **⋯ ›
-Régler les critères**.
+Régler les critères**. Sous tes listes, quatre sont déjà réglées : **À
+rattraper**, **Laissées de côté**, **Coups de cœur** et **À commencer**. Touche
+celle que tu veux, puis enregistre.
 
 ## Remplir une liste à plusieurs
 <!-- thème : Bibliothèque et listes -->

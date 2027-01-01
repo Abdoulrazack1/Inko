@@ -17,6 +17,11 @@
             document.getElementById('btnListeLien').addEventListener('click', ouvrirLien);
         }
         document.getElementById('listsGrid')?.addEventListener('click', (e) => { const b = e.target.closest('.df-plus'); if (b) menuListe(b); });
+        document.getElementById('listesIdeesRang')?.addEventListener('click', (e) => {
+            const b = e.target.closest('.ls-idee');
+            // Le nom tel qu'il se lit sur la carte, donc dans la langue choisie.
+            if (b) openModal({ name: b.querySelector('b').textContent, rules: IDEES[b.dataset.idee].rules });
+        });
         load();
         window.addEventListener('auth:change', load);
     });
@@ -24,6 +29,24 @@
     const seul = () => !!window.INKO_AUTONOME && !window.INKO_HUB;
     async function ouvrirLien() {
         try { await MH.charger('assets/js/listes-seul.js'); await window.InkoListesSeul.ouvrir(); } catch (e) { MH.toastErreur(e); }
+    }
+
+    // Ce qu'une liste intelligente sait faire ne se devine pas derrière une
+    // case à cocher : quatre réglages courants, prêts à valider.
+    const IDEES = [
+        { signe: '走', nom: 'À rattraper', texte: 'En cours, avec au moins 10 chapitres non lus.', rules: { status: ['reading'], nonLusMin: 10 } },
+        { signe: '茶', nom: 'Laissées de côté', texte: 'En cours, mais pas ouvertes depuis un mois.', rules: { status: ['reading'], inactifJours: 30 } },
+        { signe: '恋', nom: 'Coups de cœur', texte: 'Celles que tu as notées 5 étoiles.', rules: { minRating: 5 } },
+        { signe: '旅', nom: 'À commencer', texte: 'Tout ce que tu as mis de côté pour plus tard.', rules: { status: ['planned'] } },
+    ];
+    /** Une idée déjà prise ne se repropose pas, même rebaptisée. */
+    const memesRegles = (a, b) => !!a && Object.keys(a).length === Object.keys(b).length
+        && Object.keys(b).every((c) => String(a[c]) === String(b[c]));
+    function poserIdees() {
+        const zone = document.getElementById('listesIdees'), rang = document.getElementById('listesIdeesRang');
+        const reste = IDEES.filter((i) => !lists.some((l) => memesRegles(l.rules, i.rules)));
+        zone.hidden = !reste.length || lists.length > 6;
+        rang.innerHTML = MH.html`${reste.map((i) => MH.html`<button type="button" class="ls-idee signe-genre" data-signe="${i.signe}" data-idee="${IDEES.indexOf(i)}"><b>${i.nom}</b><span>${i.texte}</span></button>`)}`.toString();
     }
 
     async function load() {
@@ -34,6 +57,7 @@
 
         if (!API.isLoggedIn()) {
             grid.innerHTML = '';
+            document.getElementById('listesIdees').hidden = true;
             MH.poserEtatVide(state, {
                 signe: ['束', 170], titre: 'Connecte-toi pour créer tes listes',
                 texte: 'Range tes séries comme tu veux, et retrouve-les sur tous tes appareils.',
@@ -53,6 +77,7 @@
             return;
         }
 
+        poserIdees();
         // Une seule invitation à créer quand il n'y a rien : celle du milieu.
         document.querySelector('.lists-head')?.classList.toggle('sans-liste', !lists.length);
         if (!lists.length) {
@@ -184,8 +209,8 @@
             });
             fenetreListe.veil.hidden = false;
         }
-        editId = list ? list.id : null;
-        document.getElementById('listModalTitle').textContent = list ? 'Modifier la liste' : 'Nouvelle liste';
+        editId = list?.id || null;   // une idée remplit la fenêtre sans être encore une liste
+        document.getElementById('listModalTitle').textContent = editId ? 'Modifier la liste' : 'Nouvelle liste';
         document.getElementById('listName').value = list ? (list.name || '') : '';
         document.getElementById('listDesc').value = list ? (list.description || '') : '';
         document.getElementById('listPublic').checked = list ? !!list.isPublic : false;

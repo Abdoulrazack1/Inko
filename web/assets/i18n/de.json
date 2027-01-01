@@ -25,6 +25,13 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "Tout ce que tu as mis de côté pour plus tard.": "Alles, was du für später vorgemerkt hast.",
+    "Celles que tu as notées 5 étoiles.": "Alle, denen du 5 Sterne gegeben hast.",
+    "Coups de cœur": "Lieblinge",
+    "En cours, mais pas ouvertes depuis un mois.": "Angefangen, aber seit einem Monat nicht geöffnet.",
+    "En cours, avec au moins 10 chapitres non lus.": "Angefangen, mit mindestens 10 ungelesenen Kapiteln.",
+    "À rattraper": "Aufzuholen",
+    "Des listes qui se remplissent seules": "Listen, die sich selbst füllen",
     "José de Alencar": "José de Alencar",
     "Eça de Queirós": "Eça de Queirós",
     "Machado de Assis": "Machado de Assis",
@@ -1706,7 +1713,7 @@
     "Comment ça marche ?": "Wie funktioniert das?",
     "Dossiers entiers, séries, formats.": "Ganze Ordner, Serien, Formate.",
     "Dépose pour ajouter à tes fichiers": "Loslassen, um hinzuzufügen",
-    "À commencer": "Zu beginnen",
+    "À commencer": "Noch anzufangen",
     "Continuer la lecture": "Weiterlesen",
     "Voir la série": "Serie ansehen",
     "Komga, Kavita, Suwayomi, Calibre-Web ou un catalogue OPDS : leurs œuvres rejoignent le catalogue, avec le suivi et les téléchargements d’Inko. Toutes les personnes de ce hub les verront.": "Komga, Kavita, Suwayomi, Calibre-Web oder ein OPDS-Katalog: Ihre Werke kommen in den Katalog, mit Tracking und Downloads von Inko. Alle auf diesem Hub sehen sie.",

@@ -324,7 +324,7 @@ export, are behind **More**:
 - **Export** saves a table (CSV) of the chosen series, to open in a spreadsheet.
 
 ## Create a list and sort it
-<!-- de : creer-une-liste-et-la-ranger c6deee9d -->
+<!-- de : creer-une-liste-et-la-ranger 1b220d31 -->
 
 **My lists › New list**, then **Add a series** from its page. **Continue** opens
 the first series already started, and the line under the title counts the ones
@@ -339,7 +339,9 @@ keyboard, up or down arrow), the bin removes it. **My order** keeps this
 arrangement; the other sortings don't touch it.
 
 A **smart list** fills itself with the series from your library that match your
-criteria. Its criteria are set behind **⋯ › Set the criteria**.
+criteria. Its criteria are set behind **⋯ › Set the criteria**. Below your
+lists, four are ready-made: **To catch up on**, **Left aside**, **Favorites**
+and **To start**. Tap the one you want, then save.
 
 ## Fill a list together
 <!-- de : remplir-une-liste-a-plusieurs 5d875a9b -->

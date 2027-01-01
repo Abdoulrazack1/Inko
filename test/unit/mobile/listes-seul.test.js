@@ -72,3 +72,28 @@ test('une liste retirée, une page qui n’est pas Inko, le mode strict et la pl
     await assert.rejects(plein.appel('PUT', '/me/listes-suivies/' + plein.id), /assez de place/);
     assert.equal(plein.s.listesSuivies.length, 0);
 });
+
+test('sans PC, une liste intelligente se remplit selon ses règles', async () => {
+    const t = telephone(bonne), il = (j) => new Date(Date.now() - j * 864e5).toISOString();
+    Object.assign(t.s, {
+        favorites: [
+            { mangaId: 'a', source: 'mangadex', title: 'A', unreadCount: 12, addedAt: il(3), etiquettes: ['prêté'] },
+            { mangaId: 'b', source: 'gallica', title: 'B', unreadCount: 2, addedAt: il(1), category: 'Été' },
+            { mangaId: 'c', source: 'gallica', title: 'C', status: 'planned', addedAt: il(2) }],
+        library: { a: { status: 'reading' }, b: { status: 'reading' } },
+        progress: { a: { updatedAt: il(2) }, b: { updatedAt: il(45) } },
+        ratings: { b: { rating: 10 }, a: { rating: 9 } },
+    });
+    const ids = async (rules) => (await t.appel('POST', '/me/lists/apercu', { rules })).items.map((x) => x.id);
+    pareil(await ids({ status: ['reading'], nonLusMin: 10 }), ['a']);
+    pareil(await ids({ status: ['reading'], inactifJours: 30 }), ['b']);
+    pareil(await ids({ minRating: 5 }), ['b']);
+    pareil(await ids({ minRating: 4 }), ['b', 'a']);
+    pareil(await ids({ status: ['planned'] }), ['c']);
+    pareil(await ids({ etiquette: 'prêté' }), ['a']);
+    pareil(await ids({ source: 'gallica', category: 'Été' }), ['b']);
+    const [ordinaire, pleine] = t.L.remplir([{ id: 1, rules: null, items: [{ id: 'z' }] }, { id: 2, rules: { minRating: 5 }, items: [] }], t.s);
+    pareil(ordinaire.items, [{ id: 'z' }]);
+    assert.equal(pleine.smart, true);
+    pareil(pleine.mangaIds, ['b']);
+});
