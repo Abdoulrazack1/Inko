@@ -91,3 +91,37 @@ test('une planche lente garde sa place : rien ne saute quand elle arrive', async
     const apres = (await barre.boundingBox())?.y || 0;
     expect(Math.abs(apres - avant)).toBeLessThan(20);
 });
+
+// « Largeur » montrait la page à la taille de « Hauteur », et la seconde moitié
+// d'une double page découpée sortait de l'écran.
+test('« Largeur » remplit la colonne, et « Découper » montre une moitié puis l’autre', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await ouvrir(page, { panne: false });
+    const double = '<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000"><rect width="700" height="1000" fill="#f00"/><rect x="700" width="700" height="1000" fill="#00f"/></svg>';
+    const img = page.locator('.paged .reader-page-img').first();
+    const taille = async () => { const b = await img.boundingBox(); return b && { x: Math.round(b.x), l: Math.round(b.width), h: Math.round(b.height) }; };
+    const regler = async (prefs) => {
+        await page.evaluate((p) => { for (const [k, v] of Object.entries(p)) window.Storage.setPref(k, v); }, prefs);
+        await page.reload({ waitUntil: 'domcontentloaded' });
+        await expect(img).toHaveClass(/loaded/);
+    };
+    await regler({ readMode: 'page', reader_fit: 'width', reader_autoDouble: '0' });
+    await expect.poll(taille).toMatchObject({ l: 1100, h: 1571 });
+
+    await page.route(/ici\.invalid/, (r) => r.fulfill({ body: double, contentType: 'image/svg+xml' }));
+    await regler({ reader_fit: 'height', reader_decouper: '1' });
+    const enveloppe = page.locator('.reader-page-wrapper.mh-demi');
+    await expect(enveloppe).toBeVisible();
+    const couleur = async () => { const b = await img.boundingBox(); const t = await page.screenshot({ clip: { x: b.x + 8, y: Math.max(b.y, 0) + 200, width: b.width - 16, height: 4 } });
+        return page.evaluate(async (s) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = 1; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, i.width, 1).data; const n = (k) => { let t = 0; for (let j = k; j < d.length; j += 4) if (d[j] > 200) t++; return Math.round(t / i.width * 10) / 10; }; return { rouge: n(0), bleu: n(2) }; }, t.toString('base64')); };
+    const moities = [];
+    for (let k = 0; k < 2; k++) {
+        await page.waitForTimeout(500);
+        const t = await taille();
+        expect(t.h / t.l).toBeCloseTo(1000 / 700, 1);
+        expect(t.x).toBeGreaterThanOrEqual(0);
+        moities.push(await couleur());
+        if (!k) { const avant = await enveloppe.getAttribute('data-demi'); await page.evaluate(() => window.navStep(1)); await expect(enveloppe).not.toHaveAttribute('data-demi', String(avant)); }
+    }
+    expect(moities.sort((a, b) => a.rouge - b.rouge)).toEqual([{ rouge: 0, bleu: 1 }, { rouge: 1, bleu: 0 }]);
+});

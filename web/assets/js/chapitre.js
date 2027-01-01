@@ -597,6 +597,8 @@
         const area = document.getElementById('readerPagesArea');
         const pct = Math.max(20, Math.min(100, zoom)) / 100;
         const largeurColonne = (area ? area.clientWidth : window.innerWidth) * pct;
+        // « Largeur » n'a pas de plafond : 1100 px de large, comme la feuille.
+        if (rs.fit === 'width') { const w = Math.min(largeurColonne, 1100); return { w: Math.round(w), h: Math.round(w * ratio) }; }
         const h = Math.min(largeurColonne * ratio, window.innerHeight * PLAFOND_VH);
         return { w: Math.round(h / ratio), h: Math.round(h) };
     }
@@ -612,23 +614,23 @@
         const b = boiteReservee(idx);
         return `<img class="reader-page-img" data-idx="${idx}" data-page="${idx + 1}"
                  alt="Page ${idx + 1}" decoding="async"
-                 style="width:${b.w}px;height:${b.h}px"
+                 style="--l:${b.w}px;--h:${b.h}px"
                  >`;
     }
     function estBande(ratio) { return readMode === 'scroll' && ratio > RATIO_BANDE; }
-    const styleBande = (ratio) => `width:100%;height:auto;aspect-ratio:1/${Number(ratio).toFixed(4)}`;
+    const styleBande = (ratio) => `aspect-ratio:1/${Number(ratio).toFixed(4)}`;
     /** La boîte d'une planche chargée : pleine largeur pour une bande, sinon la boîte réservée. */
     function poserBoite(img, ratio, boite) {
         img.style.aspectRatio = `1/${ratio}`;
         if (estBande(ratio)) {
             img.classList.add('reader-page-haute');
-            img.style.width = '100%';
-            img.style.height = 'auto';
+            img.style.removeProperty('--l');
+            img.style.removeProperty('--h');
             return;
         }
         img.classList.remove('reader-page-haute');
-        img.style.width = boite.w + 'px';
-        img.style.height = boite.h + 'px';
+        img.style.setProperty('--l', boite.w + 'px');
+        img.style.setProperty('--h', boite.h + 'px');
     }
 
     function enqueueLoad(img) {
@@ -730,11 +732,15 @@
         if (rs.decouper !== '1' || readMode !== 'page' || !estDouble(img)) {
             enveloppe.classList.remove('mh-demi');
             enveloppe.removeAttribute('data-demi');
+            img.style.aspectRatio = '';
             demi = null;
             return;
         }
         if (demi === 'fin') demi = secondeMoitie();      // planche atteinte en reculant
         if (demi === null) demi = premiereMoitie();
+        img.style.aspectRatio = String(img.naturalWidth / 2 / img.naturalHeight);
+        img.style.setProperty('--demi', String(img.naturalWidth / 2 / img.naturalHeight));
+        img.style.setProperty('--demi-l', img.naturalWidth / 2 + 'px');
         enveloppe.classList.add('mh-demi');
         enveloppe.setAttribute('data-demi', String(demi));
         // Le compteur doit dire ou l'on est DANS la planche : sans ca, deux

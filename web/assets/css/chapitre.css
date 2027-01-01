@@ -392,10 +392,12 @@ html[data-theme="contrast"] .page-body { --text: #ffffff; --text2: #e2e2e6; --te
 
 /* Téléphone couché : une page de manga entière y ferait 270 px de large. Elle
    prend la largeur, et « suite » descend avant de tourner (lecteur-paysage). */
-.lecteur-paysage #readerPagesArea.paged .reader-page-wrapper:not(.reader-spread) .reader-page-img { width: min(100%, 860px) !important; height: auto !important; max-height: none !important; }
+.lecteur-paysage #readerPagesArea.paged .reader-page-wrapper:not(.reader-spread) .reader-page-img { width: min(100%, 860px); height: auto; max-height: none; }
 
 /* ── Lecteur pro : ajustement des images ── */
-.fit-width  .reader-page-img { height: auto !important; max-width: 100% !important; }
+/* « Largeur » : la planche prend la largeur et se lit en descendant. En défilement,
+   une planche pas encore arrivée garde la boîte réservée par chapitre.js. */
+.fit-width .reader-pages-area .reader-page-img { max-width: 100%; max-height: none; }
 .reader-onlight .modebar-info { color: var(--affiche-encre); }
 
 /* Note d'un signet : même habillage que les réglages, ancrée sous la barre. */
@@ -498,8 +500,7 @@ html[data-theme="contrast"] .page-body { --text: #ffffff; --text2: #e2e2e6; --te
   display: block;
 }
 /* En plein écran, la planche occupe toute la hauteur */
-body.reader-fullscreen .reader-spread .reader-page-img { max-height: 100vh; }
-.fit-width .reader-spread .reader-page-img { width: 50% !important; height: auto !important; max-width: 50% !important; }
+.fit-width .reader-pages-area .reader-spread .reader-page-img { width: 50%; height: auto; max-width: 50%; }
 
 /* Mode immersif ET plein écran : on masque toute l'interface, on ne garde que les pages */
 body.reader-immersive #header-slot,
@@ -542,7 +543,7 @@ body.reader-fullscreen .reader-pages-area {
 body.reader-fullscreen .reader-viewer-wrap { padding: 0; }
 body.reader-fullscreen .reader-pages-area { min-height: 100vh; }
 body.reader-fullscreen .reader-page-wrapper { min-height: 100vh; padding: 0; }
-body.reader-fullscreen .reader-page-img { max-height: 100vh; }
+.reader-fullscreen .reader-page-img { max-height: 100vh; }
 /* Petit rappel pour quitter le mode immersif */
 body.reader-immersive::after {
   content: "I ou Échap pour quitter";
@@ -592,18 +593,20 @@ body.reader-immersive::after {
   justify-content: initial;
 }
 .reader-pages-area .reader-scroll-wrapper { display: flex; flex-direction: column; align-items: center; gap: var(--ecart); width: var(--large); margin: 0 auto; }
-.reader-pages-area.reader-scrollmode .reader-scroll-wrapper .reader-page-img {
-  width: 100%;
-  height: auto;
+/* `--l` et `--h` : la boîte réservée par chapitre.js avant l'arrivée de l'image.
+   En variables et pas en `width` : l'ajustement choisi peut la remplacer. */
+.reader-scroll-wrapper .reader-page-img {
+  width: var(--l, 100%);
+  height: var(--h, auto);
   max-width: 100%;
 }
 /* LEC-11 : une bande de webtoon prend la largeur de la colonne ; la borne
    de 88 % de l'écran la réduisait à un filet. Découpée, ses tuiles gardent
    leur place par leur aspect-ratio, dessinées ou vidées. */
-/* !important : l'ajustement « hauteur » (plus bas) l'est aussi, et une bande
-   ajustée à la hauteur de l'écran redevient un filet. */
-.reader-pages-area.reader-scrollmode .reader-page-img.reader-page-haute { max-height: none !important; }
-.fit-height .reader-pages-area.reader-scrollmode .reader-page-img.reader-page-haute { width: 100% !important; }
+/* Plus précis que l'ajustement « hauteur » (plus bas) : une bande ajustée à la
+   hauteur de l'écran redevient un filet. */
+.reader-pages-area.reader-scrollmode .reader-page-img.reader-page-haute { max-height: none; }
+.fit-height .reader-pages-area.reader-scrollmode .reader-page-img.reader-page-haute { width: 100%; }
 .reader-bande { display: block; }
 .reader-bande .reader-tuile { display: block; width: 100%; height: auto; }
 .reader-pages-area.paged::-webkit-scrollbar { width: 8px; }
@@ -630,21 +633,20 @@ body.reader-nav-vue .page-counter-badge { display: none; }
    375 px, chacune ferait 187 px de large — le texte des bulles devient
    illisible, et il faut zoomer puis se déplacer pour chaque page.
 
-   L'image est portée au double de la largeur de son enveloppe : chaque moitié
-   remplit alors exactement l'écran. L'enveloppe rogne le reste.
-
-   `max-width: none` est indispensable : une règle globale `img { max-width:
-   100% }` annulerait la largeur doublée, et la découpe n'afficherait qu'un
-   quart de planche sans que rien ne le signale. */
-.reader-page-wrapper.mh-demi { overflow: hidden; }
+   L'image prend la forme d'UNE page (`--demi`, posé par chapitre.js) et ne
+   montre que le côté lu. Elle suit ainsi l'ajustement choisi comme une page
+   ordinaire : élargie à 200 %, l'ajustement la ramenait à 100 %, et la
+   seconde moitié sortait de l'écran. */
 .reader-page-wrapper.mh-demi > .reader-page-img {
-  width: 200%;
-  max-width: none;
-  display: block;
-  transition: margin-left var(--transition);
+  --haut: 88vh;
+  width: min(100%, var(--demi-l), calc(var(--haut) * var(--demi)));
+  height: auto; max-height: none;
+  object-fit: cover;
+  object-position: 0 0;
+  transition: object-position var(--transition);
 }
-.reader-page-wrapper.mh-demi[data-demi="0"] > .reader-page-img { margin-left: 0; }
-.reader-page-wrapper.mh-demi[data-demi="1"] > .reader-page-img { margin-left: -100%; }
+.reader-page-wrapper.mh-demi[data-demi="1"] > .reader-page-img { object-position: 100% 0; }
+.fit-height .reader-page-wrapper.mh-demi > .reader-page-img { --haut: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 44px); }
 /* Mouvement réduit : la moitié change sans glisser. */
 @media (prefers-reduced-motion: reduce) {
   .reader-page-wrapper.mh-demi > .reader-page-img { transition: none; }
@@ -672,11 +674,11 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 }
 .reader-page-wrapper { padding: var(--sp-2) 0; min-height: 0; }
 .fit-height .reader-page-img {
-    max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px) !important;
-    max-height: calc(100dvh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px) !important;
-    width: auto !important; max-width: 100% !important;
+    max-height: calc(100vh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px);
+    max-height: calc(100dvh - var(--reader-chrome) - var(--reader-tb, 0px) - 16px);
+    width: auto; max-width: 100%;
 }
-.fit-width .reader-page-img { width: min(100%, 1100px) !important; }
+.fit-width .paged .reader-page-img, .fit-width .reader-page-img.loaded, .fit-width .reader-page-haute { width: min(100%, 1100px); height: auto; }
 /* Le reste de la page (vignettes, navigation, chapitre suivant, détails)
    reste lisible sous la planche, dans une colonne de lecture normale. */
 .reader-thumbnails, .reader-navigation {
@@ -707,11 +709,11 @@ body.reader-nav-vue .page-counter-badge { display: none; }
 /* Planche paysage pivotée d'un quart de tour sur un écran en portrait.
    La boîte de mise en page reste celle de l'image NON pivotée (l × h) ; les
    marges négatives/positives la ramènent à son empreinte pivotée (h × l),
-   pour qu'elle se centre sans déborder. Après les règles d'ajustement, qui
-   posent leurs tailles en !important. */
-.reader-page-img.pivotee {
-  width: var(--pivot-l) !important; height: var(--pivot-h) !important;
-  max-width: none !important; max-height: none !important;
+   pour qu'elle se centre sans déborder. Après les règles d'ajustement, qu'elle
+   remplace. */
+.paged .reader-page-img.pivotee {
+  width: var(--pivot-l); height: var(--pivot-h);
+  max-width: none; max-height: none;
   transform: rotate(var(--pivot-sens, 90deg));
   margin: calc((var(--pivot-l) - var(--pivot-h)) / 2) calc((var(--pivot-h) - var(--pivot-l)) / 2);
 }
