@@ -71,7 +71,8 @@ jobs:
           cache-dependency-path: server/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        # Deux fois : npm n'insiste pas quand le réseau coupe au milieu d'un paquet.
+        run: npm ci || npm ci
 
       - name: Security audit (high+)
         run: npm audit --omit=dev --audit-level=high
@@ -186,7 +187,7 @@ jobs:
           node-version: 22
       # Garde-fou anti-catch-muet (audit B-3) : no-empty sur assets/js.
       - name: Install ESLint
-        run: npm ci --no-audit --no-fund
+        run: npm ci --no-audit --no-fund || npm ci --no-audit --no-fund
       # I18N-03 et A11-01 : la traduction se fait par correspondance EXACTE du
       # texte français. Reformuler un libellé casse sa traduction en silence.
       - name: Tout texte a sa traduction anglaise
@@ -274,10 +275,11 @@ jobs:
 
       - name: Dépendances du serveur
         working-directory: server
-        run: npm ci
+        # Deux fois : npm n'insiste pas quand le réseau coupe au milieu d'un paquet.
+        run: npm ci || npm ci
 
       - name: Dépendances du frontend
-        run: npm ci --no-audit --no-fund
+        run: npm ci --no-audit --no-fund || npm ci --no-audit --no-fund
 
       # ARC-05, ING-08 : tous les fichiers JavaScript, pages, hub et sources.
       # Les erreurs qui restent sont comptées dans scripts/qualite/types/reste.json :

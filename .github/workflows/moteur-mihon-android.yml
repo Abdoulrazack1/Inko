@@ -57,7 +57,7 @@ jobs:
           java-version: '21'
           cache: gradle
       # Gradle lit les modules de Capacitor dans node_modules.
-      - run: npm ci
+      - run: npm ci || npm ci
       - run: node scripts/mobile/build-mobile-www.js
       - run: npx cap sync android
       - name: Construire l'essai et l'app

@@ -77,8 +77,8 @@ jobs:
           node-version: '22'
       - name: Dépendances
         run: |
-          npm ci --no-audit --no-fund
-          cd server && npm ci --no-audit --no-fund
+          npm ci --no-audit --no-fund || npm ci --no-audit --no-fund
+          cd server && (npm ci --no-audit --no-fund || npm ci --no-audit --no-fund)
       - name: Aucune trouvaille grave nouvelle
         run: node scripts/qualite/sondes/seuil.js --avec=securite-dyn
         env:
