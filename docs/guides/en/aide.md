@@ -159,6 +159,18 @@ settings. Each choice applies right away, behind them:
 **Same as Inko** follows the app's theme, light by day and dark by night if you
 set it that way. The other papers only change the reading.
 
+## Read a novel in Japanese, Chinese, Korean or Arabic
+<!-- de : lire-un-roman-en-japonais-chinois-coreen-ou-arabe 97100adf -->
+
+Nothing to set: Inko recognises the script of the text, even when the source
+announces another language.
+
+- **Arabic and Hebrew**: the text reads from right to left. In page mode, what
+  comes next is on the left: **←** arrow, or a tap on the left edge.
+- **Japanese and Chinese**: lines break in the right places, and the time left
+  counts characters.
+- **Korean**: words are never cut in the middle.
+
 ## Read a CBZ or a PDF page by page
 <!-- de : lire-un-cbz-ou-un-pdf-page-par-page c3da196a -->
 
