@@ -50,10 +50,10 @@ const NOTES = lire('notes.js');
 const NOTES_UI = lire('notes-ui.js');
 const LECTURE = lire('lecture.js');
 
-/** Extrait `notePosLabel` de global.js et l'exécute pour de vrai. */
+/** Extrait `notePosLabel` de notes-ui.js et l'exécute pour de vrai. */
 function posLabel() {
     const m = /window\.MH\.notePosLabel = function \(source, page, opts\) \{\n([\s\S]*?)\n    \};/
-        .exec(GLOBAL);
+        .exec(NOTES_UI);
     assert.ok(m, 'notePosLabel doit rester repérable');
     const fn = new Function('window', 'source', 'page', 'opts', m[1]);
     const w = { MH: { isNovelSource: (s) => s === 'gutenberg' } };

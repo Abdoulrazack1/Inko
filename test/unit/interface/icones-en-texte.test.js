@@ -64,6 +64,8 @@ test('le contrôle voit bien ce qu’il doit voir', () => {
 
 test('les étoiles d’une note : une seule boîte, remplie à la bonne largeur', () => {
     const { window } = loadGlobal();
+    // La page Profil est la seule à les dessiner (C22).
+    window.eval(/window\.MH\.stars = function[\s\S]*?\n    \};/.exec(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'profil.js'), 'utf8'))[0]);
     const boite = window.document.createElement('div');
     for (const [note, part] of [[4.5, '90%'], [0, '0%'], [null, '0%'], [7, '100%']]) {
         boite.innerHTML = window.MH.stars(note);
