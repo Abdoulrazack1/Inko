@@ -189,7 +189,7 @@
         try {
             const sources = await API.sources.list();
             const cur = (sources || []).find(s => s.id === API.sources.current);
-            if (cur?.type === 'novel') { location.replace('lecture.html' + location.search); return; }
+            if (cur?.type === 'novel' || cur?.type === 'book') { location.replace('lecture.html' + location.search); return; }
         } catch (e) { /* hors-ligne : on tente la lecture image */ }
 
         // Préférences UI — le mode de lecture est mémorisé PAR SÉRIE

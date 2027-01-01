@@ -130,3 +130,11 @@ for (const [source, touche] of [['gallica', 'ArrowRight'], ['weebcentral', 'Arro
     await page.keyboard.press(touche);
     await expect(page.locator('.page-counter-badge strong').first()).toHaveText('2');
 });
+
+// « Reprendre la lecture », près de l'horloge, passe ici avant de connaître les sources.
+test('un livre (Gutenberg, OPDS) ouvert dans le lecteur de mangas passe au lecteur de romans', async ({ page }) => {
+    await page.addInitScript(() => { localStorage.setItem('mh_eula_v2', '1'); localStorage.setItem('inko_tour_done', '1'); });
+    await page.route('**/api/sources/gutenberg/**', (r) => r.fulfill({ status: 404, json: { error: 'rien' } }));
+    await page.goto('/chapitre.html?manga=gutenberg-1&chapter=gutenberg-1%3A1&source=gutenberg', { waitUntil: 'domcontentloaded' });
+    await expect(page).toHaveURL(/\/lecture\.html\?manga=gutenberg-1&/);
+});
