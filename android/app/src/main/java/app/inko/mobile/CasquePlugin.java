@@ -122,8 +122,10 @@ public class CasquePlugin extends Plugin {
                     .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(22050).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
                     .setBufferSizeInBytes(rien.length).setTransferMode(AudioTrack.MODE_STATIC).build();
             t.write(rien, 0, rien.length);
+            // Deux secondes, en boucle : un son trop bref n'est pas toujours compté (Android 15).
+            t.setLoopPoints(0, rien.length / 2, -1);
             t.play();
-            new Handler(Looper.getMainLooper()).postDelayed(t::release, 500);
+            new Handler(Looper.getMainLooper()).postDelayed(t::release, 2000);
         } catch (RuntimeException e) { /* sortie son occupée : la session suffit sur beaucoup d'appareils */ }
     }
 }
