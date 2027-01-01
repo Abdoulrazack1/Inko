@@ -51,6 +51,13 @@
     MH.lang = langueAdresse || (() => { try { return localStorage.getItem(KEY) || 'fr'; } catch (e) { return 'fr'; } })();
     MH.t = (k, fb) => dict[k] || fb || k;
 
+    // Le WebView d'Android 8 ne sait pas nommer les langues : les menus montraient
+    // « fr », « en ». Seules celles que l'app propose sont écrites ici.
+    if (!Intl.DisplayNames) {
+        const LANGUES = { fr: 'Français', en: 'Anglais', es: 'Espagnol', de: 'Allemand', it: 'Italien', pt: 'Portugais', ja: 'Japonais', ko: 'Coréen', zh: 'Chinois', la: 'Latin' };
+        /** @type {any} */ (Intl).DisplayNames = class { of(c) { const n = LANGUES[String(c).split('-')[0]]; return n ? strMap[n] || n : c; } };
+    }
+
     // A11-02 : les autres langues vivent dans `assets/i18n/<code>.json`, au
     // même format qu'en.json. Elles peuvent être incomplètes : ce qui manque
     // s'affiche en anglais. `langues.json` dit lesquelles existent et où elles
