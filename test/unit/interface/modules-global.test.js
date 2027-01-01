@@ -8,6 +8,11 @@ const { loadGlobal } = require('../../helpers/dom');
 
 const JS = path.join(__dirname, '..', '..', '..', 'web', 'assets', 'js');
 const attendre = (ms = 20) => new Promise((r) => setTimeout(r, ms));
+/** Attend que la page soit dans l'état voulu : un délai fixe échoue sur une machine lente. */
+async function jusqua(pret, limite = 5000) {
+    const fin = Date.now() + limite;
+    while (!pret() && Date.now() < fin) await attendre(5);
+}
 
 /** jsdom ne charge pas les <script src> : on les exécute à sa place, et on les compte. */
 function suivre(win, { echoue = () => false } = {}) {
@@ -63,10 +68,10 @@ test('l’aide « ? » s’ouvre, puis se referme au second appui', async () => 
     const win = loadGlobal();
     suivre(win);
     await win.MH.executerRaccourci('aide');
-    await attendre();
+    await jusqua(() => win.document.getElementById('mhShortcuts'));
     assert.match(win.document.getElementById('mhShortcuts').textContent, /Raccourcis clavier/);
     await win.MH.executerRaccourci('aide');
-    await attendre();
+    await jusqua(() => !win.document.getElementById('mhShortcuts'));
     assert.equal(win.document.getElementById('mhShortcuts'), null);
 });
 
