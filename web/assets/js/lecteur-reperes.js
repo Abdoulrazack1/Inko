@@ -41,9 +41,11 @@ window.MHLecteur.reperes = function (L) {
         // Au clavier, la barre se comporte comme le curseur qu'elle annonce.
         bar.addEventListener('keydown', (e) => {
             const pas = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1
-                : e.key === 'PageDown' ? 10 : e.key === 'PageUp' ? -10 : 0;
-            if (!pas) return;
+                : e.key === 'PageDown' ? 10 : e.key === 'PageUp' ? -10
+                    : e.key === 'Home' ? -L.totalPages : e.key === 'End' ? L.totalPages : 0;
+            if (!pas || MH.toucheIgnoree(e)) return;
             e.preventDefault();
+            e.stopPropagation();   // sinon les raccourcis du lecteur tournent une page de plus
             const n = Math.min(L.totalPages, Math.max(1, L.currentPage + pas));
             if (typeof window.goToPage === 'function') window.goToPage(n);
         });
@@ -57,6 +59,27 @@ window.MHLecteur.reperes = function (L) {
         if (!strip || !thumb) return;
         const target = thumb.offsetLeft - (strip.clientWidth / 2) + (thumb.clientWidth / 2);
         strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+
+    /** La miniature de la page lue : encadrée, annoncée, et la seule où Tab s'arrête. */
+    function marquerMiniature(p) {
+        document.querySelectorAll('.reader-thumb').forEach((t, i) => {
+            const ici = i + 1 === p;
+            t.classList.toggle('active', ici);
+            t.tabIndex = ici ? 0 : -1;
+            if (ici) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+        });
+        centerActiveThumb();   // recentre la miniature SANS jamais bouger la fenêtre
+    }
+    /** ← → Début Fin : d'une miniature à l'autre. Entrée ou Espace y va. */
+    function clavierMiniatures(e) {
+        const t = e.target.closest('.reader-thumb');
+        if (!t || MH.toucheIgnoree(e)) return;
+        const vers = { ArrowRight: t.nextElementSibling, ArrowLeft: t.previousElementSibling, Home: t.parentNode.firstElementChild, End: t.parentNode.lastElementChild };
+        if (!(e.key in vers)) return;
+        e.preventDefault();
+        e.stopPropagation();   // sinon le lecteur tourne la page en même temps
+        vers[e.key]?.focus();
     }
 
     // Positionne la fenêtre au bon endroit à l'ouverture (corrige « ne démarre pas à la 1re page »)
@@ -115,10 +138,12 @@ window.MHLecteur.reperes = function (L) {
         const el = document.getElementById('readerThumbnails');
         if (!el) return;
         el.innerHTML = L.pages.map((p, i) => `
-            <div class="reader-thumb ${i + 1 === L.currentPage ? 'active' : ''}" data-page="${i + 1}" data-act="page" data-arg="${i + 1}">
-                <img src="${MH.cover(p.urlSaver, p.url)}" alt="p${i+1}" loading="lazy">
-                <div class="reader-thumb-num">${i + 1}</div>
-            </div>`).join('');
+            <button type="button" class="reader-thumb" data-page="${i + 1}" data-act="page" data-arg="${i + 1}" aria-label="Page ${i + 1}">
+                <img src="${MH.cover(p.urlSaver, p.url)}" alt="" loading="lazy">
+                <span class="reader-thumb-num">${i + 1}</span>
+            </button>`).join('');
+        marquerMiniature(L.currentPage);
+        el.onkeydown = clavierMiniatures;
     }
 
     // ── Grille de toutes les planches (LEC-05) ──
@@ -137,9 +162,8 @@ window.MHLecteur.reperes = function (L) {
         }
         const corps = document.createElement('div');
         corps.className = 'reader-grille';
-        corps.setAttribute('role', 'list');
         corps.innerHTML = L.pages.map((p, i) => MH.html`
-            <button type="button" role="listitem" class="reader-grille-case${i + 1 === L.currentPage ? ' active' : ''}"
+            <button type="button" class="reader-grille-case${i + 1 === L.currentPage ? ' active' : ''}"
                     data-act="page" data-arg="${i + 1}" aria-label="Page ${i + 1}"${i + 1 === L.currentPage ? MH.brut(' aria-current="page"') : ''}>
                 <img src="${MH.cover(p.urlSaver, p.url)}" alt="" loading="lazy" decoding="async">
                 <span class="reader-grille-num">${i + 1}</span>
@@ -196,5 +220,5 @@ window.MHLecteur.reperes = function (L) {
         }
     }
 
-    return { applyInitialScroll, armerBarreProgression, centerActiveThumb, ouvrirGrille, renderNavigation, renderThumbnails };
+    return { applyInitialScroll, armerBarreProgression, marquerMiniature, ouvrirGrille, renderNavigation, renderThumbnails };
 };

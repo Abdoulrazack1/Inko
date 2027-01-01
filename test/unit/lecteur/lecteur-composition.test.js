@@ -103,7 +103,7 @@ test('la couleur de marque ne va pas sur le mobilier du lecteur', () => {
 
 test('dix-sept vignettes, pas dix-sept cadres', () => {
     const t = regle('.reader-thumb');
-    assert.ok(t && !/border:|outline/.test(t), 'aucun cadre au repos');
+    assert.ok(t && !/border: (?!0)|outline/.test(t), 'aucun cadre au repos');
     assert.ok(!/\.reader-thumb:hover \{ border-color: rgba\(255,107,26/.test(CSS));
     // Un seul trait, autour de celle qu'on lit (UXD-95), à l'encre et sans lueur.
     assert.match(CSS, /\.reader-thumb\.active \{ outline: 2px solid var\(--text\);/);

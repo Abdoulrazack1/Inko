@@ -138,9 +138,16 @@ window.MHLecteur.clavier = function (L) {
             L.toggleReaderSettings();
             document.getElementById('btnReaderSettings')?.focus({ preventScroll: true });
         });
+        // Un bouton atteint au clavier garde sa touche Espace. Cliqué à la
+        // souris, non : Espace continue de faire défiler la page.
+        const boutonAuClavier = e => {
+            if (e.key !== ' ' || !e.target.closest?.('button, summary, [role="button"]')) return false;
+            try { return e.target.matches(':focus-visible'); } catch (_) { return false; }   // avant Chrome 86
+        };
         window.MHTouches?.reserver('images');
         document.addEventListener('keydown', e => {
             if (MH.toucheIgnoree(e)) return;
+            if (boutonAuClavier(e)) return;
             const rtl = L.rs.direction === 'rtl';
             // Touches globales (tous modes)
             switch (window.MHTouches ? window.MHTouches.canonique(e.key, 'images') : e.key) {   // UXD-24 : la touche choisie
