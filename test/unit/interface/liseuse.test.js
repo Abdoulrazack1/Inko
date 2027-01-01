@@ -5,6 +5,7 @@ const assert = require('node:assert');
 const { loadScripts } = require('../../helpers/dom');
 
 const w = loadScripts([]);
+w.API = { sources: {} };   // ses demandes au hub vivent dans ce fichier
 w.eval(require('fs').readFileSync(require('path').join(__dirname, '..', '..', '..', 'web', 'assets', 'js', 'liseuse.js'), 'utf8'));
 const L = w.MH.liseuse._internes;
 const simple = (x) => JSON.parse(JSON.stringify(x));

@@ -24,6 +24,12 @@
 // Aucun gestionnaire en ligne : la CSP de l'app installée les bloque (DESK-01).
 (function () {
     'use strict';
+    // Les commandes seules : le flux passe par `EventSource`, plus bas.
+    const { appel, lire } = API.sources;
+    API.remote = {
+        commander(action, valeur) { return appel('POST', '/me/remote', { action, valeur }); },
+        ecrans()                  { return lire('/me/remote/ecrans'); },
+    };
     if (window.MH?.telecommande) return;
 
     let source = null;

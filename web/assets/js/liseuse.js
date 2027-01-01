@@ -15,6 +15,19 @@
 // ============================================================
 (function () {
     'use strict';
+    // INT-06 : envoyer un livre à sa liseuse par courriel.
+    const { appel, lire } = API.sources;
+    API.liseuse = {
+        etat:   ()             => lire('/me/liseuse'),
+        import: (id, adresse)  => appel('POST', '/me/liseuse/import/' + encodeURIComponent(id), { adresse }),
+        async envoyer(fichier, { adresse, titre }) {
+            const fd = new FormData();
+            fd.append('adresse', adresse); fd.append('titre', titre); fd.append('fichier', fichier, 'livre.epub');
+            const r = await fetch(API.base + '/me/liseuse', { method: 'POST', credentials: 'include', headers: API.token ? { Authorization: 'Bearer ' + API.token } : {}, body: fd });
+            if (!r.ok) { const d = await r.json().catch(() => ({})); throw Object.assign(new Error(d.error || 'Envoi impossible.'), { status: r.status, code: d.code, data: d }); }
+            return r.json();
+        },
+    };
     if (window.MH?.liseuse) return;
 
     // Un Kindle Paperwhite ou une Kobo Libra : au-delà, la liseuse réduit elle-même.

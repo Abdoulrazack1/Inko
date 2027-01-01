@@ -12,6 +12,15 @@ window.MHLecteur = window.MHLecteur || {};
 window.MHLecteur.aDeux = function (L) {
     'use strict';
     const MH = window.MH, API = window.API;
+    // SOC-08 : `attendre` reste ouverte jusqu'au prochain changement, 25 s au plus.
+    const { appel } = API.sources;
+    API.aDeux = {
+        ouvrir:    (lieu)       => appel('POST', '/me/a-deux', lieu, { sansFile: true }),
+        rejoindre: (code)       => appel('POST', '/me/a-deux/' + encodeURIComponent(code) + '/rejoindre', {}, { sansFile: true }),
+        attendre:  (code, moi, v) => appel('GET', '/me/a-deux/' + encodeURIComponent(code) + '?moi=' + encodeURIComponent(moi) + '&v=' + v, null, { timeout: 40000 }),
+        aller:     (code, d)    => appel('PUT', '/me/a-deux/' + encodeURIComponent(code), d, { sansFile: true }),
+        quitter:   (code, moi)  => appel('DELETE', '/me/a-deux/' + encodeURIComponent(code) + '?moi=' + encodeURIComponent(moi), undefined, { sansFile: true }),
+    };
     const CLE = 'inko_a_deux', PERIME = 60000;
     // En défilement, aller à une page fait passer par celles d'avant : elles ne
     // sont pas un choix, et les renvoyer ferait se battre les deux écrans.
