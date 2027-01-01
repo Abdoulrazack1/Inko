@@ -1,6 +1,13 @@
 // profil.js — Page profil dynamique (backend)
 (function () {
     'use strict';
+    /* ── Star renderer ───────────────────────────────────── */
+    window.MH.stars = function (rating) {
+        // Cinq étoiles d'un seul tenant : la feuille les dessine, remplies jusqu'à `--part`.
+        const n = Math.max(0, Math.min(5, Number(rating) || 0));
+        return `<span class="stars" style="--part:${n * 20}%" aria-hidden="true"></span>`;
+    };
+
 
     let cacheMangas = new Map(); // id → manga details
     // Ce que les modules de cette page lisent ici : eux ne gardent rien de commun.

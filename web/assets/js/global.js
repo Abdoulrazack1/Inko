@@ -615,64 +615,6 @@
         return o.short ? 'Chap.' : (o.plural ? 'Chapitres' : 'Chapitre');
     };
 
-    /**
-     * Où une note a été prise, dit dans l'unité de son lecteur.
-     *
-     * Le champ `page` d'une note ne veut pas dire la même chose des deux
-     * côtés : un NUMÉRO de planche pour le lecteur d'images, un POURCENTAGE
-     * de défilement pour celui de romans — c'est déjà ce que la progression
-     * et `?page=` y transportent. Trois endroits l'écrivaient « page 53 »
-     * sans distinction : sur un roman, ça désigne une page qui n'existe pas.
-     */
-    window.MH.notePosLabel = function (source, page, opts) {
-        if (page == null || page === '') return '';
-        const o = opts || {};
-        if (window.MH.isNovelSource(source)) return `${Math.round(Number(page))} %`;
-        return (o.short ? 'p.' : 'page') + ' ' + page;
-    };
-
-
-    /**
-     * Distance de Damerau-Levenshtein, bornee.
-     *
-     * Bornee parce qu'on ne s'en sert que pour « c'est a une faute pres » :
-     * calculer la distance exacte entre « blulok » et un titre de quarante
-     * caracteres ne sert a rien, et 496 series x plusieurs mots chacune, a
-     * chaque frappe, se paie. Des qu'une ligne du tableau depasse le plafond,
-     * on sort : la distance reelle ne peut plus redescendre.
-     *
-     * Damerau et non Levenshtein simple : la faute la plus courante au clavier
-     * est l'inversion de deux lettres (« bleu » pour « blue »), et Levenshtein
-     * la compte pour deux.
-     */
-    window.MH.distanceMots = function (a, b, max) {
-        a = String(a || ''); b = String(b || '');
-        const plafond = Number.isFinite(max) ? max : Math.max(a.length, b.length);
-        if (Math.abs(a.length - b.length) > plafond) return plafond + 1;
-        if (!a.length) return b.length;
-        if (!b.length) return a.length;
-        let avantPrec = null;
-        let prec = new Array(b.length + 1);
-        for (let j = 0; j <= b.length; j++) prec[j] = j;
-        for (let i = 1; i <= a.length; i++) {
-            const cour = new Array(b.length + 1);
-            cour[0] = i;
-            let mini = i;
-            for (let j = 1; j <= b.length; j++) {
-                const cout = a[i - 1] === b[j - 1] ? 0 : 1;
-                let v = Math.min(cour[j - 1] + 1, prec[j] + 1, prec[j - 1] + cout);
-                if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
-                    v = Math.min(v, avantPrec[j - 2] + 1);   // transposition
-                }
-                cour[j] = v;
-                if (v < mini) mini = v;
-            }
-            if (mini > plafond) return plafond + 1;
-            avantPrec = prec; prec = cour;
-        }
-        return prec[b.length];
-    };
-
     // ── Mode strict : aucune requête directe (CNF-08) ────────
     // Quelques fonctions partent DIRECTEMENT du navigateur vers un tiers :
     // la synchronisation AniList (avec le jeton de la personne), la
@@ -1377,13 +1319,6 @@
     window.MH.prompt  = (message, opts = {}) => mhModal({ message, input: true, showCancel: true, value: opts.value, placeholder: opts.placeholder, okText: opts.okText || 'Valider', cancelText: opts.cancelText, title: opts.title });
     window.MH.alert   = (message, opts = {}) => mhModal({ message, showCancel: false, okText: opts.okText || 'OK', title: opts.title });
 
-    /* ── Star renderer ───────────────────────────────────── */
-    window.MH.stars = function (rating) {
-        // Cinq étoiles d'un seul tenant : la feuille les dessine, remplies jusqu'à `--part`.
-        const n = Math.max(0, Math.min(5, Number(rating) || 0));
-        return `<span class="stars" style="--part:${n * 20}%" aria-hidden="true"></span>`;
-    };
-
     // ── Contenu adulte (audit N20) ──────────────────────────────
     // Réglage global (désactivé par défaut, parametres.html) : tant qu'il est
     // désactivé, les œuvres classées adultes sont floutées et l'ouverture
@@ -1500,42 +1435,6 @@
         btn.setAttribute('aria-label', btn.title);
     };
     // Marque dans le DOM les cœurs déjà en favori (état initial)
-    /* ── SRC-02 : une source en panne se DIT en panne ────────
-     * Une source dont le site a changé de balisage ne lève aucune erreur :
-     * elle analyse une page qu'elle ne comprend plus et rend une liste vide.
-     * À l'écran, c'était donc indistinguable d'un catalogue sans contenu — et
-     * le message « Modifiez les filtres » accusait le geste de l'utilisateur
-     * d'une panne qui ne lui appartenait pas.
-     *
-     * Trois règles tenues ici :
-     *   · jamais de code technique à l'écran ;
-     *   · jamais « une erreur est survenue » — on dit QUOI et on propose QUOI FAIRE ;
-     *   · une action réelle, pas seulement un constat.
-     */
-    window.MH.blocSourceMuette = function (sourceId, opts = {}) {
-        const nom = window.MH.sourceName?.(sourceId) || sourceId || 'Cette source';
-        const quoi = opts.quoi || 'série';
-        return `
-        <div class="src-muette mh-etat-vide mh-etat-vide--grille">
-            <h2 class="mh-vide-titre">${window.MH.esc(nom)} n'a renvoyé aucune ${window.MH.esc(quoi)}</h2>
-            <div class="mh-vide-texte">
-                Aucun filtre n'est actif : ce n'est donc pas ta recherche. Le site est
-                peut-être momentanément indisponible, ou il a changé et la source doit
-                être mise à jour.
-            </div>
-            <div class="mh-vide-actions">
-                <button class="btn btn-ghost btn-sm" data-src-action="reessayer">Réessayer</button>
-                <a class="btn btn-ghost btn-sm" href="sources.html">Voir l'état des sources</a>
-            </div>
-        </div>`;
-    };
-
-    // Délégué au document : le bloc est réinséré à chaque rendu, et un
-    // gestionnaire posé sur le bouton disparaîtrait avec lui.
-    document.addEventListener('click', (e) => {
-        if (e.target.closest?.('[data-src-action="reessayer"]')) window.location.reload();
-    });
-
     /* ── Couvertures de notification : proxy à l'AFFICHAGE ───
      * La migration 17 (audit) a retiré le proxy des couvertures STOCKÉES —
      * c'était le bon geste : une URL proxifiée figée casse dès que le port du
@@ -1786,8 +1685,6 @@
         });
     };
 
-    /** UX-01 : une note supprimée se recrée à l'identique (date d'origine et
-     *  épingle comprises). Rend la nouvelle note. */
     /** DAT-08 / API-02 : ce qu'un import a écarté, en une phrase (vide si rien). */
     window.MH.resumeIgnores = function (imported) {
         const l = (imported && imported.ignores) || [];
@@ -1795,20 +1692,6 @@
         const total = Object.entries(imported).filter(([k]) => k.endsWith('_ignorees')).reduce((n, [, v]) => n + (v || 0), 0) || l.length;
         const ex = l[0];
         return `${total} ligne${total > 1 ? 's' : ''} écartée${total > 1 ? 's' : ''} (par exemple « ${ex.table} », ligne ${ex.index + 1} : ${ex.raison}).`;
-    };
-
-    window.MH.recreerNote = async function (n) {
-        const r = await window.API.me.addNote({
-            mangaId: n.mangaId, source: n.source, mangaTitle: n.mangaTitle, cover: n.cover,
-            chapterId: n.chapterId, chapterNum: n.chapterNum, page: n.page,
-            body: n.body, mood: n.mood, kind: n.kind, couleur: n.couleur, createdAt: n.createdAt, image: n.donneesImage,
-        });
-        const nouvelle = r && r.note;
-        if (nouvelle && n.pinned) {
-            try { await window.API.me.updateNote(nouvelle.id, { pinned: true }); nouvelle.pinned = true; }
-            catch (e) { window.MH?.err?.('global.js', e); }
-        }
-        return nouvelle || null;
     };
 
     /* ── Le catalogue des gestes sur les cartes ──────────────
