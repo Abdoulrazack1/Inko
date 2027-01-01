@@ -272,6 +272,9 @@ function manifest() {
         // absent = la source ne se prononce pas, l'interface garde tout
         // (retro-compatible). Declare = elle ne montre que ce qui agit.
         filters:      Array.isArray(s.filters) ? s.filters : null,
+        // Titre, auteur, ISBN, catégorie : ce que la source cherche elle-même.
+        searchBy:     Array.isArray(s.searchBy) ? s.searchBy : [],
+        subjectLang:  s.subjectLang || null,
         // Audit PERF-08 : hôtes servant les IMAGES de cette source, quand ils
         // diffèrent du site lui-même (CDN de scans). Ils élargissent la liste
         // blanche du proxy d'images — et rien d'autre.

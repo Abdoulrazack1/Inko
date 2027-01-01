@@ -57,6 +57,7 @@
     let statutFiltre = enregistree?.statut || 'all';   // 'all' | ongoing | completed | hiatus | cancelled
     // DEC-02 : genres inclus ou exclus, années, langues, sources.
     const F = MH.filtresRecherche;
+    const K = window.MHCritere;   // titre, auteur, ISBN ou catégorie
     let filtres = F.lire(new URLSearchParams(location.search));
     let panneauOuvert = F.actifs(filtres) > 0;
     let avancees = {};        // où on en est, par série : la recherche mène droit au chapitre
@@ -88,6 +89,7 @@
         prochainesSources();
         // DEC-11 : « Par l'histoire » ne pèse que s'il sert ; sans lui, on cherche par titre.
         const relancer = () => { const v = input.value.trim(); if (v) run(v); };
+        K.installer(relancer);
         MH.charger('assets/js/recherche-sens.js').then(() => window.MHSens.installer(relancer)).catch(() => { if (sensVoulu) { sensVoulu = false; relancer(); } });
         document.getElementById('seArreter')?.addEventListener('click', () => arreter());
 
@@ -161,7 +163,7 @@
             window.UserData?.pushSearch?.(q);
             renderHistory();
             if (dernierRendu && groupesRecus.length) {
-                lastMerged = mergeByTitle(groupesRecus, dernierRendu.q);
+                lastMerged = mergeByTitle(groupesRecus, dernierRendu.opts.by ? '' : dernierRendu.q);
                 renderResults(dernierRendu.q, dernierRendu.opts);
             }
         } else if (q && (input.value === '' || input.value === q)) { input.value = q; submit(q); }
@@ -413,7 +415,11 @@
         const my = ++reqSeq;
         // DEC-11 : l'adresse dit comment on cherche, le hub n'a pas encore répondu.
         const parSens = window.MHSens ? window.MHSens.voulu : sensVoulu;
-        history.replaceState({}, '', 'recherche.html?q=' + encodeURIComponent(q) + (parSens ? '&sens=1' : ''));
+        const by = parSens ? '' : K.pour(q);
+        K.oublier();
+        // Un nom d'auteur ne dit rien de l'ordre des titres.
+        const proche = by && by !== 'title' ? '' : q;
+        history.replaceState({}, '', 'recherche.html?q=' + encodeURIComponent(q) + (parSens ? '&sens=1' : by ? '&by=' + by : ''));
         sub.textContent = `Recherche de « ${q} »…`;
         MH.squelette(out, { n: 12, type: 'carte' });
         sourcesEnEchec = [];
@@ -436,7 +442,8 @@
         // Audit AMEL-12 : la bibliothèque est déjà en cache côté client. On
         // l'affiche IMMÉDIATEMENT, avant tout appel réseau — c'est souvent ce
         // qu'on cherche, et cela fonctionne hors-ligne.
-        rechercheLocale(q, my);
+        // Elle ne connaît que les titres.
+        rechercheLocale(by && by !== 'title' ? '' : q, my);
 
         let sources = [];
         try { sources = (await API.sources.list()) || []; } catch (e) { /* voir repli */ }
@@ -444,17 +451,20 @@
         const possibles = cherchables(sources);
         const actives = window.MHRechercheSources?.retenues(possibles) || possibles;
 
+        const capables = K.sources(actives, by, q);
+        if (actives.length && !capables.length) { lastMerged = []; renderResults(q, { by, aucuneSource: true }); return; }
+
         if (!actives.length) {
             // Repli sur l'appel agrégé si la liste des sources est indisponible :
             // mieux vaut une recherche non progressive que pas de recherche.
             try {
-                const data = await API.mangas.searchAll(q, 36);
+                const data = await API.mangas.searchAll(q, 36, { by });
                 if (my !== reqSeq) return;
                 groupesRecus = data.groups || [];
                 sourcesEnEchec = groupesRecus.filter(g => g.error)
                     .map(g => ({ id: g.source, nom: g.sourceName || g.source, raison: g.error }));
-                lastMerged = mergeByTitle(groupesRecus, q);
-                renderResults(q);
+                lastMerged = mergeByTitle(groupesRecus, proche);
+                renderResults(q, { by });
             } catch (e) {
                 if (my !== reqSeq) return;
                 sub.textContent = '';
@@ -477,20 +487,21 @@
         // savait ni combien de temps attendre, ni si le catalogue qu'on
         // visait etait deja passe. Nommer la source qui traine permet de
         // decider — attendre, ou chercher ailleurs.
-        let enAttente = actives.map(s => s.name || s.id);
+        let enAttente = capables.map(s => s.name || s.id);
         let repondues = 0;
         arreter = () => {
             if (my !== reqSeq) return;
             reqSeq++;
             boutonArret(false);
-            lastMerged = mergeByTitle(groupesRecus, q);
-            renderResults(q, { arretee: enAttente });
+            lastMerged = mergeByTitle(groupesRecus, proche);
+            renderResults(q, { by, arretee: enAttente });
         };
         boutonArret(true);
-        await Promise.all(actives.map(async (s) => {
+        await Promise.all(capables.map(async (s) => {
             try {
-                const r = await API.mangas.searchFor(s.id, { q, limit: 36 });
+                const r = await API.mangas.searchFor(s.id, { q, limit: 36, by });
                 if (my !== reqSeq) return;
+                K.noter(r.livre);
                 groupesRecus.push({ source: s.id, sourceName: s.name, items: r.results || [] });
             } catch (e) {
                 if (my !== reqSeq) return;
@@ -503,9 +514,9 @@
                 repondues++;
                 const nom = s.name || s.id;
                 enAttente = enAttente.filter(n => n !== nom);
-                lastMerged = mergeByTitle(groupesRecus, q);
-                if (repondues === actives.length) boutonArret(false); else avancer(repondues / actives.length);
-                renderResults(q, { enCours: repondues < actives.length, attendues: enAttente });
+                lastMerged = mergeByTitle(groupesRecus, proche);
+                if (repondues === capables.length) boutonArret(false); else avancer(repondues / capables.length);
+                renderResults(q, { by, enCours: repondues < capables.length, attendues: enAttente });
             }
         }));
     }
@@ -737,7 +748,7 @@
         }
         if (chips) chips = `<div class="se-puces">${chips}</div>`;
         chips += panneauFiltres();
-        if (window.MHRecherches && API.isLoggedIn() && !opts.enCours && !opts.sens && !muettes) {
+        if (window.MHRecherches && API.isLoggedIn() && !opts.enCours && !opts.sens && !opts.by && !muettes) {
             chips += `<button type="button" class="se-enreg" data-se-enregistrer title="Enregistrer cette recherche">${MH.icon('bookmark', 18)}<span>Enregistrer</span></button>`;
         }
         // UXD-47 : une seule rangée d'outils, au lieu de quatre avant les résultats.
@@ -780,13 +791,13 @@
             ? `<div class="se-loading se-partiel"><div class="spinner-inline"></div> ${phraseAttente}…</div>`
             : opts.arretee ? `<div class="se-loading se-partiel" role="status">Recherche arrêtée avant la réponse de ${opts.arretee.map(n => `<strong>${MH.esc(n)}</strong>`).join(', ')}. <button type="button" class="btn btn-ghost btn-sm se-relancer">Relancer</button></div>` : '';
 
-        sub.textContent = muettes ? '' : `${works.length} œuvre(s) pour « ${q} »`;
+        sub.textContent = muettes ? '' : K.bilan(works.length, q, opts.by);
         if (!opts.enCours) MH.announce?.(`${works.length} résultat(s) pour ${q}`);   // audit A11Y-06
         if (!works.length) {
             // Une correction n'a de sens qu'une fois la recherche finie : la
             // proposer pendant qu'une source répond encore ferait renoncer
             // pour rien.
-            const correction = opts.enCours || opts.arretee ? null : corrigerRequete(q);
+            const correction = opts.enCours || opts.arretee || opts.by ? null : corrigerRequete(q);
             const filtresPoses = typeFilter !== 'all' || statutFiltre !== 'all' || F.actifs(filtres) > 0;
             const htmlCorr = correction
                 ? `<div class="se-corr">Voulais-tu dire
@@ -798,19 +809,19 @@
                 + (opts.enCours || opts.arretee ? '' : `<div class="se-empty"></div>${htmlCorr}`) + (muettes ? bandeauEchec : '');
             // DS-07 : la sortie, à côté de la phrase qui l'explique.
             // Sans réseau, aucune source n'a cherché : « Aucun résultat » accusait le titre.
-            const coupe = navigator.onLine === false;
+            const coupe = navigator.onLine === false, dit = filtresPoses || muettes ? null : K.rien(q, opts.by, opts.aucuneSource);
             MH.poserEtatVide(out.querySelector('.se-empty'), coupe ? {
                 signe: ['黙', 285], titre: 'Pas de réseau', texte: 'La recherche demande une connexion. Tes chapitres téléchargés se lisent sans.',
                 actions: [{ libelle: 'Réessayer', onClick: () => run(q) }, { libelle: 'Mes téléchargements', href: 'downloads.html' }],
             } : {
                 signe: muettes ? ['黙', 285] : ['探', 252],
-                titre: muettes ? 'Aucune source n’a répondu' : 'Aucun résultat',
-                texte: muettes ? 'Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.'
+                titre: dit ? dit[0] : muettes ? 'Aucune source n’a répondu' : 'Aucun résultat',
+                texte: dit ? dit[1] : muettes ? 'Impossible de dire si ce titre existe. Réessaie dans un instant, ou regarde l’état de tes sources.'
                     : filtresPoses ? 'Rien ne correspond avec ces filtres.' : opts.sens ? 'Raconte l’histoire autrement, avec d’autres mots.' : 'Essaie un autre titre, le titre original, ou une autre source.',
                 actions: filtresPoses && !muettes ? [{ libelle: 'Retirer les filtres', onClick: () => { typeFilter = 'all'; statutFiltre = 'all'; filtres = F.vide(); majAdresse(); renderResults(q, opts); } }] : [...(muettes ? [{ libelle: 'Réessayer', onClick: () => run(q) }] : []), { libelle: 'Voir mes sources', href: 'sources.html' }],
             });
         } else {
-            const une = opts.sens ? null : leMeilleur(works, q, opts.enCours);
+            const une = opts.sens || (opts.by && opts.by !== 'title' && works.length > 1) ? null : leMeilleur(works, q, opts.enCours);
             out.innerHTML = chips + bandeauEchec + (une ? carteMeilleur(une) : '')
                 + `<div class="se-grid">${(une ? works.slice(1) : works).map(renderWorkCard).join('')}</div>` + bandeauEnCours;
             if (une) brancherMeilleur(out.querySelector('.se-meilleur'), une, q, opts);
@@ -826,13 +837,14 @@
             b.textContent = `${nom}…`;
             enRelance.add(id);
             try {
-                const r = await API.mangas.searchFor(id, { q, limit: 36 });
+                const r = await API.mangas.searchFor(id, { q, limit: 36, by: opts.by });
                 if (my !== reqSeq) return;           // une nouvelle recherche a pris la main
+                K.noter(r.livre);
                 enRelance.delete(id);
                 groupesRecus = groupesRecus.filter(g => g.source !== id);
                 groupesRecus.push({ source: id, sourceName: nom, items: r.results || [] });
                 sourcesEnEchec = sourcesEnEchec.filter(x => x.id !== id);
-                lastMerged = mergeByTitle(groupesRecus, q);
+                lastMerged = mergeByTitle(groupesRecus, opts.by && opts.by !== 'title' ? '' : q);
                 MH.announce?.(`${nom} a répondu`);
                 renderResults(q, opts);
             } catch (e) {

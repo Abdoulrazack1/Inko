@@ -3593,6 +3593,113 @@
         }
       }
     },
+    "/sources/{sourceId}/mangas/{id}/files": {
+      "get": {
+        "summary": "Les fichiers à télécharger de cette œuvre",
+        "x-summary-en": "The downloadable files of that work",
+        "description": "Un clic, un fichier : il faut un compte, comme pour importer depuis une adresse.",
+        "operationId": "Manga_files",
+        "tags": [
+          "Catalogue"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
+    "/sources/{sourceId}/mangas/{id}/files/{fileId}": {
+      "get": {
+        "summary": "Rapporte l’un de ces fichiers",
+        "x-summary-en": "Fetches one of those files",
+        "operationId": "Manga_file",
+        "tags": [
+          "Catalogue"
+        ],
+        "security": [
+          {
+            "cookieAuth": []
+          },
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-auth": "session",
+        "x-rate-limit": "relayLimiter",
+        "parameters": [
+          {
+            "name": "sourceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Succès"
+          },
+          "401": {
+            "description": "Non authentifié"
+          },
+          "429": {
+            "description": "Trop de demandes : réessaie dans une minute"
+          }
+        }
+      }
+    },
     "/sources/{sourceId}/chapters/{id}/pages": {
       "get": {
         "summary": "Les planches d’un chapitre de cette source",

@@ -23,6 +23,8 @@
         zone.setAttribute('aria-label', 'Chercher');
         zone.innerHTML = MH.html`<button type="button" class="se-chip" data-sens="">Par titre</button><button type="button" class="se-chip" data-sens="1">Par l’histoire</button>`.toString();
         const peindre = () => {
+            // Un auteur ou un ISBN ne se cherche pas par l'histoire.
+            document.getElementById('seCritere').hidden = actif;
             champ.placeholder = actif ? 'Raconte l’histoire que tu cherches' : titre;
             zone.querySelectorAll('button').forEach((b) => { const on = !!b.dataset.sens === actif; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
         };

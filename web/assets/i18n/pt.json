@@ -25,6 +25,37 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Chercher par": "Buscar por",
+    "Quel auteur cherches-tu ?": "Qual autor você procura?",
+    "Policier, poésie, voyage…": "Policial, poesia, viagem…",
+    "Ce n’est pas un ISBN": "Isto não é um ISBN",
+    "Il compte 10 ou 13 chiffres, au dos du livre. Vérifie qu’il n’en manque pas un.": "Ele tem 10 ou 13 dígitos, na contracapa do livro. Confira se não falta nenhum.",
+    "Aucune source n’a ce livre": "Nenhuma fonte tem este livro",
+    "Essaie de chercher son auteur.": "Tente buscar o autor.",
+    "ISBN inconnu": "ISBN desconhecido",
+    "Open Library ne connaît pas ce numéro. Cherche plutôt le titre du livre.": "A Open Library não conhece este número. Busque pelo título do livro.",
+    "Aucune œuvre de cet auteur": "Nenhuma obra deste autor",
+    "Essaie son nom de famille seul. Certaines sources ne disent pas qui a écrit leurs œuvres.": "Tente só o sobrenome. Algumas fontes não dizem quem escreveu suas obras.",
+    "Aucune source ne cherche par catégorie": "Nenhuma fonte busca por categoria",
+    "Project Gutenberg, Gallica et Internet Archive savent le faire. Tu peux les ajouter depuis la page Sources.": "Project Gutenberg, Gallica e Internet Archive sabem fazer isso. Você pode adicioná-los pela página Fontes.",
+    "Rien dans cette catégorie": "Nada nesta categoria",
+    "Essaie un mot plus large, ou le même en anglais.": "Tente uma palavra mais ampla, ou a mesma em inglês.",
+    "Livre audio (M4B)": "Audiolivro (M4B)",
+    "Livre audio (MP3)": "Audiolivro (MP3)",
+    "Recherche par ISBN": "Pesquisa por ISBN",
+    "Quand tu cherches un ISBN.": "Quando pesquisas um ISBN.",
+    "L’ISBN seul, pour savoir quel livre le porte.": "Só o ISBN, para saber que livro o tem.",
+    "Télécharger le livre": "Baixar o livro",
+    "Ajouter à mes fichiers": "Adicionar aos meus arquivos",
+    "Ce livre se télécharge": "Este livro é para baixar",
+    "Il ne se lit pas directement ici : ajoute-le à tes fichiers pour l’ouvrir dans Inko.": "Ele não pode ser lido diretamente aqui: adicione-o aos seus arquivos para abri-lo no Inko.",
+    "Mode strict : sans PC, ce téléphone ne cherche pas un ISBN.": "Modo estrito: sem PC, este telefone não busca um ISBN.",
+    "Open Library ne répond pas : impossible de savoir quel livre porte cet ISBN.": "A Open Library não responde: não dá para saber qual livro tem este ISBN.",
+    "Ce fichier n’est plus proposé.": "Este arquivo não é mais oferecido.",
+    "Cette extension propose un fichier hors de ses sites déclarés.": "Esta extensão oferece um arquivo fora dos sites que declarou.",
+    "Ce fichier n’a pas d’adresse.": "Este arquivo não tem endereço.",
+    "Ce catalogue ne propose aucun livre à lire ou à télécharger.": "Este catálogo não oferece nenhum livro para ler ou baixar.",
+    "Ce livre n’existe pas en EPUB : télécharge son fichier.": "Este livro não existe em EPUB: baixe o arquivo dele.",
     "Imprimer cette page": "Imprimir esta página",
     "Imprimer": "Imprimir",
     "Chaque série s’ouvre dans sa fenêtre, à côté d’Inko ou sur un second écran. Quatre au plus.": "Cada série abre na própria janela, ao lado do Inko ou em uma segunda tela. No máximo quatro.",
@@ -6235,6 +6266,42 @@
     "avant un retour en arrière": "antes de voltar no tempo"
   },
   "patterns": [
+    [
+      "^(\\d[\\d\\s.,]*) œuvre\\(s\\) pour « (.+) », de (.+)$",
+      "$1 obra(s) para “$2”, de $3"
+    ],
+    [
+      "^(\\d[\\d\\s.,]*) œuvre\\(s\\) de « (.+) »$",
+      "$1 obra(s) de “$2”"
+    ],
+    [
+      "^(\\d[\\d\\s.,]*) œuvre\\(s\\) dans la catégorie « (.+) »$",
+      "$1 obra(s) na categoria “$2”"
+    ],
+    [
+      "^Dans le domaine public d’après (.+)\\. La durée des droits change d’un pays à l’autre\\.$",
+      "Em domínio público segundo $1. A duração dos direitos muda de um país para outro."
+    ],
+    [
+      "^Diffusion autorisée, d’après (.+)\\.$",
+      "Distribuição autorizada, segundo $1."
+    ],
+    [
+      "^Proposé par ton catalogue (.+)\\.$",
+      "Oferecido pelo seu catálogo $1."
+    ],
+    [
+      "^Ajouter à mes fichiers, (.+)$",
+      "Adicionar aos meus arquivos, $1"
+    ],
+    [
+      "^Enregistrer, (.+)$",
+      "Salvar, $1"
+    ],
+    [
+      "^Fichier introuvable sur (.+)\\.$",
+      "Arquivo não encontrado em $1."
+    ],
     [
       "^LibriVox a refusé \\((\\d+)\\)\\.$",
       "O LibriVox recusou ($1)."

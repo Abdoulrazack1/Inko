@@ -16,7 +16,7 @@ test.beforeAll(async () => {
         const json = (d) => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); };
         let corps = ''; q.on('data', (d) => { corps += d; });
         q.on('end', () => {
-            if (p === '/opds') { r.writeHead(200, { 'content-type': 'application/atom+xml' }); return r.end('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Vingt mille lieues</title><author><name>Jules Verne</name></author><link rel="http://opds-spec.org/acquisition" type="application/epub+zip" href="/verne.epub"/></entry></feed>'); }
+            if (p === '/opds') { r.writeHead(200, { 'content-type': 'application/atom+xml' }); return r.end('<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Vingt mille lieues</title><author><name>Jules Verne</name></author><link rel="http://opds-spec.org/acquisition" type="application/epub+zip" href="/verne.epub"/><link rel="http://opds-spec.org/acquisition" type="application/pdf" length="2048" href="/verne.pdf"/></entry><entry><title>Plan du Nautilus</title><author><name>Jules Verne</name></author><link rel="http://opds-spec.org/acquisition" type="application/pdf" href="/verne.pdf"/></entry></feed>'); }
             if (p === '/verne.epub') { r.writeHead(200); return r.end(livre()); }
             if (p === '/api/graphql') return json({ data: { sources: { nodes: [{ id: '11', displayName: 'Un site français', lang: 'fr' }, { id: '12', displayName: 'Ein Verlag', lang: 'de' }] } } });
             if (q.headers['x-api-key'] !== 'bonne-cle') { r.writeHead(401); return r.end(); }
@@ -113,7 +113,38 @@ test('OPDS : un catalogue de livres se connecte, et un livre s’ouvre avec son 
     expect(m.title).toBe('Vingt mille lieues');
     await page.goto(`/serie.html?id=${m.id}&source=${source}`);
     await expect(page.getByRole('heading', { name: 'Vingt mille lieues' }).first()).toBeVisible();
+    // Ses fichiers : l'EPUB s'enregistre, ou rejoint « Mes fichiers » sans passer par le disque.
+    const fichiers = page.locator('#fichiersBlock');
+    await expect(fichiers.locator('li')).toHaveCount(2);
+    await expect(fichiers).toContainText('Proposé par ton catalogue Étagère.');
+    await fichiers.scrollIntoViewIfNeeded();
     await capture(page, 'opds-fiche');
+    const [recu] = await Promise.all([page.waitForEvent('download'), fichiers.getByRole('button', { name: 'Enregistrer, EPUB' }).click()]);
+    expect(recu.suggestedFilename()).toBe('Jules Verne - Vingt mille lieues.epub');
+    for (const attendu of ['Importé', 'Déjà importé']) {
+        await page.goto(`/serie.html?id=${m.id}&source=${source}`);
+        await fichiers.getByRole('button', { name: 'Ajouter à mes fichiers, EPUB' }).click();
+        await expect(page).toHaveURL(/import\.html/);
+        await expect(page.locator('.im-q-state')).toHaveText(attendu);
+    }
+    await capture(page, 'opds-import');
+    await page.evaluate(async () => { const l = await API.local.list(); for (const f of l.items || l) if (/lieues/i.test(f.meta?.fichier || '')) await API.local.remove(f.id); });
+
+    // Par auteur, dans toutes les sources : le catalogue répond, le livre sans EPUB aussi.
+    await page.goto('/recherche.html');
+    await page.getByRole('group', { name: 'Chercher par' }).getByRole('button', { name: 'Auteur' }).click();
+    await page.getByLabel('Rechercher un titre sur toutes les sources').fill('verne');
+    await expect(page.locator('.se-card', { hasText: 'Plan du Nautilus' })).toBeVisible({ timeout: 30_000 });
+    await expect(page).toHaveURL(/q=verne&by=author/);
+    await capture(page, 'recherche-auteur');
+    const plan = await page.locator('.se-card', { hasText: 'Plan du Nautilus' }).getAttribute('data-href');
+    await page.getByRole('button', { name: 'ISBN' }).click();
+    await expect(page.locator('#seResults')).toContainText('Ce n’est pas un ISBN', { timeout: 30_000 });
+    // Sans EPUB, rien à lire en ligne : le fichier reste proposé.
+    await page.goto('/' + plan);
+    await expect(fichiers.getByRole('button', { name: 'Ajouter à mes fichiers, PDF' })).toBeVisible();
+    await expect(page.locator('#apercuChapsList')).toContainText('Ce livre se télécharge');
+    await capture(page, 'opds-pdf');
     await page.goto(`/lecture.html?manga=${m.id}&chapter=${encodeURIComponent(m.id + ':2')}&source=${source}`);
     await expect(page.locator('#novelContent')).toContainText('Deuxième texte');
     await expect.poll(() => page.locator('#novelContent img').first().evaluate((i) => i.naturalWidth)).toBe(8);

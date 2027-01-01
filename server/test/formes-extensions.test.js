@@ -96,3 +96,17 @@ test('listeDe : les quatre formes admises, et jamais autre chose qu’un tableau
     for (const v of [l, { results: l }, { chapters: l }, { pages: l }]) assert.strictEqual(listeDe(v), l);
     for (const v of [null, undefined, '', 'abc', 3, {}, { results: 'abc' }, { items: l }]) assert.deepStrictEqual(listeDe(v), []);
 });
+
+test('fichiers : id, format et droits sont obligatoires, et l’adresse est en http(s)', () => {
+    const bon = { id: 'epub', format: 'epub', url: 'https://exemple.org/l.epub', droits: 'domaine-public' };
+    const refuse = (v) => assert.throws(() => valider('fichiers', 'x', v), /files/, JSON.stringify(v));
+    const accepte = (f) => assert.doesNotThrow(() => valider('fichiers', 'x', { files: f }));
+    accepte([]);
+    accepte([bon]);
+    accepte([bon, { ...bon, url: undefined }]);   // servi par openFile
+    accepte([{ ...bon, url: 'http://192.168.1.20/l.epub', droits: 'catalogue' }]);
+    for (const v of [null, undefined, 'epub', {}, { files: null }, { results: [bon] }]) refuse(v);
+    for (const f of [null, 'epub', { ...bon, id: undefined }, { ...bon, id: 12 }, { ...bon, id: '../secret' }, { ...bon, id: '' },
+        { ...bon, format: 'exe' }, { ...bon, format: undefined }, { ...bon, droits: 'inconnus' }, { ...bon, droits: undefined },
+        { ...bon, url: 'file:///etc/passwd' }, { ...bon, url: null }]) refuse({ files: [bon, f] });
+});

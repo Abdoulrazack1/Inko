@@ -39,6 +39,12 @@ function decrire(v) {
     return `un objet { ${cles.slice(0, 6).join(', ')}${cles.length > 6 ? ', …' : ''} }`;
 }
 
+/** Les formats qu'Inko sait importer ; import-adresse.js revérifie le contenu. */
+const FORMATS = ['epub', 'pdf', 'cbz', 'mobi', 'azw3', 'fb2', 'm4b', 'mp3'];
+const DROITS = ['domaine-public', 'libre', 'catalogue'];
+const estFichier = (f) => !!f && typeof f.id === 'string' && /^[\w.-]{1,64}$/.test(f.id) && FORMATS.includes(f.format)
+    && DROITS.includes(f.droits) && (f.url === undefined || /^https?:\/\//.test(f.url));
+
 const FORMES = {
     // search / popular / latest — ce que `appliquerExclusions` et les pages
     // de catalogue attendent : `Array.isArray(resultat.results)`.
@@ -63,6 +69,10 @@ const FORMES = {
     // getText — lecteur de romans.
     texte: (v) => (v && typeof v === 'object' && typeof v.content === 'string')
         ? null : 'un objet { content: "…" }',
+
+    // getFiles — un fichier sans `droits` n'est jamais proposé au téléchargement.
+    fichiers: (v) => (v && Array.isArray(v.files) && v.files.every(estFichier))
+        ? null : 'un objet { files: [{ id, format, url, droits }] } aux formats et droits connus',
 };
 
 /**
@@ -100,4 +110,4 @@ function valider(forme, sourceId, valeur) {
     throw e;
 }
 
-module.exports = { valider, listeDe, FORMES, decrire };
+module.exports = { FORMATS, DROITS, valider, listeDe, FORMES, decrire };

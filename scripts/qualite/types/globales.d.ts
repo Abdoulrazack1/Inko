@@ -106,6 +106,7 @@ interface Window {
     InkoSauvegardesSeules?: any;
     InkoAnilistSeul?: any;
     InkoImportAdresse?: any;
+    InkoLivreDistant?: any;
     InkoCopie?: any;
     InkoSuiviRegles?: any;
     InkoNouveautes?: any;

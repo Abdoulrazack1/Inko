@@ -18,6 +18,10 @@ const FICHES = {
     ecarte00auth: livre('ecarte00auth', { subject: 'Erotic literature' }),
 };
 
+const FICHIERS = [
+    { name: 'v_text.pdf', format: 'Text PDF', size: '1200' }, { name: 'vingt mille.epub', format: 'EPUB', size: '900' }, { name: 'autre.pdf', format: 'Image Container PDF' },
+    { name: 'prive.cbz', format: 'Comic Book ZIP', private: 'true' }, { name: 'v.xml', format: 'Metadata' },
+];
 function source(t, { statut = 200, telephone = false, corps } = {}) {
     const demandes = [];
     const avant = axios.defaults.adapter;
@@ -28,7 +32,7 @@ function source(t, { statut = 200, telephone = false, corps } = {}) {
         if (telephone && statut >= 400) throw Object.assign(new Error('refus'), { response: { status: statut, data: '' } });
         let data = {};
         if (u.pathname === '/advancedsearch.php') data = { response: { numFound: 48_213, docs: [FICHES.vingtmille00vern, FICHES.ecarte00auth, { identifier: 'sanstitre' }] } };
-        else if (u.pathname.startsWith('/metadata/')) { const m = FICHES[u.pathname.split('/').pop()]; if (m) data = { metadata: m }; }
+        else if (u.pathname.startsWith('/metadata/')) { const m = FICHES[u.pathname.split('/').pop()]; if (m) data = { metadata: m, files: FICHIERS }; }
         return { data: corps ?? JSON.stringify(data), status: statut, statusText: '', headers: {}, config, request: {} };
     };
     const f = path.join(__dirname, '..', '..', 'extensions-community', 'internet-archive', 'index.js');
@@ -71,11 +75,22 @@ test('un livre se lit par tranches, pages comptées à partir de zéro sur le si
     assert.equal((await ext.getPages(results[2].id)).pages.at(-1).url, 'https://archive.org/download/vingtmille00vern/page/n119_w1200.jpg');
 });
 
+test('fichiers : ceux que le site a tirés du livre, un par format ; critère cherché dans son champ', async (t) => {
+    const { ext, demandes } = source(t);
+    assert.deepEqual((await ext.getFiles('vingtmille00vern')).files, [
+        { id: 'pdf', format: 'pdf', url: 'https://archive.org/download/vingtmille00vern/v_text.pdf', size: 1200, droits: 'domaine-public' },
+        { id: 'epub', format: 'epub', url: 'https://archive.org/download/vingtmille00vern/vingt%20mille.epub', size: 900, droits: 'domaine-public' },
+    ]);
+    await ext.search({ q: 'jules verne', by: 'author' });
+    assert.match(demandes.at(-1).u.searchParams.get('q'), /creator:"jules" AND creator:"verne"/);
+});
+
 test('dépôt d’internaute, livre récent, à emprunter, sans date ou écarté : fermé par tous les chemins', async (t) => {
     const { ext } = source(t);
     for (const id of ['depot2019', 'recent00auth', 'emprunt00auth', 'sansdate00auth', 'ecarte00auth']) {
         await assert.rejects(ext.getManga(id), /pas proposée/, id);
         await assert.rejects(ext.getChapters(id), /pas proposée/, id);
+        await assert.rejects(ext.getFiles(id), /pas proposée/, id);
         await assert.rejects(ext.getPages(id + ':1-50'), /pas proposée/, id);
     }
     for (const id of ['inconnu00auth', '../x']) await assert.rejects(ext.getManga(id), /introuvable/, id);

@@ -106,12 +106,23 @@
         // PLT-06 : fichiers ouverts avec l'app de bureau (double-clic, glisser).
         window.MH.importerDepuisBureau = () => premiereListe.then(importerDepuisBureau);
         if (window.__TAURI__) window.MH.importerDepuisBureau();
+        premiereListe.then(importerDepuisFiche);
         // MOB-23 : fichiers ouverts ou partagés depuis une autre application Android.
         if (window.INKO_NATIF?.dansApp && window.INKO_NATIF.fichiersRecus) {
             window.MH.importerRecus = () => premiereListe.then(importerRecus);
             window.MH.importerRecus();
         }
     });
+
+    /** Un livre choisi sur sa fiche (serie-fichiers.js) : la source le donne, la file l'importe. */
+    function importerDepuisFiche() {
+        let l = null;
+        try { l = JSON.parse(sessionStorage.getItem('inko_livre_a_importer') || 'null'); } catch (e) { /* rien à importer */ }
+        sessionStorage.removeItem('inko_livre_a_importer');
+        if (!l || !l.source || !l.id || !l.fichier) return;
+        const nom = String(l.nom || 'livre');
+        handleFiles([{ adresse: nom, name: nom, size: 0, prendre: (dire) => API.mangas.fichier(l.source, l.id, l.fichier, nom, dire) }]);
+    }
 
     // ── Fichiers venus d'ailleurs (PLT-06, MOB-23) ───────────
     // Ils suivent le chemin ordinaire de l'import ; s'il n'y en a qu'un, il
@@ -281,8 +292,13 @@
             if (e.fichier.adresse) {
                 e.etat = 'encours'; e.message = 'Téléchargement…'; renderQueue(entrees);
                 try {
-                    e.fichier = await API.local.depuisAdresse(e.fichier.adresse, (p) => { e.message = `Téléchargement… ${Math.round(p * 100)} %`; renderQueue(entrees); });
+                    const dire = (p) => { e.message = `Téléchargement… ${Math.round(p * 100)} %`; renderQueue(entrees); };
+                    e.fichier = await (e.fichier.prendre ? e.fichier.prendre(dire) : API.local.depuisAdresse(e.fichier.adresse, dire));
                     e.nom = e.fichier.name;
+                    // Son poids n'est connu qu'ici : c'est maintenant qu'on reconnaît un livre déjà là.
+                    e.origine = { fichier: e.nom, octets: e.fichier.size };
+                    const k = cle(e.nom, e.fichier.size);
+                    if (connus.has(k)) { e.etat = 'ignore'; e.message = 'Déjà importé'; e.pct = 1; Object.assign(e, connusIds.get(k) || {}); renderQueue(entrees); continue; }
                     if (e.fichier.size > placeRestante()) throw new Error(`Quota insuffisant — ${fmtSize(placeRestante())} restants`);
                 } catch (err) { e.etat = 'echec'; e.message = err.message || 'Échec'; renderQueue(entrees); continue; }
             }
