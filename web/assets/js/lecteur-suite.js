@@ -46,6 +46,17 @@ window.MHLecteur.suite = function (L) {
     let suite = null;   // { chap, pages, ratios, el } une fois accrochée
     let suiteEcoute = false;
     const oublierSuite = () => { suite = null; };
+    // Touche Fin maintenue, ascenseur tenu en bas : chaque chapitre accroché
+    // était aussitôt franchi, donc marqué lu — dix en neuf secondes. Un chapitre
+    // atteint sur place ne compte, et n'appelle le suivant, qu'une fois la moitié
+    // de ses planches passées à l'écran.
+    /** @type {Set<number>|null} */
+    let vues = null;
+    function survole(p) {
+        if (!vues) return false;
+        vues.add(p);
+        return vues.size < L.totalPages / 2;
+    }
     async function preparerSuite() {
         if (suite || L.readMode !== 'scroll') return;
         const chap = chapitreSuivant();
@@ -110,6 +121,7 @@ window.MHLecteur.suite = function (L) {
         L.pageRatios.clear();
         s.ratios.forEach((r, i) => { if (r) L.pageRatios.set(i, r); });
         L.currentPage = k + 1;
+        vues = new Set();
         suite = null;
         annulerEnchainement();
         history.replaceState(null, '', `chapitre.html?manga=${encodeURIComponent(L.manga.id)}&chapter=${encodeURIComponent(L.currentChap.id)}&source=${encodeURIComponent(API.sources.current)}`);
@@ -171,5 +183,5 @@ window.MHLecteur.suite = function (L) {
         }, AUTONEXT_MS);
     }
 
-    return { annulerEnchainement, armerEnchainement, autoNextActif, chapitreSuivant, oublierSuite, preparerSuite };
+    return { annulerEnchainement, armerEnchainement, autoNextActif, chapitreSuivant, oublierSuite, preparerSuite, survole };
 };

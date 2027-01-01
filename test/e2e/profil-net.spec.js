@@ -30,3 +30,11 @@ test('l’historique du profil au téléphone : filtres lisibles, gestes assez g
     for (const b of await page.locator('.hqf-btn, .history-filter-pills .tag').all()) expect((await b.boundingBox())?.height).toBeLessThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
+
+test('sans aucune lecture, « Dernière lecture » le dit au lieu de rester vide', async ({ page }) => {
+    await figer(page, 'dark');
+    await page.route(/\/api\/(v\d+\/)?me\/progress(\?|$)/, (r) => r.fulfill({ json: {} }));
+    await page.goto('/profil.html');
+    await expect(page.locator('.last-read-card')).toContainText('Aucune lecture pour l\'instant.');
+    await expect(page.locator('.last-read-card').getByRole('link', { name: 'Explorer le catalogue' })).toBeVisible();
+});

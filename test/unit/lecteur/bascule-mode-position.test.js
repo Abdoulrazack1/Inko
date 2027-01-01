@@ -72,7 +72,7 @@ test('la bascule retient la page AVANT de redessiner', () => {
 test('le mode page garde sa remise à zéro', () => {
     // Le mode paginé défile DANS la planche : y revenir en haut est juste.
     assert.match(corps("const btn = e.target.closest('[data-mode]')"),
-        /else resetPagedScroll\(1\);/);
+        /else \{[^}]*window\.scrollTo\(\{ top: 0, behavior: 'instant' \}\);\s*resetPagedScroll\(1\);/);
 });
 
 // ── 2. L'ancrage ──

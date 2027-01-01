@@ -46,3 +46,7 @@ test('« Quitter Inko » arrête le serveur, même sans détruire la fenêtre', 
     // Seule la MariaDB de nos resources, jamais celle de l'utilisateur (DESK-04).
     assert.match(rs, /\$_\.Path\.StartsWith\('\{base\}/);
 });
+
+test('un lien vers le web s’ouvre dans le navigateur, depuis les deux fenêtres', () => {
+    for (const f of ['default.json', 'lecteur.json']) assert.ok(JSON.parse(lire(TAURI, 'capabilities', f)).permissions.includes('shell:allow-open'), f);
+});

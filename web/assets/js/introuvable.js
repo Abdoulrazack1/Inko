@@ -14,3 +14,10 @@
         retour.addEventListener('click', () => history.back());
     }
 })();
+
+// Application Windows : la fenêtre est sans cadre, la page dessine sa barre (barre-fenetre.js).
+if (window.__TAURI__) {
+    const barre = document.createElement('script');
+    barre.src = '/assets/js/barre-fenetre.js';
+    document.head.append(barre);
+}

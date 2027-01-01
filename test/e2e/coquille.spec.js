@@ -149,3 +149,24 @@ test('M14 : la barre de titre suit la fenêtre, agrandie ou en retrait', async (
     await expect(page.locator('html')).toHaveClass(/fenetre-en-retrait/);
     if (process.env.INKO_CAPTURE) await page.screenshot({ path: process.env.INKO_CAPTURE + 'titre.png', clip: { x: 740, y: 0, width: 700, height: 120 } });
 });
+
+// La fenêtre Windows n'a pas de cadre : une page sans la barre ne se ferme ni ne se déplace.
+for (const p of ['404.html', 'offline.html']) test(`app Windows : ${p} garde réduire, agrandir et fermer`, async ({ page }) => {
+    await page.addInitScript(() => { window.__TAURI__ = { window: { getCurrentWindow: () => ({ isMaximized: async () => false, async close() { window.__ferme = true; } }) } }; });
+    await page.goto('/' + p);
+    for (const nom of ['Réduire', 'Agrandir', 'Fermer']) await expect(page.getByRole('button', { name: nom, exact: true })).toBeVisible();
+    const [barre, fermer] = [await page.locator('#inko-titlebar').boundingBox(), await page.getByRole('button', { name: 'Fermer', exact: true }).boundingBox()];
+    expect(fermer.height).toBeLessThanOrEqual(barre.height);
+    await page.getByRole('button', { name: 'Fermer', exact: true }).click();
+    expect(await page.evaluate(() => window.__ferme)).toBe(true);
+});
+
+test('app Windows : une page du web s’ouvre dans le navigateur, une page d’Inko ici', async ({ page }) => {
+    await page.addInitScript(() => { window.__ouverts = []; window.__TAURI__ = { core: { invoke: async (nom, o) => { if (nom === 'plugin:shell|open') window.__ouverts.push(o.path); } }, window: { getCurrentWindow: () => ({}) } }; });
+    await ouvrir(page, 1440);
+    await expect(page.locator('#inko-titlebar')).toBeVisible();
+    await page.evaluate(() => { window.open('https://fr.wiktionary.org/wiki/chat', '_blank', 'noopener,noreferrer'); });
+    expect(await page.evaluate(() => window.__ouverts)).toEqual(['https://fr.wiktionary.org/wiki/chat']);
+    await page.evaluate(() => { window.open('aide.html', '_blank'); });
+    await page.waitForURL(/\/aide\.html$/);
+});

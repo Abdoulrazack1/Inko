@@ -83,3 +83,38 @@ for (const [nom, hauteur, chemin] of [
         expect(fausses, fausses.join('\n')).toEqual([]);
     });
 }
+
+for (const mode of ['page', 'double']) test(`du milieu d’un défilement vers « ${mode} », la planche est à l’écran`, async ({ page }) => {
+    await page.route(/\/api\/.*\/chapters\/[^/]+\/pages/, (r) => r.fulfill({ json: { pages: Array.from({ length: NB }, (_, i) => ({ url: `https://planches.invalid/p${i}.svg` })) } }));
+    await page.route(/\/api\/.*\/mangas\/[^/]+\/chapters/, (r) => r.fulfill({ json: { results: [{ id: 'c1', chapter: '1' }, { id: 'c2', chapter: '2' }] } }));
+    await page.route(/\/api\/.*\/mangas\/m-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'm-e2e', title: 'Retour', cover: '', coverThumb: '', tags: [], description: 'Un résumé. '.repeat(80) } }));
+    await page.route(/\/api\/img\?|planches\.invalid/, (r) => r.fulfill({ body: planche(1140), contentType: 'image/svg+xml' }));
+    await page.addInitScript(() => { for (const [k, v] of [['mh_eula_v2', '1'], ['inko_tour_done', '1'], ['mh_prefs', '{"readMode":"scroll"}']]) localStorage.setItem(k, v); });
+    await page.goto('/chapitre.html?manga=m-e2e&chapter=c1&source=weebcentral', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.reader-scroll-wrapper .reader-page-img').first()).toHaveClass(/loaded/);
+    await page.waitForTimeout(1000);
+    await page.mouse.move(500, 450);
+    for (let i = 0; i < 12; i++) { await page.mouse.wheel(0, 700); await page.waitForTimeout(150); }
+    await page.waitForTimeout(600);
+    await page.click(`[data-mode="${mode}"]`);
+    const badge = page.locator('.page-counter-badge');
+    await expect(badge).toContainText(mode === 'page' ? /^Page (?!1 )\d+/ : /^Pages (?!1–)\d+–\d+/);
+    await expect(page.locator('.reader-page-img').first()).toBeInViewport({ ratio: .5 });
+});
+
+test('touche Fin maintenue : le chapitre survolé n’est pas marqué lu, et la cascade s’arrête', async ({ page }) => {
+    const lus = [];
+    await page.route(/\/api\/.*\/chapters\/[^/]+\/pages/, (r) => r.fulfill({ json: { pages: Array.from({ length: NB }, (_, i) => ({ url: `https://planches.invalid/p${i}.svg` })) } }));
+    await page.route(/\/api\/.*\/mangas\/[^/]+\/chapters/, (r) => r.fulfill({ json: { results: [1, 2, 3, 4, 5].map((n) => ({ id: 'c' + n, chapter: String(n) })) } }));
+    await page.route(/\/api\/.*\/mangas\/m-e2e(\?|$)/, (r) => r.fulfill({ json: { id: 'm-e2e', title: 'Cascade', cover: '', coverThumb: '', tags: [] } }));
+    await page.route(/\/api\/img\?|planches\.invalid/, (r) => r.fulfill({ body: planche(1140), contentType: 'image/svg+xml' }));
+    page.on('request', (r) => { if (r.method() !== 'GET' && /\/me\/(read|events|chapters)/.test(r.url())) lus.push(r.url() + ' ' + (r.postData() || '')); });
+    await page.addInitScript(() => { for (const [k, v] of [['mh_eula_v2', '1'], ['inko_tour_done', '1'], ['mh_prefs', '{"readMode":"scroll"}']]) localStorage.setItem(k, v); });
+    await page.goto('/chapitre.html?manga=m-e2e&chapter=c1&source=weebcentral', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('.reader-scroll-wrapper .reader-page-img').first()).toHaveClass(/loaded/);
+    for (let i = 0; i < 60; i++) { await page.keyboard.down('End'); await page.waitForTimeout(80); }
+    await page.keyboard.up('End');
+    expect(new URL(page.url()).searchParams.get('chapter')).toBe('c2');
+    await expect.poll(() => lus.some((l) => /"c1"|\/c1\b/.test(l))).toBe(true);
+    expect(lus.filter((l) => /"c[2-5]"|\/c[2-5]\b/.test(l))).toEqual([]);
+});
