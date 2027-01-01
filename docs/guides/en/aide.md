@@ -99,6 +99,19 @@ centre is in French and in English: the other languages show it in English.
 This setting doesn't affect chapters. Their language is chosen just above, with
 **Reading language**.
 
+## Turn pages with a headset or a watch
+<!-- de : tourner-les-pages-avec-un-casque-ou-une-montre f2b093de -->
+
+In the Android app: **Settings**, **This phone**, then **Turn pages with a headset
+or a watch**.
+
+- **Next** and **previous** change the page, in comics and novels.
+- An earbud with a single button moves one page forward.
+- A watch paired with the phone shows these buttons in its music controls.
+
+While you read, these buttons no longer control the music. They go back to it as
+soon as you leave the page. The **volume keys** turn pages too.
+
 ## Listen to a novel, even with the screen off
 <!-- de : ecouter-un-roman-ecran-eteint-compris 76d4cbba -->
 

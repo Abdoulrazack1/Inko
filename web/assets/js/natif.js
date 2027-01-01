@@ -492,6 +492,16 @@
             return sûr(async () => { await V.setActif({ actif: !!actif }); return true; }, false);
         },
 
+        // ── Casque et montre (PLT-15) ───────────────────────
+        // Le réglage est éteint au départ : pendant la lecture, ces boutons
+        // ne commandent plus la musique.
+        casquePossible() { return !!P().InkoCasque; },
+        boutonsCasque(actif, titre = '', livre = '') {
+            const C = P().InkoCasque;
+            if (!C || (actif && window.Storage?.getPref?.('casque') !== 'on')) return Promise.resolve(false);
+            return sûr(async () => { await C.setActif({ actif: !!actif, titre, livre }); return true; }, false);
+        },
+
         // ── Identité de l'appareil ──────────────────────────
         // Le nom sert dans « Appareils connectés », côté PC, pour décider
         // lequel révoquer quand on en perd un. « Inko sur Linux armv8l » — ce

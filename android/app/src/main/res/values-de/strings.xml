@@ -56,6 +56,8 @@
     <string name="fond_fini_rates">Kapitel heruntergeladen: %1$d, zu prüfen: %2$d</string>
     <string name="fond_arrete">Download gestoppt</string>
     <string name="fond_place">Auf diesem Handy ist nicht genug Platz</string>
+    <string name="casque_canal">Kopfhörer und Uhr</string>
+    <string name="casque_canal_aide">Die Tasten zum Umblättern während des Lesens.</string>
     <string name="voix_canal">Vorlesen</string>
     <string name="voix_canal_aide">Die Steuerung der Stimme, auch auf dem Sperrbildschirm.</string>
     <string name="voix_avant">Vorheriger Absatz</string>

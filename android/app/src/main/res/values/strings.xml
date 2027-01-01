@@ -69,6 +69,8 @@
     <string name="fond_arrete">Téléchargement arrêté</string>
     <string name="fond_place">Plus assez de place sur ce téléphone</string>
     <!-- ROM-07 : la voix qui lit un roman. -->
+    <string name="casque_canal">Casque et montre</string>
+    <string name="casque_canal_aide">Les boutons qui tournent les pages, pendant la lecture.</string>
     <string name="voix_canal">Lecture à voix haute</string>
     <string name="voix_canal_aide">Les commandes de la voix, aussi sur l\'écran verrouillé.</string>
     <string name="voix_avant">Paragraphe précédent</string>

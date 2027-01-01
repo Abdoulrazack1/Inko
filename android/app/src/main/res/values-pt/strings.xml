@@ -56,6 +56,8 @@
     <string name="fond_fini_rates">Capítulos baixados: %1$d, para rever: %2$d</string>
     <string name="fond_arrete">Download interrompido</string>
     <string name="fond_place">Não há mais espaço neste celular</string>
+    <string name="casque_canal">Fone e relógio</string>
+    <string name="casque_canal_aide">Os botões que viram as páginas durante a leitura.</string>
     <string name="voix_canal">Leitura em voz alta</string>
     <string name="voix_canal_aide">Os controles da voz, também na tela bloqueada.</string>
     <string name="voix_avant">Parágrafo anterior</string>

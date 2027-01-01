@@ -25,6 +25,8 @@
     "footer.legal": "Rechtliches"
   },
   "strings": {
+    "Suivant et précédent changent de page pendant la lecture. Ces boutons ne commandent alors plus la musique.": "Weiter und Zurück blättern beim Lesen um. Diese Tasten steuern dann nicht mehr die Musik.",
+    "Tourner les pages avec un casque ou une montre": "Mit Kopfhörer oder Uhr umblättern",
     "Voir le téléchargement": "Download ansehen",
     "Inko démarrera avec l’ordinateur": "Inko startet mit dem Computer",
     "Démarrer avec l’ordinateur": "Mit dem Computer starten",

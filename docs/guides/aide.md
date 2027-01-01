@@ -103,6 +103,19 @@ d'aide est en français et en anglais : les autres langues le montrent en anglai
 Ce réglage ne touche pas aux chapitres. Leur langue se choisit juste au-dessus,
 avec **Langue de lecture**.
 
+## Tourner les pages avec un casque ou une montre
+<!-- thème : Lire -->
+
+Dans l'application Android : **Paramètres**, **Ce téléphone**, puis **Tourner les
+pages avec un casque ou une montre**.
+
+- **Suivant** et **précédent** changent de page, dans les planches et les romans.
+- Un écouteur à un seul bouton avance d'une page.
+- Une montre reliée au téléphone montre ces boutons dans ses commandes de musique.
+
+Pendant la lecture, ces boutons ne commandent plus la musique. Ils lui reviennent
+dès que tu quittes la page. Les **touches de volume** tournent aussi les pages.
+
 ## Écouter un roman, écran éteint compris
 <!-- thème : Romans -->
 

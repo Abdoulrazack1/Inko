@@ -56,6 +56,8 @@
     <string name="fond_fini_rates">Capitoli scaricati: %1$d, da rivedere: %2$d</string>
     <string name="fond_arrete">Download interrotto</string>
     <string name="fond_place">Spazio esaurito su questo telefono</string>
+    <string name="casque_canal">Cuffie e orologio</string>
+    <string name="casque_canal_aide">I pulsanti che girano le pagine durante la lettura.</string>
     <string name="voix_canal">Lettura ad alta voce</string>
     <string name="voix_canal_aide">I comandi della voce, anche sulla schermata di blocco.</string>
     <string name="voix_avant">Paragrafo precedente</string>

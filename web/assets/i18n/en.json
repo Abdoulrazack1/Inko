@@ -20,6 +20,8 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Suivant et précédent changent de page pendant la lecture. Ces boutons ne commandent alors plus la musique.": "Next and previous change the page while you read. These buttons then no longer control the music.",
+    "Tourner les pages avec un casque ou une montre": "Turn pages with a headset or a watch",
     "Voir le téléchargement": "See the download",
     "Inko démarrera avec l’ordinateur": "Inko will start with the computer",
     "Démarrer avec l’ordinateur": "Start with the computer",

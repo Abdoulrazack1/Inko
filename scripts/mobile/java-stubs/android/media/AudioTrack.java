@@ -1,5 +1,6 @@
 package android.media;
 public class AudioTrack {
+    public int setLoopPoints(int debut, int fin, int fois) { return 0; }
     public static final int MODE_STATIC = 0;
     public int write(byte[] audioData, int offsetInBytes, int sizeInBytes) { return 0; }
     public void play() throws IllegalStateException {}

@@ -59,6 +59,8 @@
     <string name="fond_arrete">Download stopped</string>
     <string name="fond_place">Not enough space on this phone</string>
     <!-- ROM-07 : la voix qui lit un roman. -->
+    <string name="casque_canal">Headset and watch</string>
+    <string name="casque_canal_aide">The buttons that turn pages, while you read.</string>
     <string name="voix_canal">Read aloud</string>
     <string name="voix_canal_aide">Controls for the voice, also on the lock screen.</string>
     <string name="voix_avant">Previous paragraph</string>

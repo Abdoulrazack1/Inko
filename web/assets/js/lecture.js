@@ -997,6 +997,11 @@
         // LEC-18 : manette et télécommande. En mode pages la croix tourne la
         // page ; en défilement, elle fait défiler d'un écran.
         const pas = d => window.scrollBy({ top: d * window.innerHeight * 0.85, behavior: 'smooth' });
+        // IX.8, PLT-15 : touches de volume, casque et montre, comme dans le lecteur de planches.
+        window.INKO_NATIF?.toucherVolume?.(true);
+        window.INKO_NATIF?.boutonsCasque?.(true, currentChap?.title || 'Lecture', manga?.title || '');
+        window.INKO_toucheVolume = (sens) => { const d = sens === 'suivant' ? 1 : -1; if (estPagine()) tournerPage(d); else pas(d); };
+        window.addEventListener('pagehide', () => { window.INKO_NATIF?.toucherVolume?.(false); window.INKO_NATIF?.boutonsCasque?.(false); });
         window.MHManette?.brancher({
             pagePrec: () => (estPagine() ? tournerPage(-1) : pas(-1)),
             pageSuiv: () => (estPagine() ? tournerPage(1) : pas(1)),
