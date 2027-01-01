@@ -418,7 +418,7 @@ fn arreter_serveur(app: &tauri::AppHandle) {
 /// (DAT-06) se fait avant que le serveur soit arrêté.
 fn sortir(app: &tauri::AppHandle) {
     if let Some(w) = app.get_webview_window(fenetres::PRINCIPALE) { let _ = w.hide(); }
-    fenetres::enregistrer_lecture(app);
+    fenetres::enregistrer_lectures(app);
     if let Some(j) = app.try_state::<JetonLancement>() { sauvegarder_avant_fermeture(&j.0); }
     app.exit(0);
 }
@@ -445,7 +445,7 @@ fn main() {
         .plugin(tauri_plugin_window_state::Builder::default()
             .with_state_flags(fenetres::memoire())
             .with_filename(portable::places())
-            .with_filter(|etiquette| etiquette == fenetres::PRINCIPALE || etiquette == fenetres::LECTEUR)
+            .with_filter(|etiquette| etiquette == fenetres::PRINCIPALE || fenetres::est_lecteur(etiquette))
             .build())
         .plugin(fenetres::greffon())
         .plugin(tauri_plugin_shell::init())
@@ -522,9 +522,9 @@ fn main() {
                         // PLT-09 : une clé se retire. Rien ne doit rester ouvert derrière.
                         if portable::donnees().is_some() { sortir(window.app_handle()); } else { let _ = window.hide(); }
                     }
-                    fenetres::LECTEUR => {
+                    l if fenetres::est_lecteur(l) => {
                         api.prevent_close();
-                        fenetres::fermer_lecteur(window.app_handle());
+                        fenetres::fermer_lecteur(window.app_handle(), l);
                     }
                     _ => {}
                 }

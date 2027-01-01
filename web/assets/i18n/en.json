@@ -20,6 +20,7 @@
     "footer.legal": "Legal"
   },
   "strings": {
+    "Chaque série s’ouvre dans sa fenêtre, à côté d’Inko ou sur un second écran. Quatre au plus.": "Each series opens in its own window, next to Inko or on a second screen. Four at most.",
     "Quitter Inko": "Quit Inko",
     "Tourner la page": "Turn the page",
     "Gardé pour ce fichier.": "Kept for this file.",
@@ -4011,7 +4012,6 @@
     "Densité": "Density",
     "Un nombre, pas une taille : les marges des listes et des cartes le multiplient. Serré à la souris, ample au doigt, et réglable dans Paramètres.": "A number, not a size: list and card margins multiply it. Tight with a mouse, roomy for a finger, and adjustable in Settings.",
     "Lire dans une autre fenêtre": "Read in another window",
-    "Chaque chapitre s’ouvre à part, à côté d’Inko ou sur un second écran.": "Each chapter opens on its own, beside Inko or on a second screen.",
     "La fenêtre de lecture n’a pas pu s’ouvrir.": "The reading window could not be opened.",
     "Vibrations": "Vibration",
     "Une légère secousse quand un choix change, qu'un geste est pris ou qu'une action échoue.": "A light tap when a choice changes, a gesture is recognised or an action fails.",

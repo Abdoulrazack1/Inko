@@ -763,6 +763,16 @@ lecteur. Glisser un ou plusieurs fichiers sur la fenêtre fait de même. Un lien
 cette page. Pour qu'Inko ouvre ces fichiers par défaut : clic droit sur un
 fichier, **Ouvrir avec › Choisir une autre application**, **Inko**, **Toujours**.
 
+## Lire plusieurs séries côte à côte sous Windows
+<!-- thème : Lire -->
+
+Dans l'application Windows, sur la fiche d'une série, le menu **⋯** d'un chapitre
+propose **Lire dans une autre fenêtre**. Chaque série a la sienne, quatre au
+plus, et chacune rouvre là où tu l'avais laissée. Un autre chapitre de la même
+série remplace celui qui est ouvert.
+
+Pour que ce soit toujours le cas : **Paramètres › Lire dans une autre fenêtre**.
+
 ## Ouvrir dans Inko une série vue sur un autre site
 <!-- thème : Services et autres applications -->
 

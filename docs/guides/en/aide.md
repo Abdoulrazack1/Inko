@@ -725,6 +725,16 @@ or more files onto the window does the same. An `inko://serie?id=…&source=…`
 by default: right-click a file, **Open with › Choose another app**, **Inko**,
 **Always**.
 
+## Read several series side by side on Windows
+<!-- de : lire-plusieurs-series-cote-a-cote-sous-windows 79b30527 -->
+
+In the Windows app, on a series page, the **⋯** menu of a chapter offers **Read in
+another window**. Each series has its own, four at most, and each one reopens
+where you left it. Another chapter of the same series replaces the one that is
+open.
+
+To make this the default: **Settings › Read in another window**.
+
 ## Open in Inko a series seen on another site
 <!-- de : ouvrir-dans-inko-une-serie-vue-sur-un-autre-site b8a508ec -->
 
